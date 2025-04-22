@@ -41,4 +41,6 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
   );
 };
 
-export const useLanguageContext = () => useContext(LanguageContext);
+export function useLanguageContext() {
+  return useContext(LanguageContext);
+}
