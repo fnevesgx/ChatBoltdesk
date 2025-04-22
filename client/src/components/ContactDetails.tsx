@@ -35,18 +35,18 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ contact, onBack, isMobi
 
   return (
     <>
-      {isMobile && (
-        <div className="flex justify-end p-4">
-          <button 
-            onClick={onBack}
-            className="text-gray-500 focus:outline-none"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-      )}
+      <div className="flex justify-between p-4">
+        <h2 className="text-xl font-semibold text-gray-900">{isMobile ? '' : 'Contact Details'}</h2>
+        <button 
+          onClick={onBack}
+          className="text-gray-500 focus:outline-none"
+          title={isMobile ? "Back to chat" : "Close details"}
+        >
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
       
       <div className="flex-1 overflow-y-auto custom-scrollbar px-6 py-4">
         {/* Profile header */}

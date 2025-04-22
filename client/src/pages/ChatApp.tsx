@@ -29,7 +29,7 @@ const ChatApp: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<User>(defaultUser);
   const [activeContact, setActiveContact] = useState<User | null>(null);
   const [replyToMessage, setReplyToMessage] = useState<Message | null>(null);
-  const [showDetailsPanel, setShowDetailsPanel] = useState<boolean>(false);
+  const [showDetailsPanel, setShowDetailsPanel] = useState<boolean>(false); // Inicialmente oculto no desktop
 
   const {
     messages,
