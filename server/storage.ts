@@ -253,6 +253,7 @@ export class MemStorage implements IStorage {
     mockUsers.forEach(user => this.createUser(user));
 
     // Create contacts for John (user 1)
+    // Each contact will have a different type of last message (text, image, audio, video, vcard, location)
     [2, 3, 4, 5, 6].forEach((contactId, index) => {
       this.createContact({
         userId: 1,
