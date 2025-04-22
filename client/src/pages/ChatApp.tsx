@@ -212,7 +212,7 @@ const ChatApp: React.FC = () => {
     <div className="h-screen flex flex-col bg-background text-foreground">
       {/* Header - fixed at top on all devices */}
       <header className="bg-card shadow-sm p-3 flex items-center justify-between z-10">
-        <div className="w-6">
+        <div className="flex items-center space-x-2">
           {isMobile && (
             <button 
               onClick={() => setActiveMobilePanel('contacts')}
@@ -223,9 +223,16 @@ const ChatApp: React.FC = () => {
               </svg>
             </button>
           )}
+          
+          {/* Logo Boltdesk */}
+          <div className="flex items-center">
+            <img 
+              src="/assets/boltdesk-logo.png" 
+              alt="Boltdesk Logo" 
+              className="h-8 sm:h-10" 
+            />
+          </div>
         </div>
-        
-        <h1 className="text-xl font-semibold text-primary">ChatApp</h1>
         
         <div className="flex items-center space-x-3">
           <AppSettings />
