@@ -163,16 +163,21 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
     if (!contactId) return null;
     
     try {
-      return await sendMessageMutation.mutateAsync({
+      const messageData = {
         senderId: currentUserId,
         receiverId: contactId,
         content: options.content || '',
-        mediaUrl: options.mediaUrl,
-        mediaType: options.mediaType,
-        replyToId: options.replyToId,
-        timestamp: new Date(),
+        mediaUrl: options.mediaUrl || null,
+        mediaType: options.mediaType || null,
+        replyToId: options.replyToId || null,
+        transcription: null,
+        timestamp: new Date().toISOString(), // Enviar como string ISO
         isRead: false
-      });
+      };
+      
+      console.log('Sending message data:', messageData);
+      
+      return await sendMessageMutation.mutateAsync(messageData);
     } catch (error) {
       console.error('Error sending message:', error);
       return null;

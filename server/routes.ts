@@ -181,15 +181,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/messages', async (req, res) => {
     try {
-      const messageData = insertMessageSchema.parse(req.body);
-      const newMessage = await storage.createMessage(messageData);
+      console.log('Received message data:', req.body);
+      
+      // Garantir que todas as propriedades esperadas estão presentes
+      const messageData = {
+        senderId: req.body.senderId,
+        receiverId: req.body.receiverId,
+        content: req.body.content || '',
+        mediaUrl: req.body.mediaUrl || null,
+        mediaType: req.body.mediaType || null,
+        transcription: req.body.transcription || null,
+        replyToId: req.body.replyToId || null,
+        timestamp: req.body.timestamp ? new Date(req.body.timestamp) : new Date(),
+        isRead: req.body.isRead || false
+      };
+      
+      // Validar com o esquema
+      const validatedData = insertMessageSchema.parse(messageData);
+      console.log('Validated message data:', validatedData);
+      
+      const newMessage = await storage.createMessage(validatedData);
       
       // Update contact's last message and unread count
-      const contact = await storage.getContact(messageData.receiverId, messageData.senderId);
+      const contact = await storage.getContact(validatedData.receiverId, validatedData.senderId);
       if (contact) {
         await storage.updateUnreadCount(
-          messageData.receiverId, 
-          messageData.senderId,
+          validatedData.receiverId, 
+          validatedData.senderId,
           (contact.unreadCount || 0) + 1
         );
       }
