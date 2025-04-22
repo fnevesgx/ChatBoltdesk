@@ -57,11 +57,11 @@ const ChatApp: React.FC = () => {
     }
   }, [contacts, activeContact, contactsLoading]);
 
-  const handleSendMessage = (content: string) => {
+  const handleSendMessage = async (content: string) => {
     if (!activeContact) return;
     
     try {
-      sendMessage({
+      await sendMessage({
         content,
         replyToId: replyToMessage?.id
       });
@@ -71,6 +71,7 @@ const ChatApp: React.FC = () => {
         setReplyToMessage(null);
       }
     } catch (error) {
+      console.error("Error sending message:", error);
       toast({
         title: "Failed to send message",
         description: "Please try again later",
@@ -79,7 +80,7 @@ const ChatApp: React.FC = () => {
     }
   };
 
-  const handleSendImage = (file: File) => {
+  const handleSendImage = async (file: File) => {
     if (!activeContact) return;
     
     try {
@@ -87,7 +88,7 @@ const ChatApp: React.FC = () => {
       // Here we just create a local URL
       const imageUrl = URL.createObjectURL(file);
       
-      sendImageMessage({
+      await sendImageMessage({
         mediaUrl: imageUrl,
         replyToId: replyToMessage?.id
       });
@@ -96,6 +97,7 @@ const ChatApp: React.FC = () => {
         setReplyToMessage(null);
       }
     } catch (error) {
+      console.error("Error sending image:", error);
       toast({
         title: "Failed to send image",
         description: "Please try again later",
