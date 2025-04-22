@@ -34,6 +34,48 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ contact, onBack, isMobi
     enabled: !!contact,
   });
   
+  // Mutation para salvar as configurações de transcrição
+  const saveTranscriptionSettings = useMutation({
+    mutationFn: async () => {
+      if (!contact) return null;
+      
+      const settings = {
+        enableAudioTranscription: transcriptionEnabled,
+        clientSettings: {
+          language: transcriptionLanguage,
+          maxAudioLength: maxAudioLength
+        }
+      };
+      
+      return apiRequest(`/api/users/${contact.id}/transcription-settings`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(settings),
+      });
+    },
+    onSuccess: () => {
+      // Invalidar a query para recarregar os dados do contato
+      queryClient.invalidateQueries({ queryKey: [`/api/users/1/contacts`] });
+      
+      // Exibir toast de sucesso (implementar depois se necessário)
+      // toast({
+      //   title: t('settingsSaved'),
+      //   duration: 3000,
+      // });
+    },
+    onError: (error) => {
+      console.error('Failed to save transcription settings:', error);
+      // toast({
+      //   title: 'Error',
+      //   description: 'Failed to save settings. Please try again.',
+      //   variant: 'destructive',
+      //   duration: 3000,
+      // });
+    }
+  });
+  
   // Configurar os valores iniciais quando o contato muda
   React.useEffect(() => {
     if (contact) {
@@ -329,11 +371,20 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ contact, onBack, isMobi
                   <Button 
                     className="w-full" 
                     variant="outline"
-                    onClick={() => {
-                      // TODO: Implement API call to save settings
-                    }}
+                    onClick={() => saveTranscriptionSettings.mutate()}
+                    disabled={saveTranscriptionSettings.isPending}
                   >
-                    {t('save')}
+                    {saveTranscriptionSettings.isPending ? (
+                      <span className="flex items-center">
+                        <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        {t('saveSettings')}
+                      </span>
+                    ) : (
+                      t('saveSettings')
+                    )}
                   </Button>
                 </div>
               </CardContent>

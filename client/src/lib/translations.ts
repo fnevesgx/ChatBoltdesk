@@ -51,7 +51,15 @@ export type TranslationKey =
   | 'transcriptionFailed'
   | 'sendAudioFailed'
   | 'tryAgainLater'
-  | 'transcriptionDisabled';
+  | 'transcriptionDisabled'
+  // Chaves de configuração de transcrição
+  | 'enableAudioTranscription'
+  | 'audioTranscriptionDescription'
+  | 'transcriptionLanguage'
+  | 'maxAudioDuration'
+  | 'audioLengthRecommendation'
+  | 'saveSettings'
+  | 'settingsSaved';
 
 type Translations = {
   [key in Language]: {
@@ -111,7 +119,15 @@ export const translations: Translations = {
     transcriptionFailed: 'Não foi possível transcrever o áudio',
     sendAudioFailed: 'Falha ao enviar áudio',
     tryAgainLater: 'Por favor, tente novamente mais tarde',
-    transcriptionDisabled: 'Transcrição de áudio não habilitada para este cliente'
+    transcriptionDisabled: 'Transcrição de áudio não habilitada para este cliente',
+    // Configuração de transcrição
+    enableAudioTranscription: 'Habilitar Transcrição de Mensagens de Áudio',
+    audioTranscriptionDescription: 'Converter automaticamente mensagens de voz em texto usando IA',
+    transcriptionLanguage: 'Idioma de Transcrição',
+    maxAudioDuration: 'Duração Máxima do Áudio',
+    audioLengthRecommendation: 'Arquivos de áudio mais longos podem levar mais tempo para processar. Recomendado: 60s ou menos.',
+    saveSettings: 'Salvar Configurações',
+    settingsSaved: 'Configurações salvas com sucesso'
   },
   'en-US': {
     contacts: 'Contacts',
@@ -164,7 +180,15 @@ export const translations: Translations = {
     transcriptionFailed: 'Could not transcribe the audio',
     sendAudioFailed: 'Failed to send audio',
     tryAgainLater: 'Please try again later',
-    transcriptionDisabled: 'Audio transcription not enabled for this client'
+    transcriptionDisabled: 'Audio transcription not enabled for this client',
+    // Transcription settings
+    enableAudioTranscription: 'Enable Voice Message Transcription',
+    audioTranscriptionDescription: 'Automatically convert voice messages to text using AI',
+    transcriptionLanguage: 'Transcription Language',
+    maxAudioDuration: 'Maximum Audio Duration',
+    audioLengthRecommendation: 'Longer audio files may take more time to process. Recommended: 60s or less.',
+    saveSettings: 'Save Settings',
+    settingsSaved: 'Settings saved successfully'
   },
   'es-ES': {
     contacts: 'Contactos',
@@ -217,7 +241,15 @@ export const translations: Translations = {
     transcriptionFailed: 'No se pudo transcribir el audio',
     sendAudioFailed: 'Error al enviar audio',
     tryAgainLater: 'Por favor, inténtelo de nuevo más tarde',
-    transcriptionDisabled: 'Transcripción de audio no habilitada para este cliente'
+    transcriptionDisabled: 'Transcripción de audio no habilitada para este cliente',
+    // Configuración de transcripción
+    enableAudioTranscription: 'Habilitar Transcripción de Mensajes de Voz',
+    audioTranscriptionDescription: 'Convertir automáticamente mensajes de voz a texto usando IA',
+    transcriptionLanguage: 'Idioma de Transcripción',
+    maxAudioDuration: 'Duración Máxima del Audio',
+    audioLengthRecommendation: 'Los archivos de audio más largos pueden tardar más en procesarse. Recomendado: 60s o menos.',
+    saveSettings: 'Guardar Configuración',
+    settingsSaved: 'Configuración guardada con éxito'
   }
 };
 

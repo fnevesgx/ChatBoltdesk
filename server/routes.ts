@@ -448,6 +448,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
       user: userWithoutPassword
     });
   });
+  
+  // Rota para atualizar as configurações de transcrição de áudio de um usuário
+  app.patch('/api/users/:userId/transcription-settings', async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: 'Invalid user ID' });
+      }
+      
+      const { enableAudioTranscription, clientSettings } = req.body;
+      
+      // Validar que enableAudioTranscription é booleano
+      if (typeof enableAudioTranscription !== 'boolean') {
+        return res.status(400).json({ message: 'enableAudioTranscription must be a boolean value' });
+      }
+      
+      // Validar que clientSettings contém os campos necessários
+      if (clientSettings && typeof clientSettings === 'object') {
+        // Validar idioma
+        if (clientSettings.language && !['pt-BR', 'en-US', 'es-ES'].includes(clientSettings.language)) {
+          return res.status(400).json({ message: 'Invalid language. Must be one of: pt-BR, en-US, es-ES' });
+        }
+        
+        // Validar duração máxima do áudio
+        if (clientSettings.maxAudioLength && (
+          typeof clientSettings.maxAudioLength !== 'number' || 
+          clientSettings.maxAudioLength < 10 || 
+          clientSettings.maxAudioLength > 180
+        )) {
+          return res.status(400).json({ 
+            message: 'Invalid maxAudioLength. Must be a number between 10 and 180 seconds' 
+          });
+        }
+      }
+      
+      // Buscar o usuário atual
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+      
+      // Atualizar o usuário com as novas configurações
+      const updatedUser = {
+        ...user,
+        enableAudioTranscription,
+        clientSettings
+      };
+      
+      // Atualizar usuário no banco de dados 
+      // (simulado para esta demo, em um aplicativo real você teria um método updateUser)
+      storage.users.set(userId, updatedUser);
+      
+      // Remover senha antes de retornar
+      const { password: _, ...userWithoutPassword } = updatedUser;
+      
+      res.json({ 
+        message: 'Transcription settings updated successfully',
+        user: userWithoutPassword
+      });
+    } catch (error) {
+      console.error('Error updating transcription settings:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
 
   return httpServer;
 }
