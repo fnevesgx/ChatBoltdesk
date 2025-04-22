@@ -14,6 +14,8 @@ export const users = pgTable("users", {
   company: text("company"),
   location: text("location"),
   source: text("source"), // 'whatsapp', 'instagram', 'telegram', 'facebook', 'web'
+  enableAudioTranscription: boolean("enable_audio_transcription").default(false), // Novo campo para ativar/desativar transcrição de áudio
+  clientSettings: json("client_settings").default({}), // JSON para configurações específicas do cliente
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
@@ -27,6 +29,8 @@ export const insertUserSchema = createInsertSchema(users).pick({
   company: true,
   location: true,
   source: true,
+  enableAudioTranscription: true,
+  clientSettings: true,
 });
 
 export const contacts = pgTable("contacts", {

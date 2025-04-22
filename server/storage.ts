@@ -285,7 +285,9 @@ export class MemStorage implements IStorage {
         email: "john.doe@example.com",
         company: "ACME Inc.",
         location: "New York, NY",
-        source: "web"
+        source: "web",
+        enableAudioTranscription: true,
+        clientSettings: { language: "pt-BR", maxAudioLength: 60 }
       },
       {
         username: "sarah",
@@ -297,7 +299,9 @@ export class MemStorage implements IStorage {
         email: "sarah.johnson@example.com",
         company: "Acme Inc.",
         location: "San Francisco, CA",
-        source: "whatsapp"
+        source: "whatsapp",
+        enableAudioTranscription: false,
+        clientSettings: { language: "en-US" }
       },
       {
         username: "david",
@@ -309,7 +313,9 @@ export class MemStorage implements IStorage {
         email: "david.kim@example.com",
         company: "Tech Corp",
         location: "Seattle, WA",
-        source: "telegram"
+        source: "telegram",
+        enableAudioTranscription: true,
+        clientSettings: { language: "en-US", maxAudioLength: 120 }
       },
       {
         username: "elena",
@@ -376,7 +382,9 @@ export class MemStorage implements IStorage {
       email: "",
       company: "",
       location: "",
-      source: "web"
+      source: "web",
+      enableAudioTranscription: false,
+      clientSettings: {}
     });
 
     this.createContact({
