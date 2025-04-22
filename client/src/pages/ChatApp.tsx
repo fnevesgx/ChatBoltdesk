@@ -165,14 +165,14 @@ const ChatApp: React.FC = () => {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-light-bg text-gray-700">
+    <div className="h-screen flex flex-col bg-background text-foreground">
       {/* Header - fixed at top on all devices */}
-      <header className="bg-white shadow-sm p-3 flex items-center justify-between z-10">
+      <header className="bg-card shadow-sm p-3 flex items-center justify-between z-10">
         <div className="w-6">
           {isMobile && (
             <button 
               onClick={() => setActiveMobilePanel('contacts')}
-              className="text-gray-700 focus:outline-none"
+              className="text-foreground focus:outline-none"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -189,7 +189,7 @@ const ChatApp: React.FC = () => {
           {isMobile && (
             <button 
               onClick={() => setActiveMobilePanel('profile')}
-              className="text-gray-700 focus:outline-none"
+              className="text-foreground focus:outline-none"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -209,7 +209,7 @@ const ChatApp: React.FC = () => {
                   activeMobilePanel === 'contacts' ? 'translate-x-0' : '-translate-x-full'
                 }`
               : 'w-72 lg:w-80 relative'
-          } bg-white border-r border-gray-200 flex flex-col h-full`}
+          } bg-card border-r border-border flex flex-col h-full`}
         >
           <ContactsList 
             contacts={contacts}
@@ -247,7 +247,7 @@ const ChatApp: React.FC = () => {
                     activeMobilePanel === 'profile' ? 'translate-x-0' : 'translate-x-full'
                   }`
                 : 'w-80 lg:w-96 relative transform transition-transform duration-300'
-            } bg-white border-l border-gray-200 flex flex-col h-full`}
+            } bg-card border-l border-border flex flex-col h-full`}
           >
             <ContactDetails 
               contact={activeContact}
