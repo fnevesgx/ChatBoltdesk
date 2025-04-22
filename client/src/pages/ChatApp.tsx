@@ -122,10 +122,39 @@ const ChatApp: React.FC = () => {
       if (sentMessage && sentMessage.id) {
         // We need a slight delay to ensure the message is fully processed
         setTimeout(() => {
-          chat.transcribeAudioMessage(sentMessage.id, audioBlob);
+          // Create a FormData object to send the audio file
+          const formData = new FormData();
+          formData.append('audio', audioBlob);
+          
+          // Send the transcription request
+          fetch(`/api/messages/${sentMessage.id}/transcribe`, {
+            method: 'POST',
+            body: formData
+          }).then(response => {
+            if (response.ok) {
+              toast({
+                title: "Áudio transcrito",
+                description: "A transcrição do áudio foi concluída com sucesso."
+              });
+            } else {
+              toast({
+                title: "Erro na transcrição",
+                description: "Não foi possível transcrever o áudio.",
+                variant: "destructive"
+              });
+            }
+          }).catch(err => {
+            console.error("Erro ao transcrever áudio:", err);
+            toast({
+              title: "Erro na transcrição",
+              description: "Não foi possível transcrever o áudio.",
+              variant: "destructive"
+            });
+          });
+          
           toast({
-            title: "Transcribing audio...",
-            description: "The audio message is being processed.",
+            title: "Transcrevendo áudio...",
+            description: "A mensagem de áudio está sendo processada.",
           });
         }, 500);
       }

@@ -160,7 +160,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     res.json(updatedMessage);
   });
-  
+
   // Audio transcription route
   app.post('/api/messages/:id/transcribe', upload.single('audio'), async (req, res) => {
     try {
@@ -174,56 +174,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'Message not found' });
       }
       
+      // Only process audio type messages
+      if (message.mediaType !== 'audio') {
+        return res.status(400).json({ message: 'Message is not an audio message' });
+      }
+      
       if (!req.file) {
         return res.status(400).json({ message: 'No audio file provided' });
       }
       
-      // Create a temporary file
-      const tempFilePath = path.join(__dirname, '..', 'temp', `${Date.now()}.webm`);
-      const dir = path.dirname(tempFilePath);
-      
-      // Ensure temp directory exists
-      if (!fs.existsSync(dir)) {
-        fs.mkdirSync(dir, { recursive: true });
+      // Check if OpenAI API key is available
+      if (!process.env.OPENAI_API_KEY) {
+        return res.status(500).json({ message: 'OpenAI API key not configured' });
       }
       
-      // Write buffer to temp file
-      fs.writeFileSync(tempFilePath, req.file.buffer);
+      // Generate a unique filename for the temp file
+      const timestamp = Date.now();
+      const filename = `audio_${messageId}_${timestamp}.webm`;
       
-      try {
-        // Transcribe the audio file
-        log(`Transcribing audio file for message ${messageId}...`, 'routes');
-        const transcription = await transcribeAudio(req.file.buffer, tempFilePath);
-        
-        // Update the message with the transcription
-        const updatedMessage = await storage.updateMessageTranscription(messageId, transcription);
-        
-        // Clean up the temp file
-        fs.unlinkSync(tempFilePath);
-        
-        res.json({ 
-          success: true, 
-          message: updatedMessage 
-        });
-      } catch (error) {
-        // Clean up the temp file if it exists
-        if (fs.existsSync(tempFilePath)) {
-          fs.unlinkSync(tempFilePath);
-        }
-        
-        console.error('Transcription error:', error);
-        res.status(500).json({ 
-          success: false, 
-          message: 'Error transcribing audio',
-          error: error.message 
-        });
-      }
+      // Transcribe the audio file
+      log(`Transcribing audio file for message ${messageId}...`, 'express');
+      const transcription = await transcribeAudio(req.file.buffer, filename);
+      
+      // Update the message with the transcription
+      const updatedMessage = await storage.updateMessageTranscription(messageId, transcription);
+      
+      res.json(updatedMessage);
     } catch (error) {
-      console.error('Route error:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      log(`Error transcribing audio: ${errorMessage}`, 'express');
       res.status(500).json({ 
-        success: false, 
-        message: 'Server error',
-        error: error.message 
+        message: `Failed to transcribe audio: ${errorMessage}` 
       });
     }
   });
