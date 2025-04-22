@@ -3,6 +3,18 @@ import { User, Tag } from '@shared/schema';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { 
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { formatDistanceToNow } from 'date-fns';
 import { 
   FaWhatsapp, 
@@ -31,6 +43,15 @@ const ContactsList: React.FC<ContactsListProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [contactTags, setContactTags] = useState<Record<number, Tag[]>>({});
+  const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
+  
+  const handleLogout = () => {
+    // Em uma aplicação real, aqui você removeria os tokens de autenticação,
+    // limparia o estado da aplicação e redirecionaria para a página de login
+    console.log('Logout realizado com sucesso');
+    // Por enquanto apenas fechamos o diálogo
+    setIsLogoutDialogOpen(false);
+  };
   
   // Fetch tags for each contact
   useEffect(() => {
@@ -378,7 +399,10 @@ const ContactsList: React.FC<ContactsListProps> = ({
             <p className="text-xs text-gray-500">{currentUser.status}</p>
           </div>
           <div className="ml-auto">
-            <button className="text-gray-400 hover:text-gray-600 focus:outline-none">
+            <button 
+              className="text-gray-400 hover:text-gray-600 focus:outline-none relative group"
+              onClick={() => setIsLogoutDialogOpen(true)}
+            >
               <svg 
                 className="w-5 h-5" 
                 fill="none" 
@@ -399,7 +423,36 @@ const ContactsList: React.FC<ContactsListProps> = ({
                   d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" 
                 />
               </svg>
+              <div className="absolute z-10 bg-white shadow-md rounded-md p-2 text-sm w-40 invisible group-hover:visible right-0 bottom-full mb-1 border border-gray-200">
+                <div 
+                  className="flex items-center px-2 py-1 rounded hover:bg-gray-100 cursor-pointer"
+                >
+                  <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                  </svg>
+                  <span>Efetuar Logoff</span>
+                </div>
+              </div>
             </button>
+            
+            {isLogoutDialogOpen && (
+              <AlertDialog open={isLogoutDialogOpen} onOpenChange={setIsLogoutDialogOpen}>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Confirmar Logoff</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Deseja realmente efetuar logoff?
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleLogout}>
+                      Confirmar
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
           </div>
         </div>
       </div>
