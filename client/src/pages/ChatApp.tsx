@@ -1,0 +1,244 @@
+import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import ContactsList from '@/components/ContactsList';
+import ChatPanel from '@/components/ChatPanel';
+import ContactDetails from '@/components/ContactDetails';
+import { User, Message } from '@shared/schema';
+import { useToast } from '@/hooks/use-toast';
+import useMobileView from '@/hooks/useMobileView';
+import useChat from '@/hooks/useChat';
+
+const defaultUser: User = {
+  id: 1,
+  username: 'john',
+  password: '',
+  fullName: 'John Doe',
+  avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80',
+  status: 'Available',
+  phone: '+1 (555) 123-4567',
+  email: 'john.doe@example.com',
+  company: 'ACME Inc.',
+  location: 'New York, NY',
+};
+
+const ChatApp: React.FC = () => {
+  const { toast } = useToast();
+  const { isMobile, activeMobilePanel, setActiveMobilePanel } = useMobileView();
+  
+  const [currentUser, setCurrentUser] = useState<User>(defaultUser);
+  const [activeContact, setActiveContact] = useState<User | null>(null);
+  const [replyToMessage, setReplyToMessage] = useState<Message | null>(null);
+
+  const {
+    messages,
+    sendMessage,
+    sendImageMessage,
+    sendAudioMessage,
+    markMessageAsRead,
+    isLoading: messagesLoading
+  } = useChat(currentUser.id, activeContact?.id);
+
+  // Fetch contacts for current user
+  const { data: contacts = [], isLoading: contactsLoading } = useQuery({
+    queryKey: [`/api/users/${currentUser.id}/contacts`],
+    enabled: !!currentUser.id,
+  });
+
+  useEffect(() => {
+    // Set first contact as active if none selected and we have contacts
+    if (!activeContact && contacts.length > 0 && !contactsLoading) {
+      setActiveContact(contacts[0]);
+    }
+  }, [contacts, activeContact, contactsLoading]);
+
+  const handleSendMessage = (content: string) => {
+    if (!activeContact) return;
+    
+    try {
+      sendMessage({
+        content,
+        replyToId: replyToMessage?.id
+      });
+      
+      // Clear reply state after sending
+      if (replyToMessage) {
+        setReplyToMessage(null);
+      }
+    } catch (error) {
+      toast({
+        title: "Failed to send message",
+        description: "Please try again later",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleSendImage = (file: File) => {
+    if (!activeContact) return;
+    
+    try {
+      // In a real app, you'd upload the file to a server first
+      // Here we just create a local URL
+      const imageUrl = URL.createObjectURL(file);
+      
+      sendImageMessage({
+        mediaUrl: imageUrl,
+        replyToId: replyToMessage?.id
+      });
+      
+      if (replyToMessage) {
+        setReplyToMessage(null);
+      }
+    } catch (error) {
+      toast({
+        title: "Failed to send image",
+        description: "Please try again later",
+        variant: "destructive",
+      });
+    }
+  };
+  
+  const handleSendAudio = (audioBlob: Blob) => {
+    if (!activeContact) return;
+    
+    try {
+      // In a real app, you'd upload the file to a server first
+      // Here we just create a local URL
+      const audioUrl = URL.createObjectURL(audioBlob);
+      
+      sendAudioMessage({
+        mediaUrl: audioUrl,
+        replyToId: replyToMessage?.id
+      });
+      
+      if (replyToMessage) {
+        setReplyToMessage(null);
+      }
+    } catch (error) {
+      toast({
+        title: "Failed to send audio",
+        description: "Please try again later",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleSelectContact = (contact: User) => {
+    setActiveContact(contact);
+    if (isMobile) {
+      setActiveMobilePanel('chat');
+    }
+  };
+
+  const handleShowProfile = () => {
+    if (isMobile) {
+      setActiveMobilePanel('profile');
+    }
+  };
+
+  const handleBackToContacts = () => {
+    if (isMobile) {
+      setActiveMobilePanel('contacts');
+    }
+  };
+
+  const handleBackFromProfile = () => {
+    if (isMobile) {
+      setActiveMobilePanel('chat');
+    }
+  };
+
+  const handleReplyToMessage = (message: Message) => {
+    setReplyToMessage(message);
+  };
+
+  const handleCancelReply = () => {
+    setReplyToMessage(null);
+  };
+
+  return (
+    <div className="h-screen flex flex-col bg-light-bg text-gray-700">
+      {/* Mobile Header */}
+      {isMobile && (
+        <header className="bg-white shadow-sm p-3 flex items-center justify-between z-10">
+          <button 
+            onClick={() => setActiveMobilePanel('contacts')}
+            className="text-gray-700 focus:outline-none"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <h1 className="text-xl font-semibold text-primary">ChatApp</h1>
+          <button 
+            onClick={() => setActiveMobilePanel('profile')}
+            className="text-gray-700 focus:outline-none"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+          </button>
+        </header>
+      )}
+
+      {/* Main Container */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* Left Column - Contacts List */}
+        <div 
+          className={`${
+            isMobile 
+              ? `w-full absolute h-full z-20 transform transition-transform ${
+                  activeMobilePanel === 'contacts' ? 'translate-x-0' : '-translate-x-full'
+                }`
+              : 'w-72 lg:w-80 relative'
+          } bg-white border-r border-gray-200 flex flex-col h-full`}
+        >
+          <ContactsList 
+            contacts={contacts}
+            activeContact={activeContact}
+            onSelectContact={handleSelectContact}
+            currentUser={currentUser}
+            isLoading={contactsLoading}
+          />
+        </div>
+
+        {/* Middle Column - Chat Panel */}
+        <div className="flex-1 flex flex-col h-full">
+          <ChatPanel 
+            activeContact={activeContact}
+            messages={messages}
+            onSendMessage={handleSendMessage}
+            onSendImage={handleSendImage}
+            onSendAudio={handleSendAudio}
+            onShowProfile={handleShowProfile}
+            onBackToContacts={handleBackToContacts}
+            replyToMessage={replyToMessage}
+            onReplyToMessage={handleReplyToMessage}
+            onCancelReply={handleCancelReply}
+            currentUser={currentUser}
+            isLoading={messagesLoading}
+          />
+        </div>
+
+        {/* Right Column - Contact Details */}
+        <div 
+          className={`${
+            isMobile 
+              ? `w-full absolute right-0 h-full z-20 transform transition-transform ${
+                  activeMobilePanel === 'profile' ? 'translate-x-0' : 'translate-x-full'
+                }`
+              : 'w-80 lg:w-96 relative'
+          } bg-white border-l border-gray-200 flex flex-col h-full`}
+        >
+          <ContactDetails 
+            contact={activeContact}
+            onBack={handleBackFromProfile}
+            isMobile={isMobile}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ChatApp;

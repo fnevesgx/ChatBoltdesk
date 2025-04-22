@@ -1,0 +1,366 @@
+import { 
+  users, type User, type InsertUser,
+  contacts, type Contact, type InsertContact,
+  messages, type Message, type InsertMessage,
+  sharedMedia, type SharedMedia, type InsertSharedMedia
+} from "@shared/schema";
+
+export interface IStorage {
+  // User operations
+  getUser(id: number): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  
+  // Contact operations
+  getContacts(userId: number): Promise<User[]>;
+  getContact(userId: number, contactId: number): Promise<Contact | undefined>;
+  createContact(contact: InsertContact): Promise<Contact>;
+  updateUnreadCount(userId: number, contactId: number, count: number): Promise<Contact | undefined>;
+  
+  // Message operations
+  getMessages(senderId: number, receiverId: number): Promise<Message[]>;
+  createMessage(message: InsertMessage): Promise<Message>;
+  getMessageById(id: number): Promise<Message | undefined>;
+  markMessageAsRead(id: number): Promise<Message | undefined>;
+  
+  // Shared media operations
+  getSharedMedia(userId: number, contactId: number): Promise<SharedMedia[]>;
+  createSharedMedia(media: InsertSharedMedia): Promise<SharedMedia>;
+}
+
+export class MemStorage implements IStorage {
+  private users: Map<number, User>;
+  private contacts: Map<number, Contact>;
+  private messages: Map<number, Message>;
+  private sharedMedia: Map<number, SharedMedia>;
+  
+  currentUserId: number;
+  currentContactId: number;
+  currentMessageId: number;
+  currentSharedMediaId: number;
+
+  constructor() {
+    this.users = new Map();
+    this.contacts = new Map();
+    this.messages = new Map();
+    this.sharedMedia = new Map();
+    
+    this.currentUserId = 1;
+    this.currentContactId = 1;
+    this.currentMessageId = 1;
+    this.currentSharedMediaId = 1;
+    
+    // Initialize with some mock users
+    this.initializeMockData();
+  }
+
+  // User operations
+  async getUser(id: number): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(
+      (user) => user.username === username,
+    );
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const id = this.currentUserId++;
+    const user: User = { ...insertUser, id };
+    this.users.set(id, user);
+    return user;
+  }
+
+  // Contact operations
+  async getContacts(userId: number): Promise<User[]> {
+    const userContacts = Array.from(this.contacts.values())
+      .filter(contact => contact.userId === userId);
+    
+    const contactUsers: User[] = [];
+    for (const contact of userContacts) {
+      const user = await this.getUser(contact.contactId);
+      if (user) {
+        contactUsers.push(user);
+      }
+    }
+    
+    return contactUsers;
+  }
+
+  async getContact(userId: number, contactId: number): Promise<Contact | undefined> {
+    return Array.from(this.contacts.values()).find(
+      contact => contact.userId === userId && contact.contactId === contactId
+    );
+  }
+
+  async createContact(insertContact: InsertContact): Promise<Contact> {
+    const id = this.currentContactId++;
+    const contact: Contact = { ...insertContact, id };
+    this.contacts.set(id, contact);
+    return contact;
+  }
+
+  async updateUnreadCount(userId: number, contactId: number, count: number): Promise<Contact | undefined> {
+    const contact = await this.getContact(userId, contactId);
+    if (contact) {
+      const updatedContact = { ...contact, unreadCount: count };
+      this.contacts.set(contact.id, updatedContact);
+      return updatedContact;
+    }
+    return undefined;
+  }
+
+  // Message operations
+  async getMessages(senderId: number, receiverId: number): Promise<Message[]> {
+    return Array.from(this.messages.values())
+      .filter(message => 
+        (message.senderId === senderId && message.receiverId === receiverId) ||
+        (message.senderId === receiverId && message.receiverId === senderId)
+      )
+      .sort((a, b) => {
+        const aTime = a.timestamp?.getTime() || 0;
+        const bTime = b.timestamp?.getTime() || 0;
+        return aTime - bTime;
+      });
+  }
+
+  async createMessage(insertMessage: InsertMessage): Promise<Message> {
+    const id = this.currentMessageId++;
+    const message: Message = { ...insertMessage, id };
+    this.messages.set(id, message);
+    return message;
+  }
+
+  async getMessageById(id: number): Promise<Message | undefined> {
+    return this.messages.get(id);
+  }
+
+  async markMessageAsRead(id: number): Promise<Message | undefined> {
+    const message = this.messages.get(id);
+    if (message) {
+      const updatedMessage = { ...message, isRead: true };
+      this.messages.set(id, updatedMessage);
+      return updatedMessage;
+    }
+    return undefined;
+  }
+
+  // Shared media operations
+  async getSharedMedia(userId: number, contactId: number): Promise<SharedMedia[]> {
+    // Get all messages between these users
+    const messagesBetweenUsers = await this.getMessages(userId, contactId);
+    const messageIds = messagesBetweenUsers.map(message => message.id);
+    
+    // Find shared media for those messages
+    return Array.from(this.sharedMedia.values())
+      .filter(media => messageIds.includes(media.messageId))
+      .sort((a, b) => {
+        const aTime = a.timestamp?.getTime() || 0;
+        const bTime = b.timestamp?.getTime() || 0;
+        return bTime - aTime; // newest first
+      });
+  }
+
+  async createSharedMedia(insertMedia: InsertSharedMedia): Promise<SharedMedia> {
+    const id = this.currentSharedMediaId++;
+    const media: SharedMedia = { ...insertMedia, id };
+    this.sharedMedia.set(id, media);
+    return media;
+  }
+
+  // Initialize with some mock data
+  private initializeMockData() {
+    // Create mock users
+    const mockUsers: InsertUser[] = [
+      {
+        username: "john",
+        password: "password123",
+        fullName: "John Doe",
+        avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80",
+        status: "Available",
+        phone: "+1 (555) 123-4567",
+        email: "john.doe@example.com",
+        company: "ACME Inc.",
+        location: "New York, NY",
+      },
+      {
+        username: "sarah",
+        password: "password123",
+        fullName: "Sarah Johnson",
+        avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80",
+        status: "Online",
+        phone: "+1 (555) 987-6543",
+        email: "sarah.johnson@example.com",
+        company: "Acme Inc.",
+        location: "San Francisco, CA",
+      },
+      {
+        username: "david",
+        password: "password123",
+        fullName: "David Kim",
+        avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80",
+        status: "Offline",
+        phone: "+1 (555) 456-7890",
+        email: "david.kim@example.com",
+        company: "Tech Corp",
+        location: "Seattle, WA",
+      },
+      {
+        username: "elena",
+        password: "password123",
+        fullName: "Elena Martinez",
+        avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80",
+        status: "Online",
+        phone: "+1 (555) 321-6549",
+        email: "elena.martinez@example.com",
+        company: "Design Studio",
+        location: "Los Angeles, CA",
+      },
+      {
+        username: "michael",
+        password: "password123",
+        fullName: "Michael Chen",
+        avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80",
+        status: "Offline",
+        phone: "+1 (555) 852-9631",
+        email: "michael.chen@example.com",
+        company: "Global Solutions",
+        location: "Chicago, IL",
+      },
+      {
+        username: "jessica",
+        password: "password123",
+        fullName: "Jessica Taylor",
+        avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80",
+        status: "Online",
+        phone: "+1 (555) 741-2580",
+        email: "jessica.taylor@example.com",
+        company: "Creative Agency",
+        location: "Miami, FL",
+      }
+    ];
+
+    // Add users to storage
+    mockUsers.forEach(user => this.createUser(user));
+
+    // Create contacts for John (user 1)
+    [2, 3, 4, 5, 6].forEach(contactId => {
+      this.createContact({
+        userId: 1,
+        contactId,
+        isGroup: false,
+        unreadCount: 0,
+        lastMessageId: undefined
+      });
+    });
+
+    // Create team group
+    this.createUser({
+      username: "team_project",
+      password: "password123",
+      fullName: "Team Project",
+      avatar: "",
+      status: "Group",
+      phone: "",
+      email: "",
+      company: "",
+      location: "",
+    });
+
+    this.createContact({
+      userId: 1,
+      contactId: 7,
+      isGroup: true,
+      unreadCount: 0,
+      lastMessageId: undefined
+    });
+
+    // Add some messages between John and Sarah
+    const now = new Date();
+    const messages: InsertMessage[] = [
+      {
+        senderId: 2,
+        receiverId: 1,
+        content: "Hey there! Do you have time to meet later today to discuss the project?",
+        mediaUrl: undefined,
+        mediaType: undefined,
+        replyToId: undefined,
+        timestamp: new Date(now.getTime() - 20 * 60000), // 20 minutes ago
+        isRead: true
+      },
+      {
+        senderId: 1,
+        receiverId: 2,
+        content: "Hi Sarah! Sure, what time works for you?",
+        mediaUrl: undefined,
+        mediaType: undefined,
+        replyToId: undefined,
+        timestamp: new Date(now.getTime() - 18 * 60000), // 18 minutes ago
+        isRead: true
+      },
+      {
+        senderId: 2,
+        receiverId: 1,
+        content: "How about 3 PM at the coffee shop? Here's the location:",
+        mediaUrl: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxzZWFyY2h8M3x8Y2FmZXxlbnwwfHwwfHw%3D&auto=format&fit=crop&w=500&q=60",
+        mediaType: "image",
+        replyToId: undefined,
+        timestamp: new Date(now.getTime() - 15 * 60000), // 15 minutes ago
+        isRead: true
+      },
+      {
+        senderId: 1,
+        receiverId: 2,
+        content: "Perfect! I'll see you there at 3 PM.",
+        mediaUrl: undefined,
+        mediaType: undefined,
+        replyToId: 3, // Reply to the previous message
+        timestamp: new Date(now.getTime() - 13 * 60000), // 13 minutes ago
+        isRead: true
+      },
+      {
+        senderId: 2,
+        receiverId: 1,
+        content: "",
+        mediaUrl: "audio-message-1", // This would be a real URL in a production app
+        mediaType: "audio",
+        replyToId: undefined,
+        timestamp: new Date(now.getTime() - 5 * 60000), // 5 minutes ago
+        isRead: false
+      }
+    ];
+
+    // Add messages
+    messages.forEach(async message => {
+      const createdMessage = await this.createMessage(message);
+      
+      // If message has media, add to shared media
+      if (message.mediaUrl && message.mediaType === "image") {
+        this.createSharedMedia({
+          messageId: createdMessage.id,
+          mediaUrl: message.mediaUrl,
+          mediaType: message.mediaType,
+          timestamp: message.timestamp
+        });
+      }
+    });
+
+    // Update last message for contacts
+    this.updateContact(1, 2, 5, 1); // 1 unread message for Sarah
+  }
+
+  private async updateContact(userId: number, contactId: number, messageId: number, unreadCount: number) {
+    const contact = await this.getContact(userId, contactId);
+    if (contact) {
+      const updatedContact = { 
+        ...contact, 
+        lastMessageId: messageId,
+        unreadCount
+      };
+      this.contacts.set(contact.id, updatedContact);
+    }
+  }
+}
+
+export const storage = new MemStorage();

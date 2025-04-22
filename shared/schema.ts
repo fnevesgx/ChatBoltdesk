@@ -1,0 +1,95 @@
+import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  username: text("username").notNull().unique(),
+  password: text("password").notNull(),
+  fullName: text("full_name"),
+  avatar: text("avatar"),
+  status: text("status"),
+  phone: text("phone"),
+  email: text("email"),
+  company: text("company"),
+  location: text("location"),
+});
+
+export const insertUserSchema = createInsertSchema(users).pick({
+  username: true,
+  password: true,
+  fullName: true,
+  avatar: true,
+  status: true,
+  phone: true,
+  email: true,
+  company: true,
+  location: true,
+});
+
+export const contacts = pgTable("contacts", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  contactId: integer("contact_id").notNull(),
+  isGroup: boolean("is_group").default(false),
+  unreadCount: integer("unread_count").default(0),
+  lastMessageId: integer("last_message_id"),
+});
+
+export const insertContactSchema = createInsertSchema(contacts).pick({
+  userId: true,
+  contactId: true,
+  isGroup: true,
+  unreadCount: true,
+  lastMessageId: true,
+});
+
+export const messages = pgTable("messages", {
+  id: serial("id").primaryKey(),
+  senderId: integer("sender_id").notNull(),
+  receiverId: integer("receiver_id").notNull(),
+  content: text("content"),
+  mediaUrl: text("media_url"),
+  mediaType: text("media_type"),
+  replyToId: integer("reply_to_id"),
+  timestamp: timestamp("timestamp").defaultNow(),
+  isRead: boolean("is_read").default(false),
+});
+
+export const insertMessageSchema = createInsertSchema(messages).pick({
+  senderId: true,
+  receiverId: true,
+  content: true,
+  mediaUrl: true,
+  mediaType: true,
+  replyToId: true,
+  timestamp: true,
+  isRead: true,
+});
+
+export const sharedMedia = pgTable("shared_media", {
+  id: serial("id").primaryKey(),
+  messageId: integer("message_id").notNull(),
+  mediaUrl: text("media_url").notNull(),
+  mediaType: text("media_type").notNull(),
+  timestamp: timestamp("timestamp").defaultNow(),
+});
+
+export const insertSharedMediaSchema = createInsertSchema(sharedMedia).pick({
+  messageId: true,
+  mediaUrl: true,
+  mediaType: true,
+  timestamp: true,
+});
+
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type User = typeof users.$inferSelect;
+
+export type InsertContact = z.infer<typeof insertContactSchema>;
+export type Contact = typeof contacts.$inferSelect;
+
+export type InsertMessage = z.infer<typeof insertMessageSchema>;
+export type Message = typeof messages.$inferSelect;
+
+export type InsertSharedMedia = z.infer<typeof insertSharedMediaSchema>;
+export type SharedMedia = typeof sharedMedia.$inferSelect;
