@@ -41,7 +41,17 @@ export type TranslationKey =
   | 'selectLanguage'
   | 'selectTheme'
   | 'lightTheme'
-  | 'darkTheme';
+  | 'darkTheme'
+  // Chaves de transcrição de áudio
+  | 'transcribingAudio'
+  | 'audioProcessing'
+  | 'audioTranscribed'
+  | 'transcriptionSuccess'
+  | 'transcriptionError'
+  | 'transcriptionFailed'
+  | 'sendAudioFailed'
+  | 'tryAgainLater'
+  | 'transcriptionDisabled';
 
 type Translations = {
   [key in Language]: {
@@ -91,7 +101,17 @@ export const translations: Translations = {
     selectLanguage: 'Selecione o idioma',
     selectTheme: 'Selecione o tema',
     lightTheme: 'Claro',
-    darkTheme: 'Escuro'
+    darkTheme: 'Escuro',
+    // Transcrição de áudio
+    transcribingAudio: 'Transcrevendo áudio',
+    audioProcessing: 'A mensagem de áudio está sendo processada',
+    audioTranscribed: 'Áudio transcrito',
+    transcriptionSuccess: 'A transcrição do áudio foi concluída com sucesso',
+    transcriptionError: 'Erro na transcrição',
+    transcriptionFailed: 'Não foi possível transcrever o áudio',
+    sendAudioFailed: 'Falha ao enviar áudio',
+    tryAgainLater: 'Por favor, tente novamente mais tarde',
+    transcriptionDisabled: 'Transcrição de áudio não habilitada para este cliente'
   },
   'en-US': {
     contacts: 'Contacts',
@@ -134,7 +154,17 @@ export const translations: Translations = {
     selectLanguage: 'Select language',
     selectTheme: 'Select theme',
     lightTheme: 'Light',
-    darkTheme: 'Dark'
+    darkTheme: 'Dark',
+    // Audio transcription
+    transcribingAudio: 'Transcribing audio',
+    audioProcessing: 'The audio message is being processed',
+    audioTranscribed: 'Audio transcribed',
+    transcriptionSuccess: 'The audio transcription was completed successfully',
+    transcriptionError: 'Transcription error',
+    transcriptionFailed: 'Could not transcribe the audio',
+    sendAudioFailed: 'Failed to send audio',
+    tryAgainLater: 'Please try again later',
+    transcriptionDisabled: 'Audio transcription not enabled for this client'
   },
   'es-ES': {
     contacts: 'Contactos',
@@ -177,7 +207,17 @@ export const translations: Translations = {
     selectLanguage: 'Seleccionar idioma',
     selectTheme: 'Seleccionar tema',
     lightTheme: 'Claro',
-    darkTheme: 'Oscuro'
+    darkTheme: 'Oscuro',
+    // Transcripción de audio
+    transcribingAudio: 'Transcribiendo audio',
+    audioProcessing: 'El mensaje de audio está siendo procesado',
+    audioTranscribed: 'Audio transcrito',
+    transcriptionSuccess: 'La transcripción del audio se ha completado con éxito',
+    transcriptionError: 'Error en la transcripción',
+    transcriptionFailed: 'No se pudo transcribir el audio',
+    sendAudioFailed: 'Error al enviar audio',
+    tryAgainLater: 'Por favor, inténtelo de nuevo más tarde',
+    transcriptionDisabled: 'Transcripción de audio no habilitada para este cliente'
   }
 };
 
