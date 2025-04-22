@@ -2,7 +2,12 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
-import { insertMessageSchema, insertUserSchema } from "@shared/schema";
+import { 
+  insertMessageSchema, 
+  insertUserSchema, 
+  insertTagSchema,
+  insertContactTagSchema
+} from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
@@ -153,6 +158,88 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     const media = await storage.getSharedMedia(userId, contactId);
     res.json(media);
+  });
+  
+  // Tag routes
+  app.get('/api/users/:userId/tags', async (req, res) => {
+    const userId = parseInt(req.params.userId);
+    if (isNaN(userId)) {
+      return res.status(400).json({ message: 'Invalid user ID' });
+    }
+    
+    const tags = await storage.getTags(userId);
+    res.json(tags);
+  });
+  
+  app.post('/api/users/:userId/tags', async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: 'Invalid user ID' });
+      }
+      
+      const tagData = insertTagSchema.parse({
+        ...req.body,
+        userId,
+        createdAt: new Date()
+      });
+      
+      const newTag = await storage.createTag(tagData);
+      res.status(201).json(newTag);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: 'Invalid tag data', errors: error.errors });
+      }
+      res.status(500).json({ message: 'Error creating tag' });
+    }
+  });
+  
+  app.get('/api/contacts/:contactId/tags', async (req, res) => {
+    const contactId = parseInt(req.params.contactId);
+    if (isNaN(contactId)) {
+      return res.status(400).json({ message: 'Invalid contact ID' });
+    }
+    
+    const tags = await storage.getContactTags(contactId);
+    res.json(tags);
+  });
+  
+  app.post('/api/contacts/:contactId/tags/:tagId', async (req, res) => {
+    try {
+      const contactId = parseInt(req.params.contactId);
+      const tagId = parseInt(req.params.tagId);
+      
+      if (isNaN(contactId) || isNaN(tagId)) {
+        return res.status(400).json({ message: 'Invalid contact or tag ID' });
+      }
+      
+      const tag = await storage.getTag(tagId);
+      if (!tag) {
+        return res.status(404).json({ message: 'Tag not found' });
+      }
+      
+      const contactTag = await storage.addTagToContact(contactId, tagId);
+      res.status(201).json(contactTag);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: 'Error adding tag to contact' });
+    }
+  });
+  
+  app.delete('/api/contacts/:contactId/tags/:tagId', async (req, res) => {
+    const contactId = parseInt(req.params.contactId);
+    const tagId = parseInt(req.params.tagId);
+    
+    if (isNaN(contactId) || isNaN(tagId)) {
+      return res.status(400).json({ message: 'Invalid contact or tag ID' });
+    }
+    
+    const removed = await storage.removeTagFromContact(contactId, tagId);
+    if (!removed) {
+      return res.status(404).json({ message: 'Tag not associated with contact' });
+    }
+    
+    res.status(204).end();
   });
 
   // Authentication routes (simplified for demo)

@@ -1,15 +1,18 @@
-import { useState } from 'react';
-import { User } from '@shared/schema';
+import { useState, useEffect } from 'react';
+import { User, Tag } from '@shared/schema';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
 import { formatDistanceToNow } from 'date-fns';
 import { 
   FaWhatsapp, 
   FaInstagram, 
   FaTelegram, 
   FaFacebook, 
-  FaGlobe 
+  FaGlobe, 
+  FaTag
 } from 'react-icons/fa';
+import { useQuery } from '@tanstack/react-query';
 
 interface ContactsListProps {
   contacts: User[];
@@ -27,6 +30,32 @@ const ContactsList: React.FC<ContactsListProps> = ({
   isLoading
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [contactTags, setContactTags] = useState<Record<number, Tag[]>>({});
+  
+  // Fetch tags for each contact
+  useEffect(() => {
+    const fetchContactTags = async () => {
+      const tagsData: Record<number, Tag[]> = {};
+      
+      for (const contact of contacts) {
+        try {
+          const response = await fetch(`/api/contacts/${contact.id}/tags`);
+          if (response.ok) {
+            const tags = await response.json();
+            tagsData[contact.id] = tags;
+          }
+        } catch (error) {
+          console.error(`Error fetching tags for contact ${contact.id}:`, error);
+        }
+      }
+      
+      setContactTags(tagsData);
+    };
+    
+    if (contacts.length > 0) {
+      fetchContactTags();
+    }
+  }, [contacts]);
   
   // Function to render source icon based on user's source property
   const getSourceIcon = (source?: string | null) => {
@@ -152,10 +181,25 @@ const ContactsList: React.FC<ContactsListProps> = ({
                     {Math.random() > 0.5 ? '10:35 AM' : 'Yesterday'}
                   </span>
                 </div>
-                <div className="flex justify-between items-center">
+                <div className="flex items-center">
                   <span className="text-xs font-medium text-primary bg-primary/10 px-1.5 py-0.5 rounded-sm">
                     {contact.ticketNumber || 'AT-000000'}
                   </span>
+                  
+                  {/* Display tags if available */}
+                  {contactTags[contact.id]?.length > 0 && (
+                    <div className="flex flex-wrap gap-1 ml-2">
+                      {contactTags[contact.id].map((tag, index) => (
+                        <Badge 
+                          key={tag.id}
+                          className="text-[10px] py-0 h-4 px-1.5"
+                          style={{ backgroundColor: tag.color, color: '#fff' }}
+                        >
+                          {tag.name}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <div className="flex justify-between items-center">
                   {(() => {

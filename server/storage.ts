@@ -190,6 +190,75 @@ export class MemStorage implements IStorage {
     this.sharedMedia.set(id, media);
     return media;
   }
+  
+  // Tag operations
+  async getTags(userId: number): Promise<Tag[]> {
+    return Array.from(this.tags.values())
+      .filter(tag => tag.userId === userId);
+  }
+  
+  async getTag(id: number): Promise<Tag | undefined> {
+    return this.tags.get(id);
+  }
+  
+  async createTag(insertTag: InsertTag): Promise<Tag> {
+    const id = this.currentTagId++;
+    const tag: Tag = { ...insertTag, id };
+    this.tags.set(id, tag);
+    return tag;
+  }
+  
+  // Contact-Tag operations
+  async getContactTags(contactId: number): Promise<Tag[]> {
+    // Find all contactTag entries for this contact
+    const contactTagEntries = Array.from(this.contactTags.values())
+      .filter(ct => ct.contactId === contactId);
+    
+    // Get the actual tags
+    const tags: Tag[] = [];
+    for (const ct of contactTagEntries) {
+      const tag = await this.getTag(ct.tagId);
+      if (tag) {
+        tags.push(tag);
+      }
+    }
+    
+    return tags;
+  }
+  
+  async addTagToContact(contactId: number, tagId: number): Promise<ContactTag> {
+    // Check if this tag is already associated with this contact
+    const existing = Array.from(this.contactTags.values())
+      .find(ct => ct.contactId === contactId && ct.tagId === tagId);
+    
+    if (existing) {
+      return existing;
+    }
+    
+    // Create new association
+    const id = this.currentContactTagId++;
+    const contactTag: ContactTag = {
+      id,
+      contactId,
+      tagId,
+      createdAt: new Date()
+    };
+    
+    this.contactTags.set(id, contactTag);
+    return contactTag;
+  }
+  
+  async removeTagFromContact(contactId: number, tagId: number): Promise<boolean> {
+    const contactTag = Array.from(this.contactTags.values())
+      .find(ct => ct.contactId === contactId && ct.tagId === tagId);
+    
+    if (contactTag) {
+      this.contactTags.delete(contactTag.id);
+      return true;
+    }
+    
+    return false;
+  }
 
   // Initialize with some mock data
   private initializeMockData() {
@@ -380,6 +449,43 @@ export class MemStorage implements IStorage {
 
     // Update last message for contacts
     this.updateContact(1, 2, 5, 1); // 1 unread message for Sarah
+    
+    // Create some tags for John
+    const tags = [
+      { name: "Cliente", color: "#4CAF50", userId: 1 }, // Green
+      { name: "Fornecedor", color: "#2196F3", userId: 1 }, // Blue
+      { name: "VIP", color: "#FFC107", userId: 1 }, // Amber
+      { name: "Urgente", color: "#F44336", userId: 1 }, // Red
+      { name: "Suporte", color: "#9C27B0", userId: 1 } // Purple
+    ];
+    
+    // Add tags
+    const createdTags = tags.map(async tag => {
+      return await this.createTag({
+        name: tag.name,
+        color: tag.color,
+        userId: tag.userId,
+        createdAt: new Date()
+      });
+    });
+    
+    // Wait for all tags to be created
+    Promise.all(createdTags).then(tagResults => {
+      // Assign tags to contacts
+      // Sarah - Cliente, VIP
+      this.addTagToContact(1, 1); // Contact ID 1 (Sarah), Tag ID 1 (Cliente)
+      this.addTagToContact(1, 3); // Contact ID 1 (Sarah), Tag ID 3 (VIP)
+      
+      // David - Fornecedor
+      this.addTagToContact(2, 2); // Contact ID 2 (David), Tag ID 2 (Fornecedor)
+      
+      // Elena - Cliente, Urgente
+      this.addTagToContact(3, 1); // Contact ID 3 (Elena), Tag ID 1 (Cliente)
+      this.addTagToContact(3, 4); // Contact ID 3 (Elena), Tag ID 4 (Urgente)
+      
+      // Michael - Suporte
+      this.addTagToContact(4, 5); // Contact ID 4 (Michael), Tag ID 5 (Suporte)
+    });
   }
 
   private async updateContact(userId: number, contactId: number, messageId: number, unreadCount: number) {
