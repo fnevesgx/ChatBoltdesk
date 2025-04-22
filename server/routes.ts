@@ -467,6 +467,109 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
   
+  // Webhook para receber mensagens de sistemas externos (RuBOT)
+  app.post('/api/webhook/message', async (req, res) => {
+    try {
+      const { 
+        campanhaGuid, 
+        message, 
+        userId, 
+        mediaUrl = null, 
+        mediaType = null 
+      } = req.body;
+      
+      if (!campanhaGuid) {
+        return res.status(400).json({ 
+          success: false, 
+          message: 'O campo campanhaGuid é obrigatório' 
+        });
+      }
+      
+      if (!message && !mediaUrl) {
+        return res.status(400).json({ 
+          success: false, 
+          message: 'É necessário fornecer message ou mediaUrl' 
+        });
+      }
+      
+      // Mapear o campanhaGuid para o usuário do sistema
+      // Aqui você pode ter uma tabela ou mapeamento para identificar
+      // qual usuário do sistema corresponde ao campanhaGuid
+      
+      // Para demonstração, vamos considerar um mapeamento fixo
+      // Em produção, isso viria de um banco de dados
+      const receiverId = userId || 1; // UserId do destinatário ou padrão
+      const botId = 2; // ID do bot no sistema (por exemplo Sarah)
+      
+      // Criar a mensagem no formato do sistema
+      const newMessage = await storage.createMessage({
+        senderId: botId,
+        receiverId: receiverId,
+        content: message || '',
+        mediaUrl: mediaUrl,
+        mediaType: mediaType,
+        timestamp: new Date(),
+        isRead: false,
+        // Metadados específicos para integração
+        metadata: JSON.stringify({
+          campanhaGuid: campanhaGuid,
+          source: 'webhook',
+          externalSystem: 'RuBOT'
+        })
+      });
+      
+      // Notificar o usuário via WebSocket
+      sendMessageToUser(receiverId, {
+        type: 'new_message',
+        message: newMessage
+      });
+      
+      // Log de mensagem recebida
+      log(`Mensagem de webhook recebida e processada para campanhaGuid: ${campanhaGuid}`, 'express');
+      
+      // Retornar sucesso
+      res.status(201).json({
+        success: true,
+        message: 'Mensagem processada com sucesso',
+        messageId: newMessage.id
+      });
+    } catch (error) {
+      console.error('Erro ao processar mensagem via webhook:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: 'Erro interno ao processar mensagem' 
+      });
+    }
+  });
+
+  // Endpoint para consultar mapeamento de campanhaGuid
+  app.get('/api/webhook/campaigns', async (req, res) => {
+    try {
+      // Aqui retornaríamos a lista de campanhas mapeadas
+      // Em um sistema real, isso viria de um banco de dados
+      
+      res.json({
+        campaigns: [
+          { 
+            campanhaGuid: 'cam-001', 
+            userId: 1, 
+            name: 'Campanha Principal',
+            active: true
+          },
+          { 
+            campanhaGuid: 'cam-002', 
+            userId: 3, 
+            name: 'Campanha Secundária',
+            active: true
+          }
+        ]
+      });
+    } catch (error) {
+      console.error('Erro ao consultar campanhas:', error);
+      res.status(500).json({ message: 'Erro interno ao consultar campanhas' });
+    }
+  });
+
   // Rota para atualizar as configurações de transcrição de áudio de um usuário
   // Rota para salvar a preferência de tema do usuário
   app.patch('/api/users/:userId/theme', async (req, res) => {

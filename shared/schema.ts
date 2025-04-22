@@ -63,6 +63,7 @@ export const messages = pgTable("messages", {
   replyToId: integer("reply_to_id"),
   timestamp: timestamp("timestamp").defaultNow(),
   isRead: boolean("is_read").default(false),
+  metadata: text("metadata"), // Campo para armazenar metadados extras como campanhaGuid
 });
 
 export const insertMessageSchema = createInsertSchema(messages).pick({
@@ -75,6 +76,7 @@ export const insertMessageSchema = createInsertSchema(messages).pick({
   replyToId: true,
   timestamp: true,
   isRead: true,
+  metadata: true,
 });
 
 export const sharedMedia = pgTable("shared_media", {
