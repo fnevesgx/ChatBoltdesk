@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, json } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -86,6 +86,36 @@ export const insertSharedMediaSchema = createInsertSchema(sharedMedia).pick({
   timestamp: true,
 });
 
+// Tag entity
+export const tags = pgTable("tags", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  color: text("color").notNull(),  // CSS color code like '#FF5733'
+  userId: integer("user_id").notNull(), // Who created the tag
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertTagSchema = createInsertSchema(tags).pick({
+  name: true,
+  color: true,
+  userId: true,
+  createdAt: true,
+});
+
+// Junction table for contact-tag many-to-many relationship
+export const contactTags = pgTable("contact_tags", {
+  id: serial("id").primaryKey(),
+  contactId: integer("contact_id").notNull(),
+  tagId: integer("tag_id").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertContactTagSchema = createInsertSchema(contactTags).pick({
+  contactId: true,
+  tagId: true,
+  createdAt: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 
@@ -97,3 +127,9 @@ export type Message = typeof messages.$inferSelect;
 
 export type InsertSharedMedia = z.infer<typeof insertSharedMediaSchema>;
 export type SharedMedia = typeof sharedMedia.$inferSelect;
+
+export type InsertTag = z.infer<typeof insertTagSchema>;
+export type Tag = typeof tags.$inferSelect;
+
+export type InsertContactTag = z.infer<typeof insertContactTagSchema>;
+export type ContactTag = typeof contactTags.$inferSelect;

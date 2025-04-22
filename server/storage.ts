@@ -2,7 +2,9 @@ import {
   users, type User, type InsertUser,
   contacts, type Contact, type InsertContact,
   messages, type Message, type InsertMessage,
-  sharedMedia, type SharedMedia, type InsertSharedMedia
+  sharedMedia, type SharedMedia, type InsertSharedMedia,
+  tags, type Tag, type InsertTag,
+  contactTags, type ContactTag, type InsertContactTag
 } from "@shared/schema";
 
 export interface IStorage {
@@ -26,6 +28,16 @@ export interface IStorage {
   // Shared media operations
   getSharedMedia(userId: number, contactId: number): Promise<SharedMedia[]>;
   createSharedMedia(media: InsertSharedMedia): Promise<SharedMedia>;
+  
+  // Tag operations
+  getTags(userId: number): Promise<Tag[]>;
+  getTag(id: number): Promise<Tag | undefined>;
+  createTag(tag: InsertTag): Promise<Tag>;
+  
+  // Contact-Tag operations
+  getContactTags(contactId: number): Promise<Tag[]>;
+  addTagToContact(contactId: number, tagId: number): Promise<ContactTag>;
+  removeTagFromContact(contactId: number, tagId: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -33,22 +45,30 @@ export class MemStorage implements IStorage {
   private contacts: Map<number, Contact>;
   private messages: Map<number, Message>;
   private sharedMedia: Map<number, SharedMedia>;
+  private tags: Map<number, Tag>;
+  private contactTags: Map<number, ContactTag>;
   
   currentUserId: number;
   currentContactId: number;
   currentMessageId: number;
   currentSharedMediaId: number;
+  currentTagId: number;
+  currentContactTagId: number;
 
   constructor() {
     this.users = new Map();
     this.contacts = new Map();
     this.messages = new Map();
     this.sharedMedia = new Map();
+    this.tags = new Map();
+    this.contactTags = new Map();
     
     this.currentUserId = 1;
     this.currentContactId = 1;
     this.currentMessageId = 1;
     this.currentSharedMediaId = 1;
+    this.currentTagId = 1;
+    this.currentContactTagId = 1;
     
     // Initialize with some mock users
     this.initializeMockData();

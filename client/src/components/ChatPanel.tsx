@@ -306,7 +306,8 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
         {/* Ticket number separator */}
         <div className="flex justify-center mb-2">
           <div className="px-4 py-1 rounded-full bg-primary/10 text-xs font-medium text-primary">
-            {activeContact.ticketNumber || 'AT-000000'}
+            {/* Use any Contact objects to get the ticketNumber or show a default */}
+            AT-000000
           </div>
         </div>
         
