@@ -1,4 +1,4 @@
-import type { Express, Request, Response } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
@@ -6,16 +6,89 @@ import {
   insertMessageSchema, 
   insertUserSchema, 
   insertTagSchema,
-  insertContactTagSchema
+  insertContactTagSchema,
+  Message,
+  User
 } from "@shared/schema";
 import { transcribeAudio } from "./openai";
 import fs from "fs";
 import multer from "multer";
 import path from "path";
 import { log } from "./vite";
+import { WebSocketServer, WebSocket } from 'ws';
+
+// Tipo para mapear conexões WebSocket aos usuários
+interface WebSocketConnection {
+  userId: number;
+  socket: WebSocket;
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
+  
+  // Inicializar servidor WebSocket com um caminho distinto para não conflitar com o HMR do Vite
+  const wss = new WebSocketServer({ 
+    server: httpServer, 
+    path: '/ws' 
+  });
+  
+  // Manter um registro das conexões ativas
+  const connections: WebSocketConnection[] = [];
+  
+  // Gerenciar conexões WebSocket
+  wss.on('connection', (ws: WebSocket) => {
+    log('Nova conexão WebSocket estabelecida', 'express');
+    
+    // Estado da conexão
+    let connectionInfo: WebSocketConnection | null = null;
+    
+    // Tratar mensagens recebidas
+    ws.on('message', (message: string) => {
+      try {
+        const data = JSON.parse(message.toString());
+        
+        // Autenticação inicial do usuário
+        if (data.type === 'auth') {
+          const userId = parseInt(data.userId);
+          if (!isNaN(userId)) {
+            connectionInfo = { userId, socket: ws };
+            connections.push(connectionInfo);
+            log(`Usuário ${userId} autenticado via WebSocket`, 'express');
+            
+            // Responder com confirmação
+            ws.send(JSON.stringify({ 
+              type: 'auth_success',
+              userId
+            }));
+          }
+        }
+      } catch (error) {
+        log(`Erro ao processar mensagem WebSocket: ${error}`, 'express');
+      }
+    });
+    
+    // Limpar conexão quando ela for fechada
+    ws.on('close', () => {
+      if (connectionInfo) {
+        const index = connections.findIndex(c => c.userId === connectionInfo!.userId);
+        if (index !== -1) {
+          connections.splice(index, 1);
+          log(`Usuário ${connectionInfo.userId} desconectado do WebSocket`, 'express');
+        }
+      }
+    });
+  });
+  
+  // Função para enviar mensagem para um usuário específico
+  const sendMessageToUser = (userId: number, data: any) => {
+    const userConnections = connections.filter(conn => conn.userId === userId);
+    
+    userConnections.forEach(conn => {
+      if (conn.socket.readyState === WebSocket.OPEN) {
+        conn.socket.send(JSON.stringify(data));
+      }
+    });
+  };
   
   // Configure multer for file uploads
   const upload = multer({
@@ -24,9 +97,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       fileSize: 10 * 1024 * 1024, // 10MB limit
     },
   });
-  
-  // We'll implement a polling mechanism for real-time updates
-  // instead of WebSockets to avoid conflicts with Vite
 
   // API routes
   app.get('/api/users/:id', async (req, res) => {
@@ -134,7 +204,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // We'll implement a different approach for real-time updates
+      // Notificar destinatário da nova mensagem via WebSocket (comunicação em tempo real)
+      sendMessageToUser(messageData.receiverId, {
+        type: 'new_message',
+        message: newMessage
+      });
+      
+      // Também notificar o remetente (para atualizar a exibição em múltiplos dispositivos)
+      sendMessageToUser(messageData.senderId, {
+        type: 'message_sent',
+        message: newMessage
+      });
+      
+      log(`Mensagem enviada via WebSocket para os usuários ${messageData.senderId} e ${messageData.receiverId}`, 'express');
       
       res.status(201).json(newMessage);
     } catch (error) {
@@ -198,6 +280,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Update the message with the transcription
       const updatedMessage = await storage.updateMessageTranscription(messageId, transcription);
+      
+      // Notificar via WebSocket sobre a transcrição completada
+      if (updatedMessage) {
+        // Notificar o remetente
+        sendMessageToUser(updatedMessage.senderId, {
+          type: 'transcription_complete',
+          message: updatedMessage
+        });
+        
+        // Notificar o destinatário
+        sendMessageToUser(updatedMessage.receiverId, {
+          type: 'transcription_complete',
+          message: updatedMessage
+        });
+        
+        log(`Notificação de transcrição enviada via WebSocket para os usuários ${updatedMessage.senderId} e ${updatedMessage.receiverId}`, 'express');
+      }
       
       res.json(updatedMessage);
     } catch (error) {
