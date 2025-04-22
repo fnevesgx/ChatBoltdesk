@@ -23,6 +23,8 @@ const defaultUser: User = {
   company: 'ACME Inc.',
   location: 'New York, NY',
   source: 'Web',
+  enableAudioTranscription: true,
+  clientSettings: { language: 'pt-BR', maxAudioLength: 60 },
 };
 
 const ChatApp: React.FC = () => {
@@ -120,45 +122,59 @@ const ChatApp: React.FC = () => {
         replyToId: replyToMessage?.id
       });
       
-      // If the message was sent successfully, transcribe it
+      // If the message was sent successfully, verificar se o receptor tem transcrição ativada
       if (sentMessage && sentMessage.id) {
-        // We need a slight delay to ensure the message is fully processed
-        setTimeout(() => {
-          // Create a FormData object to send the audio file
-          const formData = new FormData();
-          formData.append('audio', audioBlob);
-          
-          // Send the transcription request
-          fetch(`/api/messages/${sentMessage.id}/transcribe`, {
-            method: 'POST',
-            body: formData
-          }).then(response => {
-            if (response.ok) {
+        // Verificamos se o receptor (cliente) tem a transcrição ativada
+        if (activeContact.enableAudioTranscription) {
+          // We need a slight delay to ensure the message is fully processed
+          setTimeout(() => {
+            // Create a FormData object to send the audio file
+            const formData = new FormData();
+            formData.append('audio', audioBlob);
+            
+            toast({
+              title: t("transcribingAudio"),
+              description: t("audioProcessing"),
+            });
+            
+            // Send the transcription request
+            fetch(`/api/messages/${sentMessage.id}/transcribe`, {
+              method: 'POST',
+              body: formData
+            }).then(async response => {
+              if (response.ok) {
+                toast({
+                  title: t("audioTranscribed"),
+                  description: t("transcriptionSuccess")
+                });
+              } else {
+                // Se o erro for porque a transcrição está desativada (403), não mostrar erro
+                if (response.status === 403) {
+                  const data = await response.json();
+                  if (data.enabledForClient === false) {
+                    console.info("Transcrição de áudio desativada para este cliente");
+                    return;
+                  }
+                }
+                
+                toast({
+                  title: t("transcriptionError"),
+                  description: t("transcriptionFailed"),
+                  variant: "destructive"
+                });
+              }
+            }).catch(err => {
+              console.error("Erro ao transcrever áudio:", err);
               toast({
-                title: "Áudio transcrito",
-                description: "A transcrição do áudio foi concluída com sucesso."
-              });
-            } else {
-              toast({
-                title: "Erro na transcrição",
-                description: "Não foi possível transcrever o áudio.",
+                title: t("transcriptionError"),
+                description: t("transcriptionFailed"),
                 variant: "destructive"
               });
-            }
-          }).catch(err => {
-            console.error("Erro ao transcrever áudio:", err);
-            toast({
-              title: "Erro na transcrição",
-              description: "Não foi possível transcrever o áudio.",
-              variant: "destructive"
             });
-          });
-          
-          toast({
-            title: "Transcrevendo áudio...",
-            description: "A mensagem de áudio está sendo processada.",
-          });
-        }, 500);
+          }, 500);
+        } else {
+          console.info("Transcrição de áudio não disponível para este contato/cliente");
+        }
       }
       
       if (replyToMessage) {
@@ -166,8 +182,8 @@ const ChatApp: React.FC = () => {
       }
     } catch (error) {
       toast({
-        title: "Failed to send audio",
-        description: "Please try again later",
+        title: t("sendAudioFailed"),
+        description: t("tryAgainLater"),
         variant: "destructive",
       });
     }

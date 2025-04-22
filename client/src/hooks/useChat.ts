@@ -113,12 +113,25 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
       });
       
       if (!response.ok) {
+        // Verificar se o erro é devido à transcrição desativada para o cliente
+        if (response.status === 403) {
+          const errorData = await response.json();
+          if (errorData.enabledForClient === false) {
+            // Transcrição desativada para este cliente - apenas logar a info mas não tratar como erro
+            log('Transcrição de áudio desativada para este cliente', 'info');
+            return { transcriptionEnabled: false, message: errorData.message };
+          }
+        }
         throw new Error('Failed to transcribe audio');
       }
       
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      // Se a transcrição estiver desativada, ainda assim atualizamos a query para refletir o estado atual
+      if (data && !data.transcriptionEnabled) {
+        log('Audio transcription is disabled for this client', 'info');
+      }
       queryClient.invalidateQueries({ queryKey: ['messages', currentUserId, contactId] });
     }
   });

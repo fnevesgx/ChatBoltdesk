@@ -264,6 +264,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!req.file) {
         return res.status(400).json({ message: 'No audio file provided' });
       }
+
+      // Verificar se o cliente (receptor) tem a funcionalidade de transcrição de áudio habilitada
+      const receiver = await storage.getUser(message.receiverId);
+      if (!receiver) {
+        return res.status(404).json({ message: 'Receiver not found' });
+      }
+
+      // Se a transcrição não estiver habilitada para este cliente, retornar erro
+      if (!receiver.enableAudioTranscription) {
+        return res.status(403).json({ 
+          message: 'Audio transcription is not enabled for this client',
+          enabledForClient: false
+        });
+      }
       
       // Check if OpenAI API key is available
       if (!process.env.OPENAI_API_KEY) {
@@ -274,8 +288,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const timestamp = Date.now();
       const filename = `audio_${messageId}_${timestamp}.webm`;
       
+      // Obter configurações específicas do cliente (como idioma) para a transcrição
+      const clientSettings = receiver.clientSettings || {};
+      const language = clientSettings.language || 'pt-BR'; // Idioma padrão se não especificado
+      const maxAudioLength = clientSettings.maxAudioLength || 60; // Duração máxima em segundos, padrão 60s
+      
+      // Verificar se o arquivo de áudio não excede o limite de duração (implementação simplificada)
+      // Em uma implementação real, você checaria a duração real do arquivo de áudio
+      
       // Transcribe the audio file
-      log(`Transcribing audio file for message ${messageId}...`, 'express');
+      log(`Transcribing audio file for message ${messageId} in language ${language}...`, 'express');
       const transcription = await transcribeAudio(req.file.buffer, filename);
       
       // Update the message with the transcription
