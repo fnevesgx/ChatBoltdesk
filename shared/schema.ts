@@ -36,6 +36,7 @@ export const contacts = pgTable("contacts", {
   isGroup: boolean("is_group").default(false),
   unreadCount: integer("unread_count").default(0),
   lastMessageId: integer("last_message_id"),
+  ticketNumber: text("ticket_number"),
 });
 
 export const insertContactSchema = createInsertSchema(contacts).pick({
@@ -44,6 +45,7 @@ export const insertContactSchema = createInsertSchema(contacts).pick({
   isGroup: true,
   unreadCount: true,
   lastMessageId: true,
+  ticketNumber: true,
 });
 
 export const messages = pgTable("messages", {

@@ -96,7 +96,9 @@ export class MemStorage implements IStorage {
 
   async createContact(insertContact: InsertContact): Promise<Contact> {
     const id = this.currentContactId++;
-    const contact: Contact = { ...insertContact, id };
+    // Generate ticket number if not provided
+    const ticketNumber = insertContact.ticketNumber || `AT-${100000 + id}`;
+    const contact: Contact = { ...insertContact, id, ticketNumber };
     this.contacts.set(id, contact);
     return contact;
   }
@@ -251,13 +253,14 @@ export class MemStorage implements IStorage {
     mockUsers.forEach(user => this.createUser(user));
 
     // Create contacts for John (user 1)
-    [2, 3, 4, 5, 6].forEach(contactId => {
+    [2, 3, 4, 5, 6].forEach((contactId, index) => {
       this.createContact({
         userId: 1,
         contactId,
         isGroup: false,
         unreadCount: 0,
-        lastMessageId: undefined
+        lastMessageId: undefined,
+        ticketNumber: `AT-${100000 + index}`
       });
     });
 
@@ -280,7 +283,8 @@ export class MemStorage implements IStorage {
       contactId: 7,
       isGroup: true,
       unreadCount: 0,
-      lastMessageId: undefined
+      lastMessageId: undefined,
+      ticketNumber: `AT-${100005}`
     });
 
     // Add some messages between John and Sarah

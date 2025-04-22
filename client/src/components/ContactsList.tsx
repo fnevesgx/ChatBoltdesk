@@ -153,6 +153,11 @@ const ContactsList: React.FC<ContactsListProps> = ({
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
+                  <span className="text-xs font-medium text-primary bg-primary/10 px-1.5 py-0.5 rounded-sm">
+                    {contact.ticketNumber || 'AT-000000'}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
                   <p className="text-sm text-gray-500 truncate w-48">
                     {/* In a real app, this would be the last message content */}
                     {contact.id === 2 ? 'Hey, do you have time to meet today?' : 'Last message would go here'}

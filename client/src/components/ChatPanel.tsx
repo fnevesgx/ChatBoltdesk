@@ -303,6 +303,13 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
       
       {/* Chat messages */}
       <div className="flex-1 p-4 overflow-y-auto custom-scrollbar bg-gray-50">
+        {/* Ticket number separator */}
+        <div className="flex justify-center mb-2">
+          <div className="px-4 py-1 rounded-full bg-primary/10 text-xs font-medium text-primary">
+            {activeContact.ticketNumber || 'AT-000000'}
+          </div>
+        </div>
+        
         {/* Date separator */}
         <div className="flex justify-center mb-4">
           <div className="px-4 py-1 rounded-full bg-gray-200 text-xs font-medium text-gray-600">
