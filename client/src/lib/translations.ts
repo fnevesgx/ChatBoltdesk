@@ -59,7 +59,9 @@ export type TranslationKey =
   | 'maxAudioDuration'
   | 'audioLengthRecommendation'
   | 'saveSettings'
-  | 'settingsSaved';
+  | 'settingsSaved'
+  | 'transcriptionSettingsSaved'
+  | 'transcriptionSettingsError';
 
 type Translations = {
   [key in Language]: {
@@ -127,7 +129,9 @@ export const translations: Translations = {
     maxAudioDuration: 'Duração Máxima do Áudio',
     audioLengthRecommendation: 'Arquivos de áudio mais longos podem levar mais tempo para processar. Recomendado: 60s ou menos.',
     saveSettings: 'Salvar Configurações',
-    settingsSaved: 'Configurações salvas com sucesso'
+    settingsSaved: 'Configurações salvas com sucesso',
+    transcriptionSettingsSaved: 'Configurações de transcrição atualizadas com sucesso',
+    transcriptionSettingsError: 'Erro ao salvar configurações de transcrição'
   },
   'en-US': {
     contacts: 'Contacts',
@@ -188,7 +192,9 @@ export const translations: Translations = {
     maxAudioDuration: 'Maximum Audio Duration',
     audioLengthRecommendation: 'Longer audio files may take more time to process. Recommended: 60s or less.',
     saveSettings: 'Save Settings',
-    settingsSaved: 'Settings saved successfully'
+    settingsSaved: 'Settings saved successfully',
+    transcriptionSettingsSaved: 'Transcription settings successfully updated',
+    transcriptionSettingsError: 'Error saving transcription settings'
   },
   'es-ES': {
     contacts: 'Contactos',
@@ -249,7 +255,9 @@ export const translations: Translations = {
     maxAudioDuration: 'Duración Máxima del Audio',
     audioLengthRecommendation: 'Los archivos de audio más largos pueden tardar más en procesarse. Recomendado: 60s o menos.',
     saveSettings: 'Guardar Configuración',
-    settingsSaved: 'Configuración guardada con éxito'
+    settingsSaved: 'Configuración guardada con éxito',
+    transcriptionSettingsSaved: 'Configuración de transcripción actualizada con éxito',
+    transcriptionSettingsError: 'Error al guardar la configuración de transcripción'
   }
 };
 

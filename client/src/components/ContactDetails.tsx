@@ -64,20 +64,21 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ contact, onBack, isMobi
       // Invalidar a query para recarregar os dados do contato
       queryClient.invalidateQueries({ queryKey: [`/api/users/1/contacts`] });
       
-      // Exibir toast de sucesso (implementar depois se necessário)
-      // toast({
-      //   title: t('settingsSaved'),
-      //   duration: 3000,
-      // });
+      // Exibir toast de sucesso
+      toast({
+        title: t('settingsSaved'),
+        description: t('transcriptionSettingsSaved'),
+        duration: 3000,
+      });
     },
     onError: (error) => {
       console.error('Failed to save transcription settings:', error);
-      // toast({
-      //   title: 'Error',
-      //   description: 'Failed to save settings. Please try again.',
-      //   variant: 'destructive',
-      //   duration: 3000,
-      // });
+      toast({
+        title: 'Error',
+        description: t('transcriptionSettingsError'),
+        variant: 'destructive',
+        duration: 3000,
+      });
     }
   });
   
