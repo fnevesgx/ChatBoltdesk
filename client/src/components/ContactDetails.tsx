@@ -1,9 +1,16 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { User, SharedMedia } from '@shared/schema';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Slider } from '@/components/ui/slider';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useLanguageContext } from '@/lib/LanguageContext';
+import { Badge } from '@/components/ui/badge';
 
 interface ContactDetailsProps {
   contact: User | null;
@@ -13,12 +20,35 @@ interface ContactDetailsProps {
 
 const ContactDetails: React.FC<ContactDetailsProps> = ({ contact, onBack, isMobile }) => {
   const [isMuted, setIsMuted] = useState(false);
+  const { t, language } = useLanguageContext();
+  const queryClient = useQueryClient();
+  
+  // Estados locais para as configurações de transcrição
+  const [transcriptionEnabled, setTranscriptionEnabled] = useState(false);
+  const [transcriptionLanguage, setTranscriptionLanguage] = useState("pt-BR");
+  const [maxAudioLength, setMaxAudioLength] = useState(60);
 
   // Fetch shared media
   const { data: sharedMedia = [], isLoading: mediaLoading } = useQuery({
     queryKey: contact ? [`/api/users/1/contacts/${contact.id}/media`] : ['no-contact'],
     enabled: !!contact,
   });
+  
+  // Configurar os valores iniciais quando o contato muda
+  React.useEffect(() => {
+    if (contact) {
+      setTranscriptionEnabled(contact.enableAudioTranscription || false);
+      
+      if (contact.clientSettings) {
+        const settings = typeof contact.clientSettings === 'string'
+          ? JSON.parse(contact.clientSettings)
+          : contact.clientSettings;
+          
+        setTranscriptionLanguage(settings.language || "pt-BR");
+        setMaxAudioLength(settings.maxAudioLength || 60);
+      }
+    }
+  }, [contact]);
 
   if (!contact) {
     return (
@@ -233,6 +263,82 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ contact, onBack, isMobi
               <p>No shared media yet</p>
             </div>
           )}
+        </div>
+        
+        {/* Audio Transcription Settings */}
+        <div className="mb-8">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Audio Transcription</h2>
+          <Card>
+            <CardHeader className="pb-3">
+              <div className="flex justify-between items-center">
+                <CardTitle className="text-base">
+                  {t('enableAudioTranscription')}
+                </CardTitle>
+                <Switch 
+                  checked={transcriptionEnabled} 
+                  onCheckedChange={setTranscriptionEnabled} 
+                  aria-label="Toggle transcription"
+                />
+              </div>
+              <CardDescription>
+                {t('audioTranscriptionDescription')}
+              </CardDescription>
+            </CardHeader>
+            
+            {transcriptionEnabled && (
+              <CardContent className="space-y-4 pt-0">
+                <div className="space-y-2">
+                  <Label htmlFor="language">{t('transcriptionLanguage')}</Label>
+                  <Select 
+                    value={transcriptionLanguage} 
+                    onValueChange={setTranscriptionLanguage}
+                  >
+                    <SelectTrigger id="language">
+                      <SelectValue placeholder={t('selectLanguage')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="pt-BR">Portuguese (Brazil)</SelectItem>
+                      <SelectItem value="en-US">English (US)</SelectItem>
+                      <SelectItem value="es-ES">Spanish (Spain)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="space-y-2">
+                  <div className="flex justify-between items-center">
+                    <Label htmlFor="max-duration">{t('maxAudioDuration')}</Label>
+                    <Badge variant="outline" className="ml-2">{maxAudioLength}s</Badge>
+                  </div>
+                  
+                  <Slider
+                    id="max-duration"
+                    min={10}
+                    max={180}
+                    step={5}
+                    value={[maxAudioLength]}
+                    onValueChange={(value) => setMaxAudioLength(value[0])}
+                    className="w-full"
+                  />
+                  
+                  <p className="text-xs text-gray-500">
+                    {t('audioLengthRecommendation')}
+                  </p>
+                </div>
+                
+                <div className="pt-2">
+                  <Button 
+                    className="w-full" 
+                    variant="outline"
+                    onClick={() => {
+                      // TODO: Implement API call to save settings
+                    }}
+                  >
+                    {t('save')}
+                  </Button>
+                </div>
+              </CardContent>
+            )}
+          </Card>
         </div>
         
         {/* Options */}
