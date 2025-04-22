@@ -274,12 +274,13 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
           </button>
           <button 
             onClick={onShowProfile}
-            className="p-1.5 rounded-full hover:bg-gray-100 focus:outline-none text-gray-500 md:hidden" 
+            className="p-1.5 rounded-full hover:bg-gray-100 focus:outline-none text-gray-500 inline-flex items-center" 
             title="Contact info"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
+            <span className="ml-1 text-xs hidden md:inline">Detalhes</span>
           </button>
         </div>
       </div>

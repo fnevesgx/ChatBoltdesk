@@ -7,6 +7,7 @@ import { User, Message } from '@shared/schema';
 import { useToast } from '@/hooks/use-toast';
 import useMobileView from '@/hooks/useMobileView';
 import useChat from '@/hooks/useChat';
+import { Button } from '@/components/ui/button';
 
 const defaultUser: User = {
   id: 1,
@@ -28,6 +29,7 @@ const ChatApp: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<User>(defaultUser);
   const [activeContact, setActiveContact] = useState<User | null>(null);
   const [replyToMessage, setReplyToMessage] = useState<Message | null>(null);
+  const [showDetailsPanel, setShowDetailsPanel] = useState<boolean>(false);
 
   const {
     messages,
@@ -133,6 +135,8 @@ const ChatApp: React.FC = () => {
   const handleShowProfile = () => {
     if (isMobile) {
       setActiveMobilePanel('profile');
+    } else {
+      setShowDetailsPanel(!showDetailsPanel);
     }
   };
 
@@ -221,21 +225,23 @@ const ChatApp: React.FC = () => {
         </div>
 
         {/* Right Column - Contact Details */}
-        <div 
-          className={`${
-            isMobile 
-              ? `w-full absolute right-0 h-full z-20 transform transition-transform ${
-                  activeMobilePanel === 'profile' ? 'translate-x-0' : 'translate-x-full'
-                }`
-              : 'w-80 lg:w-96 relative'
-          } bg-white border-l border-gray-200 flex flex-col h-full`}
-        >
-          <ContactDetails 
-            contact={activeContact}
-            onBack={handleBackFromProfile}
-            isMobile={isMobile}
-          />
-        </div>
+        {(isMobile || showDetailsPanel) && (
+          <div 
+            className={`${
+              isMobile 
+                ? `w-full absolute right-0 h-full z-20 transform transition-transform ${
+                    activeMobilePanel === 'profile' ? 'translate-x-0' : 'translate-x-full'
+                  }`
+                : 'w-80 lg:w-96 relative transform transition-transform duration-300'
+            } bg-white border-l border-gray-200 flex flex-col h-full`}
+          >
+            <ContactDetails 
+              contact={activeContact}
+              onBack={isMobile ? handleBackFromProfile : () => setShowDetailsPanel(false)}
+              isMobile={isMobile}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
