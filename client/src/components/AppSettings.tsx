@@ -33,20 +33,20 @@ const AppSettings = () => {
       <PopoverContent className="w-72">
         <Tabs defaultValue="language">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="language">Idioma</TabsTrigger>
-            <TabsTrigger value="theme">Tema</TabsTrigger>
+            <TabsTrigger value="language">{t('language')}</TabsTrigger>
+            <TabsTrigger value="theme">{t('theme')}</TabsTrigger>
           </TabsList>
           
           <TabsContent value="language" className="mt-4">
             <div className="space-y-2">
-              <h4 className="font-medium text-sm">Selecione o idioma</h4>
+              <h4 className="font-medium text-sm">{t('selectLanguage')}</h4>
               <div className="grid gap-2">
                 {languages.map((lang) => (
                   <Button
                     key={lang.id}
                     variant={language === lang.id ? "default" : "outline"}
                     className="w-full justify-start"
-                    onClick={() => changeLanguage(lang.id)}
+                    onClick={() => setLanguage(lang.id)}
                   >
                     <span className="mr-2">{lang.flag}</span>
                     {lang.name}
@@ -59,7 +59,7 @@ const AppSettings = () => {
           
           <TabsContent value="theme" className="mt-4">
             <div className="space-y-2">
-              <h4 className="font-medium text-sm">Selecione o tema</h4>
+              <h4 className="font-medium text-sm">{t('selectTheme')}</h4>
               <div className="grid grid-cols-2 gap-2">
                 <Button
                   variant={theme === "light" ? "default" : "outline"}
@@ -67,7 +67,7 @@ const AppSettings = () => {
                   onClick={() => setTheme("light")}
                 >
                   <Sun className="mr-2 h-4 w-4" />
-                  Claro
+                  {t('lightTheme')}
                 </Button>
                 <Button
                   variant={theme === "dark" ? "default" : "outline"}
@@ -75,7 +75,7 @@ const AppSettings = () => {
                   onClick={() => setTheme("dark")}
                 >
                   <Moon className="mr-2 h-4 w-4" />
-                  Escuro
+                  {t('darkTheme')}
                 </Button>
               </div>
             </div>

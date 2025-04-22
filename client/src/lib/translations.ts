@@ -1,6 +1,6 @@
 import { Language } from '../components/AppSettings';
 
-type TranslationKey = 
+export type TranslationKey = 
   | 'contacts'
   | 'search'
   | 'ticket'
@@ -34,7 +34,14 @@ type TranslationKey =
   | 'attachment'
   | 'emoji'
   | 'recordAudio'
-  | 'stopRecording';
+  | 'stopRecording'
+  | 'settings'
+  | 'language'
+  | 'theme'
+  | 'selectLanguage'
+  | 'selectTheme'
+  | 'lightTheme'
+  | 'darkTheme';
 
 type Translations = {
   [key in Language]: {
@@ -77,7 +84,14 @@ export const translations: Translations = {
     attachment: 'Anexo',
     emoji: 'Emoji',
     recordAudio: 'Gravar áudio',
-    stopRecording: 'Parar gravação'
+    stopRecording: 'Parar gravação',
+    settings: 'Configurações',
+    language: 'Idioma',
+    theme: 'Tema',
+    selectLanguage: 'Selecione o idioma',
+    selectTheme: 'Selecione o tema',
+    lightTheme: 'Claro',
+    darkTheme: 'Escuro'
   },
   'en-US': {
     contacts: 'Contacts',
@@ -113,7 +127,14 @@ export const translations: Translations = {
     attachment: 'Attachment',
     emoji: 'Emoji',
     recordAudio: 'Record audio',
-    stopRecording: 'Stop recording'
+    stopRecording: 'Stop recording',
+    settings: 'Settings',
+    language: 'Language',
+    theme: 'Theme',
+    selectLanguage: 'Select language',
+    selectTheme: 'Select theme',
+    lightTheme: 'Light',
+    darkTheme: 'Dark'
   },
   'es-ES': {
     contacts: 'Contactos',
@@ -149,7 +170,14 @@ export const translations: Translations = {
     attachment: 'Adjunto',
     emoji: 'Emoji',
     recordAudio: 'Grabar audio',
-    stopRecording: 'Detener grabación'
+    stopRecording: 'Detener grabación',
+    settings: 'Configuraciones',
+    language: 'Idioma',
+    theme: 'Tema',
+    selectLanguage: 'Seleccionar idioma',
+    selectTheme: 'Seleccionar tema',
+    lightTheme: 'Claro',
+    darkTheme: 'Oscuro'
   }
 };
 
