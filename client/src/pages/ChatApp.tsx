@@ -104,7 +104,7 @@ const ChatApp: React.FC = () => {
     }
   };
   
-  const handleSendAudio = (audioBlob: Blob) => {
+  const handleSendAudio = async (audioBlob: Blob) => {
     if (!activeContact) return;
     
     try {
@@ -112,10 +112,23 @@ const ChatApp: React.FC = () => {
       // Here we just create a local URL
       const audioUrl = URL.createObjectURL(audioBlob);
       
-      sendAudioMessage({
+      // Send the audio message and get the message object back
+      const sentMessage = await sendAudioMessage({
         mediaUrl: audioUrl,
         replyToId: replyToMessage?.id
       });
+      
+      // If the message was sent successfully, transcribe it
+      if (sentMessage && sentMessage.id) {
+        // We need a slight delay to ensure the message is fully processed
+        setTimeout(() => {
+          chat.transcribeAudioMessage(sentMessage.id, audioBlob);
+          toast({
+            title: "Transcribing audio...",
+            description: "The audio message is being processed.",
+          });
+        }, 500);
+      }
       
       if (replyToMessage) {
         setReplyToMessage(null);

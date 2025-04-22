@@ -84,38 +84,43 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
   });
 
   // Send message functions
-  const sendMessage = (options: SendMessageOptions) => {
-    if (!contactId) return;
+  const sendMessage = async (options: SendMessageOptions) => {
+    if (!contactId) return null;
     
-    sendMessageMutation.mutate({
-      senderId: currentUserId,
-      receiverId: contactId,
-      content: options.content || '',
-      mediaUrl: options.mediaUrl,
-      mediaType: options.mediaType,
-      replyToId: options.replyToId,
-      timestamp: new Date(),
-      isRead: false
-    });
+    try {
+      return await sendMessageMutation.mutateAsync({
+        senderId: currentUserId,
+        receiverId: contactId,
+        content: options.content || '',
+        mediaUrl: options.mediaUrl,
+        mediaType: options.mediaType,
+        replyToId: options.replyToId,
+        timestamp: new Date(),
+        isRead: false
+      });
+    } catch (error) {
+      console.error('Error sending message:', error);
+      return null;
+    }
   };
 
-  const sendTextMessage = (options: { content: string; replyToId?: number }) => {
-    sendMessage({
+  const sendTextMessage = async (options: { content: string; replyToId?: number }) => {
+    return sendMessage({
       content: options.content,
       replyToId: options.replyToId
     });
   };
 
-  const sendImageMessage = (options: { mediaUrl: string; replyToId?: number }) => {
-    sendMessage({
+  const sendImageMessage = async (options: { mediaUrl: string; replyToId?: number }) => {
+    return sendMessage({
       mediaUrl: options.mediaUrl,
       mediaType: 'image',
       replyToId: options.replyToId
     });
   };
 
-  const sendAudioMessage = (options: { mediaUrl: string; replyToId?: number }) => {
-    sendMessage({
+  const sendAudioMessage = async (options: { mediaUrl: string; replyToId?: number }) => {
+    return sendMessage({
       mediaUrl: options.mediaUrl,
       mediaType: 'audio',
       replyToId: options.replyToId
