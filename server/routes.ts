@@ -490,15 +490,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Atualizar o usuário com as novas configurações
-      const updatedUser = {
-        ...user,
+      const updatedUser = await storage.updateUser(userId, {
         enableAudioTranscription,
         clientSettings
-      };
+      });
       
-      // Atualizar usuário no banco de dados 
-      // (simulado para esta demo, em um aplicativo real você teria um método updateUser)
-      storage.users.set(userId, updatedUser);
+      if (!updatedUser) {
+        return res.status(500).json({ message: 'Failed to update user' });
+      }
       
       // Remover senha antes de retornar
       const { password: _, ...userWithoutPassword } = updatedUser;

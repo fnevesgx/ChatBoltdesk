@@ -8,17 +8,35 @@ async function throwIfResNotOk(res: Response) {
 }
 
 export async function apiRequest(
-  method: string,
-  url: string,
-  data?: unknown | undefined,
+  urlOrOptions: string | RequestInit,
+  optionsOrData?: RequestInit | unknown,
 ): Promise<Response> {
-  const res = await fetch(url, {
-    method,
-    headers: data ? { "Content-Type": "application/json" } : {},
-    body: data ? JSON.stringify(data) : undefined,
-    credentials: "include",
-  });
+  let url: string;
+  let options: RequestInit;
 
+  // Determinar se o primeiro argumento é uma URL ou opções
+  if (typeof urlOrOptions === 'string') {
+    url = urlOrOptions;
+    
+    // O segundo argumento pode ser opções ou dados
+    if (optionsOrData && 'method' in (optionsOrData as RequestInit)) {
+      options = optionsOrData as RequestInit;
+    } else {
+      // Se não for opções, assume-se que é dados para um POST
+      options = {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(optionsOrData),
+      };
+    }
+  } else {
+    throw new Error('URL must be provided as first argument');
+  }
+
+  // Garantir que credentials sempre seja 'include'
+  options.credentials = 'include';
+
+  const res = await fetch(url, options);
   await throwIfResNotOk(res);
   return res;
 }

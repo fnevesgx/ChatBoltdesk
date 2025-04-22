@@ -11,6 +11,7 @@ import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useLanguageContext } from '@/lib/LanguageContext';
 import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/hooks/use-toast';
 
 interface ContactDetailsProps {
   contact: User | null;
@@ -22,6 +23,7 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ contact, onBack, isMobi
   const [isMuted, setIsMuted] = useState(false);
   const { t, language } = useLanguageContext();
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   
   // Estados locais para as configurações de transcrição
   const [transcriptionEnabled, setTranscriptionEnabled] = useState(false);
@@ -47,13 +49,16 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ contact, onBack, isMobi
         }
       };
       
-      return apiRequest(`/api/users/${contact.id}/transcription-settings`, {
+      const url = `/api/users/${contact.id}/transcription-settings`;
+      const options = {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(settings),
-      });
+      };
+      
+      return apiRequest(url, options);
     },
     onSuccess: () => {
       // Invalidar a query para recarregar os dados do contato

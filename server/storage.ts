@@ -12,6 +12,7 @@ export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUser(id: number, userData: Partial<User>): Promise<User | undefined>;
   
   // Contact operations
   getContacts(userId: number): Promise<User[]>;
@@ -91,6 +92,23 @@ export class MemStorage implements IStorage {
     const user: User = { ...insertUser, id };
     this.users.set(id, user);
     return user;
+  }
+  
+  async updateUser(id: number, userData: Partial<User>): Promise<User | undefined> {
+    const existingUser = this.users.get(id);
+    if (!existingUser) {
+      return undefined;
+    }
+    
+    // Merge with existing user data
+    const updatedUser = {
+      ...existingUser,
+      ...userData,
+      id, // Ensure ID cannot be changed
+    };
+    
+    this.users.set(id, updatedUser);
+    return updatedUser;
   }
 
   // Contact operations
