@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useTheme } from "next-themes";
 import { Sun, Moon, Globe, Check } from "lucide-react";
 import { useLanguageContext } from "../lib/LanguageContext";
+import { useThemeContext } from "../lib/ThemeContext";
 
 export type Language = 'pt-BR' | 'en-US' | 'es-ES';
 
@@ -14,7 +14,7 @@ interface LanguageOption {
 }
 
 const AppSettings = () => {
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme } = useThemeContext();
   const { language, setLanguage, t } = useLanguageContext();
   
   const languages: LanguageOption[] = [

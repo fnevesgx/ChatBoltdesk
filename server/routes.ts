@@ -468,6 +468,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Rota para atualizar as configurações de transcrição de áudio de um usuário
+  // Rota para salvar a preferência de tema do usuário
+  app.patch('/api/users/:userId/theme', async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: 'Invalid user ID' });
+      }
+      
+      const { theme } = req.body;
+      
+      if (!theme || (theme !== 'light' && theme !== 'dark')) {
+        return res.status(400).json({ message: 'Invalid theme value. Must be "light" or "dark"' });
+      }
+      
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+      
+      // Atualiza as configurações do usuário para incluir o tema
+      const clientSettings = typeof user.clientSettings === 'string'
+        ? JSON.parse(user.clientSettings)
+        : (user.clientSettings as Record<string, any> || {});
+      
+      // Atualiza o tema nas configurações
+      clientSettings.theme = theme;
+      
+      // Salva as configurações atualizadas
+      const updatedUser = await storage.updateUser(userId, {
+        clientSettings: clientSettings
+      });
+      
+      res.json({ 
+        success: true, 
+        message: 'Theme preference saved successfully',
+        theme
+      });
+    } catch (error) {
+      console.error('Error saving theme preference:', error);
+      res.status(500).json({ message: 'Error saving theme preference' });
+    }
+  });
+
   app.patch('/api/users/:userId/transcription-settings', async (req, res) => {
     try {
       const userId = parseInt(req.params.userId);
