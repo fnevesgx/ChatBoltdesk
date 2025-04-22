@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Message } from '@shared/schema';
 import { apiRequest } from '@/lib/queryClient';
+import { webSocketService, WebSocketEventType } from '@/lib/websocket';
+import { log } from '@/lib/utils';
 
 interface SendMessageOptions {
   content?: string;
@@ -12,21 +14,59 @@ interface SendMessageOptions {
 
 const useChat = (currentUserId: number, contactId?: number | null) => {
   const queryClient = useQueryClient();
-  // Use polling for real-time updates instead of WebSockets
+  
+  // Inicializar conexão WebSocket quando o componente for montado
   useEffect(() => {
-    if (!currentUserId || !contactId) return;
+    if (!currentUserId) return;
     
-    // Set up polling interval to check for new messages every 3 seconds
-    const intervalId = setInterval(() => {
+    // Iniciar WebSocket e autenticar o usuário
+    webSocketService.init(currentUserId);
+    
+    // Limpar conexão quando o componente for desmontado
+    return () => {
+      webSocketService.disconnect();
+    };
+  }, [currentUserId]);
+  
+  // Configurar handlers para eventos WebSocket
+  const handleNewMessage = useCallback((data: any) => {
+    if (data.message) {
+      log('Nova mensagem recebida via WebSocket:', data.message);
+      
+      // Atualizar a query cache para mostrar as mensagens recebidas em tempo real
       queryClient.invalidateQueries({ 
         queryKey: ['messages', currentUserId, contactId] 
       });
-    }, 3000);
+    }
+  }, [queryClient, currentUserId, contactId]);
+  
+  const handleTranscriptionComplete = useCallback((data: any) => {
+    if (data.message) {
+      log('Transcrição completada via WebSocket:', data.message);
+      
+      // Atualizar a query cache para mostrar a transcrição
+      queryClient.invalidateQueries({ 
+        queryKey: ['messages', currentUserId, contactId] 
+      });
+    }
+  }, [queryClient, currentUserId, contactId]);
+  
+  // Registrar handlers para eventos WebSocket
+  useEffect(() => {
+    if (!currentUserId || !contactId) return;
+    
+    // Registrar handlers para eventos WebSocket
+    webSocketService.on('new_message', handleNewMessage);
+    webSocketService.on('message_sent', handleNewMessage);
+    webSocketService.on('transcription_complete', handleTranscriptionComplete);
     
     return () => {
-      clearInterval(intervalId);
+      // Remover handlers quando o componente for desmontado
+      webSocketService.off('new_message', handleNewMessage);
+      webSocketService.off('message_sent', handleNewMessage);
+      webSocketService.off('transcription_complete', handleTranscriptionComplete);
     };
-  }, [queryClient, currentUserId, contactId]);
+  }, [currentUserId, contactId, handleNewMessage, handleTranscriptionComplete]);
 
   // Fetch messages between current user and contact
   const { data: messages = [], isLoading, isError } = useQuery({
