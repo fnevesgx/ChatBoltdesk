@@ -327,7 +327,9 @@ export class MemStorage implements IStorage {
         email: "elena.martinez@example.com",
         company: "Design Studio",
         location: "Los Angeles, CA",
-        source: "instagram"
+        source: "instagram",
+        enableAudioTranscription: true,
+        clientSettings: { language: "es-ES", maxAudioLength: 90 }
       },
       {
         username: "michael",
@@ -339,7 +341,9 @@ export class MemStorage implements IStorage {
         email: "michael.chen@example.com",
         company: "Global Solutions",
         location: "Chicago, IL",
-        source: "facebook"
+        source: "facebook",
+        enableAudioTranscription: false,
+        clientSettings: { language: "en-US" }
       },
       {
         username: "jessica",
@@ -351,7 +355,9 @@ export class MemStorage implements IStorage {
         email: "jessica.taylor@example.com",
         company: "Creative Agency",
         location: "Miami, FL",
-        source: "whatsapp"
+        source: "whatsapp",
+        enableAudioTranscription: true,
+        clientSettings: { language: "en-US", maxAudioLength: 30 }
       }
     ];
 

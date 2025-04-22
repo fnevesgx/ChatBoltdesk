@@ -11,9 +11,10 @@ const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
  * Transcreve um arquivo de áudio para texto usando a API Whisper da OpenAI
  * @param audioBuffer Buffer contendo os dados de áudio
  * @param filename Nome do arquivo temporário a ser criado
+ * @param language Código do idioma para transcrição (ex: 'pt', 'en', 'es')
  * @returns Texto transcrito do áudio
  */
-export async function transcribeAudio(audioBuffer: Buffer, filename: string): Promise<string> {
+export async function transcribeAudio(audioBuffer: Buffer, filename: string, language: string = 'pt'): Promise<string> {
   try {
     // Criar um arquivo temporário para o áudio
     const tempDir = os.tmpdir();
@@ -25,11 +26,15 @@ export async function transcribeAudio(audioBuffer: Buffer, filename: string): Pr
     // Abrir o arquivo para envio à API
     const audioFile = fs.createReadStream(tempFilePath);
     
+    // Formatar o código do idioma conforme o esperado pela API
+    // Whisper aceita códigos de idioma de 2 letras (ISO 639-1)
+    const langCode = language ? language.substring(0, 2) : 'pt';
+    
     // Chamar a API de transcrição
     const transcription = await openai.audio.transcriptions.create({
       file: audioFile,
       model: "whisper-1",
-      language: "pt", // Pode ser ajustado com base no idioma do usuário
+      language: langCode,
       response_format: "text"
     });
     

@@ -290,15 +290,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Obter configurações específicas do cliente (como idioma) para a transcrição
       const clientSettings = receiver.clientSettings || {};
-      const language = clientSettings.language || 'pt-BR'; // Idioma padrão se não especificado
-      const maxAudioLength = clientSettings.maxAudioLength || 60; // Duração máxima em segundos, padrão 60s
+      // Verificar e extrair configurações do JSON
+      const settings = typeof clientSettings === 'string' 
+        ? JSON.parse(clientSettings) 
+        : (clientSettings as Record<string, any>);
+      
+      const language = settings.language || 'pt-BR'; // Idioma padrão se não especificado
+      const maxAudioLength = settings.maxAudioLength || 60; // Duração máxima em segundos, padrão 60s
       
       // Verificar se o arquivo de áudio não excede o limite de duração (implementação simplificada)
       // Em uma implementação real, você checaria a duração real do arquivo de áudio
       
       // Transcribe the audio file
       log(`Transcribing audio file for message ${messageId} in language ${language}...`, 'express');
-      const transcription = await transcribeAudio(req.file.buffer, filename);
+      const transcription = await transcribeAudio(req.file.buffer, filename, language);
       
       // Update the message with the transcription
       const updatedMessage = await storage.updateMessageTranscription(messageId, transcription);
