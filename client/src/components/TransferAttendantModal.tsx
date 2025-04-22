@@ -60,8 +60,8 @@ const TransferAttendantModal: React.FC<TransferAttendantModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md md:max-w-lg">
-        <DialogHeader>
+      <DialogContent className="sm:max-w-md md:max-w-lg bg-white">
+        <DialogHeader className="bg-white">
           <DialogTitle>Transferir Atendimento</DialogTitle>
         </DialogHeader>
         
@@ -71,8 +71,8 @@ const TransferAttendantModal: React.FC<TransferAttendantModalProps> = ({
           </div>
         ) : (
           <>
-            <div className="py-4">
-              <ScrollArea className="h-[300px] pr-4">
+            <div className="py-4 bg-white">
+              <ScrollArea className="h-[300px] pr-4 bg-white">
                 <RadioGroup value={selectedAttendantId?.toString()} onValueChange={(value) => setSelectedAttendantId(Number(value))}>
                   {attendants.map((attendant) => (
                     <div 
@@ -124,7 +124,7 @@ const TransferAttendantModal: React.FC<TransferAttendantModalProps> = ({
               </ScrollArea>
             </div>
             
-            <DialogFooter className="flex justify-between space-x-2">
+            <DialogFooter className="flex justify-between space-x-2 bg-white">
               <Button variant="outline" onClick={onClose}>
                 Cancelar
               </Button>
