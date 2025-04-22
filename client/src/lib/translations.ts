@@ -1,0 +1,163 @@
+import { Language } from '../components/AppSettings';
+
+type TranslationKey = 
+  | 'contacts'
+  | 'search'
+  | 'ticket'
+  | 'newMessage'
+  | 'send'
+  | 'reply'
+  | 'typing'
+  | 'online'
+  | 'offline'
+  | 'lastSeen'
+  | 'transferChat'
+  | 'cancel'
+  | 'confirm'
+  | 'selectAttendant'
+  | 'noAttendantsAvailable'
+  | 'sharedMedia'
+  | 'images'
+  | 'files'
+  | 'audio'
+  | 'noMediaShared'
+  | 'contactInfo'
+  | 'close'
+  | 'addTag'
+  | 'selectTag'
+  | 'createNewTag'
+  | 'tagName'
+  | 'tagColor'
+  | 'save'
+  | 'phoneNumber'
+  | 'email'
+  | 'attachment'
+  | 'emoji'
+  | 'recordAudio'
+  | 'stopRecording';
+
+type Translations = {
+  [key in Language]: {
+    [key in TranslationKey]: string;
+  };
+};
+
+export const translations: Translations = {
+  'pt-BR': {
+    contacts: 'Contatos',
+    search: 'Pesquisar',
+    ticket: 'Atendimento',
+    newMessage: 'Nova mensagem',
+    send: 'Enviar',
+    reply: 'Responder',
+    typing: 'digitando...',
+    online: 'Online',
+    offline: 'Offline',
+    lastSeen: 'Visto por último',
+    transferChat: 'Transferir Atendimento',
+    cancel: 'Cancelar',
+    confirm: 'Confirmar',
+    selectAttendant: 'Selecione o atendente',
+    noAttendantsAvailable: 'Nenhum atendente disponível no momento',
+    sharedMedia: 'Mídia compartilhada',
+    images: 'Imagens',
+    files: 'Arquivos',
+    audio: 'Áudio',
+    noMediaShared: 'Nenhuma mídia compartilhada',
+    contactInfo: 'Informações do contato',
+    close: 'Fechar',
+    addTag: 'Adicionar etiqueta',
+    selectTag: 'Selecionar etiqueta',
+    createNewTag: 'Criar nova etiqueta',
+    tagName: 'Nome da etiqueta',
+    tagColor: 'Cor da etiqueta',
+    save: 'Salvar',
+    phoneNumber: 'Número de telefone',
+    email: 'E-mail',
+    attachment: 'Anexo',
+    emoji: 'Emoji',
+    recordAudio: 'Gravar áudio',
+    stopRecording: 'Parar gravação'
+  },
+  'en-US': {
+    contacts: 'Contacts',
+    search: 'Search',
+    ticket: 'Ticket',
+    newMessage: 'New message',
+    send: 'Send',
+    reply: 'Reply',
+    typing: 'typing...',
+    online: 'Online',
+    offline: 'Offline',
+    lastSeen: 'Last seen',
+    transferChat: 'Transfer Chat',
+    cancel: 'Cancel',
+    confirm: 'Confirm',
+    selectAttendant: 'Select attendant',
+    noAttendantsAvailable: 'No attendants available at the moment',
+    sharedMedia: 'Shared media',
+    images: 'Images',
+    files: 'Files',
+    audio: 'Audio',
+    noMediaShared: 'No media shared',
+    contactInfo: 'Contact info',
+    close: 'Close',
+    addTag: 'Add tag',
+    selectTag: 'Select tag',
+    createNewTag: 'Create new tag',
+    tagName: 'Tag name',
+    tagColor: 'Tag color',
+    save: 'Save',
+    phoneNumber: 'Phone number',
+    email: 'Email',
+    attachment: 'Attachment',
+    emoji: 'Emoji',
+    recordAudio: 'Record audio',
+    stopRecording: 'Stop recording'
+  },
+  'es-ES': {
+    contacts: 'Contactos',
+    search: 'Buscar',
+    ticket: 'Ticket',
+    newMessage: 'Nuevo mensaje',
+    send: 'Enviar',
+    reply: 'Responder',
+    typing: 'escribiendo...',
+    online: 'En línea',
+    offline: 'Desconectado',
+    lastSeen: 'Última vez',
+    transferChat: 'Transferir Chat',
+    cancel: 'Cancelar',
+    confirm: 'Confirmar',
+    selectAttendant: 'Seleccionar asistente',
+    noAttendantsAvailable: 'No hay asistentes disponibles en este momento',
+    sharedMedia: 'Medios compartidos',
+    images: 'Imágenes',
+    files: 'Archivos',
+    audio: 'Audio',
+    noMediaShared: 'No hay medios compartidos',
+    contactInfo: 'Información de contacto',
+    close: 'Cerrar',
+    addTag: 'Añadir etiqueta',
+    selectTag: 'Seleccionar etiqueta',
+    createNewTag: 'Crear nueva etiqueta',
+    tagName: 'Nombre de etiqueta',
+    tagColor: 'Color de etiqueta',
+    save: 'Guardar',
+    phoneNumber: 'Número de teléfono',
+    email: 'Correo electrónico',
+    attachment: 'Adjunto',
+    emoji: 'Emoji',
+    recordAudio: 'Grabar audio',
+    stopRecording: 'Detener grabación'
+  }
+};
+
+// Hook para facilitar o uso das traduções
+export const useTranslation = (language: Language) => {
+  const t = (key: TranslationKey): string => {
+    return translations[language][key];
+  };
+  
+  return { t };
+};
