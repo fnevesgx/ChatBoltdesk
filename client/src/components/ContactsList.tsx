@@ -3,6 +3,13 @@ import { User } from '@shared/schema';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDistanceToNow } from 'date-fns';
+import { 
+  FaWhatsapp, 
+  FaInstagram, 
+  FaTelegram, 
+  FaFacebook, 
+  FaGlobe 
+} from 'react-icons/fa';
 
 interface ContactsListProps {
   contacts: User[];
@@ -20,6 +27,23 @@ const ContactsList: React.FC<ContactsListProps> = ({
   isLoading
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  
+  // Function to render source icon based on user's source property
+  const getSourceIcon = (source?: string | null) => {
+    switch (source?.toLowerCase()) {
+      case 'whatsapp':
+        return <FaWhatsapp className="text-green-500" title="WhatsApp" />;
+      case 'instagram':
+        return <FaInstagram className="text-pink-500" title="Instagram" />;
+      case 'telegram':
+        return <FaTelegram className="text-blue-500" title="Telegram" />;
+      case 'facebook':
+        return <FaFacebook className="text-blue-600" title="Facebook" />;
+      case 'web':
+      default:
+        return <FaGlobe className="text-gray-500" title="Web Chat" />;
+    }
+  };
 
   const filteredContacts = contacts.filter(contact => 
     contact.fullName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -115,9 +139,14 @@ const ContactsList: React.FC<ContactsListProps> = ({
               </div>
               <div className="ml-3 flex-1 overflow-hidden">
                 <div className="flex justify-between items-center">
-                  <h3 className="font-medium text-gray-900 truncate">
-                    {contact.fullName || contact.username}
-                  </h3>
+                  <div className="flex items-center">
+                    <h3 className="font-medium text-gray-900 truncate">
+                      {contact.fullName || contact.username}
+                    </h3>
+                    <span className="ml-1.5 text-sm">
+                      {getSourceIcon(contact.source)}
+                    </span>
+                  </div>
                   <span className="text-xs text-gray-500">
                     {/* In a real app, you'd use the timestamp from the last message */}
                     {Math.random() > 0.5 ? '10:35 AM' : 'Yesterday'}
@@ -163,7 +192,12 @@ const ContactsList: React.FC<ContactsListProps> = ({
           </div>
           <div className="ml-3 flex-1 overflow-hidden">
             <div className="flex justify-between items-center">
-              <h3 className="font-medium text-gray-900 truncate">Team Project</h3>
+              <div className="flex items-center">
+                <h3 className="font-medium text-gray-900 truncate">Team Project</h3>
+                <span className="ml-1.5 text-sm">
+                  {getSourceIcon('web')}
+                </span>
+              </div>
               <span className="text-xs text-gray-500">Sunday</span>
             </div>
             <div className="flex justify-between items-center">

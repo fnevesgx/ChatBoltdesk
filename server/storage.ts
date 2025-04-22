@@ -207,6 +207,7 @@ export class MemStorage implements IStorage {
         email: "david.kim@example.com",
         company: "Tech Corp",
         location: "Seattle, WA",
+        source: "telegram"
       },
       {
         username: "elena",
@@ -218,6 +219,7 @@ export class MemStorage implements IStorage {
         email: "elena.martinez@example.com",
         company: "Design Studio",
         location: "Los Angeles, CA",
+        source: "instagram"
       },
       {
         username: "michael",
@@ -229,6 +231,7 @@ export class MemStorage implements IStorage {
         email: "michael.chen@example.com",
         company: "Global Solutions",
         location: "Chicago, IL",
+        source: "facebook"
       },
       {
         username: "jessica",
@@ -240,6 +243,7 @@ export class MemStorage implements IStorage {
         email: "jessica.taylor@example.com",
         company: "Creative Agency",
         location: "Miami, FL",
+        source: "whatsapp"
       }
     ];
 
@@ -268,6 +272,7 @@ export class MemStorage implements IStorage {
       email: "",
       company: "",
       location: "",
+      source: "web"
     });
 
     this.createContact({
