@@ -82,7 +82,18 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
   // Send message mutation
   const sendMessageMutation = useMutation({
     mutationFn: async (messageData: any) => {
-      const response = await apiRequest('POST', '/api/messages', messageData);
+      const response = await fetch('/api/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(messageData),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to send message');
+      }
+      
       return response.json();
     },
     onSuccess: () => {
@@ -93,7 +104,18 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
   // Mark message as read mutation
   const markAsReadMutation = useMutation({
     mutationFn: async (messageId: number) => {
-      const response = await apiRequest('PATCH', `/api/messages/${messageId}/read`, {});
+      const response = await fetch(`/api/messages/${messageId}/read`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({}),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to mark message as read');
+      }
+      
       return response.json();
     },
     onSuccess: () => {

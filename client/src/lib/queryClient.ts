@@ -10,12 +10,23 @@ async function throwIfResNotOk(res: Response) {
 export async function apiRequest(
   urlOrOptions: string | RequestInit,
   optionsOrData?: RequestInit | unknown,
+  data?: unknown
 ): Promise<Response> {
   let url: string;
   let options: RequestInit;
 
-  // Determinar se o primeiro argumento é uma URL ou opções
-  if (typeof urlOrOptions === 'string') {
+  // Compatibility with old signature: apiRequest(method, url, data)
+  if (typeof urlOrOptions === 'string' && typeof optionsOrData === 'string') {
+    const method = urlOrOptions;
+    url = optionsOrData as string;
+    options = {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: data instanceof FormData ? data : (data ? JSON.stringify(data) : undefined),
+    };
+  }
+  // Current signature: apiRequest(url, options?)
+  else if (typeof urlOrOptions === 'string') {
     url = urlOrOptions;
     
     // O segundo argumento pode ser opções ou dados
@@ -36,9 +47,14 @@ export async function apiRequest(
   // Garantir que credentials sempre seja 'include'
   options.credentials = 'include';
 
-  const res = await fetch(url, options);
-  await throwIfResNotOk(res);
-  return res;
+  try {
+    const res = await fetch(url, options);
+    // Don't throw automatically to allow the component to handle the response
+    return res;
+  } catch (error) {
+    console.error("API request failed:", error);
+    throw error;
+  }
 }
 
 type UnauthorizedBehavior = "returnNull" | "throw";
