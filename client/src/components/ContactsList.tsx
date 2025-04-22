@@ -239,7 +239,7 @@ const ContactsList: React.FC<ContactsListProps> = ({
                 </div>
                 <div className="flex items-center">
                   <span className="text-xs font-medium text-primary bg-primary/10 px-1.5 py-0.5 rounded-sm">
-                    {contact.ticketNumber || 'AT-000000'}
+                    {'AT-' + String(100000 + contact.id).padStart(6, '0')}
                   </span>
                   
                   {/* Display tags if available */}
@@ -389,11 +389,17 @@ const ContactsList: React.FC<ContactsListProps> = ({
       
       <div className="p-4 border-t border-gray-200">
         <div className="flex items-center">
-          <img 
-            src={currentUser.avatar} 
-            alt={currentUser.fullName || currentUser.username} 
-            className="w-10 h-10 rounded-full object-cover"
-          />
+          {currentUser.avatar && currentUser.avatar !== 'null' ? (
+            <img 
+              src={currentUser.avatar} 
+              alt={currentUser.fullName || currentUser.username} 
+              className="w-10 h-10 rounded-full object-cover"
+            />
+          ) : (
+            <div className="w-10 h-10 rounded-full bg-gradient-to-r from-blue-400 to-violet-500 flex items-center justify-center text-white font-bold text-lg">
+              {(currentUser.fullName || currentUser.username).charAt(0).toUpperCase()}
+            </div>
+          )}
           <div className="ml-3">
             <p className="font-medium text-gray-900">{currentUser.fullName || currentUser.username}</p>
             <p className="text-xs text-gray-500">{currentUser.status}</p>

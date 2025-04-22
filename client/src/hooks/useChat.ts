@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Message } from '@shared/schema';
-import { apiRequest } from '@/lib/queryClient';
+// Removendo importação problemática do apiRequest
 import { webSocketService, WebSocketEventType } from '@/lib/websocket';
 import { log } from '@/lib/utils';
 
