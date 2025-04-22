@@ -13,6 +13,7 @@ export const users = pgTable("users", {
   email: text("email"),
   company: text("company"),
   location: text("location"),
+  source: text("source"), // 'whatsapp', 'instagram', 'telegram', 'facebook', 'web'
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
@@ -25,6 +26,7 @@ export const insertUserSchema = createInsertSchema(users).pick({
   email: true,
   company: true,
   location: true,
+  source: true,
 });
 
 export const contacts = pgTable("contacts", {

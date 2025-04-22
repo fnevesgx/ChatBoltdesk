@@ -183,6 +183,7 @@ export class MemStorage implements IStorage {
         email: "john.doe@example.com",
         company: "ACME Inc.",
         location: "New York, NY",
+        source: "web"
       },
       {
         username: "sarah",
@@ -194,6 +195,7 @@ export class MemStorage implements IStorage {
         email: "sarah.johnson@example.com",
         company: "Acme Inc.",
         location: "San Francisco, CA",
+        source: "whatsapp"
       },
       {
         username: "david",
