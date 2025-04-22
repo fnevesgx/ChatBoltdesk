@@ -37,25 +37,60 @@ const ContactsList: React.FC<ContactsListProps> = ({
     const fetchContactTags = async () => {
       const tagsData: Record<number, Tag[]> = {};
       
-      for (const contact of contacts) {
-        try {
-          const response = await fetch(`/api/contacts/${contact.id}/tags`);
-          if (response.ok) {
-            const tags = await response.json();
-            tagsData[contact.id] = tags;
+      // Get the IDs of contacts that match those in our contact list
+      const contactRelations = await Promise.all(
+        contacts.map(async (contact) => {
+          try {
+            // Find the contact relation between current user and this contact
+            const userContacts = await fetch(`/api/users/${currentUser.id}/contacts`);
+            if (userContacts.ok) {
+              const contactsData = await userContacts.json();
+              const relation = contactsData.find((c: any) => c.id === contact.id);
+              if (relation) {
+                return { 
+                  contact, 
+                  contactId: relation.id 
+                };
+              }
+            }
+            return null;
+          } catch (error) {
+            console.error(`Error finding relation for contact ${contact.id}:`, error);
+            return null;
           }
-        } catch (error) {
-          console.error(`Error fetching tags for contact ${contact.id}:`, error);
-        }
-      }
+        })
+      );
+      
+      // Now fetch tags for each contact
+      await Promise.all(
+        contactRelations
+          .filter(relation => relation !== null)
+          .map(async (relation) => {
+            try {
+              if (!relation) return;
+              
+              const { contact, contactId } = relation;
+              const response = await fetch(`/api/contacts/${contactId}/tags`);
+              
+              if (response.ok) {
+                const tags = await response.json();
+                if (tags.length > 0) {
+                  tagsData[contact.id] = tags;
+                }
+              }
+            } catch (error) {
+              // Just ignore failures silently
+            }
+          })
+      );
       
       setContactTags(tagsData);
     };
     
-    if (contacts.length > 0) {
+    if (contacts.length > 0 && currentUser) {
       fetchContactTags();
     }
-  }, [contacts]);
+  }, [contacts, currentUser]);
   
   // Function to render source icon based on user's source property
   const getSourceIcon = (source?: string | null) => {

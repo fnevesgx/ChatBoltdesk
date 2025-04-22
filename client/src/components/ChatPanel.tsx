@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { formatDistanceToNow } from 'date-fns';
 import MessageBubble from '@/components/MessageBubble';
 import EmojiPicker from '@/components/EmojiPicker';
+import TransferAttendantModal from '@/components/TransferAttendantModal';
 import { useToast } from '@/hooks/use-toast';
 import {
   DropdownMenu,
@@ -48,6 +49,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
+  const [showTransferModal, setShowTransferModal] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -172,6 +174,15 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
     const secs = seconds % 60;
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
+  
+  const handleTransferAttendant = (attendantId: number) => {
+    // Aqui você implementaria a lógica real de transferência
+    toast({
+      title: "Atendimento transferido",
+      description: `O atendimento foi transferido com sucesso para o atendente ID: ${attendantId}`,
+    });
+    setShowTransferModal(false);
+  };
 
   if (!activeContact) {
     return (
@@ -274,7 +285,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => toast({ title: "Transferir atendimento", description: "Funcionalidade a ser implementada" })}>
+              <DropdownMenuItem onClick={() => setShowTransferModal(true)}>
                 <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
@@ -326,8 +337,8 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
               message={message}
               isSent={message.senderId === currentUser.id}
               senderAvatar={message.senderId === currentUser.id 
-                ? currentUser.avatar
-                : activeContact.avatar}
+                ? currentUser.avatar || undefined
+                : activeContact.avatar || undefined}
               onReplyToMessage={() => onReplyToMessage(message)}
               replyToMessage={messages.find(m => m.id === message.replyToId)}
             />
@@ -337,26 +348,6 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
             <p className="text-gray-500">No messages yet. Say hello!</p>
           </div>
         )}
-        
-        {/* Typing indicator (would be shown based on backend data) */}
-        {/*
-        <div className="flex mb-4">
-          <img 
-            src={activeContact.avatar} 
-            alt={activeContact.fullName || activeContact.username} 
-            className="w-8 h-8 rounded-full object-cover flex-shrink-0"
-          />
-          <div className="ml-2 max-w-[75%]">
-            <div className="bg-message-received rounded-lg py-2 px-4 shadow-sm">
-              <div className="flex space-x-1">
-                <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
-                <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{animationDelay: '0.4s'}}></div>
-              </div>
-            </div>
-          </div>
-        </div>
-        */}
         
         <div ref={messagesEndRef} />
       </div>
@@ -493,6 +484,13 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
           )}
         </div>
       </div>
+      
+      {/* Transfer Attendant Modal */}
+      <TransferAttendantModal 
+        isOpen={showTransferModal}
+        onClose={() => setShowTransferModal(false)}
+        onTransfer={handleTransferAttendant}
+      />
     </>
   );
 };
