@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
@@ -8,9 +8,22 @@ import {
   insertTagSchema,
   insertContactTagSchema
 } from "@shared/schema";
+import { transcribeAudio } from "./openai";
+import fs from "fs";
+import multer from "multer";
+import path from "path";
+import { log } from "./vite";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
+  
+  // Configure multer for file uploads
+  const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: {
+      fileSize: 10 * 1024 * 1024, // 10MB limit
+    },
+  });
   
   // We'll implement a polling mechanism for real-time updates
   // instead of WebSockets to avoid conflicts with Vite
@@ -146,6 +159,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // You might also want to update unread counts for the contact
 
     res.json(updatedMessage);
+  });
+  
+  // Audio transcription route
+  app.post('/api/messages/:id/transcribe', upload.single('audio'), async (req, res) => {
+    try {
+      const messageId = parseInt(req.params.id);
+      if (isNaN(messageId)) {
+        return res.status(400).json({ message: 'Invalid message ID' });
+      }
+      
+      const message = await storage.getMessageById(messageId);
+      if (!message) {
+        return res.status(404).json({ message: 'Message not found' });
+      }
+      
+      if (!req.file) {
+        return res.status(400).json({ message: 'No audio file provided' });
+      }
+      
+      // Create a temporary file
+      const tempFilePath = path.join(__dirname, '..', 'temp', `${Date.now()}.webm`);
+      const dir = path.dirname(tempFilePath);
+      
+      // Ensure temp directory exists
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      
+      // Write buffer to temp file
+      fs.writeFileSync(tempFilePath, req.file.buffer);
+      
+      try {
+        // Transcribe the audio file
+        log(`Transcribing audio file for message ${messageId}...`, 'routes');
+        const transcription = await transcribeAudio(req.file.buffer, tempFilePath);
+        
+        // Update the message with the transcription
+        const updatedMessage = await storage.updateMessageTranscription(messageId, transcription);
+        
+        // Clean up the temp file
+        fs.unlinkSync(tempFilePath);
+        
+        res.json({ 
+          success: true, 
+          message: updatedMessage 
+        });
+      } catch (error) {
+        // Clean up the temp file if it exists
+        if (fs.existsSync(tempFilePath)) {
+          fs.unlinkSync(tempFilePath);
+        }
+        
+        console.error('Transcription error:', error);
+        res.status(500).json({ 
+          success: false, 
+          message: 'Error transcribing audio',
+          error: error.message 
+        });
+      }
+    } catch (error) {
+      console.error('Route error:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: 'Server error',
+        error: error.message 
+      });
+    }
   });
 
   app.get('/api/users/:userId/contacts/:contactId/media', async (req, res) => {

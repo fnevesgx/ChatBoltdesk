@@ -24,6 +24,7 @@ export interface IStorage {
   createMessage(message: InsertMessage): Promise<Message>;
   getMessageById(id: number): Promise<Message | undefined>;
   markMessageAsRead(id: number): Promise<Message | undefined>;
+  updateMessageTranscription(id: number, transcription: string): Promise<Message | undefined>;
   
   // Shared media operations
   getSharedMedia(userId: number, contactId: number): Promise<SharedMedia[]>;
@@ -162,6 +163,16 @@ export class MemStorage implements IStorage {
     const message = this.messages.get(id);
     if (message) {
       const updatedMessage = { ...message, isRead: true };
+      this.messages.set(id, updatedMessage);
+      return updatedMessage;
+    }
+    return undefined;
+  }
+  
+  async updateMessageTranscription(id: number, transcription: string): Promise<Message | undefined> {
+    const message = this.messages.get(id);
+    if (message) {
+      const updatedMessage = { ...message, transcription };
       this.messages.set(id, updatedMessage);
       return updatedMessage;
     }
