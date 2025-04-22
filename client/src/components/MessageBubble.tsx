@@ -100,38 +100,52 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
           
           {/* Audio message */}
           {message.mediaUrl && message.mediaType === 'audio' && (
-            <div className="flex items-center">
-              <button 
-                onClick={handlePlayAudio}
-                className={`w-8 h-8 ${isPlaying ? 'bg-gray-500' : 'bg-primary'} rounded-full flex items-center justify-center text-white focus:outline-none`}
-              >
-                {isPlaying ? (
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                ) : (
-                  <svg className="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M8 5v14l11-7z" />
-                  </svg>
-                )}
-              </button>
-              <div className="mx-3 flex-1">
-                <div className="h-1 bg-gray-300 rounded-full overflow-hidden">
-                  <div className="bg-primary h-full" style={{ width: `${audioProgress}%` }}></div>
+            <div className="flex flex-col">
+              <div className="flex items-center">
+                <button 
+                  onClick={handlePlayAudio}
+                  className={`w-8 h-8 ${isPlaying ? 'bg-gray-500' : 'bg-primary'} rounded-full flex items-center justify-center text-white focus:outline-none`}
+                >
+                  {isPlaying ? (
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  ) : (
+                    <svg className="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  )}
+                </button>
+                <div className="mx-3 flex-1">
+                  <div className="h-1 bg-gray-300 rounded-full overflow-hidden">
+                    <div className="bg-primary h-full" style={{ width: `${audioProgress}%` }}></div>
+                  </div>
+                  <div className="flex justify-between items-center mt-1">
+                    <span className="text-xs text-gray-500">{currentTime}</span>
+                    <span className="text-xs text-gray-500">{duration}</span>
+                  </div>
                 </div>
-                <div className="flex justify-between items-center mt-1">
-                  <span className="text-xs text-gray-500">{currentTime}</span>
-                  <span className="text-xs text-gray-500">{duration}</span>
-                </div>
+                <audio 
+                  ref={audioRef}
+                  src={message.mediaUrl}
+                  onTimeUpdate={handleTimeUpdate}
+                  onLoadedMetadata={handleLoadedMetadata}
+                  onEnded={handleAudioEnded}
+                  className="hidden"
+                />
               </div>
-              <audio 
-                ref={audioRef}
-                src={message.mediaUrl}
-                onTimeUpdate={handleTimeUpdate}
-                onLoadedMetadata={handleLoadedMetadata}
-                onEnded={handleAudioEnded}
-                className="hidden"
-              />
+              
+              {/* Transcription display */}
+              {message.transcription && (
+                <div className="mt-2 bg-white/30 p-2 rounded text-sm text-gray-600 border-l-2 border-primary">
+                  <div className="flex items-start">
+                    <svg className="w-4 h-4 mr-1 mt-0.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                    </svg>
+                    <p className="flex-1">{message.transcription}</p>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>

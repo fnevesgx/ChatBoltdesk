@@ -60,6 +60,28 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
       queryClient.invalidateQueries({ queryKey: ['messages', currentUserId, contactId] });
     }
   });
+  
+  // Transcribe audio message mutation
+  const transcribeAudioMutation = useMutation({
+    mutationFn: async ({ messageId, audioBlob }: { messageId: number, audioBlob: Blob }) => {
+      const formData = new FormData();
+      formData.append('audio', audioBlob);
+      
+      const response = await fetch(`/api/messages/${messageId}/transcribe`, {
+        method: 'POST',
+        body: formData
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to transcribe audio');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['messages', currentUserId, contactId] });
+    }
+  });
 
   // Send message functions
   const sendMessage = (options: SendMessageOptions) => {
@@ -104,6 +126,10 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
     markAsReadMutation.mutate(messageId);
   };
 
+  const transcribeAudioMessage = (messageId: number, audioBlob: Blob) => {
+    transcribeAudioMutation.mutate({ messageId, audioBlob });
+  };
+
   return {
     messages,
     isLoading,
@@ -111,7 +137,9 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
     sendMessage: sendTextMessage,
     sendImageMessage,
     sendAudioMessage,
-    markMessageAsRead
+    markMessageAsRead,
+    transcribeAudioMessage,
+    isTranscribing: transcribeAudioMutation.isPending
   };
 };
 
