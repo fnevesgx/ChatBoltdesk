@@ -492,6 +492,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
+      // Decodificar mensagem de Base64
+      let decodedMessage = '';
+      if (message) {
+        try {
+          // Verificar se a mensagem é base64 válida
+          if (/^[A-Za-z0-9+/=]+$/.test(message.trim())) {
+            // Decodificar de base64 para UTF-8
+            const buffer = Buffer.from(message, 'base64');
+            decodedMessage = buffer.toString('utf-8');
+            log(`Mensagem decodificada de base64: "${decodedMessage}"`, 'express');
+          } else {
+            // Se não for base64 válido, usar a mensagem original
+            decodedMessage = message;
+            log(`Mensagem não estava em formato base64, usando o original`, 'express');
+          }
+        } catch (error) {
+          // Em caso de erro na decodificação, usar a mensagem original
+          log(`Erro ao decodificar mensagem base64: ${error.message}`, 'express');
+          decodedMessage = message;
+        }
+      }
+      
       // Mapear o campanhaGuid para o usuário do sistema
       // Aqui você pode ter uma tabela ou mapeamento para identificar
       // qual usuário do sistema corresponde ao campanhaGuid
@@ -505,7 +527,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const newMessage = await storage.createMessage({
         senderId: botId,
         receiverId: receiverId,
-        content: message || '',
+        content: decodedMessage || '',
         mediaUrl: mediaUrl,
         mediaType: mediaType,
         timestamp: new Date(),
@@ -514,7 +536,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         metadata: JSON.stringify({
           campanhaGuid: campanhaGuid,
           source: 'webhook',
-          externalSystem: 'RuBOT'
+          externalSystem: 'RuBOT',
+          originalMessageFormat: message !== decodedMessage ? 'base64' : 'text'
         })
       });
       
