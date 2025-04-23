@@ -62,7 +62,7 @@ function getUrlService(hostname: string): string {
 }
 
 // Função para autenticar com o RuBOT
-async function authenticateWithRuBOT(username: string, password: string, hostname: string): Promise<RuBOTUserData | null> {
+async function authenticateWithRuBOT(username: string, password: string, hostname: string): Promise<RuBOTUserData> {
   try {
     // Criptografa a senha conforme requerido pela API do RuBOT
     const encrypted = Buffer.from(encodeURIComponent(password)).toString('base64');
@@ -105,10 +105,12 @@ async function authenticateWithRuBOT(username: string, password: string, hostnam
       return userData;
     }
     
-    return null;
+    // Se não tiver os dados esperados na resposta, lança erro
+    throw new Error('Resposta inválida da API RuBOT');
   } catch (error) {
     console.error('Erro na autenticação com RuBOT:', error);
-    return null;
+    // Propaga o erro para ser tratado na rota de login
+    throw new Error('Credenciais inválidas ou serviço indisponível');
   }
 }
 

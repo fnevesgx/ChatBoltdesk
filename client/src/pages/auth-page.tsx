@@ -1,51 +1,50 @@
-import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import * as z from "zod";
-import { useAuth } from "@/hooks/use-auth";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useLanguageContext } from "@/lib/LanguageContext";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AlertCircle } from "lucide-react";
+import { useEffect } from 'react';
+import { useLocation } from 'wouter';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { useAuth } from '@/hooks/use-auth';
+import { useLanguageContext } from '@/lib/LanguageContext';
 
-// Esquema de validação para o formulário de login
+// UI Components
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AlertCircle } from 'lucide-react';
+
+// Esquema de validação do formulário de login
 const loginSchema = z.object({
-  username: z.string().min(3, { message: "Nome de usuário deve ter no mínimo 3 caracteres" }),
-  password: z.string().min(6, { message: "Senha deve ter no mínimo 6 caracteres" }),
-});
-
-// Esquema de validação para o formulário de registro
-const registerSchema = z.object({
-  username: z.string().min(3, { message: "Nome de usuário deve ter no mínimo 3 caracteres" }),
-  fullName: z.string().min(3, { message: "Nome completo deve ter no mínimo 3 caracteres" }),
-  password: z.string().min(6, { message: "Senha deve ter no mínimo 6 caracteres" }),
-  confirmPassword: z.string().min(6, { message: "Confirme sua senha" }),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: "As senhas não coincidem",
-  path: ["confirmPassword"],
+  username: z.string().min(1, 'Nome de usuário é obrigatório'),
+  password: z.string().min(1, 'Senha é obrigatória'),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
-type RegisterFormValues = z.infer<typeof registerSchema>;
 
 const AuthPage = () => {
   const [_, navigate] = useLocation();
-  const { user, loginMutation, registerMutation } = useAuth();
-  const { t, language } = useLanguageContext();
-  const [authTab, setAuthTab] = useState<string>("login");
-  const [ipConfigured, setIpConfigured] = useState<boolean>(false);
+  const { user, loginMutation } = useAuth();
+  const { language } = useLanguageContext();
 
   // Verifica se o IP está configurado no localStorage
   useEffect(() => {
     if (!localStorage.getItem("IP")) {
       localStorage.setItem("IP", window.location.hostname);
     }
-    setIpConfigured(true);
   }, []);
 
   // Redirecionar se o usuário já estiver autenticado
@@ -63,17 +62,6 @@ const AuthPage = () => {
     },
   });
 
-  // Configuração do formulário de registro
-  const registerForm = useForm<RegisterFormValues>({
-    resolver: zodResolver(registerSchema),
-    defaultValues: {
-      username: "",
-      fullName: "",
-      password: "",
-      confirmPassword: "",
-    },
-  });
-
   // Função para lidar com envio do formulário de login
   const onLoginSubmit = (values: LoginFormValues) => {
     loginMutation.mutate(values, {
@@ -83,34 +71,14 @@ const AuthPage = () => {
     });
   };
 
-  // Função para lidar com envio do formulário de registro
-  const onRegisterSubmit = (values: RegisterFormValues) => {
-    const { username, fullName, password } = values;
-    registerMutation.mutate(
-      { username, fullName, password },
-      {
-        onSuccess: () => {
-          navigate("/");
-        },
-      }
-    );
-  };
-
   // Tradução dos textos com base no idioma selecionado
   const translations = {
     "pt-BR": {
-      login: "Entrar",
-      register: "Cadastrar",
       username: "Nome de usuário",
       password: "Senha",
-      fullName: "Nome completo",
-      confirmPassword: "Confirmar senha",
       loginAction: "Entrar",
-      registerAction: "Cadastrar",
       loginTitle: "Acesse sua conta RuBOT",
-      registerTitle: "Crie sua conta",
       loginDescription: "Entre com suas credenciais para acessar o sistema",
-      registerDescription: "Preencha os dados abaixo para criar uma nova conta",
       welcomeTitle: "Bem-vindo ao BoltDesk",
       welcomeDescription: "Sistema de atendimento multicanal com suporte a WhatsApp, Instagram e Facebook. Gerencie seus atendimentos de forma eficiente.",
       loading: "Carregando...",
@@ -119,18 +87,11 @@ const AuthPage = () => {
       rubotIntegration: "Integrado com RuBOT API",
     },
     "en-US": {
-      login: "Login",
-      register: "Register",
       username: "Username",
       password: "Password",
-      fullName: "Full Name",
-      confirmPassword: "Confirm Password",
       loginAction: "Sign In",
-      registerAction: "Sign Up",
       loginTitle: "Access your RuBOT account",
-      registerTitle: "Create your account",
       loginDescription: "Enter your credentials to access the system",
-      registerDescription: "Fill in the data below to create a new account",
       welcomeTitle: "Welcome to BoltDesk",
       welcomeDescription: "Multichannel customer service system with support for WhatsApp, Instagram and Facebook. Manage your services efficiently.",
       loading: "Loading...",
@@ -139,18 +100,11 @@ const AuthPage = () => {
       rubotIntegration: "Integrated with RuBOT API",
     },
     "es-ES": {
-      login: "Iniciar sesión",
-      register: "Registrarse",
       username: "Nombre de usuario",
       password: "Contraseña",
-      fullName: "Nombre completo",
-      confirmPassword: "Confirmar contraseña",
       loginAction: "Entrar",
-      registerAction: "Registrarse",
       loginTitle: "Accede a tu cuenta RuBOT",
-      registerTitle: "Crea tu cuenta",
       loginDescription: "Ingresa tus credenciales para acceder al sistema",
-      registerDescription: "Completa los datos a continuación para crear una nueva cuenta",
       welcomeTitle: "Bienvenido a BoltDesk",
       welcomeDescription: "Sistema de atención al cliente multicanal con soporte para WhatsApp, Instagram y Facebook. Administre sus servicios de manera eficiente.",
       loading: "Cargando...",
@@ -176,176 +130,71 @@ const AuthPage = () => {
             />
           </div>
 
-          <Tabs value={authTab} onValueChange={setAuthTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="login">{txt.login}</TabsTrigger>
-              <TabsTrigger value="register">{txt.register}</TabsTrigger>
-            </TabsList>
+          <Card>
+            <CardHeader>
+              <CardTitle>{txt.loginTitle}</CardTitle>
+              <CardDescription>{txt.loginDescription}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {/* Indicador de integração com RuBOT */}
+              <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4 bg-muted/50 p-2 rounded">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2z"></path>
+                  <path d="M12 6v6l4 2"></path>
+                </svg>
+                <span>{txt.rubotIntegration}</span>
+              </div>
 
-            {/* Conteúdo do Login */}
-            <TabsContent value="login">
-              <Card>
-                <CardHeader>
-                  <CardTitle>{txt.loginTitle}</CardTitle>
-                  <CardDescription>{txt.loginDescription}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {/* Indicador de integração com RuBOT */}
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4 bg-muted/50 p-2 rounded">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2z"></path>
-                      <path d="M12 6v6l4 2"></path>
-                    </svg>
-                    <span>{txt.rubotIntegration}</span>
-                  </div>
+              {/* Mensagem de erro de autenticação */}
+              {loginMutation.isError && (
+                <Alert variant="destructive" className="mb-4">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertTitle>{txt.authError}</AlertTitle>
+                  <AlertDescription>
+                    {loginMutation.error?.message || txt.authErrorDesc}
+                  </AlertDescription>
+                </Alert>
+              )}
 
-                  {/* Mensagem de erro de autenticação */}
-                  {loginMutation.isError && (
-                    <Alert variant="destructive" className="mb-4">
-                      <AlertCircle className="h-4 w-4" />
-                      <AlertTitle>{txt.authError}</AlertTitle>
-                      <AlertDescription>
-                        {loginMutation.error?.message || txt.authErrorDesc}
-                      </AlertDescription>
-                    </Alert>
-                  )}
-
-                  <Form {...loginForm}>
-                    <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4">
-                      <FormField
-                        control={loginForm.control}
-                        name="username"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>{txt.username}</FormLabel>
-                            <FormControl>
-                              <Input placeholder="john.doe" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={loginForm.control}
-                        name="password"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>{txt.password}</FormLabel>
-                            <FormControl>
-                              <Input type="password" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <Button 
-                        type="submit" 
-                        className="w-full" 
-                        disabled={loginMutation.isPending}
-                      >
-                        {loginMutation.isPending ? txt.loading : txt.loginAction}
-                      </Button>
-                    </form>
-                  </Form>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            {/* Conteúdo do Registro */}
-            <TabsContent value="register">
-              <Card>
-                <CardHeader>
-                  <CardTitle>{txt.registerTitle}</CardTitle>
-                  <CardDescription>{txt.registerDescription}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {/* Indicador de integração com RuBOT */}
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4 bg-muted/50 p-2 rounded">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2z"></path>
-                      <path d="M12 6v6l4 2"></path>
-                    </svg>
-                    <span>{txt.rubotIntegration}</span>
-                  </div>
-
-                  {/* Mensagem de erro de autenticação */}
-                  {registerMutation.isError && (
-                    <Alert variant="destructive" className="mb-4">
-                      <AlertCircle className="h-4 w-4" />
-                      <AlertTitle>{txt.authError}</AlertTitle>
-                      <AlertDescription>
-                        {registerMutation.error?.message || txt.authErrorDesc}
-                      </AlertDescription>
-                    </Alert>
-                  )}
-                  
-                  <Form {...registerForm}>
-                    <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
-                      <FormField
-                        control={registerForm.control}
-                        name="username"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>{txt.username}</FormLabel>
-                            <FormControl>
-                              <Input placeholder="john.doe" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={registerForm.control}
-                        name="fullName"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>{txt.fullName}</FormLabel>
-                            <FormControl>
-                              <Input placeholder="John Doe" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={registerForm.control}
-                        name="password"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>{txt.password}</FormLabel>
-                            <FormControl>
-                              <Input type="password" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={registerForm.control}
-                        name="confirmPassword"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>{txt.confirmPassword}</FormLabel>
-                            <FormControl>
-                              <Input type="password" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <Button 
-                        type="submit" 
-                        className="w-full" 
-                        disabled={registerMutation.isPending}
-                      >
-                        {registerMutation.isPending ? txt.loading : txt.registerAction}
-                      </Button>
-                    </form>
-                  </Form>
-                </CardContent>
-              </Card>
-            </TabsContent>
-          </Tabs>
+              <Form {...loginForm}>
+                <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4">
+                  <FormField
+                    control={loginForm.control}
+                    name="username"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{txt.username}</FormLabel>
+                        <FormControl>
+                          <Input placeholder="john.doe" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={loginForm.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{txt.password}</FormLabel>
+                        <FormControl>
+                          <Input type="password" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button 
+                    type="submit" 
+                    className="w-full" 
+                    disabled={loginMutation.isPending}
+                  >
+                    {loginMutation.isPending ? txt.loading : txt.loginAction}
+                  </Button>
+                </form>
+              </Form>
+            </CardContent>
+          </Card>
         </div>
       </div>
 

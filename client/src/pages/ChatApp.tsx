@@ -79,11 +79,14 @@ const ChatApp: React.FC = () => {
         ...user,
       }));
       
-      // Verificar se o usuário tem dados do RuBOT
-      if (user.rubotAuth) {
-        console.log("Usuário autenticado com RuBOT:", user.rubotAuth.userGuid);
+      // Verificar se é um usuário do sistema
+      console.log("Usuário autenticado:", user.username);
+      
+      // Podemos acessar outros dados do usuário diretamente também
+      if (user.source === 'RuBOT') {
+        console.log("Usuário autenticado via RuBOT API");
       } else {
-        console.log("Usuário autenticado localmente:", user.username);
+        console.log("Usuário autenticado localmente");
       }
     }
   }, [user]);
