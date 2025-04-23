@@ -242,19 +242,15 @@ export function setupAuth(app: Express) {
         });
         
       } catch (error) {
-        // Se houve erro na autenticação no RuBOT, tenta autenticar com o sistema local
-        console.log("Falha na autenticação RuBOT, tentando autenticação local:", 
+        // Se houve erro na autenticação no RuBOT, não tentaremos autenticação local
+        // já que o usuário provavelmente quis fazer login com RuBOT e falhou
+        console.log("Falha na autenticação RuBOT:", 
           error instanceof Error ? error.message : "Erro desconhecido");
         
-        passport.authenticate('local', (err: Error | null, user: User | false, info: { message: string }) => {
-          if (err) return next(err);
-          if (!user) return res.status(401).json({ message: 'Credenciais inválidas' });
-          
-          req.login(user, (loginErr: Error) => {
-            if (loginErr) return next(loginErr);
-            return res.status(200).json(user);
-          });
-        })(req, res, next);
+        // Retornamos erro de autenticação diretamente
+        return res.status(401).json({ 
+          message: 'Credenciais inválidas para o RuBOT. Falha na autenticação.'
+        });
       }
     } catch (error) {
       console.error("Erro no processo de login:", 

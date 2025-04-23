@@ -48,10 +48,11 @@ const AuthPage = () => {
   }, []);
 
   // Redirecionar se o usuário já estiver autenticado
-  if (user) {
-    navigate("/");
-    return null;
-  }
+  useEffect(() => {
+    if (user) {
+      navigate("/");
+    }
+  }, [user, navigate]);
 
   // Configuração do formulário de login
   const loginForm = useForm<LoginFormValues>({
