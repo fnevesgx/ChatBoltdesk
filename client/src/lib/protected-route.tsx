@@ -9,7 +9,7 @@ export function ProtectedRoute({
   path: string;
   component: React.ComponentType;
 }) {
-  const { user, rubotUser, isLoading } = useAuth();
+  const { user, isLoading } = useAuth();
 
   if (isLoading) {
     return (
@@ -21,8 +21,8 @@ export function ProtectedRoute({
     );
   }
 
-  // Verifica se tem autenticação via API local OU via API RuBOT
-  if (!user && !rubotUser) {
+  // Verifica se tem autenticação 
+  if (!user) {
     return (
       <Route path={path}>
         <Redirect to="/auth" />

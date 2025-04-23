@@ -35,7 +35,7 @@ type RegisterFormValues = z.infer<typeof registerSchema>;
 
 const AuthPage = () => {
   const [_, navigate] = useLocation();
-  const { user, loginMutation, registerMutation, rubotUser } = useAuth();
+  const { user, loginMutation, registerMutation } = useAuth();
   const { t, language } = useLanguageContext();
   const [authTab, setAuthTab] = useState<string>("login");
   const [ipConfigured, setIpConfigured] = useState<boolean>(false);
@@ -49,7 +49,7 @@ const AuthPage = () => {
   }, []);
 
   // Redirecionar se o usuário já estiver autenticado
-  if (user || rubotUser) {
+  if (user) {
     navigate("/");
     return null;
   }
