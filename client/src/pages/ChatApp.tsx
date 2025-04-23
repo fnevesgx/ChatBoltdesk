@@ -89,6 +89,11 @@ const ChatApp: React.FC = () => {
       // Podemos acessar outros dados do usuário diretamente também
       if (user.source === 'RuBOT') {
         console.log("Usuário autenticado via RuBOT API");
+        
+        // Log das campanhas disponíveis
+        if (user.rubotAuth?.campanhas) {
+          console.log("Campanhas disponíveis:", user.rubotAuth.campanhas);
+        }
       } else {
         console.log("Usuário autenticado localmente");
       }
