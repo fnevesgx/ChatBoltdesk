@@ -124,12 +124,26 @@ export const insertContactTagSchema = createInsertSchema(contactTags).pick({
   createdAt: true,
 });
 
+// Definição do tipo para campanha
+export type Campanha = {
+  EncurtadorURLGUID: string;
+  EncurtadorURLCampanha: string;
+  EncurtadorURLImagem: string;
+  EncurtadorURLImagem_GXI: string;
+  EncurtadorURLStatusService: number;
+  EncurtadorURLStatusWhats: number;
+  EncurtadorURLWhatsOficial: string;
+  EncurtadorURLStatusTelegram: number;
+  EncurtadorURLStatusFace: number;
+  EncurtadorURLStatusChatInterno: number;
+};
+
 // Definição do tipo para os dados de autenticação do RuBOT
 export type RubotAuth = {
   userGuid: string;
   token: string;
-  campanhas: any[];
-  campanhaAtual?: any;
+  campanhas: Campanha[];
+  campanhaAtual?: Campanha;
 };
 
 export type InsertUser = z.infer<typeof insertUserSchema>;

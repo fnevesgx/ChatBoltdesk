@@ -5,7 +5,7 @@ import ContactsList from '@/components/ContactsList';
 import ChatPanel from '@/components/ChatPanel';
 import ContactDetails from '@/components/ContactDetails';
 import AppSettings from '@/components/AppSettings';
-import { User, Message, Tag } from '@shared/schema';
+import { User, Message, Tag, Campanha } from '@shared/schema';
 import { useToast } from '@/hooks/use-toast';
 import useMobileView from '@/hooks/useMobileView';
 import useChat from '@/hooks/useChat';
@@ -15,6 +15,7 @@ import { webSocketService } from '@/lib/websocket';
 import { VERSION } from '@/lib/version';
 import { Button } from '@/components/ui/button';
 import { LogOut } from 'lucide-react';
+import { CampanhaSelector } from '@/components/CampanhaSelector';
 
 const defaultUser: User = {
   id: 1,
@@ -43,6 +44,7 @@ const ChatApp: React.FC = () => {
   const [activeContact, setActiveContact] = useState<User | null>(null);
   const [replyToMessage, setReplyToMessage] = useState<Message | null>(null);
   const [showDetailsPanel, setShowDetailsPanel] = useState<boolean>(false); // Inicialmente oculto no desktop
+  const [selectedCampanha, setSelectedCampanha] = useState<Campanha | null>(null);
 
   const {
     messages,
@@ -376,6 +378,17 @@ const ChatApp: React.FC = () => {
             />
             <span className="text-xs text-muted-foreground ml-2">v{VERSION}</span>
           </div>
+        </div>
+        
+        {/* Seletor de Campanhas - centralizado */}
+        <div className="flex-1 flex justify-center">
+          {user?.rubotAuth?.campanhas && (
+            <CampanhaSelector 
+              campanhas={user.rubotAuth.campanhas}
+              selectedCampanha={selectedCampanha}
+              onChange={setSelectedCampanha}
+            />
+          )}
         </div>
         
         <div className="flex items-center space-x-3">
