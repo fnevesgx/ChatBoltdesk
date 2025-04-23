@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -27,6 +27,17 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { 
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle, 
+  DialogTrigger,
+  DialogDescription,
+  DialogFooter
+} from '@/components/ui/dialog';
 
 // Esquema de validação do formulário de login
 const loginSchema = z.object({
@@ -40,6 +51,7 @@ const AuthPage = () => {
   const [_, navigate] = useLocation();
   const { user, loginMutation } = useAuth();
   const { language } = useLanguageContext();
+  const [termsAccepted, setTermsAccepted] = useState(false);
 
   // Verifica se o IP está configurado no localStorage
   useEffect(() => {
@@ -66,6 +78,15 @@ const AuthPage = () => {
 
   // Função para lidar com envio do formulário de login
   const onLoginSubmit = (values: LoginFormValues) => {
+    if (!termsAccepted) {
+      // Mostrar erro se os termos não foram aceitos
+      loginForm.setError("root", {
+        type: "manual",
+        message: txt.termsError
+      });
+      return;
+    }
+    
     loginMutation.mutate(values, {
       onSuccess: () => {
         navigate("/");
@@ -87,6 +108,11 @@ const AuthPage = () => {
       authError: "Erro de autenticação",
       authErrorDesc: "Verifique seus dados e tente novamente",
       rubotIntegration: "Integrado com RuBOT API",
+      termsAgree: "Concordo com os Termos de Uso e Política de Cookies",
+      termsError: "Você precisa aceitar os termos para continuar",
+      termsOfUse: "Termos de Uso",
+      cookiePolicy: "Política de Cookies",
+      copyright: "© 2025 BoltDesk - Desenvolvido por NL Soluções em TI. Todos os direitos reservados."
     },
     "en-US": {
       username: "Username",
@@ -100,6 +126,11 @@ const AuthPage = () => {
       authError: "Authentication Error",
       authErrorDesc: "Please check your credentials and try again",
       rubotIntegration: "Integrated with RuBOT API",
+      termsAgree: "I agree to the Terms of Use and Cookie Policy",
+      termsError: "You must agree to the terms to continue",
+      termsOfUse: "Terms of Use",
+      cookiePolicy: "Cookie Policy",
+      copyright: "© 2025 BoltDesk - Developed by NL Soluções em TI. All rights reserved."
     },
     "es-ES": {
       username: "Nombre de usuario",
@@ -113,6 +144,11 @@ const AuthPage = () => {
       authError: "Error de autenticación",
       authErrorDesc: "Verifique sus credenciales e intente nuevamente",
       rubotIntegration: "Integrado con la API de RuBOT",
+      termsAgree: "Acepto los Términos de Uso y la Política de Cookies",
+      termsError: "Debe aceptar los términos para continuar",
+      termsOfUse: "Términos de Uso",
+      cookiePolicy: "Política de Cookies",
+      copyright: "© 2025 BoltDesk - Desarrollado por NL Soluções em TI. Todos los derechos reservados."
     }
   };
 
@@ -180,6 +216,108 @@ const AuthPage = () => {
                       </FormItem>
                     )}
                   />
+                  {/* Checkbox para aceitar os termos */}
+                  <div className="flex items-start space-x-2 mb-4">
+                    <Checkbox 
+                      id="terms" 
+                      checked={termsAccepted}
+                      onCheckedChange={(checked) => {
+                        setTermsAccepted(checked === true);
+                        if (checked === true) {
+                          loginForm.clearErrors("root");
+                        }
+                      }}
+                    />
+                    <div className="grid gap-1.5 leading-none">
+                      <Label
+                        htmlFor="terms"
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 flex items-center gap-1"
+                      >
+                        {txt.termsAgree}
+                      </Label>
+                      <div className="text-xs text-muted-foreground flex gap-2">
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button variant="link" className="h-auto p-0 text-xs">{txt.termsOfUse}</Button>
+                          </DialogTrigger>
+                          <DialogContent>
+                            <DialogHeader>
+                              <DialogTitle>{txt.termsOfUse}</DialogTitle>
+                            </DialogHeader>
+                            <div className="py-4 px-2 max-h-[60vh] overflow-y-auto">
+                              <h3 className="text-lg font-semibold mb-2">1. Termos</h3>
+                              <p className="mb-4">
+                                Ao acessar e utilizar o BoltDesk, você concorda em cumprir e estar vinculado a estes Termos de Serviço. Se você não concorda com algum aspecto destes termos, não utilize nosso serviço.
+                              </p>
+                              <h3 className="text-lg font-semibold mb-2">2. Uso do Serviço</h3>
+                              <p className="mb-4">
+                                O BoltDesk é um sistema de atendimento multicanal que deve ser utilizado de acordo com todas as leis e regulamentos aplicáveis. O uso indevido resultará na suspensão ou encerramento da sua conta.
+                              </p>
+                              <h3 className="text-lg font-semibold mb-2">3. Privacidade</h3>
+                              <p className="mb-4">
+                                Sua privacidade é importante para nós. Consulte nossa Política de Privacidade para entender como coletamos, usamos e protegemos seus dados.
+                              </p>
+                              <h3 className="text-lg font-semibold mb-2">4. Limitação de Responsabilidade</h3>
+                              <p className="mb-4">
+                                O BoltDesk é fornecido "como está", sem garantias de qualquer tipo. Não nos responsabilizamos por danos diretos, indiretos, incidentais ou consequenciais resultantes do uso do serviço.
+                              </p>
+                            </div>
+                            <DialogFooter>
+                              <Button onClick={() => document.querySelector<HTMLButtonElement>('[data-state="open"] button[aria-label="Close"]')?.click()}>Fechar</Button>
+                            </DialogFooter>
+                          </DialogContent>
+                        </Dialog>
+                        
+                        <span>•</span>
+                        
+                        <Dialog>
+                          <DialogTrigger asChild>
+                            <Button variant="link" className="h-auto p-0 text-xs">{txt.cookiePolicy}</Button>
+                          </DialogTrigger>
+                          <DialogContent>
+                            <DialogHeader>
+                              <DialogTitle>{txt.cookiePolicy}</DialogTitle>
+                            </DialogHeader>
+                            <div className="py-4 px-2 max-h-[60vh] overflow-y-auto">
+                              <h3 className="text-lg font-semibold mb-2">O que são cookies?</h3>
+                              <p className="mb-4">
+                                Cookies são pequenos arquivos de texto armazenados em seu dispositivo quando você visita um site. Eles são amplamente utilizados para fazer os sites funcionarem com mais eficiência e fornecer informações aos proprietários.
+                              </p>
+                              <h3 className="text-lg font-semibold mb-2">Como utilizamos cookies</h3>
+                              <p className="mb-4">
+                                O BoltDesk utiliza cookies para:
+                                <ul className="list-disc pl-5 mt-2">
+                                  <li>Lembrar suas preferências de idioma e tema</li>
+                                  <li>Manter sua sessão ativa</li>
+                                  <li>Compreender como você utiliza nosso serviço</li>
+                                  <li>Melhorar a segurança e desempenho</li>
+                                </ul>
+                              </p>
+                              <h3 className="text-lg font-semibold mb-2">Tipos de cookies que utilizamos</h3>
+                              <p className="mb-4">
+                                <ul className="list-disc pl-5">
+                                  <li><strong>Cookies essenciais:</strong> Necessários para o funcionamento do site</li>
+                                  <li><strong>Cookies de preferências:</strong> Lembram suas escolhas para melhorar sua experiência</li>
+                                  <li><strong>Cookies analíticos:</strong> Nos ajudam a entender como você usa o site</li>
+                                </ul>
+                              </p>
+                            </div>
+                            <DialogFooter>
+                              <Button onClick={() => document.querySelector<HTMLButtonElement>('[data-state="open"] button[aria-label="Close"]')?.click()}>Fechar</Button>
+                            </DialogFooter>
+                          </DialogContent>
+                        </Dialog>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Erro de termos não aceitos */}
+                  {loginForm.formState.errors.root && (
+                    <p className="text-sm font-medium text-destructive mb-4">
+                      {loginForm.formState.errors.root.message}
+                    </p>
+                  )}
+
                   <Button 
                     type="submit" 
                     className="w-full" 
@@ -191,6 +329,11 @@ const AuthPage = () => {
               </Form>
             </CardContent>
           </Card>
+
+          {/* Rodapé com copyright */}
+          <div className="mt-8 text-center text-xs text-muted-foreground">
+            {txt.copyright}
+          </div>
         </div>
       </div>
 

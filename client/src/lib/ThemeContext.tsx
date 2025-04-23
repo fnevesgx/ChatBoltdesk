@@ -19,12 +19,28 @@ export const ThemeContextProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const { theme, setTheme: setNextTheme } = useTheme();
   const [currentTheme, setCurrentTheme] = useState('light');
 
+  // Função para obter o valor de um cookie pelo nome
+  const getCookie = (name: string): string | null => {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop()?.split(';').shift() || null;
+    return null;
+  };
+
+  // Função para definir um cookie
+  const setCookie = (name: string, value: string, days: number = 365) => {
+    const date = new Date();
+    date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+    const expires = `; expires=${date.toUTCString()}`;
+    document.cookie = `${name}=${value}${expires}; path=/; SameSite=Strict`;
+  };
+
   // Sincronizar com o servidor e detectar preferência do navegador quando o componente for montado
   useEffect(() => {
     setIsMounted(true);
     
-    // Verificar se há um tema armazenado ou usar a preferência do navegador
-    const storedTheme = localStorage.getItem('theme');
+    // Verificar se há um tema armazenado em cookie ou usar a preferência do navegador
+    const storedTheme = getCookie('theme');
     
     if (storedTheme) {
       // Usar tema armazenado
@@ -44,7 +60,7 @@ export const ThemeContextProvider: React.FC<{ children: React.ReactNode }> = ({ 
     // Configurar listener para mudanças na preferência do sistema
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     const handleChange = (e: MediaQueryListEvent) => {
-      if (!localStorage.getItem('theme')) { // Só muda automaticamente se o usuário não definiu manualmente
+      if (!getCookie('theme')) { // Só muda automaticamente se o usuário não definiu manualmente
         const newTheme = e.matches ? 'dark' : 'light';
         setNextTheme(newTheme);
         setCurrentTheme(newTheme);
@@ -69,8 +85,8 @@ export const ThemeContextProvider: React.FC<{ children: React.ReactNode }> = ({ 
     setNextTheme(newTheme);
     setCurrentTheme(newTheme);
     
-    // Salvar a preferência no localStorage
-    localStorage.setItem('theme', newTheme);
+    // Salvar a preferência em cookies
+    setCookie('theme', newTheme);
     
     // Salvar preferência do usuário no servidor (se estiver autenticado)
     // Nota: isso é opcional e pode ser implementado quando o usuário estiver autenticado
