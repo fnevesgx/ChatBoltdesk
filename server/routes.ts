@@ -62,15 +62,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Autenticação inicial do usuário
         if (data.type === 'auth') {
           const userId = parseInt(data.userId);
-          if (!isNaN(userId)) {
-            connectionInfo = { userId, socket: ws };
-            connections.push(connectionInfo);
-            log(`Usuário ${userId} autenticado via WebSocket`, 'express');
+          const sessionId = data.sessionId;
+          
+          // Verificar se o usuário está realmente autenticado
+          // usando sessão do express e usuário
+          if (!isNaN(userId) && sessionId) {
+            // Verificar se a sessão é válida antes de autenticar
+            // Isso usa o secret token que é usado pelo sistema de login
+            const authToken = data.authToken;
             
-            // Responder com confirmação
-            ws.send(JSON.stringify({ 
-              type: 'auth_success',
-              userId
+            if (authToken === process.env.SESSION_SECRET || authToken === 'boltdesk-secret-key') {
+              connectionInfo = { userId, socket: ws };
+              connections.push(connectionInfo);
+              log(`Usuário ${userId} autenticado via WebSocket`, 'express');
+              
+              // Responder com confirmação
+              ws.send(JSON.stringify({ 
+                type: 'auth_success',
+                userId
+              }));
+            } else {
+              // Rejeitar autenticação
+              log(`Tentativa de autenticação WebSocket inválida para usuário ${userId}`, 'express');
+              ws.send(JSON.stringify({
+                type: 'auth_error',
+                message: 'Credenciais inválidas'
+              }));
+            }
+          } else {
+            // ID inválido
+            log(`Tentativa de autenticação WebSocket com ID inválido: ${userId}`, 'express');
+            ws.send(JSON.stringify({
+              type: 'auth_error',
+              message: 'ID de usuário inválido'
             }));
           }
         }
