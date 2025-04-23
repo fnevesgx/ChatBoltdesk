@@ -243,6 +243,7 @@ const AuthPage = () => {
                           <DialogContent>
                             <DialogHeader>
                               <DialogTitle>{txt.termsOfUse}</DialogTitle>
+                              <DialogDescription>Leia atentamente os termos e condições de uso.</DialogDescription>
                             </DialogHeader>
                             <div className="py-4 px-2 max-h-[60vh] overflow-y-auto">
                               <h3 className="text-lg font-semibold mb-2">1. Termos</h3>
@@ -277,6 +278,7 @@ const AuthPage = () => {
                           <DialogContent>
                             <DialogHeader>
                               <DialogTitle>{txt.cookiePolicy}</DialogTitle>
+                              <DialogDescription>Informações sobre como utilizamos cookies em nosso site.</DialogDescription>
                             </DialogHeader>
                             <div className="py-4 px-2 max-h-[60vh] overflow-y-auto">
                               <h3 className="text-lg font-semibold mb-2">O que são cookies?</h3>
@@ -284,23 +286,23 @@ const AuthPage = () => {
                                 Cookies são pequenos arquivos de texto armazenados em seu dispositivo quando você visita um site. Eles são amplamente utilizados para fazer os sites funcionarem com mais eficiência e fornecer informações aos proprietários.
                               </p>
                               <h3 className="text-lg font-semibold mb-2">Como utilizamos cookies</h3>
-                              <p className="mb-4">
-                                O BoltDesk utiliza cookies para:
+                              <div className="mb-4">
+                                <p className="mb-2">O BoltDesk utiliza cookies para:</p>
                                 <ul className="list-disc pl-5 mt-2">
                                   <li>Lembrar suas preferências de idioma e tema</li>
                                   <li>Manter sua sessão ativa</li>
                                   <li>Compreender como você utiliza nosso serviço</li>
                                   <li>Melhorar a segurança e desempenho</li>
                                 </ul>
-                              </p>
+                              </div>
                               <h3 className="text-lg font-semibold mb-2">Tipos de cookies que utilizamos</h3>
-                              <p className="mb-4">
+                              <div className="mb-4">
                                 <ul className="list-disc pl-5">
                                   <li><strong>Cookies essenciais:</strong> Necessários para o funcionamento do site</li>
                                   <li><strong>Cookies de preferências:</strong> Lembram suas escolhas para melhorar sua experiência</li>
                                   <li><strong>Cookies analíticos:</strong> Nos ajudam a entender como você usa o site</li>
                                 </ul>
-                              </p>
+                              </div>
                             </div>
                             <DialogFooter>
                               <Button onClick={() => document.querySelector<HTMLButtonElement>('[data-state="open"] button[aria-label="Close"]')?.click()}>Fechar</Button>

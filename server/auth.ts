@@ -284,7 +284,7 @@ export function setupAuth(app: Express) {
         
         // Retornamos erro de autenticação diretamente
         return res.status(401).json({ 
-          message: 'Credenciais inválidas para o RuBOT. Falha na autenticação.'
+          message: 'Credenciais inválidas para acesso.'
         });
       }
     } catch (error) {
@@ -301,7 +301,7 @@ export function setupAuth(app: Express) {
         });
       }
       
-      return res.status(401).json({ message: 'Credenciais inválidas' });
+      return res.status(401).json({ message: 'Credenciais inválidas para acesso.' });
     }
   });
 
