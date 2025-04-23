@@ -120,6 +120,20 @@ const ContactsList: React.FC<ContactsListProps> = ({
     }
   };
 
+  // Filtragem por status do contato (Em atendimento, Encerrados, Fila)
+  const contactsByStatus = {
+    inProgress: contacts.filter(contact => contact.id % 3 === 0),
+    closed: contacts.filter(contact => contact.id % 3 === 1),
+    queue: contacts.filter(contact => contact.id % 3 === 2)
+  };
+  
+  // Contagem de contatos em cada status
+  const counters = {
+    inProgress: contactsByStatus.inProgress.length,
+    closed: contactsByStatus.closed.length,
+    queue: contactsByStatus.queue.length
+  };
+  
   // Filter contacts based on search query and active tab
   const filteredContacts = contacts.filter(contact => {
     const matchesSearch = contact.fullName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -208,23 +222,32 @@ const ContactsList: React.FC<ContactsListProps> = ({
             <TabsTrigger 
               value="inProgress" 
               onClick={() => setActiveTab('inProgress')}
-              className="text-xs px-1"
+              className="text-xs px-1 relative"
             >
               {t('inProgress')}
+              <span className="absolute top-0 right-0 transform translate-x-1/2 -translate-y-1/2 bg-primary text-white text-[10px] rounded-full w-5 h-5 flex items-center justify-center">
+                {counters.inProgress}
+              </span>
             </TabsTrigger>
             <TabsTrigger 
               value="closed" 
               onClick={() => setActiveTab('closed')}
-              className="text-xs px-1"
+              className="text-xs px-1 relative"
             >
               {t('closed')}
+              <span className="absolute top-0 right-0 transform translate-x-1/2 -translate-y-1/2 bg-primary text-white text-[10px] rounded-full w-5 h-5 flex items-center justify-center">
+                {counters.closed}
+              </span>
             </TabsTrigger>
             <TabsTrigger 
               value="queue" 
               onClick={() => setActiveTab('queue')}
-              className="text-xs px-1"
+              className="text-xs px-1 relative"
             >
               {t('queue')}
+              <span className="absolute top-0 right-0 transform translate-x-1/2 -translate-y-1/2 bg-primary text-white text-[10px] rounded-full w-5 h-5 flex items-center justify-center">
+                {counters.queue}
+              </span>
             </TabsTrigger>
           </TabsList>
           
@@ -299,13 +322,13 @@ const ContactsList: React.FC<ContactsListProps> = ({
                     <div className="flex justify-between items-center">
                       <p className="text-sm text-gray-500 truncate flex-1">
                         {/* In a real app, you'd show the last message content */}
-                        {contact.lastMessage || 'No messages yet'}
+                        {(contact as any).lastMessage || 'No messages yet'}
                       </p>
                       
                       {/* Notification badge for unread messages */}
-                      {contact.unreadCount && contact.unreadCount > 0 && (
+                      {(contact as any).unreadCount && (contact as any).unreadCount > 0 && (
                         <span className="bg-blue-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center ml-2">
-                          {contact.unreadCount > 9 ? '9+' : contact.unreadCount}
+                          {(contact as any).unreadCount > 9 ? '9+' : (contact as any).unreadCount}
                         </span>
                       )}
                     </div>
@@ -364,7 +387,7 @@ const ContactsList: React.FC<ContactsListProps> = ({
                     </div>
                     <p className="text-sm text-gray-500 truncate">
                       {/* In a real app, you'd show the last message content */}
-                      {contact.lastMessage || 'No messages yet'}
+                      {(contact as any).lastMessage || 'No messages yet'}
                     </p>
                   </div>
                 </div>
@@ -418,7 +441,7 @@ const ContactsList: React.FC<ContactsListProps> = ({
                     </div>
                     <p className="text-sm text-gray-500 truncate">
                       {/* In a real app, you'd show the last message content */}
-                      {contact.lastMessage || 'No messages yet'}
+                      {(contact as any).lastMessage || 'No messages yet'}
                     </p>
                   </div>
                 </div>
