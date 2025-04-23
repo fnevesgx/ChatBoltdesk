@@ -124,8 +124,17 @@ export const insertContactTagSchema = createInsertSchema(contactTags).pick({
   createdAt: true,
 });
 
+// Definição do tipo para os dados de autenticação do RuBOT
+export type RubotAuth = {
+  userGuid: string;
+  token: string;
+  campanhas: any[];
+  campanhaAtual?: any;
+};
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+// Extendendo o tipo User para incluir dados da autenticação RuBOT
+export type User = typeof users.$inferSelect & { rubotAuth?: RubotAuth };
 
 export type InsertContact = z.infer<typeof insertContactSchema>;
 export type Contact = typeof contacts.$inferSelect;

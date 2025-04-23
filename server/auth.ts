@@ -197,11 +197,12 @@ export function setupAuth(app: Express) {
     try {
       const { username, password } = req.body;
       
-      // Primeiro, tenta autenticar com o RuBOT
-      const rubotUser = await authenticateWithRuBOT(username, password, req.hostname);
-      
-      if (rubotUser) {
-        // Se autenticado com sucesso no RuBOT, verifica se o usuário já existe no sistema local
+      try {
+        // Primeiro, tenta autenticar com o RuBOT
+        const rubotUser = await authenticateWithRuBOT(username, password, req.hostname);
+        
+        // Se chegou aqui, a autenticação no RuBOT foi bem-sucedida
+        // Verifica se o usuário já existe no sistema local
         let user = await storage.getUserByUsername(username);
         
         if (!user) {
@@ -238,8 +239,12 @@ export function setupAuth(app: Express) {
           if (err) return next(err);
           return res.status(200).json(userWithRuBOT);
         });
-      } else {
-        // Se falha a autenticação no RuBOT, tenta autenticar com o sistema local
+        
+      } catch (error) {
+        // Se houve erro na autenticação no RuBOT, tenta autenticar com o sistema local
+        console.log("Falha na autenticação RuBOT, tentando autenticação local:", 
+          error instanceof Error ? error.message : "Erro desconhecido");
+        
         passport.authenticate('local', (err: Error | null, user: User | false, info: { message: string }) => {
           if (err) return next(err);
           if (!user) return res.status(401).json({ message: 'Credenciais inválidas' });
@@ -251,7 +256,9 @@ export function setupAuth(app: Express) {
         })(req, res, next);
       }
     } catch (error) {
-      next(error);
+      console.error("Erro no processo de login:", 
+        error instanceof Error ? error.message : "Erro desconhecido");
+      return res.status(401).json({ message: 'Credenciais inválidas' });
     }
   });
 
