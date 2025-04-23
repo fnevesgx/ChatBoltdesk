@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
 import ContactsList from '@/components/ContactsList';
 import ChatPanel from '@/components/ChatPanel';
 import ContactDetails from '@/components/ContactDetails';
@@ -8,8 +9,11 @@ import { User, Message, Tag } from '@shared/schema';
 import { useToast } from '@/hooks/use-toast';
 import useMobileView from '@/hooks/useMobileView';
 import useChat from '@/hooks/useChat';
+import { useAuth } from '@/hooks/use-auth';
 import { useLanguageContext } from '@/lib/LanguageContext';
+import { webSocketService } from '@/lib/websocket';
 import { Button } from '@/components/ui/button';
+import { LogOut } from 'lucide-react';
 
 const defaultUser: User = {
   id: 1,
@@ -31,6 +35,8 @@ const ChatApp: React.FC = () => {
   const { toast } = useToast();
   const { isMobile, activeMobilePanel, setActiveMobilePanel } = useMobileView();
   const { t } = useLanguageContext();
+  const { logoutMutation } = useAuth();
+  const [_, navigate] = useLocation();
   
   const [currentUser, setCurrentUser] = useState<User>(defaultUser);
   const [activeContact, setActiveContact] = useState<User | null>(null);
@@ -284,6 +290,36 @@ const ChatApp: React.FC = () => {
   const handleCancelReply = () => {
     setReplyToMessage(null);
   };
+  
+  const handleLogout = async () => {
+    try {
+      // Limpar dados locais e WebSocket
+      webSocketService.disconnect();
+      
+      // Chamar a API de logout
+      await logoutMutation.mutateAsync();
+      
+      // Limpar qualquer cache ou dados locais
+      localStorage.removeItem('theme');
+      localStorage.removeItem('language');
+      sessionStorage.clear();
+      
+      // Redirecionar para a página de login
+      toast({
+        title: "Logout efetuado com sucesso",
+        description: "Você foi desconectado do sistema"
+      });
+      
+      navigate('/auth');
+    } catch (error) {
+      console.error("Erro ao fazer logout:", error);
+      toast({
+        title: "Erro ao fazer logout",
+        description: "Tente novamente em alguns instantes",
+        variant: "destructive"
+      });
+    }
+  };
 
   return (
     <div className="h-screen flex flex-col bg-background text-foreground">
@@ -313,6 +349,16 @@ const ChatApp: React.FC = () => {
         
         <div className="flex items-center space-x-3">
           <AppSettings />
+          
+          <Button 
+            variant="outline" 
+            size="icon" 
+            className="rounded-full" 
+            title="Logout"
+            onClick={handleLogout}
+          >
+            <LogOut className="h-5 w-5" />
+          </Button>
           
           {isMobile && (
             <button 

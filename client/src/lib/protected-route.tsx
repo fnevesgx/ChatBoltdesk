@@ -1,12 +1,13 @@
-import { useAuth } from '@/hooks/use-auth';
-import { Redirect, Route } from 'wouter';
+import { useAuth } from "@/hooks/use-auth";
+import { Loader2 } from "lucide-react";
+import { Redirect, Route } from "wouter";
 
 export function ProtectedRoute({
   path,
   component: Component,
 }: {
   path: string;
-  component: React.FC<any>;
+  component: () => React.JSX.Element;
 }) {
   const { user, isLoading } = useAuth();
 
@@ -14,7 +15,7 @@ export function ProtectedRoute({
     return (
       <Route path={path}>
         <div className="flex items-center justify-center min-h-screen">
-          <div className="w-12 h-12 border-t-2 border-b-2 border-primary rounded-full animate-spin"></div>
+          <Loader2 className="h-8 w-8 animate-spin text-border" />
         </div>
       </Route>
     );
