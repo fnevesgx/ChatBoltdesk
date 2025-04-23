@@ -19,33 +19,83 @@ export const ThemeContextProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const { theme, setTheme: setNextTheme } = useTheme();
   const [currentTheme, setCurrentTheme] = useState('light');
 
-  // Sincronizar com o servidor apenas quando o componente for montado
+  // Sincronizar com o servidor e detectar preferência do navegador quando o componente for montado
   useEffect(() => {
     setIsMounted(true);
-    setCurrentTheme(theme || 'light');
-  }, [theme]);
+    
+    // Verificar se há um tema armazenado ou usar a preferência do navegador
+    const storedTheme = localStorage.getItem('theme');
+    
+    if (storedTheme) {
+      // Usar tema armazenado
+      setNextTheme(storedTheme);
+      setCurrentTheme(storedTheme);
+    } else {
+      // Detectar preferência do navegador
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        setNextTheme('dark');
+        setCurrentTheme('dark');
+      } else {
+        setNextTheme('light');
+        setCurrentTheme('light');
+      }
+    }
+    
+    // Configurar listener para mudanças na preferência do sistema
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = (e: MediaQueryListEvent) => {
+      if (!localStorage.getItem('theme')) { // Só muda automaticamente se o usuário não definiu manualmente
+        const newTheme = e.matches ? 'dark' : 'light';
+        setNextTheme(newTheme);
+        setCurrentTheme(newTheme);
+      }
+    };
+    
+    // Adicionar listener com verificação de compatibilidade
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener('change', handleChange);
+    }
+    
+    return () => {
+      // Remover listener ao desmontar
+      if (mediaQuery.removeEventListener) {
+        mediaQuery.removeEventListener('change', handleChange);
+      }
+    };
+  }, [theme, setNextTheme]);
 
-  // Função para alterar o tema e salvar no servidor
+  // Função para alterar o tema e salvar localmente e no servidor
   const handleSetTheme = async (newTheme: string) => {
     setNextTheme(newTheme);
     setCurrentTheme(newTheme);
     
-    // Salvar preferência do usuário no servidor (assumindo que userId é 1 para o exemplo)
-    const userId = 1; // No mundo real isto viria de um contexto de autenticação
+    // Salvar a preferência no localStorage
+    localStorage.setItem('theme', newTheme);
+    
+    // Salvar preferência do usuário no servidor (se estiver autenticado)
+    // Nota: isso é opcional e pode ser implementado quando o usuário estiver autenticado
     try {
-      const response = await fetch(`/api/users/${userId}/theme`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ theme: newTheme }),
-      });
-      
-      if (!response.ok) {
-        console.error('Não foi possível salvar a preferência de tema');
+      // Verifica se o usuário está autenticado antes de tentar salvar no servidor
+      const userResponse = await fetch('/api/user');
+      if (userResponse.ok) {
+        const user = await userResponse.json();
+        const userId = user.id;
+        
+        const response = await fetch(`/api/users/${userId}/theme`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ theme: newTheme }),
+        });
+        
+        if (!response.ok) {
+          console.error('Não foi possível salvar a preferência de tema no servidor');
+        }
       }
     } catch (error) {
       console.error('Erro ao salvar tema:', error);
+      // Falha silenciosa - o tema ainda funciona localmente
     }
   };
 

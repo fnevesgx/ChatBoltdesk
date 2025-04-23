@@ -20,11 +20,26 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [language, setLanguage] = useState<Language>(defaultLanguage);
   const { t } = useTranslation(language);
   
-  // Carrega o idioma salvo no localStorage quando o componente é montado
+  // Detecta o idioma do navegador e carrega o idioma salvo no localStorage quando o componente é montado
   useEffect(() => {
+    // Primeiro tenta obter do localStorage
     const storedLanguage = localStorage.getItem('preferred-language') as Language | null;
+    
     if (storedLanguage) {
       setLanguage(storedLanguage);
+    } else {
+      // Se não houver preferência salva, detecta o idioma do navegador
+      const browserLanguage = navigator.language;
+      
+      // Mapeia o idioma do navegador para os idiomas suportados
+      if (browserLanguage.startsWith('pt')) {
+        setLanguage('pt-BR');
+      } else if (browserLanguage.startsWith('es')) {
+        setLanguage('es-ES');
+      } else {
+        // Padrão para inglês se não for português nem espanhol
+        setLanguage('en-US');
+      }
     }
   }, []);
   
