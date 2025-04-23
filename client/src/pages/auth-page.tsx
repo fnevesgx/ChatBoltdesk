@@ -125,9 +125,9 @@ const AuthPage = () => {
         <div className="w-full max-w-md">
           <div className="flex justify-center mb-8">
             <img 
-              src="/assets/boltdesk-logo.svg" 
+              src="/assets/boltdesk-logo.png" 
               alt="BoltDesk" 
-              className="h-12"
+              className="h-12 dark:invert dark:brightness-200 dark:hue-rotate-180"
             />
           </div>
 
