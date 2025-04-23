@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { useAuth } from '@/hooks/use-auth';
 import { useLanguageContext } from '@/lib/LanguageContext';
 import { useThemeContext } from '@/lib/ThemeContext';
+import { VERSION } from '@/lib/version';
 import LanguageSelector from '@/components/LanguageSelector';
 
 // UI Components
@@ -344,9 +345,12 @@ const AuthPage = () => {
             </CardContent>
           </Card>
 
-          {/* Rodapé com copyright */}
+          {/* Rodapé com copyright e versão */}
           <div className="mt-8 text-center text-xs text-muted-foreground">
             {txt.copyright}
+            <div className="mt-2">
+              v{VERSION}
+            </div>
           </div>
         </div>
       </div>

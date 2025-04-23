@@ -12,6 +12,7 @@ import useChat from '@/hooks/useChat';
 import { useAuth } from '@/hooks/use-auth';
 import { useLanguageContext } from '@/lib/LanguageContext';
 import { webSocketService } from '@/lib/websocket';
+import { VERSION } from '@/lib/version';
 import { Button } from '@/components/ui/button';
 import { LogOut } from 'lucide-react';
 
@@ -366,13 +367,14 @@ const ChatApp: React.FC = () => {
             </button>
           )}
           
-          {/* Logo Boltdesk */}
+          {/* Logo Boltdesk e versão */}
           <div className="flex items-center">
             <img 
               src="/assets/boltdesk-logo.png" 
               alt="Boltdesk Logo" 
               className="h-8 sm:h-10" 
             />
+            <span className="text-xs text-muted-foreground ml-2">v{VERSION}</span>
           </div>
         </div>
         
