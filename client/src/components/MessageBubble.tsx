@@ -79,7 +79,6 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
               ? 'bg-message-sent text-gray-800' 
               : 'bg-message-received text-gray-800'
           } rounded-lg p-3 shadow-sm`}
-          onDoubleClick={onReplyToMessage}
         >
           {/* Reply preview */}
           {replyToMessage && (
@@ -150,8 +149,21 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
           )}
         </div>
         
-        {/* Message timestamp and status */}
-        <div className={`flex ${isSent ? 'justify-end' : ''} items-center mt-1`}>
+        {/* Message actions and info */}
+        <div className={`flex ${isSent ? 'justify-end' : ''} items-center mt-1 group`}>
+          {/* Reply button - visible on hover/always visible in mobile */}
+          <button 
+            onClick={onReplyToMessage}
+            className="text-gray-400 hover:text-primary mr-2 p-1 -m-1 md:opacity-0 md:group-hover:opacity-100 transition-opacity focus:outline-none focus:text-primary rounded-full active:bg-gray-100"
+            title="Responder"
+            aria-label="Responder a mensagem"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+            </svg>
+          </button>
+          
+          {/* Timestamp */}
           <span className="text-xs text-gray-500">
             {message.timestamp 
               ? formatDistanceToNow(new Date(message.timestamp), { addSuffix: true }) 
@@ -159,6 +171,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
             }
           </span>
           
+          {/* Read status */}
           {isSent && (
             <svg 
               className={`w-4 h-4 ml-1 ${message.isRead ? 'text-primary' : 'text-gray-400'}`} 
