@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAuth } from '@/hooks/use-auth';
 import { useLanguageContext } from '@/lib/LanguageContext';
+import { useThemeContext } from '@/lib/ThemeContext';
 import LanguageSelector from '@/components/LanguageSelector';
 
 // UI Components
@@ -51,7 +52,13 @@ const AuthPage = () => {
   const [_, navigate] = useLocation();
   const { user, loginMutation } = useAuth();
   const { language } = useLanguageContext();
+  const { setTheme } = useThemeContext();
   const [termsAccepted, setTermsAccepted] = useState(false);
+  
+  // Forçar o tema claro na página de login
+  useEffect(() => {
+    setTheme('light');
+  }, [setTheme]);
 
   // Verifica se o IP está configurado no localStorage
   useEffect(() => {
