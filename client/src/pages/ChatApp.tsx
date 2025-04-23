@@ -71,6 +71,7 @@ const ChatApp: React.FC = () => {
   }, [activeContact, contactTags]);
 
   // Atualizar o usuário atual com as informações do usuário autenticado
+  // E inicializar WebSocket somente se o usuário estiver autenticado
   useEffect(() => {
     if (user) {
       // Já que agora o usuário vem integrado do servidor (incluindo dados do RuBOT se disponível)
@@ -87,6 +88,13 @@ const ChatApp: React.FC = () => {
         console.log("Usuário autenticado via RuBOT API");
       } else {
         console.log("Usuário autenticado localmente");
+      }
+      
+      // Inicializar o WebSocket apenas se o usuário estiver autenticado
+      // Aqui usamos o ID do usuário para identificação no WebSocket
+      if (user.id) {
+        console.log("Inicializando WebSocket para o usuário", user.id);
+        webSocketService.init(user.id, user.id.toString());
       }
     }
   }, [user]);

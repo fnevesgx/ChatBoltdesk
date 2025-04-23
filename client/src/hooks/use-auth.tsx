@@ -48,6 +48,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     mutationFn: async (credentials: LoginData) => {
       // Autenticar com nossa API que agora faz a ponte com o RuBOT
       const res = await apiRequest("POST", "/api/login", credentials);
+      
+      // Verificar se a resposta não é de sucesso e lançar um erro explicitamente
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Credenciais inválidas");
+      }
+      
       return await res.json();
     },
     onSuccess: (user: User) => {
@@ -58,6 +65,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
     },
     onError: (error: Error) => {
+      // Limpar qualquer dados de usuário que possam existir
+      queryClient.setQueryData(["/api/user"], null);
+      
       toast({
         title: "Falha no login",
         description: error.message || "Usuário ou senha incorretos",
