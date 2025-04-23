@@ -8,6 +8,7 @@ import {
 import { User } from "@shared/schema";
 import { getQueryFn, apiRequest } from "../lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { forceDisconnectWebSocket } from "../lib/websocket";
 
 type AuthContextType = {
   user: User | null;
@@ -46,27 +47,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loginMutation = useMutation<User, Error, LoginData>({
     mutationFn: async (credentials: LoginData) => {
-      // Autenticar com nossa API que agora faz a ponte com o RuBOT
-      const res = await apiRequest("POST", "/api/login", credentials);
-      
-      // Verificar se a resposta não é de sucesso e lançar um erro explicitamente
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.message || "Credenciais inválidas");
+      try {
+        // Autenticar com nossa API que agora faz a ponte com o RuBOT
+        const res = await apiRequest("POST", "/api/login", credentials);
+        
+        // Verificar se a resposta não é de sucesso e lançar um erro explicitamente
+        if (!res.ok) {
+          const errorData = await res.json().catch(() => ({ message: "Erro na resposta do servidor" }));
+          throw new Error(errorData.message || "Credenciais inválidas");
+        }
+        
+        // Obter dados do usuário da resposta
+        const userData = await res.json();
+        
+        // Verificar se os dados de autenticação do RuBOT estão presentes
+        if (!userData.rubotAuth || !userData.rubotAuth.token) {
+          throw new Error("Dados de autenticação RuBOT ausentes ou incompletos");
+        }
+        
+        return userData;
+      } catch (error) {
+        // Garantir que qualquer WebSocket existente seja desconectado em caso de erro
+        try {
+          forceDisconnectWebSocket();
+        } catch (disconnectError) {
+          console.error("Erro ao desconectar WebSocket:", disconnectError);
+        }
+        
+        // Propagar o erro para ser tratado pelo onError
+        throw error;
       }
-      
-      return await res.json();
     },
     onSuccess: (user: User) => {
+      // Atualizar estado do usuário autenticado
       queryClient.setQueryData(["/api/user"], user);
+      
       toast({
         title: "Login realizado com sucesso",
         description: `Bem-vindo, ${user.fullName || user.username}!`,
       });
     },
     onError: (error: Error) => {
-      // Limpar qualquer dados de usuário que possam existir
+      console.error("[Auth] Erro de autenticação:", error.message);
+      
+      // Limpar qualquer dado de usuário que possa existir
       queryClient.setQueryData(["/api/user"], null);
+      
+      // Garantir logout no servidor em caso de erro
+      apiRequest("POST", "/api/logout").catch(() => {
+        console.log("[Auth] Falha ao fazer logout forçado após erro de login");
+      });
       
       toast({
         title: "Falha no login",
@@ -99,10 +129,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logoutMutation = useMutation<void, Error, void>({
     mutationFn: async () => {
-      await apiRequest("POST", "/api/logout");
+      try {
+        // Primeiro, desconectar o WebSocket para evitar problemas de autenticação
+        forceDisconnectWebSocket();
+        // Depois, fazer logout no servidor
+        await apiRequest("POST", "/api/logout");
+      } catch (error) {
+        console.error("Erro durante o processo de logout:", error);
+        throw error;
+      }
     },
     onSuccess: () => {
+      // Limpar dados do usuário do cache
       queryClient.setQueryData(["/api/user"], null);
+      
       // Invalidar todas as queries para forçar a recarregar dados quando o usuário logar novamente
       queryClient.invalidateQueries();
       
@@ -112,6 +152,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
     },
     onError: (error: Error) => {
+      // Mesmo com erro, tentar limpar os dados do usuário
+      queryClient.setQueryData(["/api/user"], null);
+      
       toast({
         title: "Erro ao fazer logout",
         description: error.message || "Tente novamente",

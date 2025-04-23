@@ -196,3 +196,9 @@ class WebSocketService {
 
 // Singleton para ser usado em toda a aplicação
 export const webSocketService = new WebSocketService();
+
+// Função utilitária para desconectar sem importar diretamente o serviço
+// Útil para evitar dependências circulares entre módulos
+export function forceDisconnectWebSocket(): void {
+  webSocketService.disconnect();
+}
