@@ -2,26 +2,26 @@ import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
-import { 
-  insertMessageSchema, 
-  insertUserSchema, 
+import {
+  insertMessageSchema,
+  insertUserSchema,
   insertTagSchema,
   insertContactTagSchema,
   Message,
   User,
   insertContactSchema,
   Contact,
-  Campanha
+  Campanha,
 } from "@shared/schema";
 import { transcribeAudio } from "./openai";
 import fs from "fs";
 import multer from "multer";
 import path from "path";
 import { log } from "./vite";
-import { WebSocketServer, WebSocket } from 'ws';
-import { setupAuth } from './auth';
-import axios from 'axios';
-import { getUrlService } from './auth';
+import { WebSocketServer, WebSocket } from "ws";
+import { setupAuth } from "./auth";
+import axios from "axios";
+import { getUrlService } from "./auth";
 
 // Tipo para mapear conexões WebSocket aos usuários
 interface WebSocketConnection {
@@ -31,148 +31,192 @@ interface WebSocketConnection {
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
-  
+
   // Configurar autenticação
   setupAuth(app);
-  
+
   // Middleware para garantir que o usuário está autenticado
-  const ensureAuthenticated = (req: Request, res: Response, next: NextFunction) => {
+  const ensureAuthenticated = (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
     if (req.isAuthenticated()) {
       return next();
     }
-    res.status(401).json({ message: 'Unauthorized' });
+    res.status(401).json({ message: "Unauthorized" });
   };
-  
+
   // Inicializar servidor WebSocket com um caminho distinto para não conflitar com o HMR do Vite
-  const wss = new WebSocketServer({ 
-    server: httpServer, 
-    path: '/ws' 
+  const wss = new WebSocketServer({
+    server: httpServer,
+    path: "/ws",
   });
-  
+
   // Manter um registro das conexões ativas
   const connections: WebSocketConnection[] = [];
-  
+
   // Gerenciar conexões WebSocket
-  wss.on('connection', (ws: WebSocket) => {
-    log('Nova conexão WebSocket estabelecida', 'express');
-    
+  wss.on("connection", (ws: WebSocket) => {
+    log("Nova conexão WebSocket estabelecida", "express");
+
     // Estado da conexão
     let connectionInfo: WebSocketConnection | null = null;
-    
+
     // Definir timeout para autenticação - se o cliente não autenticar em 5 segundos, fecha a conexão
     const authTimeout = setTimeout(() => {
       if (!connectionInfo) {
-        log('Timeout de autenticação WebSocket - fechando conexão', 'express');
-        ws.send(JSON.stringify({
-          type: 'auth_error',
-          message: 'Timeout de autenticação'
-        }));
+        log("Timeout de autenticação WebSocket - fechando conexão", "express");
+        ws.send(
+          JSON.stringify({
+            type: "auth_error",
+            message: "Timeout de autenticação",
+          }),
+        );
         ws.close();
       }
     }, 5000);
-    
+
     // Tratar mensagens recebidas
-    ws.on('message', (message: string) => {
+    ws.on("message", (message: string) => {
       try {
         const data = JSON.parse(message.toString());
-        
+
         // Autenticação inicial do usuário
-        if (data.type === 'auth') {
+        if (data.type === "auth") {
           const userId = parseInt(data.userId);
           const sessionId = data.sessionId;
-          
+
           // Verificar se o usuário está realmente autenticado
           // usando sessão do express e usuário
           if (!isNaN(userId) && sessionId) {
             // Verificar se a sessão é válida antes de autenticar
             // Isso usa o secret token que é usado pelo sistema de login
             const authToken = data.authToken;
-            
-            if (authToken === process.env.SESSION_SECRET || authToken === 'boltdesk-secret-key') {
+
+            if (
+              authToken === process.env.SESSION_SECRET ||
+              authToken === "boltdesk-secret-key"
+            ) {
               // Verificar se o usuário existe no banco de dados e tem autenticação RuBOT válida
-              storage.getUser(userId).then(user => {
-                if (user) {
-                  // Autenticar usuário
-                  clearTimeout(authTimeout); // Limpa o timeout de autenticação
-                  
-                  // Criar conexão para o usuário
-                  connectionInfo = { userId, socket: ws };
-                  connections.push(connectionInfo);
-                  log(`Usuário ${userId} autenticado via WebSocket`, 'express');
-                  
-                  // Responder com confirmação
-                  ws.send(JSON.stringify({ 
-                    type: 'auth_success',
-                    userId
-                  }));
-                } else {
-                  // Usuário não existe no banco de dados
-                  log(`Tentativa de autenticação WebSocket para usuário inexistente: ${userId}`, 'express');
-                  ws.send(JSON.stringify({
-                    type: 'auth_error',
-                    message: 'Usuário não encontrado'
-                  }));
-                  // Fechar conexão após erro de autenticação
+              storage
+                .getUser(userId)
+                .then((user) => {
+                  if (user) {
+                    // Autenticar usuário
+                    clearTimeout(authTimeout); // Limpa o timeout de autenticação
+
+                    // Criar conexão para o usuário
+                    connectionInfo = { userId, socket: ws };
+                    connections.push(connectionInfo);
+                    log(
+                      `Usuário ${userId} autenticado via WebSocket`,
+                      "express",
+                    );
+
+                    // Responder com confirmação
+                    ws.send(
+                      JSON.stringify({
+                        type: "auth_success",
+                        userId,
+                      }),
+                    );
+                  } else {
+                    // Usuário não existe no banco de dados
+                    log(
+                      `Tentativa de autenticação WebSocket para usuário inexistente: ${userId}`,
+                      "express",
+                    );
+                    ws.send(
+                      JSON.stringify({
+                        type: "auth_error",
+                        message: "Usuário não encontrado",
+                      }),
+                    );
+                    // Fechar conexão após erro de autenticação
+                    ws.close();
+                  }
+                })
+                .catch((err) => {
+                  // Erro ao verificar usuário
+                  log(
+                    `Erro ao verificar usuário para WebSocket: ${err.message}`,
+                    "express",
+                  );
+                  ws.send(
+                    JSON.stringify({
+                      type: "auth_error",
+                      message: "Erro na verificação do usuário",
+                    }),
+                  );
+                  // Fechar conexão após erro
                   ws.close();
-                }
-              }).catch(err => {
-                // Erro ao verificar usuário
-                log(`Erro ao verificar usuário para WebSocket: ${err.message}`, 'express');
-                ws.send(JSON.stringify({
-                  type: 'auth_error',
-                  message: 'Erro na verificação do usuário'
-                }));
-                // Fechar conexão após erro
-                ws.close();
-              });
+                });
             } else {
               // Token inválido
-              log(`Tentativa de autenticação WebSocket inválida para usuário ${userId}`, 'express');
-              ws.send(JSON.stringify({
-                type: 'auth_error',
-                message: 'Credenciais inválidas'
-              }));
+              log(
+                `Tentativa de autenticação WebSocket inválida para usuário ${userId}`,
+                "express",
+              );
+              ws.send(
+                JSON.stringify({
+                  type: "auth_error",
+                  message: "Credenciais inválidas",
+                }),
+              );
               // Fechar conexão após erro de autenticação
               ws.close();
             }
           } else {
             // ID inválido
-            log(`Tentativa de autenticação WebSocket com ID inválido: ${userId}`, 'express');
-            ws.send(JSON.stringify({
-              type: 'auth_error',
-              message: 'ID de usuário inválido'
-            }));
+            log(
+              `Tentativa de autenticação WebSocket com ID inválido: ${userId}`,
+              "express",
+            );
+            ws.send(
+              JSON.stringify({
+                type: "auth_error",
+                message: "ID de usuário inválido",
+              }),
+            );
             ws.close();
           }
         }
       } catch (error) {
-        log(`Erro ao processar mensagem WebSocket: ${error}`, 'express');
+        log(`Erro ao processar mensagem WebSocket: ${error}`, "express");
       }
     });
-    
+
     // Limpar conexão quando ela for fechada
-    ws.on('close', () => {
+    ws.on("close", () => {
       if (connectionInfo) {
-        const index = connections.findIndex(c => c.userId === connectionInfo!.userId);
+        const index = connections.findIndex(
+          (c) => c.userId === connectionInfo!.userId,
+        );
         if (index !== -1) {
           connections.splice(index, 1);
-          log(`Usuário ${connectionInfo.userId} desconectado do WebSocket`, 'express');
+          log(
+            `Usuário ${connectionInfo.userId} desconectado do WebSocket`,
+            "express",
+          );
         }
       }
     });
   });
-  
+
   // Função para enviar mensagem para um usuário específico
   const sendMessageToUser = (userId: number, data: any) => {
-    const userConnections = connections.filter(conn => conn.userId === userId);
-    
-    userConnections.forEach(conn => {
+    const userConnections = connections.filter(
+      (conn) => conn.userId === userId,
+    );
+
+    userConnections.forEach((conn) => {
       if (conn.socket.readyState === WebSocket.OPEN) {
         conn.socket.send(JSON.stringify(data));
       }
     });
   };
-  
+
   // Configure multer for file uploads
   const upload = multer({
     storage: multer.memoryStorage(),
@@ -181,16 +225,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     },
   });
 
-  // API routes - require authentication 
-  app.get('/api/users/:id', ensureAuthenticated, async (req, res) => {
+  // API routes - require authentication
+  app.get("/api/users/:id", ensureAuthenticated, async (req, res) => {
     const userId = parseInt(req.params.id);
     if (isNaN(userId)) {
-      return res.status(400).json({ message: 'Invalid user ID' });
+      return res.status(400).json({ message: "Invalid user ID" });
     }
 
     const user = await storage.getUser(userId);
     if (!user) {
-      return res.status(404).json({ message: 'User not found' });
+      return res.status(404).json({ message: "User not found" });
     }
 
     // Don't return password in API response
@@ -198,61 +242,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(userWithoutPassword);
   });
 
-  app.get('/api/users', ensureAuthenticated, async (req, res) => {
+  app.get("/api/users", ensureAuthenticated, async (req, res) => {
     const username = req.query.username as string;
     if (username) {
       const user = await storage.getUserByUsername(username);
       if (!user) {
-        return res.status(404).json({ message: 'User not found' });
+        return res.status(404).json({ message: "User not found" });
       }
 
       const { password, ...userWithoutPassword } = user;
       return res.json(userWithoutPassword);
     }
 
-    res.status(400).json({ message: 'Username parameter is required' });
+    res.status(400).json({ message: "Username parameter is required" });
   });
 
-  app.post('/api/users', async (req, res) => {
+  app.post("/api/users", async (req, res) => {
     try {
       const userData = insertUserSchema.parse(req.body);
       const newUser = await storage.createUser(userData);
-      
+
       // Don't return password in API response
       const { password, ...userWithoutPassword } = newUser;
       res.status(201).json(userWithoutPassword);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: 'Invalid user data', errors: error.errors });
+        return res
+          .status(400)
+          .json({ message: "Invalid user data", errors: error.errors });
       }
-      res.status(500).json({ message: 'Error creating user' });
+      res.status(500).json({ message: "Error creating user" });
     }
   });
 
-  app.get('/api/users/:id/contacts', ensureAuthenticated, async (req, res) => {
+  app.get("/api/users/:id/contacts", ensureAuthenticated, async (req, res) => {
+    console.log("Buscando contatos para o usuário:", req.params.id, "com query params:", req.query);
     const userId = parseInt(req.params.id);
     if (isNaN(userId)) {
-      return res.status(400).json({ message: 'Invalid user ID' });
+      return res.status(400).json({ message: "Invalid user ID" });
     }
 
     const user = await storage.getUser(userId);
-    
+
     // Verifica se o usuário tem autenticação RuBOT
     if (user?.rubotAuth && user.rubotAuth.userGuid && user.rubotAuth.token) {
       try {
         // Vamos buscar os contatos da API do RuBOT
         const urlService = getUrlService(req.hostname);
-        
-        const status = req.query.status as string || 'A';  // A = Ativos (em atendimento), F = Encerrados, I = Fila
-        const fila = status === 'I' ? 'S' : 'N';
-        const aba = status === 'I' ? 'A' : status;
-        
+
+        const status = (req.query.status as string) || "A"; // A = Ativos (em atendimento), F = Encerrados, I = Fila
+        const fila = status === "I" ? "S" : "N";
+        const aba = status === "I" ? "A" : status;
+
         // Pega parâmetros do header ou query se existirem
-        const encurtadorURLGUID = req.query.campanhaGuid as string || 
-                                 (user.rubotAuth.campanhaAtual?.EncurtadorURLGUID || 
-                                  (user.rubotAuth.campanhas?.length > 0 ? 
-                                   user.rubotAuth.campanhas[0].EncurtadorURLGUID : ''));
-        
+        const encurtadorURLGUID =
+          (req.query.campanhaGuid as string) ||
+          user.rubotAuth.campanhaAtual?.EncurtadorURLGUID ||
+          (user.rubotAuth.campanhas?.length > 0
+            ? user.rubotAuth.campanhas[0].EncurtadorURLGUID
+            : "");
+
         // Parâmetros para a API do RuBOT conforme o código fornecido
         const params = {
           ClienteCodigo: "0", // Isso seria armazenado em algum lugar, mas vamos usar um valor padrão
@@ -269,248 +318,283 @@ export async function registerRoutes(app: Express): Promise<Server> {
           ContatoCodigo: "",
           MensagemCodigo: "",
         };
-        
+
         // Configuração da requisição
         const config = {
           headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `OAuth ${user.rubotAuth.token}`
-          }
+            "Content-Type": "application/json",
+            Authorization: `OAuth ${user.rubotAuth.token}`,
+          },
         };
+
+        // Log dos parâmetros da requisição
+        console.log(`Requisição para API RuBOT - URL: ${urlService}REST/prContactListReact`);
+        console.log(`Parâmetros da API RuBOT:`, JSON.stringify(params, null, 2));
         
         // Fazer a requisição para a API do RuBOT
         const response = await axios.post(
-          `${urlService}REST/prContactListReact`, 
-          params, 
-          config
+          `${urlService}REST/prContactListReact`,
+          params,
+          config,
         );
-        
+
         // Verificar se a resposta contém os dados esperados
         if (response.data && response.data.SdtContactListReact) {
           // Converter os dados para o formato esperado pelo chat
-          const contacts = response.data.SdtContactListReact.map((contact: any) => {
-            // Determinar o tipo de mensagem
-            let messageType = 'text';
-            let lastMessageContent = contact.lastMessage || '';
-            
-            switch(contact.lastType || contact.lastMessageType || 'T') {
-              case 'A': 
-                messageType = 'audio'; 
-                lastMessageContent = 'Áudio';
-                break;
-              case 'I': 
-                messageType = 'image'; 
-                lastMessageContent = 'Foto';
-                break;
-              case 'V': 
-                messageType = 'video'; 
-                lastMessageContent = 'Vídeo';
-                break;
-              case 'O':
-              case 'F': 
-                messageType = 'file'; 
-                lastMessageContent = 'Arquivo';
-                break;
-              case 'C': 
-                messageType = 'contact'; 
-                lastMessageContent = 'Contato';
-                break;
-              case 'L': 
-                messageType = 'location'; 
-                lastMessageContent = 'Localização';
-                break;
-              case 'S': 
-                messageType = 'sticker'; 
-                lastMessageContent = 'Figurinha';
-                break;
-              case 'T':
-              default: 
-                messageType = 'text';
-                lastMessageContent = contact.lastMessage || '';
-            }
-            
-            // Determinar o status do contato baseado no statusAtendimento
-            const statusMapping: Record<string, string> = {
-              'A': 'inProgress',  // Em atendimento
-              'F': 'closed',      // Encerrado
-              'I': 'queue'        // Fila
-            };
-            
-            // Extrair o ticket number do nroAtendimento (formatando como AT-XXXXXX)
-            let ticketNumber = '';
-            if (contact.nroAtendimento) {
-              // Remover espaços e formatar como AT-XXXXXX
-              const cleanNumber = contact.nroAtendimento.replace(/\s+/g, '');
-              ticketNumber = `AT-${cleanNumber}`;
-            }
-            
-            // Mapear para o formato de contato do nosso sistema
-            return {
-              id: contact.id || Date.now() + Math.floor(Math.random() * 1000), // Gera ID se não existir
-              username: contact.celular || contact.title || 'Unknown',
-              fullName: contact.title || contact.celular || 'Unknown',
-              avatar: contact.image || null,
-              status: statusMapping[contact.statusAtendimento || 'A'] || 'inProgress',
-              phone: contact.celular || null,
-              email: null,
-              company: null,
-              location: null,
-              source: contact.origemContato || 'WhatsApp',
-              enableAudioTranscription: true,
-              unreadCount: contact.lastCount || 0,
-              lastMessage: lastMessageContent,
-              lastMessageType: messageType,
-              lastMessageTime: contact.lastMessageDate ? new Date(contact.lastMessageDate) : new Date(),
-              ticketNumber,
-              metadata: JSON.stringify({
-                celular: contact.celular,
-                chatId: contact.chatId,
-                campanhaGuid: encurtadorURLGUID,
-                externalSystem: 'RuBOT'
-              })
-            };
-          });
-          
+          const contacts = response.data.SdtContactListReact.map(
+            (contact: any) => {
+              // Determinar o tipo de mensagem
+              let messageType = "text";
+              let lastMessageContent = contact.lastMessage || "";
+
+              switch (contact.lastType || contact.lastMessageType || "T") {
+                case "A":
+                  messageType = "audio";
+                  lastMessageContent = "Áudio";
+                  break;
+                case "I":
+                  messageType = "image";
+                  lastMessageContent = "Foto";
+                  break;
+                case "V":
+                  messageType = "video";
+                  lastMessageContent = "Vídeo";
+                  break;
+                case "O":
+                case "F":
+                  messageType = "file";
+                  lastMessageContent = "Arquivo";
+                  break;
+                case "C":
+                  messageType = "contact";
+                  lastMessageContent = "Contato";
+                  break;
+                case "L":
+                  messageType = "location";
+                  lastMessageContent = "Localização";
+                  break;
+                case "S":
+                  messageType = "sticker";
+                  lastMessageContent = "Figurinha";
+                  break;
+                case "T":
+                default:
+                  messageType = "text";
+                  lastMessageContent = contact.lastMessage || "";
+              }
+
+              // Determinar o status do contato baseado no statusAtendimento
+              const statusMapping: Record<string, string> = {
+                A: "inProgress", // Em atendimento
+                F: "closed", // Encerrado
+                I: "queue", // Fila
+              };
+
+              // Extrair o ticket number do nroAtendimento (formatando como AT-XXXXXX)
+              let ticketNumber = "";
+              if (contact.nroAtendimento) {
+                // Remover espaços e formatar como AT-XXXXXX
+                const cleanNumber = contact.nroAtendimento.replace(/\s+/g, "");
+                ticketNumber = `AT-${cleanNumber}`;
+              }
+
+              // Mapear para o formato de contato do nosso sistema
+              return {
+                id: contact.id || Date.now() + Math.floor(Math.random() * 1000), // Gera ID se não existir
+                username: contact.celular || contact.title || "Unknown",
+                fullName: contact.title || contact.celular || "Unknown",
+                avatar: contact.image || null,
+                status:
+                  statusMapping[contact.statusAtendimento || "A"] ||
+                  "inProgress",
+                phone: contact.celular || null,
+                email: null,
+                company: null,
+                location: null,
+                source: contact.origemContato || "WhatsApp",
+                enableAudioTranscription: true,
+                unreadCount: contact.lastCount || 0,
+                lastMessage: lastMessageContent,
+                lastMessageType: messageType,
+                lastMessageTime: contact.lastMessageDate
+                  ? new Date(contact.lastMessageDate)
+                  : new Date(),
+                ticketNumber,
+                metadata: JSON.stringify({
+                  celular: contact.celular,
+                  chatId: contact.chatId,
+                  campanhaGuid: encurtadorURLGUID,
+                  externalSystem: "RuBOT",
+                }),
+              };
+            },
+          );
+          console.log("Contatos recebidos da API RuBOT:", contacts);
           return res.json(contacts);
         } else {
-          console.error('API RuBOT não retornou dados de contatos esperados');
-          
+          console.error("API RuBOT não retornou dados de contatos esperados");
+
           // Em caso de falha, usamos o método padrão de buscar contatos do storage local
           const localContacts = await storage.getContacts(userId);
-          const enrichedContacts = await Promise.all(localContacts.map(async (contact) => {
-            const contactRelation = await storage.getContact(userId, contact.id);
-            return {
-              ...contact,
-              unreadCount: contactRelation?.unreadCount || 0,
-              isGroup: contactRelation?.isGroup || false
-            };
-          }));
-          
+          const enrichedContacts = await Promise.all(
+            localContacts.map(async (contact) => {
+              const contactRelation = await storage.getContact(
+                userId,
+                contact.id,
+              );
+              return {
+                ...contact,
+                unreadCount: contactRelation?.unreadCount || 0,
+                isGroup: contactRelation?.isGroup || false,
+              };
+            }),
+          );
+
           return res.json(enrichedContacts);
         }
       } catch (error) {
-        console.error('Erro ao buscar contatos da API RuBOT:', error);
-        
+        console.error("Erro ao buscar contatos da API RuBOT:", error);
+
         // Em caso de erro, usar o método padrão
         const contacts = await storage.getContacts(userId);
-        
+
         // Enrich contacts with additional info like unread counts
-        const enrichedContacts = await Promise.all(contacts.map(async (contact) => {
-          const contactRelation = await storage.getContact(userId, contact.id);
-          return {
-            ...contact,
-            unreadCount: contactRelation?.unreadCount || 0,
-            isGroup: contactRelation?.isGroup || false
-          };
-        }));
-        
+        const enrichedContacts = await Promise.all(
+          contacts.map(async (contact) => {
+            const contactRelation = await storage.getContact(
+              userId,
+              contact.id,
+            );
+            return {
+              ...contact,
+              unreadCount: contactRelation?.unreadCount || 0,
+              isGroup: contactRelation?.isGroup || false,
+            };
+          }),
+        );
+
         res.json(enrichedContacts);
       }
     } else {
       // Usuário não tem autenticação RuBOT, usar método padrão
       const contacts = await storage.getContacts(userId);
-      
+
       // Enrich contacts with additional info like unread counts
-      const enrichedContacts = await Promise.all(contacts.map(async (contact) => {
-        const contactRelation = await storage.getContact(userId, contact.id);
-        return {
-          ...contact,
-          unreadCount: contactRelation?.unreadCount || 0,
-          isGroup: contactRelation?.isGroup || false
-        };
-      }));
-      
+      const enrichedContacts = await Promise.all(
+        contacts.map(async (contact) => {
+          const contactRelation = await storage.getContact(userId, contact.id);
+          return {
+            ...contact,
+            unreadCount: contactRelation?.unreadCount || 0,
+            isGroup: contactRelation?.isGroup || false,
+          };
+        }),
+      );
+
       res.json(enrichedContacts);
     }
   });
 
-  app.get('/api/messages', ensureAuthenticated, async (req, res) => {
+  app.get("/api/messages", ensureAuthenticated, async (req, res) => {
     const senderId = parseInt(req.query.senderId as string);
     const receiverId = parseInt(req.query.receiverId as string);
-    
+
     if (isNaN(senderId) || isNaN(receiverId)) {
-      return res.status(400).json({ message: 'Invalid sender or receiver ID' });
+      return res.status(400).json({ message: "Invalid sender or receiver ID" });
     }
 
     const messages = await storage.getMessages(senderId, receiverId);
     res.json(messages);
   });
 
-  app.post('/api/messages', ensureAuthenticated, async (req, res) => {
+  app.post("/api/messages", ensureAuthenticated, async (req, res) => {
     try {
-      console.log('Received message data:', req.body);
-      
+      console.log("Received message data:", req.body);
+
       // Garantir que todas as propriedades esperadas estão presentes
       const messageData = {
         senderId: req.body.senderId,
         receiverId: req.body.receiverId,
-        content: req.body.content || '',
+        content: req.body.content || "",
         mediaUrl: req.body.mediaUrl || null,
         mediaType: req.body.mediaType || null,
         transcription: req.body.transcription || null,
         replyToId: req.body.replyToId || null,
-        timestamp: req.body.timestamp ? new Date(req.body.timestamp) : new Date(),
-        isRead: req.body.isRead || false
+        timestamp: req.body.timestamp
+          ? new Date(req.body.timestamp)
+          : new Date(),
+        isRead: req.body.isRead || false,
       };
-      
+
       // Validar com o esquema
       const validatedData = insertMessageSchema.parse(messageData);
-      console.log('Validated message data:', validatedData);
-      
+      console.log("Validated message data:", validatedData);
+
       const newMessage = await storage.createMessage(validatedData);
-      
+
       // Update contact's last message and unread count
-      const contact = await storage.getContact(validatedData.receiverId, validatedData.senderId);
+      const contact = await storage.getContact(
+        validatedData.receiverId,
+        validatedData.senderId,
+      );
       if (contact) {
         await storage.updateUnreadCount(
-          validatedData.receiverId, 
+          validatedData.receiverId,
           validatedData.senderId,
-          (contact.unreadCount || 0) + 1
+          (contact.unreadCount || 0) + 1,
         );
       }
 
       // If this message contains media, add it to shared media
-      if (messageData.mediaUrl && (messageData.mediaType === 'image' || messageData.mediaType === 'file')) {
+      if (
+        messageData.mediaUrl &&
+        (messageData.mediaType === "image" || messageData.mediaType === "file")
+      ) {
         await storage.createSharedMedia({
           messageId: newMessage.id,
           mediaUrl: messageData.mediaUrl,
           mediaType: messageData.mediaType,
-          timestamp: messageData.timestamp || new Date()
+          timestamp: messageData.timestamp || new Date(),
         });
       }
-      
+
       // Notificar destinatário da nova mensagem via WebSocket (comunicação em tempo real)
       sendMessageToUser(messageData.receiverId, {
-        type: 'new_message',
-        message: newMessage
+        type: "new_message",
+        message: newMessage,
       });
-      
+
       // Também notificar o remetente (para atualizar a exibição em múltiplos dispositivos)
       sendMessageToUser(messageData.senderId, {
-        type: 'message_sent',
-        message: newMessage
+        type: "message_sent",
+        message: newMessage,
       });
-      
-      log(`Mensagem enviada via WebSocket para os usuários ${messageData.senderId} e ${messageData.receiverId}`, 'express');
-      
+
+      log(
+        `Mensagem enviada via WebSocket para os usuários ${messageData.senderId} e ${messageData.receiverId}`,
+        "express",
+      );
+
       res.status(201).json(newMessage);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: 'Invalid message data', errors: error.errors });
+        return res
+          .status(400)
+          .json({ message: "Invalid message data", errors: error.errors });
       }
-      res.status(500).json({ message: 'Error creating message' });
+      res.status(500).json({ message: "Error creating message" });
     }
   });
 
-  app.patch('/api/messages/:id/read', async (req, res) => {
+  app.patch("/api/messages/:id/read", async (req, res) => {
     const messageId = parseInt(req.params.id);
     if (isNaN(messageId)) {
-      return res.status(400).json({ message: 'Invalid message ID' });
+      return res.status(400).json({ message: "Invalid message ID" });
     }
 
     const updatedMessage = await storage.markMessageAsRead(messageId);
     if (!updatedMessage) {
-      return res.status(404).json({ message: 'Message not found' });
+      return res.status(404).json({ message: "Message not found" });
     }
 
     // You might also want to update unread counts for the contact
@@ -519,254 +603,290 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Audio transcription route
-  app.post('/api/messages/:id/transcribe', upload.single('audio'), async (req, res) => {
-    try {
-      const messageId = parseInt(req.params.id);
-      if (isNaN(messageId)) {
-        return res.status(400).json({ message: 'Invalid message ID' });
-      }
-      
-      const message = await storage.getMessageById(messageId);
-      if (!message) {
-        return res.status(404).json({ message: 'Message not found' });
-      }
-      
-      // Only process audio type messages
-      if (message.mediaType !== 'audio') {
-        return res.status(400).json({ message: 'Message is not an audio message' });
-      }
-      
-      if (!req.file) {
-        return res.status(400).json({ message: 'No audio file provided' });
-      }
+  app.post(
+    "/api/messages/:id/transcribe",
+    upload.single("audio"),
+    async (req, res) => {
+      try {
+        const messageId = parseInt(req.params.id);
+        if (isNaN(messageId)) {
+          return res.status(400).json({ message: "Invalid message ID" });
+        }
 
-      // Verificar se o cliente (receptor) tem a funcionalidade de transcrição de áudio habilitada
-      const receiver = await storage.getUser(message.receiverId);
-      if (!receiver) {
-        return res.status(404).json({ message: 'Receiver not found' });
-      }
+        const message = await storage.getMessageById(messageId);
+        if (!message) {
+          return res.status(404).json({ message: "Message not found" });
+        }
 
-      // Se a transcrição não estiver habilitada para este cliente, retornar erro
-      if (!receiver.enableAudioTranscription) {
-        return res.status(403).json({ 
-          message: 'Audio transcription is not enabled for this client',
-          enabledForClient: false
+        // Only process audio type messages
+        if (message.mediaType !== "audio") {
+          return res
+            .status(400)
+            .json({ message: "Message is not an audio message" });
+        }
+
+        if (!req.file) {
+          return res.status(400).json({ message: "No audio file provided" });
+        }
+
+        // Verificar se o cliente (receptor) tem a funcionalidade de transcrição de áudio habilitada
+        const receiver = await storage.getUser(message.receiverId);
+        if (!receiver) {
+          return res.status(404).json({ message: "Receiver not found" });
+        }
+
+        // Se a transcrição não estiver habilitada para este cliente, retornar erro
+        if (!receiver.enableAudioTranscription) {
+          return res.status(403).json({
+            message: "Audio transcription is not enabled for this client",
+            enabledForClient: false,
+          });
+        }
+
+        // Check if OpenAI API key is available
+        if (!process.env.OPENAI_API_KEY) {
+          return res
+            .status(500)
+            .json({ message: "OpenAI API key not configured" });
+        }
+
+        // Generate a unique filename for the temp file
+        const timestamp = Date.now();
+        const filename = `audio_${messageId}_${timestamp}.webm`;
+
+        // Obter configurações específicas do cliente (como idioma) para a transcrição
+        const clientSettings = receiver.clientSettings || {};
+        // Verificar e extrair configurações do JSON
+        const settings =
+          typeof clientSettings === "string"
+            ? JSON.parse(clientSettings)
+            : (clientSettings as Record<string, any>);
+
+        const language = settings.language || "pt-BR"; // Idioma padrão se não especificado
+        const maxAudioLength = settings.maxAudioLength || 60; // Duração máxima em segundos, padrão 60s
+
+        // Verificar se o arquivo de áudio não excede o limite de duração (implementação simplificada)
+        // Em uma implementação real, você checaria a duração real do arquivo de áudio
+
+        // Transcribe the audio file
+        log(
+          `Transcribing audio file for message ${messageId} in language ${language}...`,
+          "express",
+        );
+        const transcription = await transcribeAudio(
+          req.file.buffer,
+          filename,
+          language,
+        );
+
+        // Update the message with the transcription
+        const updatedMessage = await storage.updateMessageTranscription(
+          messageId,
+          transcription,
+        );
+
+        // Notificar via WebSocket sobre a transcrição completada
+        if (updatedMessage) {
+          // Notificar o remetente
+          sendMessageToUser(updatedMessage.senderId, {
+            type: "transcription_complete",
+            message: updatedMessage,
+          });
+
+          // Notificar o destinatário
+          sendMessageToUser(updatedMessage.receiverId, {
+            type: "transcription_complete",
+            message: updatedMessage,
+          });
+
+          log(
+            `Notificação de transcrição enviada via WebSocket para os usuários ${updatedMessage.senderId} e ${updatedMessage.receiverId}`,
+            "express",
+          );
+        }
+
+        res.json(updatedMessage);
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : "Unknown error";
+        log(`Error transcribing audio: ${errorMessage}`, "express");
+        res.status(500).json({
+          message: `Failed to transcribe audio: ${errorMessage}`,
         });
       }
-      
-      // Check if OpenAI API key is available
-      if (!process.env.OPENAI_API_KEY) {
-        return res.status(500).json({ message: 'OpenAI API key not configured' });
-      }
-      
-      // Generate a unique filename for the temp file
-      const timestamp = Date.now();
-      const filename = `audio_${messageId}_${timestamp}.webm`;
-      
-      // Obter configurações específicas do cliente (como idioma) para a transcrição
-      const clientSettings = receiver.clientSettings || {};
-      // Verificar e extrair configurações do JSON
-      const settings = typeof clientSettings === 'string' 
-        ? JSON.parse(clientSettings) 
-        : (clientSettings as Record<string, any>);
-      
-      const language = settings.language || 'pt-BR'; // Idioma padrão se não especificado
-      const maxAudioLength = settings.maxAudioLength || 60; // Duração máxima em segundos, padrão 60s
-      
-      // Verificar se o arquivo de áudio não excede o limite de duração (implementação simplificada)
-      // Em uma implementação real, você checaria a duração real do arquivo de áudio
-      
-      // Transcribe the audio file
-      log(`Transcribing audio file for message ${messageId} in language ${language}...`, 'express');
-      const transcription = await transcribeAudio(req.file.buffer, filename, language);
-      
-      // Update the message with the transcription
-      const updatedMessage = await storage.updateMessageTranscription(messageId, transcription);
-      
-      // Notificar via WebSocket sobre a transcrição completada
-      if (updatedMessage) {
-        // Notificar o remetente
-        sendMessageToUser(updatedMessage.senderId, {
-          type: 'transcription_complete',
-          message: updatedMessage
-        });
-        
-        // Notificar o destinatário
-        sendMessageToUser(updatedMessage.receiverId, {
-          type: 'transcription_complete',
-          message: updatedMessage
-        });
-        
-        log(`Notificação de transcrição enviada via WebSocket para os usuários ${updatedMessage.senderId} e ${updatedMessage.receiverId}`, 'express');
-      }
-      
-      res.json(updatedMessage);
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      log(`Error transcribing audio: ${errorMessage}`, 'express');
-      res.status(500).json({ 
-        message: `Failed to transcribe audio: ${errorMessage}` 
-      });
-    }
-  });
+    },
+  );
 
-  app.get('/api/users/:userId/contacts/:contactId/media', async (req, res) => {
+  app.get("/api/users/:userId/contacts/:contactId/media", async (req, res) => {
     const userId = parseInt(req.params.userId);
     const contactId = parseInt(req.params.contactId);
-    
+
     if (isNaN(userId) || isNaN(contactId)) {
-      return res.status(400).json({ message: 'Invalid user or contact ID' });
+      return res.status(400).json({ message: "Invalid user or contact ID" });
     }
 
     const media = await storage.getSharedMedia(userId, contactId);
     res.json(media);
   });
-  
+
   // Tag routes
-  app.get('/api/users/:userId/tags', async (req, res) => {
+  app.get("/api/users/:userId/tags", async (req, res) => {
     const userId = parseInt(req.params.userId);
     if (isNaN(userId)) {
-      return res.status(400).json({ message: 'Invalid user ID' });
+      return res.status(400).json({ message: "Invalid user ID" });
     }
-    
+
     const tags = await storage.getTags(userId);
     res.json(tags);
   });
-  
-  app.post('/api/users/:userId/tags', async (req, res) => {
+
+  app.post("/api/users/:userId/tags", async (req, res) => {
     try {
       const userId = parseInt(req.params.userId);
       if (isNaN(userId)) {
-        return res.status(400).json({ message: 'Invalid user ID' });
+        return res.status(400).json({ message: "Invalid user ID" });
       }
-      
+
       const tagData = insertTagSchema.parse({
         ...req.body,
         userId,
-        createdAt: new Date()
+        createdAt: new Date(),
       });
-      
+
       const newTag = await storage.createTag(tagData);
       res.status(201).json(newTag);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: 'Invalid tag data', errors: error.errors });
+        return res
+          .status(400)
+          .json({ message: "Invalid tag data", errors: error.errors });
       }
-      res.status(500).json({ message: 'Error creating tag' });
+      res.status(500).json({ message: "Error creating tag" });
     }
   });
-  
-  app.get('/api/contacts/:contactId/tags', async (req, res) => {
+
+  app.get("/api/contacts/:contactId/tags", async (req, res) => {
     const contactId = parseInt(req.params.contactId);
     if (isNaN(contactId)) {
-      return res.status(400).json({ message: 'Invalid contact ID' });
+      return res.status(400).json({ message: "Invalid contact ID" });
     }
-    
+
     const tags = await storage.getContactTags(contactId);
     res.json(tags);
   });
-  
-  app.post('/api/contacts/:contactId/tags/:tagId', async (req, res) => {
+
+  app.post("/api/contacts/:contactId/tags/:tagId", async (req, res) => {
     try {
       const contactId = parseInt(req.params.contactId);
       const tagId = parseInt(req.params.tagId);
-      
+
       if (isNaN(contactId) || isNaN(tagId)) {
-        return res.status(400).json({ message: 'Invalid contact or tag ID' });
+        return res.status(400).json({ message: "Invalid contact or tag ID" });
       }
-      
+
       const tag = await storage.getTag(tagId);
       if (!tag) {
-        return res.status(404).json({ message: 'Tag not found' });
+        return res.status(404).json({ message: "Tag not found" });
       }
-      
+
       const contactTag = await storage.addTagToContact(contactId, tagId);
       res.status(201).json(contactTag);
     } catch (error) {
       console.error(error);
-      res.status(500).json({ message: 'Error adding tag to contact' });
+      res.status(500).json({ message: "Error adding tag to contact" });
     }
   });
-  
-  app.delete('/api/contacts/:contactId/tags/:tagId', async (req, res) => {
+
+  app.delete("/api/contacts/:contactId/tags/:tagId", async (req, res) => {
     const contactId = parseInt(req.params.contactId);
     const tagId = parseInt(req.params.tagId);
-    
+
     if (isNaN(contactId) || isNaN(tagId)) {
-      return res.status(400).json({ message: 'Invalid contact or tag ID' });
+      return res.status(400).json({ message: "Invalid contact or tag ID" });
     }
-    
+
     const removed = await storage.removeTagFromContact(contactId, tagId);
     if (!removed) {
-      return res.status(404).json({ message: 'Tag not associated with contact' });
+      return res
+        .status(404)
+        .json({ message: "Tag not associated with contact" });
     }
-    
+
     res.status(204).end();
   });
 
   // Authentication is now handled by passport in auth.ts
-  
+
   // Webhook para receber mensagens de sistemas externos (RuBOT)
-  app.post('/api/webhook/message', async (req, res) => {
+  app.post("/api/webhook/message", async (req, res) => {
     try {
-      const { 
-        campanhaGuid, 
-        message, 
-        userId, 
-        mediaUrl = null, 
-        mediaType = null 
+      const {
+        campanhaGuid,
+        message,
+        userId,
+        mediaUrl = null,
+        mediaType = null,
       } = req.body;
-      
+
       if (!campanhaGuid) {
-        return res.status(400).json({ 
-          success: false, 
-          message: 'O campo campanhaGuid é obrigatório' 
+        return res.status(400).json({
+          success: false,
+          message: "O campo campanhaGuid é obrigatório",
         });
       }
-      
+
       if (!message && !mediaUrl) {
-        return res.status(400).json({ 
-          success: false, 
-          message: 'É necessário fornecer message ou mediaUrl' 
+        return res.status(400).json({
+          success: false,
+          message: "É necessário fornecer message ou mediaUrl",
         });
       }
-      
+
       // Decodificar mensagem de Base64
-      let decodedMessage = '';
+      let decodedMessage = "";
       if (message) {
         try {
           // Verificar se a mensagem é base64 válida
           if (/^[A-Za-z0-9+/=]+$/.test(message.trim())) {
             // Decodificar de base64 para UTF-8
-            const buffer = Buffer.from(message, 'base64');
-            decodedMessage = buffer.toString('utf-8');
-            log(`Mensagem decodificada de base64: "${decodedMessage}"`, 'express');
+            const buffer = Buffer.from(message, "base64");
+            decodedMessage = buffer.toString("utf-8");
+            log(
+              `Mensagem decodificada de base64: "${decodedMessage}"`,
+              "express",
+            );
           } else {
             // Se não for base64 válido, usar a mensagem original
             decodedMessage = message;
-            log(`Mensagem não estava em formato base64, usando o original`, 'express');
+            log(
+              `Mensagem não estava em formato base64, usando o original`,
+              "express",
+            );
           }
         } catch (error: any) {
           // Em caso de erro na decodificação, usar a mensagem original
-          log(`Erro ao decodificar mensagem base64: ${error.message || 'Erro desconhecido'}`, 'express');
+          log(
+            `Erro ao decodificar mensagem base64: ${error.message || "Erro desconhecido"}`,
+            "express",
+          );
           decodedMessage = message;
         }
       }
-      
+
       // Mapear o campanhaGuid para o usuário do sistema
       // Aqui você pode ter uma tabela ou mapeamento para identificar
       // qual usuário do sistema corresponde ao campanhaGuid
-      
+
       // Para demonstração, vamos considerar um mapeamento fixo
       // Em produção, isso viria de um banco de dados
       const receiverId = userId || 1; // UserId do destinatário ou padrão
       const botId = 2; // ID do bot no sistema (por exemplo Sarah)
-      
+
       // Criar a mensagem no formato do sistema
       const newMessage = await storage.createMessage({
         senderId: botId,
         receiverId: receiverId,
-        content: decodedMessage || '',
+        content: decodedMessage || "",
         mediaUrl: mediaUrl,
         mediaType: mediaType,
         timestamp: new Date(),
@@ -774,66 +894,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Metadados específicos para integração
         metadata: JSON.stringify({
           campanhaGuid: campanhaGuid,
-          source: 'webhook',
-          externalSystem: 'RuBOT',
-          originalMessageFormat: message !== decodedMessage ? 'base64' : 'text'
-        })
+          source: "webhook",
+          externalSystem: "RuBOT",
+          originalMessageFormat: message !== decodedMessage ? "base64" : "text",
+        }),
       });
-      
+
       // Notificar o usuário via WebSocket
       sendMessageToUser(receiverId, {
-        type: 'new_message',
-        message: newMessage
+        type: "new_message",
+        message: newMessage,
       });
-      
+
       // Log de mensagem recebida
-      log(`Mensagem de webhook recebida e processada para campanhaGuid: ${campanhaGuid}`, 'express');
-      
+      log(
+        `Mensagem de webhook recebida e processada para campanhaGuid: ${campanhaGuid}`,
+        "express",
+      );
+
       // Retornar sucesso
       res.status(201).json({
         success: true,
-        message: 'Mensagem processada com sucesso',
-        messageId: newMessage.id
+        message: "Mensagem processada com sucesso",
+        messageId: newMessage.id,
       });
     } catch (error) {
-      console.error('Erro ao processar mensagem via webhook:', error);
-      res.status(500).json({ 
-        success: false, 
-        message: 'Erro interno ao processar mensagem' 
+      console.error("Erro ao processar mensagem via webhook:", error);
+      res.status(500).json({
+        success: false,
+        message: "Erro interno ao processar mensagem",
       });
     }
   });
 
   // Endpoint para enviar resposta às mensagens do RuBOT
-  app.post('/api/webhook/response', async (req, res) => {
+  app.post("/api/webhook/response", async (req, res) => {
     try {
-      const { 
-        messageId,  // ID da mensagem original que está sendo respondida
-        content,    // Conteúdo da resposta
+      const {
+        messageId, // ID da mensagem original que está sendo respondida
+        content, // Conteúdo da resposta
         campaignGuid, // Campanha associada à mensagem original
-        metadata = {} // Metadados adicionais
+        metadata = {}, // Metadados adicionais
       } = req.body;
-      
+
       if (!messageId) {
-        return res.status(400).json({ 
-          success: false, 
-          message: 'O campo messageId é obrigatório' 
+        return res.status(400).json({
+          success: false,
+          message: "O campo messageId é obrigatório",
         });
       }
-      
+
       if (!content) {
-        return res.status(400).json({ 
-          success: false, 
-          message: 'O campo content é obrigatório' 
+        return res.status(400).json({
+          success: false,
+          message: "O campo content é obrigatório",
         });
       }
-      
+
       // Converter conteúdo para base64 antes de enviar de volta ao sistema externo
-      const contentBase64 = Buffer.from(content).toString('base64');
-      
+      const contentBase64 = Buffer.from(content).toString("base64");
+
       // Aqui você implementaria a lógica para enviar esta resposta para o seu sistema RuBOT
       // Por exemplo, fazendo uma chamada HTTP para o endpoint do RuBOT
-      
+
       // Em uma implementação real, você faria algo como:
       /*
       const response = await fetch('https://desenvolvimento.rubot.com.br/homologacore/api/response', {
@@ -852,184 +975,207 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const responseData = await response.json();
       */
-      
+
       // Para fins de demonstração, apenas logamos a resposta
-      log(`Resposta enviada para o sistema RuBOT: messageId=${messageId}, conteúdo em base64=${contentBase64}`, 'express');
-      
+      log(
+        `Resposta enviada para o sistema RuBOT: messageId=${messageId}, conteúdo em base64=${contentBase64}`,
+        "express",
+      );
+
       // Retornar sucesso
       res.status(200).json({
         success: true,
-        message: 'Resposta enviada com sucesso para o sistema externo',
+        message: "Resposta enviada com sucesso para o sistema externo",
         originalMessageId: messageId,
-        encodedResponse: contentBase64
+        encodedResponse: contentBase64,
       });
     } catch (error) {
-      console.error('Erro ao processar resposta:', error);
-      res.status(500).json({ 
-        success: false, 
-        message: 'Erro interno ao processar resposta' 
+      console.error("Erro ao processar resposta:", error);
+      res.status(500).json({
+        success: false,
+        message: "Erro interno ao processar resposta",
       });
     }
   });
-  
+
   // Endpoint para consultar mapeamento de campanhaGuid
-  app.get('/api/webhook/campaigns', async (req, res) => {
+  app.get("/api/webhook/campaigns", async (req, res) => {
     try {
       // Aqui retornaríamos a lista de campanhas mapeadas
       // Em um sistema real, isso viria de um banco de dados
-      
+
       res.json({
         campaigns: [
-          { 
-            campanhaGuid: 'cam-001', 
-            userId: 1, 
-            name: 'Campanha Principal',
-            active: true
+          {
+            campanhaGuid: "cam-001",
+            userId: 1,
+            name: "Campanha Principal",
+            active: true,
           },
-          { 
-            campanhaGuid: 'cam-002', 
-            userId: 3, 
-            name: 'Campanha Secundária',
-            active: true
-          }
-        ]
+          {
+            campanhaGuid: "cam-002",
+            userId: 3,
+            name: "Campanha Secundária",
+            active: true,
+          },
+        ],
       });
     } catch (error) {
-      console.error('Erro ao consultar campanhas:', error);
-      res.status(500).json({ message: 'Erro interno ao consultar campanhas' });
+      console.error("Erro ao consultar campanhas:", error);
+      res.status(500).json({ message: "Erro interno ao consultar campanhas" });
     }
   });
 
   // Rota para atualizar as configurações de transcrição de áudio de um usuário
   // Rota para salvar a preferência de tema do usuário
-  app.patch('/api/users/:userId/theme', async (req, res) => {
+  app.patch("/api/users/:userId/theme", async (req, res) => {
     try {
       const userId = parseInt(req.params.userId);
       if (isNaN(userId)) {
-        return res.status(400).json({ message: 'Invalid user ID' });
+        return res.status(400).json({ message: "Invalid user ID" });
       }
-      
+
       const { theme } = req.body;
-      
-      if (!theme || (theme !== 'light' && theme !== 'dark')) {
-        return res.status(400).json({ message: 'Invalid theme value. Must be "light" or "dark"' });
+
+      if (!theme || (theme !== "light" && theme !== "dark")) {
+        return res
+          .status(400)
+          .json({ message: 'Invalid theme value. Must be "light" or "dark"' });
       }
-      
+
       const user = await storage.getUser(userId);
       if (!user) {
-        return res.status(404).json({ message: 'User not found' });
+        return res.status(404).json({ message: "User not found" });
       }
-      
+
       // Atualiza as configurações do usuário para incluir o tema
-      const clientSettings = typeof user.clientSettings === 'string'
-        ? JSON.parse(user.clientSettings)
-        : (user.clientSettings as Record<string, any> || {});
-      
+      const clientSettings =
+        typeof user.clientSettings === "string"
+          ? JSON.parse(user.clientSettings)
+          : (user.clientSettings as Record<string, any>) || {};
+
       // Atualiza o tema nas configurações
       clientSettings.theme = theme;
-      
+
       // Salva as configurações atualizadas
       const updatedUser = await storage.updateUser(userId, {
-        clientSettings: clientSettings
+        clientSettings: clientSettings,
       });
-      
-      res.json({ 
-        success: true, 
-        message: 'Theme preference saved successfully',
-        theme
+
+      res.json({
+        success: true,
+        message: "Theme preference saved successfully",
+        theme,
       });
     } catch (error) {
-      console.error('Error saving theme preference:', error);
-      res.status(500).json({ message: 'Error saving theme preference' });
+      console.error("Error saving theme preference:", error);
+      res.status(500).json({ message: "Error saving theme preference" });
     }
   });
 
-  app.patch('/api/users/:userId/transcription-settings', async (req, res) => {
+  app.patch("/api/users/:userId/transcription-settings", async (req, res) => {
     try {
       const userId = parseInt(req.params.userId);
       if (isNaN(userId)) {
-        return res.status(400).json({ message: 'Invalid user ID' });
+        return res.status(400).json({ message: "Invalid user ID" });
       }
-      
+
       const { enableAudioTranscription, clientSettings } = req.body;
-      
+
       // Validar que enableAudioTranscription é booleano
-      if (typeof enableAudioTranscription !== 'boolean') {
-        return res.status(400).json({ message: 'enableAudioTranscription must be a boolean value' });
+      if (typeof enableAudioTranscription !== "boolean") {
+        return res
+          .status(400)
+          .json({
+            message: "enableAudioTranscription must be a boolean value",
+          });
       }
-      
+
       // Validar que clientSettings contém os campos necessários
-      if (clientSettings && typeof clientSettings === 'object') {
+      if (clientSettings && typeof clientSettings === "object") {
         // Validar idioma
-        if (clientSettings.language && !['pt-BR', 'en-US', 'es-ES'].includes(clientSettings.language)) {
-          return res.status(400).json({ message: 'Invalid language. Must be one of: pt-BR, en-US, es-ES' });
+        if (
+          clientSettings.language &&
+          !["pt-BR", "en-US", "es-ES"].includes(clientSettings.language)
+        ) {
+          return res
+            .status(400)
+            .json({
+              message: "Invalid language. Must be one of: pt-BR, en-US, es-ES",
+            });
         }
-        
+
         // Validar duração máxima do áudio
-        if (clientSettings.maxAudioLength && (
-          typeof clientSettings.maxAudioLength !== 'number' || 
-          clientSettings.maxAudioLength < 10 || 
-          clientSettings.maxAudioLength > 180
-        )) {
-          return res.status(400).json({ 
-            message: 'Invalid maxAudioLength. Must be a number between 10 and 180 seconds' 
+        if (
+          clientSettings.maxAudioLength &&
+          (typeof clientSettings.maxAudioLength !== "number" ||
+            clientSettings.maxAudioLength < 10 ||
+            clientSettings.maxAudioLength > 180)
+        ) {
+          return res.status(400).json({
+            message:
+              "Invalid maxAudioLength. Must be a number between 10 and 180 seconds",
           });
         }
       }
-      
+
       // Buscar o usuário atual
       const user = await storage.getUser(userId);
       if (!user) {
-        return res.status(404).json({ message: 'User not found' });
+        return res.status(404).json({ message: "User not found" });
       }
-      
+
       // Atualizar o usuário com as novas configurações
       const updatedUser = await storage.updateUser(userId, {
         enableAudioTranscription,
-        clientSettings
+        clientSettings,
       });
-      
+
       if (!updatedUser) {
-        return res.status(500).json({ message: 'Failed to update user' });
+        return res.status(500).json({ message: "Failed to update user" });
       }
-      
+
       // Remover senha antes de retornar
       const { password: _, ...userWithoutPassword } = updatedUser;
-      
-      res.json({ 
-        message: 'Transcription settings updated successfully',
-        user: userWithoutPassword
+
+      res.json({
+        message: "Transcription settings updated successfully",
+        user: userWithoutPassword,
       });
     } catch (error) {
-      console.error('Error updating transcription settings:', error);
-      res.status(500).json({ message: 'Internal server error' });
+      console.error("Error updating transcription settings:", error);
+      res.status(500).json({ message: "Internal server error" });
     }
   });
 
   // Endpoint para buscar contatos por status (em atendimento, encerrados, fila)
-  app.get('/api/users/:id/contacts/status/:status', ensureAuthenticated, async (req, res) => {
-    const userId = parseInt(req.params.id);
-    const status = req.params.status; // 'inProgress', 'closed', 'queue'
-    
-    if (isNaN(userId)) {
-      return res.status(400).json({ message: 'Invalid user ID' });
-    }
-    
-    // Mapear status do frontend para formato da API do RuBOT
-    const statusMapping: Record<string, string> = {
-      'inProgress': 'A', // Em atendimento
-      'closed': 'F',     // Encerrados
-      'queue': 'I'       // Fila
-    };
-    
-    const apiStatus = statusMapping[status] || 'A';
-    
-    // Redirecionar para o endpoint principal com query param de status
-    req.query.status = apiStatus;
-    
-    // Redirecionar para o endpoint principal de contatos
-    res.redirect(307, `/api/users/${userId}/contacts?status=${apiStatus}`);
-  });
+  app.get(
+    "/api/users/:id/contacts/status/:status",
+    ensureAuthenticated,
+    async (req, res) => {
+      const userId = parseInt(req.params.id);
+      const status = req.params.status; // 'inProgress', 'closed', 'queue'
+
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "Invalid user ID" });
+      }
+
+      // Mapear status do frontend para formato da API do RuBOT
+      const statusMapping: Record<string, string> = {
+        inProgress: "A", // Em atendimento
+        closed: "F", // Encerrados
+        queue: "I", // Fila
+      };
+
+      const apiStatus = statusMapping[status] || "A";
+
+      // Redirecionar para o endpoint principal com query param de status
+      req.query.status = apiStatus;
+
+      // Redirecionar para o endpoint principal de contatos
+      res.redirect(307, `/api/users/${userId}/contacts?status=${apiStatus}`);
+    },
+  );
 
   return httpServer;
 }
