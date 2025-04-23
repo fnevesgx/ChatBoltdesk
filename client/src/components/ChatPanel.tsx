@@ -33,6 +33,7 @@ interface ChatPanelProps {
   onCancelReply: () => void;
   currentUser: User;
   isLoading: boolean;
+  showDetailsPanel?: boolean;
 }
 
 const ChatPanel: React.FC<ChatPanelProps> = ({
@@ -47,7 +48,8 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
   onReplyToMessage,
   onCancelReply,
   currentUser,
-  isLoading
+  isLoading,
+  showDetailsPanel = false
 }) => {
   const [messageText, setMessageText] = useState('');
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
