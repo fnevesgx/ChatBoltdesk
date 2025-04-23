@@ -116,6 +116,26 @@ class WebSocketService {
   private handleMessage(message: WebSocketMessage): void {
     const { type, ...data } = message;
     
+    // Tratamento especial para erros de autenticação
+    if (type === 'auth_error') {
+      log('[ChatApp] Erro de autenticação WebSocket:', data.message);
+      
+      // Parar tentativas de reconexão automática em caso de erro de autenticação
+      if (this.reconnectInterval) {
+        clearInterval(this.reconnectInterval);
+        this.reconnectInterval = null;
+      }
+      
+      // Desconectar completamente o WebSocket
+      if (this.socket) {
+        this.socket.close();
+        this.socket = null;
+      }
+      
+      this.isConnected = false;
+      this.userId = null;
+    }
+    
     // Obter os handlers registrados para este tipo de evento
     const handlers = this.eventListeners.get(type as WebSocketEventType) || [];
     

@@ -235,9 +235,24 @@ export function setupAuth(app: Express) {
           }
         };
         
+        // Força logout de qualquer sessão anterior para garantir estado limpo
+        if (req.isAuthenticated()) {
+          await new Promise<void>((resolve) => {
+            req.logout((err) => {
+              if (err) console.error("Erro ao fazer logout da sessão anterior:", err);
+              resolve();
+            });
+          });
+        }
+        
         // Autentica o usuário na sessão
         req.login(userWithRuBOT, (err) => {
-          if (err) return next(err);
+          if (err) {
+            console.error("Erro ao criar sessão:", err);
+            return res.status(500).json({ 
+              message: 'Erro ao criar sessão de usuário'
+            });
+          }
           return res.status(200).json(userWithRuBOT);
         });
         
@@ -247,6 +262,16 @@ export function setupAuth(app: Express) {
         console.log("Falha na autenticação RuBOT:", 
           error instanceof Error ? error.message : "Erro desconhecido");
         
+        // Garantimos que o usuário não está autenticado após falha
+        if (req.isAuthenticated()) {
+          await new Promise<void>((resolve) => {
+            req.logout((err) => {
+              if (err) console.error("Erro ao fazer logout após falha:", err);
+              resolve();
+            });
+          });
+        }
+        
         // Retornamos erro de autenticação diretamente
         return res.status(401).json({ 
           message: 'Credenciais inválidas para o RuBOT. Falha na autenticação.'
@@ -255,6 +280,17 @@ export function setupAuth(app: Express) {
     } catch (error) {
       console.error("Erro no processo de login:", 
         error instanceof Error ? error.message : "Erro desconhecido");
+      
+      // Garantimos que o usuário não está autenticado após qualquer erro
+      if (req.isAuthenticated()) {
+        await new Promise<void>((resolve) => {
+          req.logout((err) => {
+            if (err) console.error("Erro ao fazer logout após erro geral:", err);
+            resolve();
+          });
+        });
+      }
+      
       return res.status(401).json({ message: 'Credenciais inválidas' });
     }
   });

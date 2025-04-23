@@ -54,6 +54,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // Estado da conexão
     let connectionInfo: WebSocketConnection | null = null;
     
+    // Definir timeout para autenticação - se o cliente não autenticar em 5 segundos, fecha a conexão
+    const authTimeout = setTimeout(() => {
+      if (!connectionInfo) {
+        log('Timeout de autenticação WebSocket - fechando conexão', 'express');
+        ws.send(JSON.stringify({
+          type: 'auth_error',
+          message: 'Timeout de autenticação'
+        }));
+        ws.close();
+      }
+    }, 5000);
+    
     // Tratar mensagens recebidas
     ws.on('message', (message: string) => {
       try {
@@ -72,19 +84,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const authToken = data.authToken;
             
             if (authToken === process.env.SESSION_SECRET || authToken === 'boltdesk-secret-key') {
-              // Verificar se o usuário existe no banco de dados
+              // Verificar se o usuário existe no banco de dados e tem autenticação RuBOT válida
               storage.getUser(userId).then(user => {
                 if (user) {
-                  // Usuário existe, podemos autenticá-lo
-                  connectionInfo = { userId, socket: ws };
-                  connections.push(connectionInfo);
-                  log(`Usuário ${userId} autenticado via WebSocket`, 'express');
-                  
-                  // Responder com confirmação
-                  ws.send(JSON.stringify({ 
-                    type: 'auth_success',
-                    userId
-                  }));
+                  // Verificar se o usuário tem dados de autenticação do RuBOT
+                  if (user.rubotAuth) {
+                    // Usuário tem autenticação RuBOT válida
+                    clearTimeout(authTimeout); // Limpa o timeout de autenticação
+                    
+                    connectionInfo = { userId, socket: ws };
+                    connections.push(connectionInfo);
+                    log(`Usuário ${userId} autenticado via WebSocket`, 'express');
+                    
+                    // Responder com confirmação
+                    ws.send(JSON.stringify({ 
+                      type: 'auth_success',
+                      userId
+                    }));
+                  } else {
+                    // Usuário existe mas não tem autenticação RuBOT válida
+                    log(`Usuário ${userId} sem autenticação RuBOT válida`, 'express');
+                    ws.send(JSON.stringify({
+                      type: 'auth_error',
+                      message: 'Autenticação RuBOT inválida ou ausente'
+                    }));
+                    ws.close();
+                  }
                 } else {
                   // Usuário não existe no banco de dados
                   log(`Tentativa de autenticação WebSocket para usuário inexistente: ${userId}`, 'express');
@@ -122,6 +147,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               type: 'auth_error',
               message: 'ID de usuário inválido'
             }));
+            ws.close();
           }
         }
       } catch (error) {
