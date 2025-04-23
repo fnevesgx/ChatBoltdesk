@@ -8,7 +8,10 @@ import {
   insertTagSchema,
   insertContactTagSchema,
   Message,
-  User
+  User,
+  insertContactSchema,
+  Contact,
+  Campanha
 } from "@shared/schema";
 import { transcribeAudio } from "./openai";
 import fs from "fs";
@@ -17,6 +20,8 @@ import path from "path";
 import { log } from "./vite";
 import { WebSocketServer, WebSocket } from 'ws';
 import { setupAuth } from './auth';
+import axios from 'axios';
+import { getUrlService } from './auth';
 
 // Tipo para mapear conexões WebSocket aos usuários
 interface WebSocketConnection {
@@ -230,19 +235,193 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(400).json({ message: 'Invalid user ID' });
     }
 
-    const contacts = await storage.getContacts(userId);
+    const user = await storage.getUser(userId);
     
-    // Enrich contacts with additional info like unread counts
-    const enrichedContacts = await Promise.all(contacts.map(async (contact) => {
-      const contactRelation = await storage.getContact(userId, contact.id);
-      return {
-        ...contact,
-        unreadCount: contactRelation?.unreadCount || 0,
-        isGroup: contactRelation?.isGroup || false
-      };
-    }));
-    
-    res.json(enrichedContacts);
+    // Verifica se o usuário tem autenticação RuBOT
+    if (user?.rubotAuth && user.rubotAuth.userGuid && user.rubotAuth.token) {
+      try {
+        // Vamos buscar os contatos da API do RuBOT
+        const urlService = getUrlService(req.hostname);
+        
+        const status = req.query.status as string || 'A';  // A = Ativos (em atendimento), F = Encerrados, I = Fila
+        const fila = status === 'I' ? 'S' : 'N';
+        const aba = status === 'I' ? 'A' : status;
+        
+        // Pega parâmetros do header ou query se existirem
+        const encurtadorURLGUID = req.query.campanhaGuid as string || 
+                                 (user.rubotAuth.campanhaAtual?.EncurtadorURLGUID || 
+                                  (user.rubotAuth.campanhas?.length > 0 ? 
+                                   user.rubotAuth.campanhas[0].EncurtadorURLGUID : ''));
+        
+        // Parâmetros para a API do RuBOT conforme o código fornecido
+        const params = {
+          ClienteCodigo: "0", // Isso seria armazenado em algum lugar, mas vamos usar um valor padrão
+          EncurtadorURlGUID: encurtadorURLGUID,
+          EncurtadorURLCelular: "",
+          UsuarioGUID: user.rubotAuth.userGuid,
+          UsuarioGUIDCollection: "", // Não temos esse valor
+          ClienteChatUtilizaNroAtendimento: "S", // Assumindo que sim
+          UsuarioVisTodosContatoChat: "S", // Assumindo que o usuário pode ver todos os contatos
+          MensagemTms: "", // Não estamos implementando paginação por enquanto
+          MensagemTmsScroll: "", // Não estamos implementando scrolling por enquanto
+          domStatusAtendimento: aba,
+          AtendimentoFila: fila,
+          ContatoCodigo: "",
+          MensagemCodigo: "",
+        };
+        
+        // Configuração da requisição
+        const config = {
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `OAuth ${user.rubotAuth.token}`
+          }
+        };
+        
+        // Fazer a requisição para a API do RuBOT
+        const response = await axios.post(
+          `${urlService}REST/prContactListReact`, 
+          params, 
+          config
+        );
+        
+        // Verificar se a resposta contém os dados esperados
+        if (response.data && response.data.SdtContactListReact) {
+          // Converter os dados para o formato esperado pelo chat
+          const contacts = response.data.SdtContactListReact.map((contact: any) => {
+            // Determinar o tipo de mensagem
+            let messageType = 'text';
+            let lastMessageContent = contact.lastMessage || '';
+            
+            switch(contact.lastType || contact.lastMessageType || 'T') {
+              case 'A': 
+                messageType = 'audio'; 
+                lastMessageContent = 'Áudio';
+                break;
+              case 'I': 
+                messageType = 'image'; 
+                lastMessageContent = 'Foto';
+                break;
+              case 'V': 
+                messageType = 'video'; 
+                lastMessageContent = 'Vídeo';
+                break;
+              case 'O':
+              case 'F': 
+                messageType = 'file'; 
+                lastMessageContent = 'Arquivo';
+                break;
+              case 'C': 
+                messageType = 'contact'; 
+                lastMessageContent = 'Contato';
+                break;
+              case 'L': 
+                messageType = 'location'; 
+                lastMessageContent = 'Localização';
+                break;
+              case 'S': 
+                messageType = 'sticker'; 
+                lastMessageContent = 'Figurinha';
+                break;
+              case 'T':
+              default: 
+                messageType = 'text';
+                lastMessageContent = contact.lastMessage || '';
+            }
+            
+            // Determinar o status do contato baseado no statusAtendimento
+            const statusMapping: Record<string, string> = {
+              'A': 'inProgress',  // Em atendimento
+              'F': 'closed',      // Encerrado
+              'I': 'queue'        // Fila
+            };
+            
+            // Extrair o ticket number do nroAtendimento (formatando como AT-XXXXXX)
+            let ticketNumber = '';
+            if (contact.nroAtendimento) {
+              // Remover espaços e formatar como AT-XXXXXX
+              const cleanNumber = contact.nroAtendimento.replace(/\s+/g, '');
+              ticketNumber = `AT-${cleanNumber}`;
+            }
+            
+            // Mapear para o formato de contato do nosso sistema
+            return {
+              id: contact.id || Date.now() + Math.floor(Math.random() * 1000), // Gera ID se não existir
+              username: contact.celular || contact.title || 'Unknown',
+              fullName: contact.title || contact.celular || 'Unknown',
+              avatar: contact.image || null,
+              status: statusMapping[contact.statusAtendimento || 'A'] || 'inProgress',
+              phone: contact.celular || null,
+              email: null,
+              company: null,
+              location: null,
+              source: contact.origemContato || 'WhatsApp',
+              enableAudioTranscription: true,
+              unreadCount: contact.lastCount || 0,
+              lastMessage: lastMessageContent,
+              lastMessageType: messageType,
+              lastMessageTime: contact.lastMessageDate ? new Date(contact.lastMessageDate) : new Date(),
+              ticketNumber,
+              metadata: JSON.stringify({
+                celular: contact.celular,
+                chatId: contact.chatId,
+                campanhaGuid: encurtadorURLGUID,
+                externalSystem: 'RuBOT'
+              })
+            };
+          });
+          
+          return res.json(contacts);
+        } else {
+          console.error('API RuBOT não retornou dados de contatos esperados');
+          
+          // Em caso de falha, usamos o método padrão de buscar contatos do storage local
+          const localContacts = await storage.getContacts(userId);
+          const enrichedContacts = await Promise.all(localContacts.map(async (contact) => {
+            const contactRelation = await storage.getContact(userId, contact.id);
+            return {
+              ...contact,
+              unreadCount: contactRelation?.unreadCount || 0,
+              isGroup: contactRelation?.isGroup || false
+            };
+          }));
+          
+          return res.json(enrichedContacts);
+        }
+      } catch (error) {
+        console.error('Erro ao buscar contatos da API RuBOT:', error);
+        
+        // Em caso de erro, usar o método padrão
+        const contacts = await storage.getContacts(userId);
+        
+        // Enrich contacts with additional info like unread counts
+        const enrichedContacts = await Promise.all(contacts.map(async (contact) => {
+          const contactRelation = await storage.getContact(userId, contact.id);
+          return {
+            ...contact,
+            unreadCount: contactRelation?.unreadCount || 0,
+            isGroup: contactRelation?.isGroup || false
+          };
+        }));
+        
+        res.json(enrichedContacts);
+      }
+    } else {
+      // Usuário não tem autenticação RuBOT, usar método padrão
+      const contacts = await storage.getContacts(userId);
+      
+      // Enrich contacts with additional info like unread counts
+      const enrichedContacts = await Promise.all(contacts.map(async (contact) => {
+        const contactRelation = await storage.getContact(userId, contact.id);
+        return {
+          ...contact,
+          unreadCount: contactRelation?.unreadCount || 0,
+          isGroup: contactRelation?.isGroup || false
+        };
+      }));
+      
+      res.json(enrichedContacts);
+    }
   });
 
   app.get('/api/messages', ensureAuthenticated, async (req, res) => {
@@ -825,6 +1004,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('Error updating transcription settings:', error);
       res.status(500).json({ message: 'Internal server error' });
     }
+  });
+
+  // Endpoint para buscar contatos por status (em atendimento, encerrados, fila)
+  app.get('/api/users/:id/contacts/status/:status', ensureAuthenticated, async (req, res) => {
+    const userId = parseInt(req.params.id);
+    const status = req.params.status; // 'inProgress', 'closed', 'queue'
+    
+    if (isNaN(userId)) {
+      return res.status(400).json({ message: 'Invalid user ID' });
+    }
+    
+    // Mapear status do frontend para formato da API do RuBOT
+    const statusMapping: Record<string, string> = {
+      'inProgress': 'A', // Em atendimento
+      'closed': 'F',     // Encerrados
+      'queue': 'I'       // Fila
+    };
+    
+    const apiStatus = statusMapping[status] || 'A';
+    
+    // Redirecionar para o endpoint principal com query param de status
+    req.query.status = apiStatus;
+    
+    // Redirecionar para o endpoint principal de contatos
+    res.redirect(307, `/api/users/${userId}/contacts?status=${apiStatus}`);
   });
 
   return httpServer;
