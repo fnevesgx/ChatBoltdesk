@@ -110,8 +110,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     },
   });
 
-  // API routes
-  app.get('/api/users/:id', async (req, res) => {
+  // API routes - require authentication 
+  app.get('/api/users/:id', ensureAuthenticated, async (req, res) => {
     const userId = parseInt(req.params.id);
     if (isNaN(userId)) {
       return res.status(400).json({ message: 'Invalid user ID' });
@@ -127,7 +127,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(userWithoutPassword);
   });
 
-  app.get('/api/users', async (req, res) => {
+  app.get('/api/users', ensureAuthenticated, async (req, res) => {
     const username = req.query.username as string;
     if (username) {
       const user = await storage.getUserByUsername(username);
@@ -158,7 +158,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/users/:id/contacts', async (req, res) => {
+  app.get('/api/users/:id/contacts', ensureAuthenticated, async (req, res) => {
     const userId = parseInt(req.params.id);
     if (isNaN(userId)) {
       return res.status(400).json({ message: 'Invalid user ID' });
@@ -179,7 +179,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(enrichedContacts);
   });
 
-  app.get('/api/messages', async (req, res) => {
+  app.get('/api/messages', ensureAuthenticated, async (req, res) => {
     const senderId = parseInt(req.query.senderId as string);
     const receiverId = parseInt(req.query.receiverId as string);
     
@@ -191,7 +191,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(messages);
   });
 
-  app.post('/api/messages', async (req, res) => {
+  app.post('/api/messages', ensureAuthenticated, async (req, res) => {
     try {
       console.log('Received message data:', req.body);
       
@@ -459,25 +459,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.status(204).end();
   });
 
-  // Authentication routes (simplified for demo)
-  app.post('/api/auth/login', async (req, res) => {
-    const { username, password } = req.body;
-    
-    if (!username || !password) {
-      return res.status(400).json({ message: 'Username and password are required' });
-    }
-    
-    const user = await storage.getUserByUsername(username);
-    if (!user || user.password !== password) {
-      return res.status(401).json({ message: 'Invalid credentials' });
-    }
-    
-    const { password: _, ...userWithoutPassword } = user;
-    res.json({ 
-      message: 'Login successful',
-      user: userWithoutPassword
-    });
-  });
+  // Authentication is now handled by passport in auth.ts
   
   // Webhook para receber mensagens de sistemas externos (RuBOT)
   app.post('/api/webhook/message', async (req, res) => {
