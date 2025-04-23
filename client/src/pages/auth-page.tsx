@@ -152,7 +152,7 @@ const AuthPage = () => {
       loading: "Cargando...",
       authError: "Error de autenticación",
       authErrorDesc: "Verifique sus credenciales e intente nuevamente",
-      rubotIntegration: "Integrado con la API de RuBOT",
+      rubotIntegration: "",
       termsAgree: "Acepto los Términos de Uso y la Política de Cookies",
       termsError: "Debe aceptar los términos para continuar",
       termsOfUse: "Términos de Uso",
