@@ -222,32 +222,38 @@ const ContactsList: React.FC<ContactsListProps> = ({
             <TabsTrigger 
               value="inProgress" 
               onClick={() => setActiveTab('inProgress')}
-              className="text-xs px-1 relative"
+              className="text-xs p-1 relative"
             >
-              {t('inProgress')}
-              <span className="absolute top-0 right-0 transform translate-x-1/2 -translate-y-1/2 bg-primary text-white text-[10px] rounded-full w-5 h-5 flex items-center justify-center">
-                {counters.inProgress}
-              </span>
+              <div className="flex items-center">
+                {t('inProgress')}
+                <span className="ml-1.5 bg-primary/20 text-primary text-[10px] rounded-full h-5 min-w-5 px-1 flex items-center justify-center">
+                  {counters.inProgress}
+                </span>
+              </div>
             </TabsTrigger>
             <TabsTrigger 
               value="closed" 
               onClick={() => setActiveTab('closed')}
-              className="text-xs px-1 relative"
+              className="text-xs p-1 relative"
             >
-              {t('closed')}
-              <span className="absolute top-0 right-0 transform translate-x-1/2 -translate-y-1/2 bg-primary text-white text-[10px] rounded-full w-5 h-5 flex items-center justify-center">
-                {counters.closed}
-              </span>
+              <div className="flex items-center">
+                {t('closed')}
+                <span className="ml-1.5 bg-primary/20 text-primary text-[10px] rounded-full h-5 min-w-5 px-1 flex items-center justify-center">
+                  {counters.closed}
+                </span>
+              </div>
             </TabsTrigger>
             <TabsTrigger 
               value="queue" 
               onClick={() => setActiveTab('queue')}
-              className="text-xs px-1 relative"
+              className="text-xs p-1 relative"
             >
-              {t('queue')}
-              <span className="absolute top-0 right-0 transform translate-x-1/2 -translate-y-1/2 bg-primary text-white text-[10px] rounded-full w-5 h-5 flex items-center justify-center">
-                {counters.queue}
-              </span>
+              <div className="flex items-center">
+                {t('queue')}
+                <span className="ml-1.5 bg-primary/20 text-primary text-[10px] rounded-full h-5 min-w-5 px-1 flex items-center justify-center">
+                  {counters.queue}
+                </span>
+              </div>
             </TabsTrigger>
           </TabsList>
           
