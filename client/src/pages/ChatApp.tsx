@@ -63,10 +63,59 @@ const ChatApp: React.FC = () => {
     if (!activeContact) return;
     
     try {
-      await sendMessage({
+      // Verificar se estamos respondendo a uma mensagem do bot RuBOT
+      let isRuBOTResponse = false;
+      let campaignGuid = '';
+      
+      if (replyToMessage) {
+        // Verificar se a mensagem tem metadados
+        try {
+          // Metadados são armazenados como JSON string
+          if (replyToMessage.metadata) {
+            const metadata = JSON.parse(replyToMessage.metadata);
+            // Verificar se é uma mensagem do RuBOT
+            if (metadata.source === 'webhook' && metadata.externalSystem === 'RuBOT') {
+              isRuBOTResponse = true;
+              campaignGuid = metadata.campanhaGuid || '';
+              console.log(`Respondendo a uma mensagem do RuBOT, campanhaGuid: ${campaignGuid}`);
+            }
+          }
+        } catch (e) {
+          console.warn('Erro ao analisar metadados da mensagem:', e);
+        }
+      }
+      
+      // Enviar a mensagem normalmente através do sistema de chat
+      const sentMessage = await sendMessage({
         content,
         replyToId: replyToMessage?.id
       });
+      
+      // Se for uma resposta ao RuBOT, enviar para o endpoint de resposta
+      if (isRuBOTResponse && replyToMessage && sentMessage) {
+        try {
+          // Enviar para o endpoint de resposta
+          const response = await fetch('/api/webhook/response', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              messageId: replyToMessage.id, // ID da mensagem do bot que estamos respondendo
+              content: content, // Texto da resposta
+              campaignGuid: campaignGuid // Identificador da campanha
+            })
+          });
+          
+          if (!response.ok) {
+            console.warn('Resposta enviada para o chat, mas falhou ao enviar para o sistema RuBOT');
+          } else {
+            console.log('Resposta enviada com sucesso para o sistema RuBOT');
+          }
+        } catch (error) {
+          console.error('Erro ao enviar resposta para o webhook:', error);
+        }
+      }
       
       // Clear reply state after sending
       if (replyToMessage) {

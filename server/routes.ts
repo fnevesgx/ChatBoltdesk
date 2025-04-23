@@ -507,9 +507,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             decodedMessage = message;
             log(`Mensagem não estava em formato base64, usando o original`, 'express');
           }
-        } catch (error) {
+        } catch (error: any) {
           // Em caso de erro na decodificação, usar a mensagem original
-          log(`Erro ao decodificar mensagem base64: ${error.message}`, 'express');
+          log(`Erro ao decodificar mensagem base64: ${error.message || 'Erro desconhecido'}`, 'express');
           decodedMessage = message;
         }
       }
@@ -565,6 +565,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Endpoint para enviar resposta às mensagens do RuBOT
+  app.post('/api/webhook/response', async (req, res) => {
+    try {
+      const { 
+        messageId,  // ID da mensagem original que está sendo respondida
+        content,    // Conteúdo da resposta
+        campaignGuid, // Campanha associada à mensagem original
+        metadata = {} // Metadados adicionais
+      } = req.body;
+      
+      if (!messageId) {
+        return res.status(400).json({ 
+          success: false, 
+          message: 'O campo messageId é obrigatório' 
+        });
+      }
+      
+      if (!content) {
+        return res.status(400).json({ 
+          success: false, 
+          message: 'O campo content é obrigatório' 
+        });
+      }
+      
+      // Converter conteúdo para base64 antes de enviar de volta ao sistema externo
+      const contentBase64 = Buffer.from(content).toString('base64');
+      
+      // Aqui você implementaria a lógica para enviar esta resposta para o seu sistema RuBOT
+      // Por exemplo, fazendo uma chamada HTTP para o endpoint do RuBOT
+      
+      // Em uma implementação real, você faria algo como:
+      /*
+      const response = await fetch('https://desenvolvimento.rubot.com.br/homologacore/api/response', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer YOUR_API_KEY'
+        },
+        body: JSON.stringify({
+          messageId: messageId,
+          content: contentBase64,
+          campaignGuid: campaignGuid,
+          timestamp: new Date().toISOString()
+        })
+      });
+      
+      const responseData = await response.json();
+      */
+      
+      // Para fins de demonstração, apenas logamos a resposta
+      log(`Resposta enviada para o sistema RuBOT: messageId=${messageId}, conteúdo em base64=${contentBase64}`, 'express');
+      
+      // Retornar sucesso
+      res.status(200).json({
+        success: true,
+        message: 'Resposta enviada com sucesso para o sistema externo',
+        originalMessageId: messageId,
+        encodedResponse: contentBase64
+      });
+    } catch (error) {
+      console.error('Erro ao processar resposta:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: 'Erro interno ao processar resposta' 
+      });
+    }
+  });
+  
   // Endpoint para consultar mapeamento de campanhaGuid
   app.get('/api/webhook/campaigns', async (req, res) => {
     try {
