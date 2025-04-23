@@ -72,22 +72,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const authToken = data.authToken;
             
             if (authToken === process.env.SESSION_SECRET || authToken === 'boltdesk-secret-key') {
-              connectionInfo = { userId, socket: ws };
-              connections.push(connectionInfo);
-              log(`Usuário ${userId} autenticado via WebSocket`, 'express');
-              
-              // Responder com confirmação
-              ws.send(JSON.stringify({ 
-                type: 'auth_success',
-                userId
-              }));
+              // Verificar se o usuário existe no banco de dados
+              storage.getUser(userId).then(user => {
+                if (user) {
+                  // Usuário existe, podemos autenticá-lo
+                  connectionInfo = { userId, socket: ws };
+                  connections.push(connectionInfo);
+                  log(`Usuário ${userId} autenticado via WebSocket`, 'express');
+                  
+                  // Responder com confirmação
+                  ws.send(JSON.stringify({ 
+                    type: 'auth_success',
+                    userId
+                  }));
+                } else {
+                  // Usuário não existe no banco de dados
+                  log(`Tentativa de autenticação WebSocket para usuário inexistente: ${userId}`, 'express');
+                  ws.send(JSON.stringify({
+                    type: 'auth_error',
+                    message: 'Usuário não encontrado'
+                  }));
+                  // Fechar conexão após erro de autenticação
+                  ws.close();
+                }
+              }).catch(err => {
+                // Erro ao verificar usuário
+                log(`Erro ao verificar usuário para WebSocket: ${err.message}`, 'express');
+                ws.send(JSON.stringify({
+                  type: 'auth_error',
+                  message: 'Erro na verificação do usuário'
+                }));
+                // Fechar conexão após erro
+                ws.close();
+              });
             } else {
-              // Rejeitar autenticação
+              // Token inválido
               log(`Tentativa de autenticação WebSocket inválida para usuário ${userId}`, 'express');
               ws.send(JSON.stringify({
                 type: 'auth_error',
                 message: 'Credenciais inválidas'
               }));
+              // Fechar conexão após erro de autenticação
+              ws.close();
             }
           } else {
             // ID inválido
