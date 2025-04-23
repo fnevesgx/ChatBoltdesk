@@ -144,7 +144,6 @@ export type RubotAuth = {
   token: string;
   campanhas: Campanha[];
   campanhaAtual?: Campanha;
-  clienteCodigo?: string; // Código do cliente obtido da API prRetornaQdeReact
 };
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
