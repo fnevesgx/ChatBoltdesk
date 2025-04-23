@@ -35,7 +35,7 @@ const ChatApp: React.FC = () => {
   const { toast } = useToast();
   const { isMobile, activeMobilePanel, setActiveMobilePanel } = useMobileView();
   const { t } = useLanguageContext();
-  const { logoutMutation, user, rubotUser } = useAuth();
+  const { logoutMutation, user } = useAuth();
   const [_, navigate] = useLocation();
   
   const [currentUser, setCurrentUser] = useState<User>(defaultUser);
@@ -70,30 +70,23 @@ const ChatApp: React.FC = () => {
     return { ...activeContact, tags: contactTags };
   }, [activeContact, contactTags]);
 
-  // Verificar preferências do usuário autenticado e usar informações do RuBOT quando disponível
+  // Atualizar o usuário atual com as informações do usuário autenticado
   useEffect(() => {
-    // Se temos usuário da API RuBOT, vamos usar alguns dados dele
-    if (rubotUser) {
-      // Atualizar informações do usuário atual com os dados do RuBOT
-      setCurrentUser(current => ({
-        ...current,
-        username: rubotUser.userGuid, // Usar o GUID como identificador
-        fullName: rubotUser.userGuid, // Podemos ajustar se tivermos nome do usuário
-        source: 'RuBOT', // Indicar a origem do usuário
-      }));
-      
-      console.log("Usando autenticação RuBOT:", rubotUser.userGuid);
-    }
-    // Se temos usuário local, já estamos usando suas informações pelo padrão
-    else if (user) {
+    if (user) {
+      // Já que agora o usuário vem integrado do servidor (incluindo dados do RuBOT se disponível)
       setCurrentUser(current => ({
         ...current,
         ...user,
       }));
       
-      console.log("Usando autenticação local:", user.username);
+      // Verificar se o usuário tem dados do RuBOT
+      if (user.rubotAuth) {
+        console.log("Usuário autenticado com RuBOT:", user.rubotAuth.userGuid);
+      } else {
+        console.log("Usuário autenticado localmente:", user.username);
+      }
     }
-  }, [user, rubotUser]);
+  }, [user]);
 
   useEffect(() => {
     // Set first contact as active if none selected and we have contacts
