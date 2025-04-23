@@ -40,12 +40,15 @@ const ChatApp: React.FC = () => {
   const { logoutMutation, user } = useAuth();
   const [_, navigate] = useLocation();
   
+  // Importar tipo ContactStatus do componente ContactsList
+  type ContactStatus = 'inProgress' | 'closed' | 'queue';
+  
   const [currentUser, setCurrentUser] = useState<User>(defaultUser);
   const [activeContact, setActiveContact] = useState<User | null>(null);
   const [replyToMessage, setReplyToMessage] = useState<Message | null>(null);
   const [showDetailsPanel, setShowDetailsPanel] = useState<boolean>(false); // Inicialmente oculto no desktop
   const [selectedCampanha, setSelectedCampanha] = useState<Campanha | null>(null);
-  const [activeContactStatus, setActiveContactStatus] = useState<string>('inProgress'); // Status default: em atendimento
+  const [activeContactStatus, setActiveContactStatus] = useState<ContactStatus>('inProgress'); // Status default: em atendimento
 
   const {
     messages,
@@ -56,9 +59,19 @@ const ChatApp: React.FC = () => {
     isLoading: messagesLoading
   } = useChat(currentUser.id, activeContact?.id);
 
+  // Mapeia nossos status internos para os status da API
+  const mapStatusToApiStatus = (status: ContactStatus): string => {
+    switch(status) {
+      case 'inProgress': return 'A'; // A = Ativos (em atendimento)
+      case 'closed': return 'F';     // F = Encerrados
+      case 'queue': return 'I';      // I = Fila
+      default: return 'A';
+    }
+  };
+  
   // Fetch contacts for current user based on status
   const { data: contacts = [], isLoading: contactsLoading } = useQuery<User[]>({
-    queryKey: [`/api/users/${currentUser.id}/contacts/status/${activeContactStatus}`],
+    queryKey: [`/api/users/${currentUser.id}/contacts`, { status: mapStatusToApiStatus(activeContactStatus) }],
     enabled: !!currentUser.id,
   });
   
@@ -336,7 +349,7 @@ const ChatApp: React.FC = () => {
   };
   
   // Função para lidar com a mudança de status de contatos
-  const handleStatusChange = (status: 'inProgress' | 'closed' | 'queue') => {
+  const handleStatusChange = (status: ContactStatus) => {
     console.log("Mudando status para:", status);
     setActiveContactStatus(status);
   };
