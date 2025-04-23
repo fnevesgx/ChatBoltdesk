@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import ContactsList from '@/components/ContactsList';
 import ChatPanel from '@/components/ChatPanel';
 import ContactDetails from '@/components/ContactDetails';
 import AppSettings from '@/components/AppSettings';
-import { User, Message } from '@shared/schema';
+import { User, Message, Tag } from '@shared/schema';
 import { useToast } from '@/hooks/use-toast';
 import useMobileView from '@/hooks/useMobileView';
 import useChat from '@/hooks/useChat';
@@ -51,6 +51,18 @@ const ChatApp: React.FC = () => {
     queryKey: [`/api/users/${currentUser.id}/contacts`],
     enabled: !!currentUser.id,
   });
+  
+  // Fetch tags for active contact
+  const { data: contactTags = [] } = useQuery<Tag[]>({
+    queryKey: [`/api/contacts/${activeContact?.id}/tags`],
+    enabled: !!activeContact?.id,
+  });
+  
+  // Add tags to active contact object
+  const activeContactWithTags = useMemo(() => {
+    if (!activeContact) return null;
+    return { ...activeContact, tags: contactTags };
+  }, [activeContact, contactTags]);
 
   useEffect(() => {
     // Set first contact as active if none selected and we have contacts
@@ -339,7 +351,7 @@ const ChatApp: React.FC = () => {
         {/* Middle Column - Chat Panel */}
         <div className="flex-1 flex flex-col h-full">
           <ChatPanel 
-            activeContact={activeContact}
+            activeContact={activeContactWithTags}
             messages={messages}
             onSendMessage={handleSendMessage}
             onSendImage={handleSendImage}

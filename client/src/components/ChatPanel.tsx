@@ -1,5 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
-import { User, Message } from '@shared/schema';
+import { User, Message, Tag } from '@shared/schema';
+
+// Estendendo o tipo User para incluir tags
+interface UserWithTags extends User {
+  tags?: Tag[];
+}
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,7 +21,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 interface ChatPanelProps {
-  activeContact: User | null;
+  activeContact: UserWithTags | null;
   messages: Message[];
   onSendMessage: (content: string) => void;
   onSendImage: (file: File) => void;
@@ -262,9 +267,30 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
             } rounded-full border-2 border-white`}></div>
           </div>
           <div className="ml-3">
-            <h2 className="font-semibold text-gray-900">
-              {activeContact.fullName || activeContact.username}
-            </h2>
+            <div className="flex items-center">
+              <h2 className="font-semibold text-gray-900">
+                {activeContact.fullName || activeContact.username}
+              </h2>
+              
+              {/* Tags display */}
+              {(activeContact as UserWithTags).tags && (activeContact as UserWithTags).tags!.length > 0 && (
+                <div className="flex ml-2 space-x-1">
+                  {(activeContact as UserWithTags).tags!.map((tag: Tag) => (
+                    <span 
+                      key={tag.id} 
+                      className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium"
+                      style={{ 
+                        backgroundColor: `${tag.color}20`, // 20% opacity
+                        color: tag.color,
+                        border: `1px solid ${tag.color}40` // 40% opacity
+                      }}
+                    >
+                      {tag.name}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
             <p className="text-xs text-green-500">
               {activeContact.status === 'Online' || activeContact.status === 'Available' 
                 ? 'Online' 
