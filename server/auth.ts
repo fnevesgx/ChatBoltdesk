@@ -62,12 +62,12 @@ export function getUrlService(hostname: string): string {
 }
 
 /**
- * Busca dados de contadores e código do cliente da API RuBOT
+ * Busca dados do cliente da API RuBOT
  * @param userGuid GUID do usuário autenticado
  * @param token Token de autenticação do RuBOT
  * @param campanhaGuid GUID da campanha selecionada
  * @param urlService URL base do serviço RuBOT
- * @returns Objeto com os dados de contadores e código do cliente
+ * @returns Objeto com os dados do cliente e código do cliente
  */
 export async function fetchRuBOTCounters(
   userGuid: string,
@@ -76,46 +76,47 @@ export async function fetchRuBOTCounters(
   urlService: string
 ): Promise<{ clienteCodigo: string; [key: string]: any }> {
   try {
-    console.log(`Buscando contadores do RuBOT para userGuid=${userGuid}, campanhaGuid=${campanhaGuid}`);
+    console.log(`Buscando dados do cliente RuBOT para userGuid=${userGuid}, campanhaGuid=${campanhaGuid}`);
     
     // Configuração do cabeçalho com token de autenticação
     const config = {
       headers: {
         "Content-Type": "application/json",
         Authorization: `OAuth ${token}`,
+        "Accept": "application/json, text/plain, */*",
       },
     };
     
     // Parâmetros da requisição
     const params = {
+      EncurtadorUrlGUID: campanhaGuid,
       UsuarioGUID: userGuid,
-      EncurtadorURLGUID: campanhaGuid,
     };
     
     // Log dos parâmetros da requisição
-    console.log(`Parâmetros para API prRetornaQdeReact:`, JSON.stringify(params, null, 2));
+    console.log(`Parâmetros para API PrRetornaClienteSdtReact:`, JSON.stringify(params, null, 2));
     
     // Fazer a requisição para a API do RuBOT
     const response = await axios.post(
-      `${urlService}REST/prRetornaQdeReact`,
+      `${urlService}REST/PrRetornaClienteSdtReact`,
       params,
       config
     );
     
-    console.log("Resposta da API de contadores:", JSON.stringify(response.data, null, 2));
+    console.log("Resposta da API de cliente:", JSON.stringify(response.data, null, 2));
     
     // Extrair código do cliente da resposta (se disponível)
     let clienteCodigo = "0";
-    if (response.data && response.data.SdtQde && response.data.SdtQde.ClienteCodigo) {
-      clienteCodigo = response.data.SdtQde.ClienteCodigo.toString();
+    if (response.data && response.data.SdtCliente && response.data.SdtCliente.ClienteCodigo) {
+      clienteCodigo = response.data.SdtCliente.ClienteCodigo.toString();
     }
     
     return {
-      ...response.data?.SdtQde || {},
+      ...response.data?.SdtCliente || {},
       clienteCodigo
     };
   } catch (error) {
-    console.error("Erro ao buscar contadores do RuBOT:", error);
+    console.error("Erro ao buscar dados do cliente RuBOT:", error);
     throw error;
   }
 }
