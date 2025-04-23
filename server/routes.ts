@@ -304,7 +304,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         // Parâmetros para a API do RuBOT conforme o código fornecido
         const params = {
-          ClienteCodigo: user.rubotAuth.clienteCodigo || "0", // Usa o código do cliente obtido
+          ClienteCodigo: "0", // Isso seria armazenado em algum lugar, mas vamos usar um valor padrão
           EncurtadorURlGUID: encurtadorURLGUID,
           EncurtadorURLCelular: "",
           UsuarioGUID: user.rubotAuth.userGuid,

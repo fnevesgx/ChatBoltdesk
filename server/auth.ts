@@ -10,17 +10,6 @@ import MemoryStore from 'memorystore';
 import axios from 'axios';
 import qs from 'qs';
 
-// Interface para a resposta da API de contadores do RuBOT
-interface RubotCountersData {
-  clienteCodigo?: string;
-  totalizadores?: {
-    atendimentoTotalAtivo?: number;
-    atendimentoTotalFila?: number;
-    atendimentoTotalFinalizado?: number;
-  };
-  [key: string]: any;
-}
-
 // Interface para os dados de autenticação do RuBOT
 interface RubotAuthData {
   userGuid: string;
@@ -63,66 +52,6 @@ interface RuBOTUserData {
   token: string;
   campanhas: any[];
   campanhaAtual?: any;
-  clienteCodigo?: string; // Campo adicionado para armazenar o código do cliente
-}
-
-// Função para buscar os dados de contadores (totalizadores) e o código do cliente
-async function fetchRuBOTCounters(
-  userGuid: string, 
-  token: string, 
-  campanhaGuid: string, 
-  urlService: string
-): Promise<RubotCountersData> {
-  try {
-    console.log('Buscando dados de contadores do RuBOT...');
-    
-    // Prepara os parâmetros para a requisição
-    const params = {
-      ClienteCodigo: "74", // Começamos com valor padrão, será substituído pelo valor real após a primeira chamada
-      EncurtadorURlGUID: campanhaGuid,
-      UsuarioGUID: userGuid.trim(),
-      UsuarioVisTodosContatoChat: "S",
-      UsuarioGUIDCollection: "" // Este campo pode vir a ser usado em implementações futuras
-    };
-    
-    // Log dos parâmetros da requisição
-    console.log(`Requisição para API RuBOT - URL: ${urlService}REST/prRetornaQdeReact`);
-    console.log(`Parâmetros da API RuBOT:`, JSON.stringify(params, null, 2));
-    
-    // Configuração da requisição
-    const config = {
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `OAuth ${token}`
-      }
-    };
-    
-    // Fazer a requisição para a API do RuBOT
-    const response = await axios.post(
-      `${urlService}REST/prRetornaQdeReact`,
-      params,
-      config
-    );
-    
-    // Log da resposta
-    console.log('Resposta da API RuBOT (prRetornaQdeReact):', response.data);
-    
-    // Extrai os dados necessários
-    const countersData: RubotCountersData = {
-      clienteCodigo: response.data?.ClienteCodigo?.toString() || "0",
-      totalizadores: {
-        atendimentoTotalAtivo: response.data?.AtendimentoTotalAtivo || 0,
-        atendimentoTotalFila: response.data?.AtendimentoTotalFila || 0,
-        atendimentoTotalFinalizado: response.data?.AtendimentoTotalFinalizado || 0
-      }
-    };
-    
-    return countersData;
-  } catch (error) {
-    console.error('Erro ao buscar contadores do RuBOT:', error);
-    // Retornamos um objeto vazio em caso de erro
-    return { clienteCodigo: "0" };
-  }
 }
 
 // Determina a URL base do serviço baseada no ambiente
@@ -295,35 +224,6 @@ export function setupAuth(app: Express) {
           });
         }
         
-        // Pega a URL do serviço
-        const urlService = getUrlService(req.hostname);
-        
-        // Seleciona a campanha para buscar os contadores (primeiro da lista ou a selecionada por padrão)
-        const campanhaGuid = rubotUser.campanhaAtual?.EncurtadorURLGUID || 
-          (rubotUser.campanhas?.length > 0 ? rubotUser.campanhas[0].EncurtadorURLGUID : "");
-        
-        // Busca os dados de contadores do RuBOT
-        let clienteCodigo = "0";
-        try {
-          if (campanhaGuid && rubotUser.userGuid && rubotUser.token) {
-            const countersData = await fetchRuBOTCounters(
-              rubotUser.userGuid,
-              rubotUser.token,
-              campanhaGuid,
-              urlService
-            );
-            
-            // Atualiza o código do cliente se encontrado
-            if (countersData.clienteCodigo) {
-              clienteCodigo = countersData.clienteCodigo;
-              console.log(`Código do cliente obtido: ${clienteCodigo}`);
-            }
-          }
-        } catch (error) {
-          console.error("Erro ao buscar contadores do RuBOT:", error);
-          // Continuamos com o login mesmo em caso de erro na obtenção dos contadores
-        }
-        
         // Associa informações do RuBOT com o usuário
         // Primeiro, atualiza o usuário no armazenamento para garantir que as informações sejam persistidas
         await storage.updateUser(user.id, {
@@ -331,8 +231,7 @@ export function setupAuth(app: Express) {
             userGuid: rubotUser.userGuid,
             token: rubotUser.token,
             campanhas: rubotUser.campanhas,
-            campanhaAtual: rubotUser.campanhaAtual,
-            clienteCodigo: clienteCodigo // Adiciona o código do cliente
+            campanhaAtual: rubotUser.campanhaAtual
           }
         });
         
