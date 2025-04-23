@@ -1,6 +1,3 @@
-import axios from 'axios';
-import qs from 'qs';
-
 // Funções utilitárias para manipulação de localStorage
 export const fGetStorage = (key: string) => {
   try {
@@ -24,7 +21,7 @@ export const fErro = (message: string | any) => {
   return message;
 };
 
-// Determina a URL base do serviço
+// Determina a URL base do serviço - usado apenas para referência
 export const getUrlService = () => {
   const ipStorage = localStorage.getItem("IP");
   // Se IP não estiver definido, usa o padrão de produção
@@ -36,101 +33,47 @@ export const getUrlService = () => {
     : 'https://desenvolvimento.rubot.com.br/homologa/');
 };
 
-// Gerencia a autenticação no RuBOT
+/**
+ * AVISO: Este módulo está deprecado para uso direto de autenticação.
+ * A autenticação com o RuBOT agora é feita diretamente pelo servidor.
+ * Alguns métodos utilitários são mantidos apenas para compatibilidade.
+ */
 export const rubotAuth = {
-  // Define um ID de cliente padrão
+  // Define um ID de cliente padrão no localStorage para fins de compatibilidade
   initClientId: () => {
     if (!fGetStorage("clientID")) {
       fSetStorage("clientID", "RubotLogin");
     }
   },
 
-  // Obtém o token de acesso
+  // Método obsoleto - não use diretamente
   getAccessToken: async (login: string, password: string): Promise<{ success: boolean, error?: string }> => {
-    try {
-      let encrypted = btoa(unescape(encodeURIComponent(password)));
-      let clientid = fGetStorage("clientID") || "RubotLogin";
-      const urlService = getUrlService();
-
-      let data = qs.stringify({
-        Login: login,
-        EncPass: encrypted,
-        ClientId: clientid,
-      });
-
-      let config = {
-        method: "post",
-        url: urlService + "aprloginrubot.aspx",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        data: data,
-      };
-
-      const response = await axios(config);
-      
-      // Armazena as informações retornadas pela API
-      fSetStorage("access_token", response.data.sdtAccessToken.access_token);
-      fSetStorage("UsuarioGUID", response.data.sdtAccessToken.user_guid);
-      fSetStorage("Campanhas", response.data.Campanhas);
-
-      if (response.data.Campanhas.length === 1) {
-        fSetStorage(
-          "EncurtadorURLGUID",
-          response.data.Campanhas[0].EncurtadorURLGUID
-        );
-        fSetStorage(
-          "EncurtadorURLCampanha",
-          response.data.Campanhas[0].EncurtadorURLCampanha
-        );
-        fSetStorage(
-          "EncurtadorURLImagem_GXI",
-          response.data.Campanhas[0].EncurtadorURLImagem_GXI
-        );
-        fSetStorage("CampanhaSelecionada", response.data.Campanhas[0]);
-      }
-
-      return { success: true };
-    } catch (error: any) {
-      localStorage.removeItem("access_token");
-      localStorage.removeItem("Campanhas");
-      
-      if (error.message === "Network Error") {
-        return { success: false, error: "Erro de rede" };
-      } else if (error.response) {
-        switch (error.response.status) {
-          case 406:
-          case 401:
-            return { success: false, error: "Acesso não autorizado! Verifique o usuário/senha" };
-          default:
-            return { success: false, error: error.response.data?.message || "Erro desconhecido" };
-        }
-      }
-      return { success: false, error: "Erro ao conectar com o servidor" };
-    }
+    console.warn('rubotAuth.getAccessToken() está obsoleto. Use o endpoint /api/login do servidor.');
+    return { success: false, error: 'Método obsoleto. Use o endpoint /api/login.' };
   },
 
-  // Verifica se o usuário está autenticado
+  // Métodos mantidos apenas para compatibilidade
   isAuthenticated: (): boolean => {
-    return !!fGetStorage("access_token");
+    console.warn('rubotAuth.isAuthenticated() está obsoleto. Use o hook useAuth() para verificar a autenticação.');
+    return false;
   },
 
-  // Obtém o token de acesso atual
   getToken: (): string | null => {
-    return fGetStorage("access_token");
+    console.warn('rubotAuth.getToken() está obsoleto. O token é gerenciado pelo servidor.');
+    return null;
   },
 
-  // Obtém o usuário atual
   getUserGuid: (): string | null => {
-    return fGetStorage("UsuarioGUID");
+    console.warn('rubotAuth.getUserGuid() está obsoleto. Use o hook useAuth() para obter os dados do usuário.');
+    return null;
   },
 
-  // Obtém as campanhas disponíveis
   getCampanhas: (): any[] => {
-    return fGetStorage("Campanhas") || [];
+    console.warn('rubotAuth.getCampanhas() está obsoleto. Use o hook useAuth() para obter os dados do usuário.');
+    return [];
   },
 
-  // Limpa todos os dados de autenticação
+  // Limpa todos os dados de autenticação do localStorage
   logout: (): void => {
     localStorage.removeItem("access_token");
     localStorage.removeItem("UsuarioGUID");
@@ -139,8 +82,9 @@ export const rubotAuth = {
     localStorage.removeItem("EncurtadorURLCampanha");
     localStorage.removeItem("EncurtadorURLImagem_GXI");
     localStorage.removeItem("CampanhaSelecionada");
+    console.warn('rubotAuth.logout() está parcialmente obsoleto. Use o endpoint /api/logout para encerrar a sessão.');
   }
 };
 
-// Inicializa o clientID
+// Inicializa o clientID para compatibilidade
 rubotAuth.initClientId();

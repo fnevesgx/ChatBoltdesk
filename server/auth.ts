@@ -65,7 +65,8 @@ function getUrlService(hostname: string): string {
 async function authenticateWithRuBOT(username: string, password: string, hostname: string): Promise<RuBOTUserData> {
   try {
     // Criptografa a senha conforme requerido pela API do RuBOT
-    const encrypted = Buffer.from(encodeURIComponent(password)).toString('base64');
+    // Usamos unescape para manter compatibilidade com a implementação do cliente
+    const encrypted = Buffer.from(unescape(encodeURIComponent(password))).toString('base64');
     
     // Configura o clientID (valor padrão se não especificado)
     const clientId = 'RubotLogin';
