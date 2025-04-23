@@ -37,7 +37,8 @@ import {
   DialogTitle, 
   DialogTrigger,
   DialogDescription,
-  DialogFooter
+  DialogFooter,
+  DialogClose
 } from '@/components/ui/dialog';
 
 // Esquema de validação do formulário de login
@@ -271,14 +272,9 @@ const AuthPage = () => {
                               </p>
                             </div>
                             <DialogFooter>
-                              <Button onClick={(e) => {
-                                // Encontra o Dialog mais próximo e fecha ele
-                                const dialogContent = e.currentTarget.closest('[role="dialog"]');
-                                const closeButton = dialogContent?.querySelector('button[aria-label="Close"]');
-                                if (closeButton) {
-                                  (closeButton as HTMLButtonElement).click();
-                                }
-                              }}>Fechar</Button>
+                              <DialogClose asChild>
+                                <Button>Fechar</Button>
+                              </DialogClose>
                             </DialogFooter>
                           </DialogContent>
                         </Dialog>
@@ -319,14 +315,9 @@ const AuthPage = () => {
                               </div>
                             </div>
                             <DialogFooter>
-                              <Button onClick={(e) => {
-                                // Encontra o Dialog mais próximo e fecha ele
-                                const dialogContent = e.currentTarget.closest('[role="dialog"]');
-                                const closeButton = dialogContent?.querySelector('button[aria-label="Close"]');
-                                if (closeButton) {
-                                  (closeButton as HTMLButtonElement).click();
-                                }
-                              }}>Fechar</Button>
+                              <DialogClose asChild>
+                                <Button>Fechar</Button>
+                              </DialogClose>
                             </DialogFooter>
                           </DialogContent>
                         </Dialog>
