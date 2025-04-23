@@ -114,7 +114,7 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ contact, onBack, isMobi
   return (
     <>
       <div className="flex justify-between p-4">
-        <h2 className="text-xl font-semibold text-gray-900">{isMobile ? '' : 'Contact Details'}</h2>
+        <h2 className="text-xl font-semibold text-gray-900">{isMobile ? '' : 'Detalhe do Contato'}</h2>
         <button 
           onClick={onBack}
           className="text-gray-500 focus:outline-none"
@@ -183,7 +183,7 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ contact, onBack, isMobi
         
         {/* Contact info */}
         <div className="mb-8">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Contact Information</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Informações de Contato</h2>
           
           <div className="space-y-3">
             {contact.phone && (
@@ -268,8 +268,8 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ contact, onBack, isMobi
         {/* Shared files & media */}
         <div className="mb-8">
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold text-gray-900">Shared Media</h2>
-            <button className="text-sm text-primary font-medium">See all</button>
+            <h2 className="text-lg font-semibold text-gray-900">Mídia Compartilhada</h2>
+            <button className="text-sm text-primary font-medium">Ver tudo</button>
           </div>
           
           {mediaLoading ? (
@@ -315,7 +315,7 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ contact, onBack, isMobi
         
         {/* Audio Transcription Settings */}
         <div className="mb-8">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Audio Transcription</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Transcrição de Áudio</h2>
           <Card>
             <CardHeader className="pb-3">
               <div className="flex justify-between items-center">
@@ -400,7 +400,7 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ contact, onBack, isMobi
         
         {/* Options */}
         <div>
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Options</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Opções</h2>
           
           <div className="space-y-3">
             <div className="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg cursor-pointer">
