@@ -20,26 +20,10 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [language, setLanguage] = useState<Language>(defaultLanguage);
   const { t } = useTranslation(language);
   
-  // Função para obter o valor de um cookie pelo nome
-  const getCookie = (name: string): string | null => {
-    const value = `; ${document.cookie}`;
-    const parts = value.split(`; ${name}=`);
-    if (parts.length === 2) return parts.pop()?.split(';').shift() || null;
-    return null;
-  };
-
-  // Função para definir um cookie
-  const setCookie = (name: string, value: string, days: number = 365) => {
-    const date = new Date();
-    date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
-    const expires = `; expires=${date.toUTCString()}`;
-    document.cookie = `${name}=${value}${expires}; path=/; SameSite=Strict`;
-  };
-
-  // Detecta o idioma do navegador e carrega o idioma salvo nos cookies quando o componente é montado
+  // Detecta o idioma do navegador e carrega o idioma salvo no localStorage quando o componente é montado
   useEffect(() => {
-    // Primeiro tenta obter do cookie
-    const storedLanguage = getCookie('preferred-language') as Language | null;
+    // Primeiro tenta obter do localStorage
+    const storedLanguage = localStorage.getItem('preferred-language') as Language | null;
     
     if (storedLanguage) {
       setLanguage(storedLanguage);
@@ -62,10 +46,10 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
     }
   }, []);
   
-  // Atualiza o cookie quando o idioma é alterado
+  // Atualiza o localStorage quando o idioma é alterado
   const handleSetLanguage = (newLanguage: Language) => {
     setLanguage(newLanguage);
-    setCookie('preferred-language', newLanguage);
+    localStorage.setItem('preferred-language', newLanguage);
   };
   
   return (
