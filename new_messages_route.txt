@@ -1,0 +1,27 @@
+  app.get("/api/messages", ensureAuthenticated, async (req, res) => {
+    const senderId = parseInt(req.query.senderId as string);
+    const receiverId = parseInt(req.query.receiverId as string);
+
+    if (isNaN(senderId) || isNaN(receiverId)) {
+      return res.status(400).json({ message: "Invalid sender or receiver ID" });
+    }
+
+    // Busca o contato para obter os metadados
+    const contact = await storage.getUser(receiverId);
+    
+    // Verifica se o usuário tem autenticação RuBOT e se o contato tem metadados
+    if (req.user?.rubotAuth && contact?.metadata) {
+      try {
+        // Tenta buscar as mensagens da API do RuBOT
+        const messages = await fetchRuBOTMessages(req.user, contact);
+        return res.json(messages);
+      } catch (error) {
+        console.error('Erro ao buscar mensagens do RuBOT:', error);
+        // Em caso de erro, continua com o fluxo normal abaixo
+      }
+    }
+
+    // Fallback para as mensagens locais se não conseguir da API RuBOT
+    const messages = await storage.getMessages(senderId, receiverId);
+    res.json(messages);
+  });
