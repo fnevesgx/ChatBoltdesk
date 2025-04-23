@@ -90,10 +90,93 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
           {/* Message content */}
           {message.content && <p className="text-gray-800">{message.content}</p>}
           
-          {/* Media content */}
+          {/* Image content with preview and download options */}
           {message.mediaUrl && message.mediaType === 'image' && (
-            <div className="mt-2 rounded-lg overflow-hidden">
+            <div className="mt-2 rounded-lg overflow-hidden relative group">
               <img src={message.mediaUrl} alt="Shared image" className="w-full h-auto" />
+              
+              {/* Action buttons overlay */}
+              <div className="absolute bottom-2 right-2 flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                {/* View full image button */}
+                <a 
+                  href={message.mediaUrl} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="bg-gray-800/70 hover:bg-gray-800 text-white p-2 rounded-full transition-colors"
+                  title="Ver em tamanho completo"
+                  aria-label="Ver imagem em tamanho completo"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                </a>
+                
+                {/* Download button */}
+                <a 
+                  href={message.mediaUrl} 
+                  download
+                  className="bg-gray-800/70 hover:bg-gray-800 text-white p-2 rounded-full transition-colors"
+                  title="Baixar imagem"
+                  aria-label="Baixar imagem"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          )}
+          
+          {/* File content */}
+          {message.mediaUrl && message.mediaType === 'file' && (
+            <div className="mt-2 bg-gray-100 rounded-lg p-3 flex items-center justify-between">
+              <div className="flex items-center">
+                {/* File icon */}
+                <div className="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center mr-3">
+                  <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+                
+                {/* File info */}
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-gray-800 truncate">
+                    {message.mediaUrl.split('/').pop() || 'Arquivo'}
+                  </p>
+                </div>
+              </div>
+              
+              {/* Action buttons */}
+              <div className="flex space-x-1">
+                {/* Preview button */}
+                <a 
+                  href={message.mediaUrl} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="bg-gray-200 hover:bg-gray-300 text-gray-700 p-2 rounded-full transition-colors"
+                  title="Visualizar arquivo"
+                  aria-label="Visualizar arquivo"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                </a>
+                
+                {/* Download button */}
+                <a 
+                  href={message.mediaUrl} 
+                  download
+                  className="bg-primary text-white p-2 rounded-full transition-colors hover:bg-primary/90"
+                  title="Baixar arquivo"
+                  aria-label="Baixar arquivo"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                </a>
+              </div>
             </div>
           )}
           
@@ -132,6 +215,22 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                   onEnded={handleAudioEnded}
                   className="hidden"
                 />
+                
+                {/* Audio action buttons */}
+                <div className="flex space-x-1">
+                  {/* Download button */}
+                  <a 
+                    href={message.mediaUrl} 
+                    download
+                    className="text-gray-500 hover:text-primary p-1.5 rounded-full transition-colors"
+                    title="Baixar áudio"
+                    aria-label="Baixar áudio"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                  </a>
+                </div>
               </div>
               
               {/* Transcription display */}
