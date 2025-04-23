@@ -45,6 +45,7 @@ const ChatApp: React.FC = () => {
   const [replyToMessage, setReplyToMessage] = useState<Message | null>(null);
   const [showDetailsPanel, setShowDetailsPanel] = useState<boolean>(false); // Inicialmente oculto no desktop
   const [selectedCampanha, setSelectedCampanha] = useState<Campanha | null>(null);
+  const [activeContactStatus, setActiveContactStatus] = useState<string>('inProgress'); // Status default: em atendimento
 
   const {
     messages,
@@ -55,8 +56,14 @@ const ChatApp: React.FC = () => {
     isLoading: messagesLoading
   } = useChat(currentUser.id, activeContact?.id);
 
-  // Fetch contacts for current user
+  // Fetch contacts for current user based on status
   const { data: contacts = [], isLoading: contactsLoading } = useQuery<User[]>({
+    queryKey: [`/api/users/${currentUser.id}/contacts/status/${activeContactStatus}`],
+    enabled: !!currentUser.id,
+  });
+  
+  // Fetch all contacts for counting
+  const { data: allContacts = [] } = useQuery<User[]>({
     queryKey: [`/api/users/${currentUser.id}/contacts`],
     enabled: !!currentUser.id,
   });
@@ -328,6 +335,12 @@ const ChatApp: React.FC = () => {
     setReplyToMessage(null);
   };
   
+  // Função para lidar com a mudança de status de contatos
+  const handleStatusChange = (status: 'inProgress' | 'closed' | 'queue') => {
+    console.log("Mudando status para:", status);
+    setActiveContactStatus(status);
+  };
+  
   const handleLogout = async () => {
     try {
       // Limpar dados locais e WebSocket
@@ -430,6 +443,9 @@ const ChatApp: React.FC = () => {
             onSelectContact={handleSelectContact}
             currentUser={currentUser}
             isLoading={contactsLoading}
+            onStatusChange={handleStatusChange}
+            activeTab={activeContactStatus}
+            allContacts={allContacts}
           />
         </div>
 

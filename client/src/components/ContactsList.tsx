@@ -38,6 +38,9 @@ interface ContactsListProps {
   onSelectContact: (contact: User) => void;
   currentUser: User;
   isLoading: boolean;
+  onStatusChange?: (status: ContactStatus) => void; // Nova propriedade para mudança de status
+  activeTab?: ContactStatus; // Status ativo selecionado externamente
+  allContacts?: User[]; // Todos os contatos para contagem
 }
 
 type ContactStatus = 'inProgress' | 'closed' | 'queue';
@@ -47,15 +50,25 @@ const ContactsList: React.FC<ContactsListProps> = ({
   activeContact,
   onSelectContact,
   currentUser,
-  isLoading
+  isLoading,
+  onStatusChange,
+  activeTab: externalActiveTab,
+  allContacts = []
 }) => {
   const { language, t } = useLanguageContext();
   const [searchQuery, setSearchQuery] = useState('');
   const [contactTags, setContactTags] = useState<Record<number, Tag[]>>({});
-  const [activeTab, setActiveTab] = useState<ContactStatus>('inProgress');
+  const [activeTab, setActiveTab] = useState<ContactStatus>(externalActiveTab || 'inProgress');
   const { logoutMutation } = useAuth();
   const { toast } = useToast();
   const [_, navigate] = useLocation();
+  
+  // Sincronizar o tab interno quando o externo mudar
+  useEffect(() => {
+    if (externalActiveTab && externalActiveTab !== activeTab) {
+      setActiveTab(externalActiveTab);
+    }
+  }, [externalActiveTab]);
   
   const handleLogout = async () => {
     try {
@@ -148,45 +161,46 @@ const ContactsList: React.FC<ContactsListProps> = ({
     }
   };
 
-  // Filtragem por status do contato (Em atendimento, Encerrados, Fila)
-  const contactsByStatus = {
-    inProgress: contacts.filter(contact => contact.id % 3 === 0),
-    closed: contacts.filter(contact => contact.id % 3 === 1),
-    queue: contacts.filter(contact => contact.id % 3 === 2)
+  // Definir contagem de contatos por status
+  const getStatusCount = (status: ContactStatus) => {
+    if (allContacts && allContacts.length > 0) {
+      // Em uma aplicação real, contaríamos pelos status nos metadados dos contatos
+      switch (status) {
+        case 'inProgress':
+          return allContacts.filter(c => c.status === 'Available' || c.status === 'Online').length;
+        case 'closed':
+          return allContacts.filter(c => c.status === 'Offline').length;
+        case 'queue':
+          return allContacts.filter(c => c.status === 'Pending' || c.status === 'Waiting').length;
+        default:
+          return 0;
+      }
+    }
+    return contacts.length; // Fallback para cenário de demo
   };
   
   // Contagem de contatos em cada status
   const counters = {
-    inProgress: contactsByStatus.inProgress.length,
-    closed: contactsByStatus.closed.length,
-    queue: contactsByStatus.queue.length
+    inProgress: getStatusCount('inProgress'),
+    closed: getStatusCount('closed'),
+    queue: getStatusCount('queue')
   };
   
-  // Filter contacts based on search query and active tab
+  // Manipulador para mudança de tab
+  const handleTabChange = (status: ContactStatus) => {
+    setActiveTab(status);
+    // Notificar o componente pai da mudança (se o callback estiver definido)
+    if (onStatusChange) {
+      onStatusChange(status);
+    }
+  };
+  
+  // Filter contacts based on search query
   const filteredContacts = contacts.filter(contact => {
     const matchesSearch = contact.fullName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       contact.username.toLowerCase().includes(searchQuery.toLowerCase());
     
-    // In a real app, you would filter by the status of the contact
-    // For demo purposes, we'll distribute contacts across tabs
-    let matchesTab = false;
-    
-    switch (activeTab) {
-      case 'inProgress':
-        // Contacts with odd IDs go to "Em Atendimento"
-        matchesTab = contact.id % 3 === 0;
-        break;
-      case 'closed':
-        // Contacts with even IDs go to "Encerrados"
-        matchesTab = contact.id % 3 === 1;
-        break;
-      case 'queue':
-        // Remaining contacts go to "Fila"
-        matchesTab = contact.id % 3 === 2;
-        break;
-    }
-    
-    return matchesSearch && matchesTab;
+    return matchesSearch;
   });
 
   if (isLoading) {
@@ -249,7 +263,7 @@ const ContactsList: React.FC<ContactsListProps> = ({
           <TabsList className="grid grid-cols-3 mb-2 mx-2">
             <TabsTrigger 
               value="inProgress" 
-              onClick={() => setActiveTab('inProgress')}
+              onClick={() => handleTabChange('inProgress')}
               className="text-xs p-1 pb-6 relative"
             >
               <div className="flex flex-col items-center gap-1">
@@ -261,7 +275,7 @@ const ContactsList: React.FC<ContactsListProps> = ({
             </TabsTrigger>
             <TabsTrigger 
               value="closed" 
-              onClick={() => setActiveTab('closed')}
+              onClick={() => handleTabChange('closed')}
               className="text-xs p-1 pb-6 relative"
             >
               <div className="flex flex-col items-center gap-1">
@@ -273,7 +287,7 @@ const ContactsList: React.FC<ContactsListProps> = ({
             </TabsTrigger>
             <TabsTrigger 
               value="queue" 
-              onClick={() => setActiveTab('queue')}
+              onClick={() => handleTabChange('queue')}
               className="text-xs p-1 pb-6 relative"
             >
               <div className="flex flex-col items-center gap-1">
