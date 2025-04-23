@@ -222,11 +222,11 @@ const ContactsList: React.FC<ContactsListProps> = ({
             <TabsTrigger 
               value="inProgress" 
               onClick={() => setActiveTab('inProgress')}
-              className="text-xs p-1 relative"
+              className="text-xs p-1 pb-6 relative"
             >
-              <div className="flex items-center">
-                {t('inProgress')}
-                <span className="ml-1.5 bg-primary/20 text-primary text-[10px] rounded-full h-5 min-w-5 px-1 flex items-center justify-center">
+              <div className="flex flex-col items-center gap-1">
+                <span>{t('inProgress')}</span>
+                <span className="absolute bottom-1 bg-primary/20 text-primary text-[10px] rounded-full h-4 min-w-[20px] px-1 flex items-center justify-center">
                   {counters.inProgress}
                 </span>
               </div>
@@ -234,11 +234,11 @@ const ContactsList: React.FC<ContactsListProps> = ({
             <TabsTrigger 
               value="closed" 
               onClick={() => setActiveTab('closed')}
-              className="text-xs p-1 relative"
+              className="text-xs p-1 pb-6 relative"
             >
-              <div className="flex items-center">
-                {t('closed')}
-                <span className="ml-1.5 bg-primary/20 text-primary text-[10px] rounded-full h-5 min-w-5 px-1 flex items-center justify-center">
+              <div className="flex flex-col items-center gap-1">
+                <span>{t('closed')}</span>
+                <span className="absolute bottom-1 bg-primary/20 text-primary text-[10px] rounded-full h-4 min-w-[20px] px-1 flex items-center justify-center">
                   {counters.closed}
                 </span>
               </div>
@@ -246,11 +246,11 @@ const ContactsList: React.FC<ContactsListProps> = ({
             <TabsTrigger 
               value="queue" 
               onClick={() => setActiveTab('queue')}
-              className="text-xs p-1 relative"
+              className="text-xs p-1 pb-6 relative"
             >
-              <div className="flex items-center">
-                {t('queue')}
-                <span className="ml-1.5 bg-primary/20 text-primary text-[10px] rounded-full h-5 min-w-5 px-1 flex items-center justify-center">
+              <div className="flex flex-col items-center gap-1">
+                <span>{t('queue')}</span>
+                <span className="absolute bottom-1 bg-primary/20 text-primary text-[10px] rounded-full h-4 min-w-[20px] px-1 flex items-center justify-center">
                   {counters.queue}
                 </span>
               </div>
