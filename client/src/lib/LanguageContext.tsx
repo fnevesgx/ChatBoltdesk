@@ -36,9 +36,12 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
         setLanguage('pt-BR');
       } else if (browserLanguage.startsWith('es')) {
         setLanguage('es-ES');
-      } else {
-        // Padrão para inglês se não for português nem espanhol
+      } else if (browserLanguage.startsWith('en')) {
         setLanguage('en-US');
+      } else {
+        // Padrão para inglês se o idioma não for suportado
+        setLanguage('en-US');
+        console.log('Idioma do navegador não suportado. Usando inglês como padrão:', browserLanguage);
       }
     }
   }, []);

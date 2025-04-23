@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAuth } from '@/hooks/use-auth';
 import { useLanguageContext } from '@/lib/LanguageContext';
+import LanguageSelector from '@/components/LanguageSelector';
 
 // UI Components
 import {
@@ -123,12 +124,15 @@ const AuthPage = () => {
       {/* Formulário de autenticação */}
       <div className="flex flex-col justify-center items-center p-6 w-full md:w-1/2">
         <div className="w-full max-w-md">
-          <div className="flex justify-center mb-8">
+          <div className="flex justify-between items-center mb-8">
             <img 
               src="/assets/boltdesk-logo.png" 
               alt="BoltDesk" 
               className="h-12 dark:invert dark:brightness-200 dark:hue-rotate-180"
             />
+            <div className="flex items-center">
+              <LanguageSelector />
+            </div>
           </div>
 
           <Card>
