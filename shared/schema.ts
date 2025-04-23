@@ -1,4 +1,12 @@
-import { pgTable, text, serial, integer, boolean, timestamp, json } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  text,
+  serial,
+  integer,
+  boolean,
+  timestamp,
+  json,
+} from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -14,7 +22,9 @@ export const users = pgTable("users", {
   company: text("company"),
   location: text("location"),
   source: text("source"), // 'whatsapp', 'instagram', 'telegram', 'facebook', 'web'
-  enableAudioTranscription: boolean("enable_audio_transcription").default(false), // Novo campo para ativar/desativar transcrição de áudio
+  enableAudioTranscription: boolean("enable_audio_transcription").default(
+    false,
+  ), // Novo campo para ativar/desativar transcrição de áudio
   clientSettings: json("client_settings").default({}), // JSON para configurações específicas do cliente
 });
 
@@ -98,7 +108,7 @@ export const insertSharedMediaSchema = createInsertSchema(sharedMedia).pick({
 export const tags = pgTable("tags", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  color: text("color").notNull(),  // CSS color code like '#FF5733'
+  color: text("color").notNull(), // CSS color code like '#FF5733'
   userId: integer("user_id").notNull(), // Who created the tag
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -144,6 +154,7 @@ export type RubotAuth = {
   token: string;
   campanhas: Campanha[];
   campanhaAtual?: Campanha;
+  clienteCodigo: string;
 };
 
 export type InsertUser = z.infer<typeof insertUserSchema>;

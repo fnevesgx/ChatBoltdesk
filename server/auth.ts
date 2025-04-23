@@ -62,14 +62,14 @@ export function getUrlService(hostname: string): string {
 }
 
 /**
- * Busca dados do cliente da API RuBOT
+ * Busca dados do cliente da API RuBOT através do endpoint PrRetornaClienteSdtReact
  * @param userGuid GUID do usuário autenticado
  * @param token Token de autenticação do RuBOT
  * @param campanhaGuid GUID da campanha selecionada
  * @param urlService URL base do serviço RuBOT
  * @returns Objeto com os dados do cliente e código do cliente
  */
-export async function fetchRuBOTCounters(
+export async function fetchRuBOTClientData(
   userGuid: string,
   token: string,
   campanhaGuid: string,
@@ -287,15 +287,15 @@ export function setupAuth(app: Express) {
         // Pega a URL do serviço
         const urlService = getUrlService(req.hostname);
         
-        // Seleciona a campanha para buscar os contadores (primeiro da lista ou a selecionada por padrão)
+        // Seleciona a campanha para buscar os dados do cliente (primeiro da lista ou a selecionada por padrão)
         const campanhaGuid = rubotUser.campanhaAtual?.EncurtadorURLGUID || 
           (rubotUser.campanhas?.length > 0 ? rubotUser.campanhas[0].EncurtadorURLGUID : "");
         
-        // Busca os dados de contadores do RuBOT
+        // Busca os dados do cliente do RuBOT via PrRetornaClienteSdtReact
         let clienteCodigo = "0";
         try {
           if (campanhaGuid && rubotUser.userGuid && rubotUser.token) {
-            const countersData = await fetchRuBOTCounters(
+            const clientData = await fetchRuBOTClientData(
               rubotUser.userGuid,
               rubotUser.token,
               campanhaGuid,
@@ -303,14 +303,14 @@ export function setupAuth(app: Express) {
             );
             
             // Atualiza o código do cliente se encontrado
-            if (countersData.clienteCodigo) {
-              clienteCodigo = countersData.clienteCodigo;
+            if (clientData.clienteCodigo) {
+              clienteCodigo = clientData.clienteCodigo;
               console.log(`Código do cliente obtido: ${clienteCodigo}`);
             }
           }
         } catch (error) {
-          console.error("Erro ao buscar contadores do RuBOT:", error);
-          // Continuamos com o login mesmo em caso de erro na obtenção dos contadores
+          console.error("Erro ao buscar dados do cliente RuBOT:", error);
+          // Continuamos com o login mesmo em caso de erro na obtenção dos dados do cliente
         }
         
         // Associa informações do RuBOT com o usuário

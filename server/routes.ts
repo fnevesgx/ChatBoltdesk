@@ -276,7 +276,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get("/api/users/:id/contacts", ensureAuthenticated, async (req, res) => {
-    console.log("Buscando contatos para o usuário:", req.params.id, "com query params:", req.query);
+    console.log(
+      "Buscando contatos para o usuário:",
+      req.params.id,
+      "com query params:",
+      req.query,
+    );
     const userId = parseInt(req.params.id);
     if (isNaN(userId)) {
       return res.status(400).json({ message: "Invalid user ID" });
@@ -304,7 +309,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         // Parâmetros para a API do RuBOT conforme o código fornecido
         const params = {
-          ClienteCodigo: "0", // Isso seria armazenado em algum lugar, mas vamos usar um valor padrão
+          ClienteCodigo: user.rubotAuth.clienteCodigo, // Isso seria armazenado em algum lugar, mas vamos usar um valor padrão
           EncurtadorURlGUID: encurtadorURLGUID,
           EncurtadorURLCelular: "",
           UsuarioGUID: user.rubotAuth.userGuid,
@@ -328,9 +333,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         };
 
         // Log dos parâmetros da requisição
-        console.log(`Requisição para API RuBOT - URL: ${urlService}REST/prContactListReact`);
-        console.log(`Parâmetros da API RuBOT:`, JSON.stringify(params, null, 2));
-        
+        console.log(
+          `Requisição para API RuBOT - URL: ${urlService}REST/prContactListReact`,
+        );
+        console.log(
+          `Parâmetros da API RuBOT:`,
+          JSON.stringify(params, null, 2),
+        );
+
         // Fazer a requisição para a API do RuBOT
         const response = await axios.post(
           `${urlService}REST/prContactListReact`,
@@ -1084,11 +1094,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Validar que enableAudioTranscription é booleano
       if (typeof enableAudioTranscription !== "boolean") {
-        return res
-          .status(400)
-          .json({
-            message: "enableAudioTranscription must be a boolean value",
-          });
+        return res.status(400).json({
+          message: "enableAudioTranscription must be a boolean value",
+        });
       }
 
       // Validar que clientSettings contém os campos necessários
@@ -1098,11 +1106,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           clientSettings.language &&
           !["pt-BR", "en-US", "es-ES"].includes(clientSettings.language)
         ) {
-          return res
-            .status(400)
-            .json({
-              message: "Invalid language. Must be one of: pt-BR, en-US, es-ES",
-            });
+          return res.status(400).json({
+            message: "Invalid language. Must be one of: pt-BR, en-US, es-ES",
+          });
         }
 
         // Validar duração máxima do áudio
