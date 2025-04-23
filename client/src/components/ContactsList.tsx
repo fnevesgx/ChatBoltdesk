@@ -26,6 +26,10 @@ import {
   FaTag
 } from 'react-icons/fa';
 import { useQuery } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
+import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/use-auth';
+import { webSocketService } from '@/lib/websocket';
 import { useLanguageContext } from '../lib/LanguageContext';
 
 interface ContactsListProps {
@@ -48,15 +52,39 @@ const ContactsList: React.FC<ContactsListProps> = ({
   const { language, t } = useLanguageContext();
   const [searchQuery, setSearchQuery] = useState('');
   const [contactTags, setContactTags] = useState<Record<number, Tag[]>>({});
-  const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<ContactStatus>('inProgress');
+  const { logoutMutation } = useAuth();
+  const { toast } = useToast();
+  const [_, navigate] = useLocation();
   
-  const handleLogout = () => {
-    // Em uma aplicação real, aqui você removeria os tokens de autenticação,
-    // limparia o estado da aplicação e redirecionaria para a página de login
-    console.log('Logout realizado com sucesso');
-    // Por enquanto apenas fechamos o diálogo
-    setIsLogoutDialogOpen(false);
+  const handleLogout = async () => {
+    try {
+      // Limpar dados locais e WebSocket
+      webSocketService.disconnect();
+      
+      // Chamar a API de logout
+      await logoutMutation.mutateAsync();
+      
+      // Limpar qualquer cache ou dados locais
+      localStorage.removeItem('theme');
+      localStorage.removeItem('language');
+      sessionStorage.clear();
+      
+      // Redirecionar para a página de login
+      toast({
+        title: "Logout efetuado com sucesso",
+        description: "Você foi desconectado do sistema"
+      });
+      
+      navigate('/auth');
+    } catch (error) {
+      console.error("Erro ao fazer logout:", error);
+      toast({
+        title: "Erro ao fazer logout",
+        description: "Tente novamente em alguns instantes",
+        variant: "destructive"
+      });
+    }
   };
   
   // Buscar as tags para cada contato
