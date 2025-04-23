@@ -87,29 +87,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
               // Verificar se o usuário existe no banco de dados e tem autenticação RuBOT válida
               storage.getUser(userId).then(user => {
                 if (user) {
-                  // Verificar se o usuário tem dados de autenticação do RuBOT
-                  if (user.rubotAuth) {
-                    // Usuário tem autenticação RuBOT válida
-                    clearTimeout(authTimeout); // Limpa o timeout de autenticação
-                    
-                    connectionInfo = { userId, socket: ws };
-                    connections.push(connectionInfo);
-                    log(`Usuário ${userId} autenticado via WebSocket`, 'express');
-                    
-                    // Responder com confirmação
-                    ws.send(JSON.stringify({ 
-                      type: 'auth_success',
-                      userId
-                    }));
-                  } else {
-                    // Usuário existe mas não tem autenticação RuBOT válida
-                    log(`Usuário ${userId} sem autenticação RuBOT válida`, 'express');
-                    ws.send(JSON.stringify({
-                      type: 'auth_error',
-                      message: 'Autenticação RuBOT inválida ou ausente'
-                    }));
-                    ws.close();
-                  }
+                  // Autenticar usuário
+                  clearTimeout(authTimeout); // Limpa o timeout de autenticação
+                  
+                  // Criar conexão para o usuário
+                  connectionInfo = { userId, socket: ws };
+                  connections.push(connectionInfo);
+                  log(`Usuário ${userId} autenticado via WebSocket`, 'express');
+                  
+                  // Responder com confirmação
+                  ws.send(JSON.stringify({ 
+                    type: 'auth_success',
+                    userId
+                  }));
                 } else {
                   // Usuário não existe no banco de dados
                   log(`Tentativa de autenticação WebSocket para usuário inexistente: ${userId}`, 'express');

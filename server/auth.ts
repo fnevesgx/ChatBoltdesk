@@ -225,15 +225,25 @@ export function setupAuth(app: Express) {
         }
         
         // Associa informações do RuBOT com o usuário
-        const userWithRuBOT = {
-          ...user,
+        // Primeiro, atualiza o usuário no armazenamento para garantir que as informações sejam persistidas
+        await storage.updateUser(user.id, {
           rubotAuth: {
             userGuid: rubotUser.userGuid,
             token: rubotUser.token,
             campanhas: rubotUser.campanhas,
             campanhaAtual: rubotUser.campanhaAtual
           }
-        };
+        });
+        
+        // Obter o usuário atualizado para garantir que as informações foram salvas
+        const updatedUser = await storage.getUser(user.id);
+        
+        if (!updatedUser) {
+          throw new Error('Erro ao atualizar usuário após autenticação RuBOT');
+        }
+        
+        // Criar objeto do usuário com informações RuBOT para a sessão
+        const userWithRuBOT = updatedUser;
         
         // Força logout de qualquer sessão anterior para garantir estado limpo
         if (req.isAuthenticated()) {
