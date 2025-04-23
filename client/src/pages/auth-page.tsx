@@ -121,7 +121,34 @@ const AuthPage = () => {
       termsError: "Você precisa aceitar os termos para continuar",
       termsOfUse: "Termos de Uso",
       cookiePolicy: "Política de Cookies",
-      copyright: "© 2025 BoltDesk - Desenvolvido por NL Soluções em TI. Todos os direitos reservados."
+      copyright: "© 2025 BoltDesk - Desenvolvido por NL Soluções em TI. Todos os direitos reservados.",
+      
+      // Textos dos termos de uso
+      termsReadCarefully: "Leia atentamente os termos e condições de uso.",
+      termsSection1Title: "1. Termos",
+      termsSection1Text: "Ao acessar e utilizar o BoltDesk, você concorda em cumprir e estar vinculado a estes Termos de Serviço. Se você não concorda com algum aspecto destes termos, não utilize nosso serviço.",
+      termsSection2Title: "2. Uso do Serviço",
+      termsSection2Text: "O BoltDesk é um sistema de atendimento multicanal que deve ser utilizado de acordo com todas as leis e regulamentos aplicáveis. O uso indevido resultará na suspensão ou encerramento da sua conta.",
+      termsSection3Title: "3. Privacidade",
+      termsSection3Text: "Sua privacidade é importante para nós. Consulte nossa Política de Privacidade para entender como coletamos, usamos e protegemos seus dados.",
+      termsSection4Title: "4. Limitação de Responsabilidade",
+      termsSection4Text: "O BoltDesk é fornecido \"como está\", sem garantias de qualquer tipo. Não nos responsabilizamos por danos diretos, indiretos, incidentais ou consequenciais resultantes do uso do serviço.",
+      closeButton: "Fechar",
+      
+      // Textos da política de cookies
+      cookiesPolicyDescription: "Informações sobre como utilizamos cookies em nosso site.",
+      cookiesWhatAreTitle: "O que são cookies?",
+      cookiesWhatAreText: "Cookies são pequenos arquivos de texto armazenados em seu dispositivo quando você visita um site. Eles são amplamente utilizados para fazer os sites funcionarem com mais eficiência e fornecer informações aos proprietários.",
+      cookiesHowWeUseTitle: "Como utilizamos cookies",
+      cookiesHowWeUseText: "O BoltDesk utiliza cookies para:",
+      cookiesUsage1: "Lembrar suas preferências de idioma e tema",
+      cookiesUsage2: "Manter sua sessão ativa",
+      cookiesUsage3: "Compreender como você utiliza nosso serviço",
+      cookiesUsage4: "Melhorar a segurança e desempenho",
+      cookiesTypesTitle: "Tipos de cookies que utilizamos",
+      cookiesTypeEssential: "Cookies essenciais: Necessários para o funcionamento do site",
+      cookiesTypePreferences: "Cookies de preferências: Lembram suas escolhas para melhorar sua experiência",
+      cookiesTypeAnalytics: "Cookies analíticos: Nos ajudam a entender como você usa o site"
     },
     "en-US": {
       username: "Username",
@@ -139,7 +166,34 @@ const AuthPage = () => {
       termsError: "You must agree to the terms to continue",
       termsOfUse: "Terms of Use",
       cookiePolicy: "Cookie Policy",
-      copyright: "© 2025 BoltDesk - Developed by NL Soluções em TI. All rights reserved."
+      copyright: "© 2025 BoltDesk - Developed by NL Soluções em TI. All rights reserved.",
+      
+      // Terms of use texts
+      termsReadCarefully: "Please read the terms and conditions of use carefully.",
+      termsSection1Title: "1. Terms",
+      termsSection1Text: "By accessing and using BoltDesk, you agree to comply with and be bound by these Terms of Service. If you disagree with any aspect of these terms, do not use our service.",
+      termsSection2Title: "2. Service Usage",
+      termsSection2Text: "BoltDesk is a multichannel service system that must be used in accordance with all applicable laws and regulations. Misuse will result in suspension or termination of your account.",
+      termsSection3Title: "3. Privacy",
+      termsSection3Text: "Your privacy is important to us. Please refer to our Privacy Policy to understand how we collect, use, and protect your data.",
+      termsSection4Title: "4. Limitation of Liability",
+      termsSection4Text: "BoltDesk is provided \"as is\", without warranties of any kind. We are not responsible for direct, indirect, incidental, or consequential damages resulting from the use of the service.",
+      closeButton: "Close",
+      
+      // Cookie policy texts
+      cookiesPolicyDescription: "Information about how we use cookies on our site.",
+      cookiesWhatAreTitle: "What are cookies?",
+      cookiesWhatAreText: "Cookies are small text files stored on your device when you visit a website. They are widely used to make websites work more efficiently and provide information to owners.",
+      cookiesHowWeUseTitle: "How we use cookies",
+      cookiesHowWeUseText: "BoltDesk uses cookies to:",
+      cookiesUsage1: "Remember your language and theme preferences",
+      cookiesUsage2: "Keep your session active",
+      cookiesUsage3: "Understand how you use our service",
+      cookiesUsage4: "Improve security and performance",
+      cookiesTypesTitle: "Types of cookies we use",
+      cookiesTypeEssential: "Essential cookies: Necessary for the site to function",
+      cookiesTypePreferences: "Preference cookies: Remember your choices to improve your experience",
+      cookiesTypeAnalytics: "Analytics cookies: Help us understand how you use the site"
     },
     "es-ES": {
       username: "Nombre de usuario",
@@ -157,7 +211,34 @@ const AuthPage = () => {
       termsError: "Debe aceptar los términos para continuar",
       termsOfUse: "Términos de Uso",
       cookiePolicy: "Política de Cookies",
-      copyright: "© 2025 BoltDesk - Desarrollado por NL Soluções em TI. Todos los derechos reservados."
+      copyright: "© 2025 BoltDesk - Desarrollado por NL Soluções em TI. Todos los derechos reservados.",
+      
+      // Textos de términos de uso
+      termsReadCarefully: "Lea atentamente los términos y condiciones de uso.",
+      termsSection1Title: "1. Términos",
+      termsSection1Text: "Al acceder y utilizar BoltDesk, acepta cumplir y estar sujeto a estos Términos de Servicio. Si no está de acuerdo con algún aspecto de estos términos, no utilice nuestro servicio.",
+      termsSection2Title: "2. Uso del Servicio",
+      termsSection2Text: "BoltDesk es un sistema de servicio multicanal que debe utilizarse de acuerdo con todas las leyes y regulaciones aplicables. El mal uso resultará en la suspensión o terminación de su cuenta.",
+      termsSection3Title: "3. Privacidad",
+      termsSection3Text: "Su privacidad es importante para nosotros. Consulte nuestra Política de Privacidad para comprender cómo recopilamos, usamos y protegemos sus datos.",
+      termsSection4Title: "4. Limitación de Responsabilidad",
+      termsSection4Text: "BoltDesk se proporciona \"tal cual\", sin garantías de ningún tipo. No somos responsables de daños directos, indirectos, incidentales o consecuentes que resulten del uso del servicio.",
+      closeButton: "Cerrar",
+      
+      // Textos de política de cookies
+      cookiesPolicyDescription: "Información sobre cómo utilizamos cookies en nuestro sitio.",
+      cookiesWhatAreTitle: "¿Qué son las cookies?",
+      cookiesWhatAreText: "Las cookies son pequeños archivos de texto almacenados en su dispositivo cuando visita un sitio web. Se utilizan ampliamente para hacer que los sitios web funcionen de manera más eficiente y proporcionar información a los propietarios.",
+      cookiesHowWeUseTitle: "Cómo utilizamos las cookies",
+      cookiesHowWeUseText: "BoltDesk utiliza cookies para:",
+      cookiesUsage1: "Recordar sus preferencias de idioma y tema",
+      cookiesUsage2: "Mantener su sesión activa",
+      cookiesUsage3: "Comprender cómo utiliza nuestro servicio",
+      cookiesUsage4: "Mejorar la seguridad y el rendimiento",
+      cookiesTypesTitle: "Tipos de cookies que utilizamos",
+      cookiesTypeEssential: "Cookies esenciales: Necesarias para el funcionamiento del sitio",
+      cookiesTypePreferences: "Cookies de preferencias: Recuerdan sus elecciones para mejorar su experiencia",
+      cookiesTypeAnalytics: "Cookies analíticas: Nos ayudan a entender cómo utiliza el sitio"
     }
   };
 
@@ -252,29 +333,29 @@ const AuthPage = () => {
                           <DialogContent>
                             <DialogHeader>
                               <DialogTitle>{txt.termsOfUse}</DialogTitle>
-                              <DialogDescription>Leia atentamente os termos e condições de uso.</DialogDescription>
+                              <DialogDescription>{txt.termsReadCarefully}</DialogDescription>
                             </DialogHeader>
                             <div className="py-4 px-2 max-h-[60vh] overflow-y-auto">
-                              <h3 className="text-lg font-semibold mb-2">1. Termos</h3>
+                              <h3 className="text-lg font-semibold mb-2">{txt.termsSection1Title}</h3>
                               <p className="mb-4">
-                                Ao acessar e utilizar o BoltDesk, você concorda em cumprir e estar vinculado a estes Termos de Serviço. Se você não concorda com algum aspecto destes termos, não utilize nosso serviço.
+                                {txt.termsSection1Text}
                               </p>
-                              <h3 className="text-lg font-semibold mb-2">2. Uso do Serviço</h3>
+                              <h3 className="text-lg font-semibold mb-2">{txt.termsSection2Title}</h3>
                               <p className="mb-4">
-                                O BoltDesk é um sistema de atendimento multicanal que deve ser utilizado de acordo com todas as leis e regulamentos aplicáveis. O uso indevido resultará na suspensão ou encerramento da sua conta.
+                                {txt.termsSection2Text}
                               </p>
-                              <h3 className="text-lg font-semibold mb-2">3. Privacidade</h3>
+                              <h3 className="text-lg font-semibold mb-2">{txt.termsSection3Title}</h3>
                               <p className="mb-4">
-                                Sua privacidade é importante para nós. Consulte nossa Política de Privacidade para entender como coletamos, usamos e protegemos seus dados.
+                                {txt.termsSection3Text}
                               </p>
-                              <h3 className="text-lg font-semibold mb-2">4. Limitação de Responsabilidade</h3>
+                              <h3 className="text-lg font-semibold mb-2">{txt.termsSection4Title}</h3>
                               <p className="mb-4">
-                                O BoltDesk é fornecido "como está", sem garantias de qualquer tipo. Não nos responsabilizamos por danos diretos, indiretos, incidentais ou consequenciais resultantes do uso do serviço.
+                                {txt.termsSection4Text}
                               </p>
                             </div>
                             <DialogFooter>
                               <DialogClose asChild>
-                                <Button>Fechar</Button>
+                                <Button>{txt.closeButton}</Button>
                               </DialogClose>
                             </DialogFooter>
                           </DialogContent>
@@ -289,35 +370,35 @@ const AuthPage = () => {
                           <DialogContent>
                             <DialogHeader>
                               <DialogTitle>{txt.cookiePolicy}</DialogTitle>
-                              <DialogDescription>Informações sobre como utilizamos cookies em nosso site.</DialogDescription>
+                              <DialogDescription>{txt.cookiesPolicyDescription}</DialogDescription>
                             </DialogHeader>
                             <div className="py-4 px-2 max-h-[60vh] overflow-y-auto">
-                              <h3 className="text-lg font-semibold mb-2">O que são cookies?</h3>
+                              <h3 className="text-lg font-semibold mb-2">{txt.cookiesWhatAreTitle}</h3>
                               <p className="mb-4">
-                                Cookies são pequenos arquivos de texto armazenados em seu dispositivo quando você visita um site. Eles são amplamente utilizados para fazer os sites funcionarem com mais eficiência e fornecer informações aos proprietários.
+                                {txt.cookiesWhatAreText}
                               </p>
-                              <h3 className="text-lg font-semibold mb-2">Como utilizamos cookies</h3>
+                              <h3 className="text-lg font-semibold mb-2">{txt.cookiesHowWeUseTitle}</h3>
                               <div className="mb-4">
-                                <p className="mb-2">O BoltDesk utiliza cookies para:</p>
+                                <p className="mb-2">{txt.cookiesHowWeUseText}</p>
                                 <ul className="list-disc pl-5 mt-2">
-                                  <li>Lembrar suas preferências de idioma e tema</li>
-                                  <li>Manter sua sessão ativa</li>
-                                  <li>Compreender como você utiliza nosso serviço</li>
-                                  <li>Melhorar a segurança e desempenho</li>
+                                  <li>{txt.cookiesUsage1}</li>
+                                  <li>{txt.cookiesUsage2}</li>
+                                  <li>{txt.cookiesUsage3}</li>
+                                  <li>{txt.cookiesUsage4}</li>
                                 </ul>
                               </div>
-                              <h3 className="text-lg font-semibold mb-2">Tipos de cookies que utilizamos</h3>
+                              <h3 className="text-lg font-semibold mb-2">{txt.cookiesTypesTitle}</h3>
                               <div className="mb-4">
                                 <ul className="list-disc pl-5">
-                                  <li><strong>Cookies essenciais:</strong> Necessários para o funcionamento do site</li>
-                                  <li><strong>Cookies de preferências:</strong> Lembram suas escolhas para melhorar sua experiência</li>
-                                  <li><strong>Cookies analíticos:</strong> Nos ajudam a entender como você usa o site</li>
+                                  <li>{txt.cookiesTypeEssential}</li>
+                                  <li>{txt.cookiesTypePreferences}</li>
+                                  <li>{txt.cookiesTypeAnalytics}</li>
                                 </ul>
                               </div>
                             </div>
                             <DialogFooter>
                               <DialogClose asChild>
-                                <Button>Fechar</Button>
+                                <Button>{txt.closeButton}</Button>
                               </DialogClose>
                             </DialogFooter>
                           </DialogContent>
