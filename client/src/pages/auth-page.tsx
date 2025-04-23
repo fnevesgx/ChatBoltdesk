@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -10,6 +10,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLanguageContext } from "@/lib/LanguageContext";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { AlertCircle } from "lucide-react";
 
 // Esquema de validação para o formulário de login
 const loginSchema = z.object({
@@ -33,12 +35,21 @@ type RegisterFormValues = z.infer<typeof registerSchema>;
 
 const AuthPage = () => {
   const [_, navigate] = useLocation();
-  const { user, loginMutation, registerMutation } = useAuth();
+  const { user, loginMutation, registerMutation, rubotUser } = useAuth();
   const { t, language } = useLanguageContext();
   const [authTab, setAuthTab] = useState<string>("login");
+  const [ipConfigured, setIpConfigured] = useState<boolean>(false);
+
+  // Verifica se o IP está configurado no localStorage
+  useEffect(() => {
+    if (!localStorage.getItem("IP")) {
+      localStorage.setItem("IP", window.location.hostname);
+    }
+    setIpConfigured(true);
+  }, []);
 
   // Redirecionar se o usuário já estiver autenticado
-  if (user) {
+  if (user || rubotUser) {
     navigate("/");
     return null;
   }
@@ -96,13 +107,16 @@ const AuthPage = () => {
       confirmPassword: "Confirmar senha",
       loginAction: "Entrar",
       registerAction: "Cadastrar",
-      loginTitle: "Acesse sua conta",
+      loginTitle: "Acesse sua conta RuBOT",
       registerTitle: "Crie sua conta",
       loginDescription: "Entre com suas credenciais para acessar o sistema",
       registerDescription: "Preencha os dados abaixo para criar uma nova conta",
       welcomeTitle: "Bem-vindo ao BoltDesk",
       welcomeDescription: "Sistema de atendimento multicanal com suporte a WhatsApp, Instagram e Facebook. Gerencie seus atendimentos de forma eficiente.",
       loading: "Carregando...",
+      authError: "Erro de autenticação",
+      authErrorDesc: "Verifique seus dados e tente novamente",
+      rubotIntegration: "Integrado com RuBOT API",
     },
     "en-US": {
       login: "Login",
@@ -113,13 +127,16 @@ const AuthPage = () => {
       confirmPassword: "Confirm Password",
       loginAction: "Sign In",
       registerAction: "Sign Up",
-      loginTitle: "Access your account",
+      loginTitle: "Access your RuBOT account",
       registerTitle: "Create your account",
       loginDescription: "Enter your credentials to access the system",
       registerDescription: "Fill in the data below to create a new account",
       welcomeTitle: "Welcome to BoltDesk",
       welcomeDescription: "Multichannel customer service system with support for WhatsApp, Instagram and Facebook. Manage your services efficiently.",
       loading: "Loading...",
+      authError: "Authentication Error",
+      authErrorDesc: "Please check your credentials and try again",
+      rubotIntegration: "Integrated with RuBOT API",
     },
     "es-ES": {
       login: "Iniciar sesión",
@@ -130,13 +147,16 @@ const AuthPage = () => {
       confirmPassword: "Confirmar contraseña",
       loginAction: "Entrar",
       registerAction: "Registrarse",
-      loginTitle: "Accede a tu cuenta",
+      loginTitle: "Accede a tu cuenta RuBOT",
       registerTitle: "Crea tu cuenta",
       loginDescription: "Ingresa tus credenciales para acceder al sistema",
       registerDescription: "Completa los datos a continuación para crear una nueva cuenta",
       welcomeTitle: "Bienvenido a BoltDesk",
       welcomeDescription: "Sistema de atención al cliente multicanal con soporte para WhatsApp, Instagram y Facebook. Administre sus servicios de manera eficiente.",
       loading: "Cargando...",
+      authError: "Error de autenticación",
+      authErrorDesc: "Verifique sus credenciales e intente nuevamente",
+      rubotIntegration: "Integrado con la API de RuBOT",
     }
   };
 
@@ -170,6 +190,26 @@ const AuthPage = () => {
                   <CardDescription>{txt.loginDescription}</CardDescription>
                 </CardHeader>
                 <CardContent>
+                  {/* Indicador de integração com RuBOT */}
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4 bg-muted/50 p-2 rounded">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2z"></path>
+                      <path d="M12 6v6l4 2"></path>
+                    </svg>
+                    <span>{txt.rubotIntegration}</span>
+                  </div>
+
+                  {/* Mensagem de erro de autenticação */}
+                  {loginMutation.isError && (
+                    <Alert variant="destructive" className="mb-4">
+                      <AlertCircle className="h-4 w-4" />
+                      <AlertTitle>{txt.authError}</AlertTitle>
+                      <AlertDescription>
+                        {loginMutation.error?.message || txt.authErrorDesc}
+                      </AlertDescription>
+                    </Alert>
+                  )}
+
                   <Form {...loginForm}>
                     <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4">
                       <FormField
@@ -219,6 +259,26 @@ const AuthPage = () => {
                   <CardDescription>{txt.registerDescription}</CardDescription>
                 </CardHeader>
                 <CardContent>
+                  {/* Indicador de integração com RuBOT */}
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground mb-4 bg-muted/50 p-2 rounded">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2z"></path>
+                      <path d="M12 6v6l4 2"></path>
+                    </svg>
+                    <span>{txt.rubotIntegration}</span>
+                  </div>
+
+                  {/* Mensagem de erro de autenticação */}
+                  {registerMutation.isError && (
+                    <Alert variant="destructive" className="mb-4">
+                      <AlertCircle className="h-4 w-4" />
+                      <AlertTitle>{txt.authError}</AlertTitle>
+                      <AlertDescription>
+                        {registerMutation.error?.message || txt.authErrorDesc}
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                  
                   <Form {...registerForm}>
                     <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
                       <FormField
