@@ -61,7 +61,13 @@ export type TranslationKey =
   | 'saveSettings'
   | 'settingsSaved'
   | 'transcriptionSettingsSaved'
-  | 'transcriptionSettingsError';
+  | 'transcriptionSettingsError'
+  // Chaves para abas de contatos
+  | 'inProgress'
+  | 'closed'
+  | 'queue'
+  | 'recentChats'
+  | 'searchContacts';
 
 type Translations = {
   [key in Language]: {
@@ -131,7 +137,13 @@ export const translations: Translations = {
     saveSettings: 'Salvar Configurações',
     settingsSaved: 'Configurações salvas com sucesso',
     transcriptionSettingsSaved: 'Configurações de transcrição atualizadas com sucesso',
-    transcriptionSettingsError: 'Erro ao salvar configurações de transcrição'
+    transcriptionSettingsError: 'Erro ao salvar configurações de transcrição',
+    // Abas de contatos
+    inProgress: 'Em Atendimento',
+    closed: 'Encerrados',
+    queue: 'Fila',
+    recentChats: 'Conversas Recentes',
+    searchContacts: 'Pesquisar contatos...'
   },
   'en-US': {
     contacts: 'Contacts',
@@ -194,7 +206,13 @@ export const translations: Translations = {
     saveSettings: 'Save Settings',
     settingsSaved: 'Settings saved successfully',
     transcriptionSettingsSaved: 'Transcription settings successfully updated',
-    transcriptionSettingsError: 'Error saving transcription settings'
+    transcriptionSettingsError: 'Error saving transcription settings',
+    // Contact tabs
+    inProgress: 'In Progress',
+    closed: 'Closed',
+    queue: 'Queue',
+    recentChats: 'Recent Chats',
+    searchContacts: 'Search contacts...'
   },
   'es-ES': {
     contacts: 'Contactos',
@@ -257,7 +275,13 @@ export const translations: Translations = {
     saveSettings: 'Guardar Configuración',
     settingsSaved: 'Configuración guardada con éxito',
     transcriptionSettingsSaved: 'Configuración de transcripción actualizada con éxito',
-    transcriptionSettingsError: 'Error al guardar la configuración de transcripción'
+    transcriptionSettingsError: 'Error al guardar la configuración de transcripción',
+    // Pestañas de contactos
+    inProgress: 'En Progreso',
+    closed: 'Cerrados',
+    queue: 'En Cola',
+    recentChats: 'Chats Recientes',
+    searchContacts: 'Buscar contactos...'
   }
 };
 
