@@ -271,7 +271,14 @@ const AuthPage = () => {
                               </p>
                             </div>
                             <DialogFooter>
-                              <Button onClick={() => document.querySelector<HTMLButtonElement>('[data-state="open"] button[aria-label="Close"]')?.click()}>Fechar</Button>
+                              <Button onClick={(e) => {
+                                // Encontra o Dialog mais próximo e fecha ele
+                                const dialogContent = e.currentTarget.closest('[role="dialog"]');
+                                const closeButton = dialogContent?.querySelector('button[aria-label="Close"]');
+                                if (closeButton) {
+                                  (closeButton as HTMLButtonElement).click();
+                                }
+                              }}>Fechar</Button>
                             </DialogFooter>
                           </DialogContent>
                         </Dialog>
@@ -312,7 +319,14 @@ const AuthPage = () => {
                               </div>
                             </div>
                             <DialogFooter>
-                              <Button onClick={() => document.querySelector<HTMLButtonElement>('[data-state="open"] button[aria-label="Close"]')?.click()}>Fechar</Button>
+                              <Button onClick={(e) => {
+                                // Encontra o Dialog mais próximo e fecha ele
+                                const dialogContent = e.currentTarget.closest('[role="dialog"]');
+                                const closeButton = dialogContent?.querySelector('button[aria-label="Close"]');
+                                if (closeButton) {
+                                  (closeButton as HTMLButtonElement).click();
+                                }
+                              }}>Fechar</Button>
                             </DialogFooter>
                           </DialogContent>
                         </Dialog>
