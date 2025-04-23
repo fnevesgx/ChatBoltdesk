@@ -7,14 +7,110 @@ import { promisify } from 'util';
 import { storage } from './storage';
 import { User } from '@shared/schema';
 import MemoryStore from 'memorystore';
+import axios from 'axios';
+import qs from 'qs';
 
+// Interface para os dados de autenticação do RuBOT
+interface RubotAuthData {
+  userGuid: string;
+  token: string;
+  campanhas: any[];
+  campanhaAtual?: any;
+}
+
+// Criamos uma declaração de tipo para corresponder ao User real
+type AppUser = {
+  id: number;
+  username: string;
+  password: string;
+  fullName: string | null;
+  avatar: string | null;
+  status: string | null;
+  phone: string | null;
+  email: string | null;
+  company: string | null;
+  location: string | null;
+  source: string | null;
+  enableAudioTranscription: boolean | null;
+  clientSettings: any;
+  rubotAuth?: RubotAuthData; 
+};
+
+// Estendendo o Express.User para usar nosso tipo
 declare global {
   namespace Express {
-    interface User extends User {}
+    // Use type em vez de interface para evitar erros de compatibilidade
+    interface User extends AppUser {}
   }
 }
 
 const scryptAsync = promisify(scrypt);
+
+// Interface para os dados do usuário RuBOT
+interface RuBOTUserData {
+  userGuid: string;
+  token: string;
+  campanhas: any[];
+  campanhaAtual?: any;
+}
+
+// Determina a URL base do serviço baseada no ambiente
+function getUrlService(hostname: string): string {
+  return (hostname.indexOf('localhost') < 0)
+    ? 'https://rubot.com.br/backoffice/'
+    : 'https://desenvolvimento.rubot.com.br/homologa/';
+}
+
+// Função para autenticar com o RuBOT
+async function authenticateWithRuBOT(username: string, password: string, hostname: string): Promise<RuBOTUserData | null> {
+  try {
+    // Criptografa a senha conforme requerido pela API do RuBOT
+    const encrypted = Buffer.from(encodeURIComponent(password)).toString('base64');
+    
+    // Configura o clientID (valor padrão se não especificado)
+    const clientId = 'RubotLogin';
+    
+    // Determina a URL do serviço
+    const urlService = getUrlService(hostname);
+    
+    // Prepara os dados para a requisição
+    const data = qs.stringify({
+      Login: username,
+      EncPass: encrypted,
+      ClientId: clientId,
+    });
+    
+    // Configuração da requisição
+    const config = {
+      method: 'post',
+      url: urlService + 'aprloginrubot.aspx',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      data: data,
+    };
+    
+    // Faz a requisição para a API do RuBOT
+    const response = await axios(config);
+    
+    // Verifica se a resposta contém os dados esperados
+    if (response.data && response.data.sdtAccessToken && response.data.sdtAccessToken.access_token) {
+      const userData: RuBOTUserData = {
+        userGuid: response.data.sdtAccessToken.user_guid,
+        token: response.data.sdtAccessToken.access_token,
+        campanhas: response.data.Campanhas || [],
+        campanhaAtual: response.data.Campanhas?.length === 1 ? response.data.Campanhas[0] : undefined
+      };
+      
+      return userData;
+    }
+    
+    return null;
+  } catch (error) {
+    console.error('Erro na autenticação com RuBOT:', error);
+    return null;
+  }
+}
 
 async function hashPassword(password: string) {
   const salt = randomBytes(16).toString('hex');
@@ -95,8 +191,66 @@ export function setupAuth(app: Express) {
     }
   });
 
-  app.post('/api/login', passport.authenticate('local'), (req, res) => {
-    res.status(200).json(req.user);
+  app.post('/api/login', async (req, res, next) => {
+    try {
+      const { username, password } = req.body;
+      
+      // Primeiro, tenta autenticar com o RuBOT
+      const rubotUser = await authenticateWithRuBOT(username, password, req.hostname);
+      
+      if (rubotUser) {
+        // Se autenticado com sucesso no RuBOT, verifica se o usuário já existe no sistema local
+        let user = await storage.getUserByUsername(username);
+        
+        if (!user) {
+          // Se o usuário não existe no sistema local, cria um usuário temporário
+          user = await storage.createUser({
+            username,
+            password: await hashPassword(password), // Armazenamos a senha criptografada
+            fullName: username, // Usa o username como nome completo por padrão
+            source: 'RuBOT',
+            status: 'Available',
+            avatar: null,
+            phone: null,
+            email: null,
+            company: null,
+            location: null,
+            enableAudioTranscription: true,
+            clientSettings: { language: 'pt-BR', maxAudioLength: 60 },
+          });
+        }
+        
+        // Associa informações do RuBOT com o usuário
+        const userWithRuBOT = {
+          ...user,
+          rubotAuth: {
+            userGuid: rubotUser.userGuid,
+            token: rubotUser.token,
+            campanhas: rubotUser.campanhas,
+            campanhaAtual: rubotUser.campanhaAtual
+          }
+        };
+        
+        // Autentica o usuário na sessão
+        req.login(userWithRuBOT, (err) => {
+          if (err) return next(err);
+          return res.status(200).json(userWithRuBOT);
+        });
+      } else {
+        // Se falha a autenticação no RuBOT, tenta autenticar com o sistema local
+        passport.authenticate('local', (err: Error | null, user: User | false, info: { message: string }) => {
+          if (err) return next(err);
+          if (!user) return res.status(401).json({ message: 'Credenciais inválidas' });
+          
+          req.login(user, (loginErr: Error) => {
+            if (loginErr) return next(loginErr);
+            return res.status(200).json(user);
+          });
+        })(req, res, next);
+      }
+    } catch (error) {
+      next(error);
+    }
   });
 
   app.post('/api/logout', (req, res, next) => {
