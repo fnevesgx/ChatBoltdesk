@@ -164,7 +164,7 @@ const AuthPage = () => {
             <img 
               src="/assets/boltdesk-logo.png" 
               alt="BoltDesk" 
-              className="h-12 dark:invert dark:brightness-200 dark:hue-rotate-180"
+              className="h-12"
             />
             <div className="flex items-center">
               <LanguageSelector />
