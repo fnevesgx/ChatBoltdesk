@@ -36,7 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
 
   const {
-    data: user,
+    data: user = null,
     error,
     isLoading,
   } = useQuery<User | null, Error>({

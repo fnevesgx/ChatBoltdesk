@@ -16,8 +16,12 @@ function Router() {
   return (
     <Switch>
       <ProtectedRoute path="/" component={ChatApp} />
-      <Route path="/auth" component={AuthPage} />
-      <Route component={NotFound} />
+      <Route path="/auth">
+        <AuthPage />
+      </Route>
+      <Route>
+        <NotFound />
+      </Route>
     </Switch>
   );
 }

@@ -1,331 +1,316 @@
-import { useState, useEffect } from 'react';
-import { useLocation } from 'wouter';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { useAuth } from '@/hooks/use-auth';
-import { useLanguageContext } from '@/lib/LanguageContext';
-import { useThemeContext } from '@/lib/ThemeContext';
-
-// Importe componentes do shadcn
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useState } from "react";
+import { useLocation } from "wouter";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
+import { useAuth } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Switch } from '@/components/ui/switch';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useLanguageContext } from "@/lib/LanguageContext";
 
-// Importe ícones
-import { LockIcon, MailIcon, MoonIcon, SunIcon, Loader2 } from 'lucide-react';
-
-// Esquemas de validação
+// Esquema de validação para o formulário de login
 const loginSchema = z.object({
-  username: z.string().min(3, "Nome de usuário deve ter pelo menos 3 caracteres"),
-  password: z.string().min(6, "Senha deve ter pelo menos 6 caracteres"),
+  username: z.string().min(3, { message: "Nome de usuário deve ter no mínimo 3 caracteres" }),
+  password: z.string().min(6, { message: "Senha deve ter no mínimo 6 caracteres" }),
 });
 
+// Esquema de validação para o formulário de registro
 const registerSchema = z.object({
-  username: z.string().min(3, "Nome de usuário deve ter pelo menos 3 caracteres"),
-  password: z.string().min(6, "Senha deve ter pelo menos 6 caracteres"),
-  fullName: z.string().min(3, "Nome completo deve ter pelo menos 3 caracteres"),
+  username: z.string().min(3, { message: "Nome de usuário deve ter no mínimo 3 caracteres" }),
+  fullName: z.string().min(3, { message: "Nome completo deve ter no mínimo 3 caracteres" }),
+  password: z.string().min(6, { message: "Senha deve ter no mínimo 6 caracteres" }),
+  confirmPassword: z.string().min(6, { message: "Confirme sua senha" }),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "As senhas não coincidem",
+  path: ["confirmPassword"],
 });
+
+type LoginFormValues = z.infer<typeof loginSchema>;
+type RegisterFormValues = z.infer<typeof registerSchema>;
 
 const AuthPage = () => {
-  const [activeTab, setActiveTab] = useState<string>('login');
   const [_, navigate] = useLocation();
-  const { language, setLanguage } = useLanguageContext();
-  const { theme, setTheme } = useThemeContext();
-  const { user, isLoading, loginMutation, registerMutation } = useAuth();
+  const { user, loginMutation, registerMutation } = useAuth();
+  const { t, language } = useLanguageContext();
+  const [authTab, setAuthTab] = useState<string>("login");
 
-  // Formulário de login
-  const loginForm = useForm({
+  // Redirecionar se o usuário já estiver autenticado
+  if (user) {
+    navigate("/");
+    return null;
+  }
+
+  // Configuração do formulário de login
+  const loginForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      username: '',
-      password: ''
-    }
+      username: "",
+      password: "",
+    },
   });
 
-  // Formulário de registro
-  const registerForm = useForm({
+  // Configuração do formulário de registro
+  const registerForm = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      username: '',
-      password: '',
-      fullName: ''
-    }
+      username: "",
+      fullName: "",
+      password: "",
+      confirmPassword: "",
+    },
   });
 
-  // Se o usuário já estiver autenticado, redirecionar para a página inicial
-  useEffect(() => {
-    if (user) {
-      navigate('/');
-    }
-  }, [user, navigate]);
-
-  // Manipulador de envio do formulário de login
-  const handleLoginSubmit = loginForm.handleSubmit(async (data) => {
-    await loginMutation.mutateAsync(data);
-  });
-
-  // Manipulador de envio do formulário de registro
-  const handleRegisterSubmit = registerForm.handleSubmit(async (data) => {
-    await registerMutation.mutateAsync({
-      ...data,
-      avatar: null,
-      status: 'Active',
-      phone: null,
-      email: null,
-      company: null,
-      location: null,
-      source: 'application',
-      enableAudioTranscription: false,
-      clientSettings: '{}'
+  // Função para lidar com envio do formulário de login
+  const onLoginSubmit = (values: LoginFormValues) => {
+    loginMutation.mutate(values, {
+      onSuccess: () => {
+        navigate("/");
+      },
     });
-  });
+  };
 
-  // Traduções
+  // Função para lidar com envio do formulário de registro
+  const onRegisterSubmit = (values: RegisterFormValues) => {
+    const { username, fullName, password } = values;
+    registerMutation.mutate(
+      { username, fullName, password },
+      {
+        onSuccess: () => {
+          navigate("/");
+        },
+      }
+    );
+  };
+
+  // Tradução dos textos com base no idioma selecionado
   const translations = {
-    'pt-BR': {
-      login: 'Entrar',
-      register: 'Registrar',
-      username: 'Nome de usuário',
-      password: 'Senha',
-      fullName: 'Nome completo',
-      loginBtn: 'Entrar',
-      registerBtn: 'Criar conta',
-      welcomeTitle: 'Bem-vindo ao Boltdesk',
-      welcomeSubtitle: 'A ferramenta de chat para atendimento ao cliente',
-      welcomeDesc: 'Gerencie contatos, organize em categorias e etiquetas, envie mensagens de texto, áudio e imagem, tudo com uma interface moderna e intuitiva.',
-      darkMode: 'Modo escuro',
-      language: 'Idioma',
-      portuguese: 'Português',
-      english: 'Inglês',
-      spanish: 'Espanhol',
+    "pt-BR": {
+      login: "Entrar",
+      register: "Cadastrar",
+      username: "Nome de usuário",
+      password: "Senha",
+      fullName: "Nome completo",
+      confirmPassword: "Confirmar senha",
+      loginAction: "Entrar",
+      registerAction: "Cadastrar",
+      loginTitle: "Acesse sua conta",
+      registerTitle: "Crie sua conta",
+      loginDescription: "Entre com suas credenciais para acessar o sistema",
+      registerDescription: "Preencha os dados abaixo para criar uma nova conta",
+      welcomeTitle: "Bem-vindo ao BoltDesk",
+      welcomeDescription: "Sistema de atendimento multicanal com suporte a WhatsApp, Instagram e Facebook. Gerencie seus atendimentos de forma eficiente.",
+      loading: "Carregando...",
     },
-    'en-US': {
-      login: 'Login',
-      register: 'Register',
-      username: 'Username',
-      password: 'Password',
-      fullName: 'Full name',
-      loginBtn: 'Sign in',
-      registerBtn: 'Create account',
-      welcomeTitle: 'Welcome to Boltdesk',
-      welcomeSubtitle: 'The chat tool for customer service',
-      welcomeDesc: 'Manage contacts, organize in categories and tags, send text, audio and image messages, all with a modern and intuitive interface.',
-      darkMode: 'Dark mode',
-      language: 'Language',
-      portuguese: 'Portuguese',
-      english: 'English',
-      spanish: 'Spanish',
+    "en-US": {
+      login: "Login",
+      register: "Register",
+      username: "Username",
+      password: "Password",
+      fullName: "Full Name",
+      confirmPassword: "Confirm Password",
+      loginAction: "Sign In",
+      registerAction: "Sign Up",
+      loginTitle: "Access your account",
+      registerTitle: "Create your account",
+      loginDescription: "Enter your credentials to access the system",
+      registerDescription: "Fill in the data below to create a new account",
+      welcomeTitle: "Welcome to BoltDesk",
+      welcomeDescription: "Multichannel customer service system with support for WhatsApp, Instagram and Facebook. Manage your services efficiently.",
+      loading: "Loading...",
     },
-    'es-ES': {
-      login: 'Iniciar sesión',
-      register: 'Registrarse',
-      username: 'Nombre de usuario',
-      password: 'Contraseña',
-      fullName: 'Nombre completo',
-      loginBtn: 'Iniciar sesión',
-      registerBtn: 'Crear cuenta',
-      welcomeTitle: 'Bienvenido a Boltdesk',
-      welcomeSubtitle: 'La herramienta de chat para servicio al cliente',
-      welcomeDesc: 'Gestiona contactos, organiza en categorías y etiquetas, envía mensajes de texto, audio e imagen, todo con una interfaz moderna e intuitiva.',
-      darkMode: 'Modo oscuro',
-      language: 'Idioma',
-      portuguese: 'Portugués',
-      english: 'Inglés',
-      spanish: 'Español',
+    "es-ES": {
+      login: "Iniciar sesión",
+      register: "Registrarse",
+      username: "Nombre de usuario",
+      password: "Contraseña",
+      fullName: "Nombre completo",
+      confirmPassword: "Confirmar contraseña",
+      loginAction: "Entrar",
+      registerAction: "Registrarse",
+      loginTitle: "Accede a tu cuenta",
+      registerTitle: "Crea tu cuenta",
+      loginDescription: "Ingresa tus credenciales para acceder al sistema",
+      registerDescription: "Completa los datos a continuación para crear una nueva cuenta",
+      welcomeTitle: "Bienvenido a BoltDesk",
+      welcomeDescription: "Sistema de atención al cliente multicanal con soporte para WhatsApp, Instagram y Facebook. Administre sus servicios de manera eficiente.",
+      loading: "Cargando...",
     }
   };
 
-  const t = translations[language];
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
+  // Selecionar o idioma atual
+  const txt = translations[language as keyof typeof translations] || translations["en-US"];
 
   return (
-    <div className="flex min-h-screen flex-col md:flex-row">
-      {/* Formulário */}
-      <div className="w-full md:w-1/2 p-6 md:p-10 flex flex-col">
-        <div className="mb-8 flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold text-primary">Boltdesk</h1>
+    <div className="flex min-h-screen bg-background">
+      {/* Formulário de autenticação */}
+      <div className="flex flex-col justify-center items-center p-6 w-full md:w-1/2">
+        <div className="w-full max-w-md">
+          <div className="flex justify-center mb-8">
+            <img 
+              src="/assets/boltdesk-logo.png" 
+              alt="BoltDesk" 
+              className="h-12"
+            />
           </div>
-          <div className="flex items-center space-x-4">
-            <div className="flex items-center space-x-2">
-              <SunIcon className="h-4 w-4" />
-              <Switch 
-                checked={theme === 'dark'} 
-                onCheckedChange={() => setTheme(theme === 'dark' ? 'light' : 'dark')} 
-              />
-              <MoonIcon className="h-4 w-4" />
-            </div>
-            
-            <select 
-              value={language} 
-              onChange={(e) => setLanguage(e.target.value as any)}
-              className="bg-background border border-input rounded-md px-2 py-1 text-sm"
-            >
-              <option value="pt-BR">{t.portuguese}</option>
-              <option value="en-US">{t.english}</option>
-              <option value="es-ES">{t.spanish}</option>
-            </select>
-          </div>
-        </div>
-        
-        <div className="flex-grow flex items-center justify-center">
-          <Card className="w-full max-w-md">
-            <CardHeader>
-              <CardTitle>{activeTab === 'login' ? t.login : t.register}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                <TabsList className="w-full mb-6">
-                  <TabsTrigger value="login" className="flex-1">{t.login}</TabsTrigger>
-                  <TabsTrigger value="register" className="flex-1">{t.register}</TabsTrigger>
-                </TabsList>
-                
-                <TabsContent value="login" className="mt-0">
-                  <form onSubmit={handleLoginSubmit} className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="login-username">{t.username}</Label>
-                      <div className="relative">
-                        <Input 
-                          id="login-username"
-                          type="text"
-                          {...loginForm.register('username')}
-                          className="pl-10"
-                        />
-                        <MailIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                      </div>
-                      {loginForm.formState.errors.username && (
-                        <p className="text-sm text-destructive">{loginForm.formState.errors.username.message}</p>
-                      )}
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Label htmlFor="login-password">{t.password}</Label>
-                      <div className="relative">
-                        <Input 
-                          id="login-password"
-                          type="password"
-                          {...loginForm.register('password')}
-                          className="pl-10"
-                        />
-                        <LockIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                      </div>
-                      {loginForm.formState.errors.password && (
-                        <p className="text-sm text-destructive">{loginForm.formState.errors.password.message}</p>
-                      )}
-                    </div>
-                    
-                    <Button 
-                      type="submit" 
-                      className="w-full"
-                      disabled={loginMutation.isPending}
-                    >
-                      {loginMutation.isPending ? (
-                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                      ) : null}
-                      {t.loginBtn}
-                    </Button>
-                  </form>
-                </TabsContent>
-                
-                <TabsContent value="register" className="mt-0">
-                  <form onSubmit={handleRegisterSubmit} className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="register-fullname">{t.fullName}</Label>
-                      <Input 
-                        id="register-fullname"
-                        type="text"
-                        {...registerForm.register('fullName')}
+
+          <Tabs value={authTab} onValueChange={setAuthTab} className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="login">{txt.login}</TabsTrigger>
+              <TabsTrigger value="register">{txt.register}</TabsTrigger>
+            </TabsList>
+
+            {/* Conteúdo do Login */}
+            <TabsContent value="login">
+              <Card>
+                <CardHeader>
+                  <CardTitle>{txt.loginTitle}</CardTitle>
+                  <CardDescription>{txt.loginDescription}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Form {...loginForm}>
+                    <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4">
+                      <FormField
+                        control={loginForm.control}
+                        name="username"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{txt.username}</FormLabel>
+                            <FormControl>
+                              <Input placeholder="john.doe" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
                       />
-                      {registerForm.formState.errors.fullName && (
-                        <p className="text-sm text-destructive">{registerForm.formState.errors.fullName.message}</p>
-                      )}
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Label htmlFor="register-username">{t.username}</Label>
-                      <div className="relative">
-                        <Input 
-                          id="register-username"
-                          type="text"
-                          {...registerForm.register('username')}
-                          className="pl-10"
-                        />
-                        <MailIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                      </div>
-                      {registerForm.formState.errors.username && (
-                        <p className="text-sm text-destructive">{registerForm.formState.errors.username.message}</p>
-                      )}
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Label htmlFor="register-password">{t.password}</Label>
-                      <div className="relative">
-                        <Input 
-                          id="register-password"
-                          type="password"
-                          {...registerForm.register('password')}
-                          className="pl-10"
-                        />
-                        <LockIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                      </div>
-                      {registerForm.formState.errors.password && (
-                        <p className="text-sm text-destructive">{registerForm.formState.errors.password.message}</p>
-                      )}
-                    </div>
-                    
-                    <Button 
-                      type="submit" 
-                      className="w-full"
-                      disabled={registerMutation.isPending}
-                    >
-                      {registerMutation.isPending ? (
-                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                      ) : null}
-                      {t.registerBtn}
-                    </Button>
-                  </form>
-                </TabsContent>
-              </Tabs>
-            </CardContent>
-          </Card>
+                      <FormField
+                        control={loginForm.control}
+                        name="password"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{txt.password}</FormLabel>
+                            <FormControl>
+                              <Input type="password" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <Button 
+                        type="submit" 
+                        className="w-full" 
+                        disabled={loginMutation.isPending}
+                      >
+                        {loginMutation.isPending ? txt.loading : txt.loginAction}
+                      </Button>
+                    </form>
+                  </Form>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Conteúdo do Registro */}
+            <TabsContent value="register">
+              <Card>
+                <CardHeader>
+                  <CardTitle>{txt.registerTitle}</CardTitle>
+                  <CardDescription>{txt.registerDescription}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Form {...registerForm}>
+                    <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
+                      <FormField
+                        control={registerForm.control}
+                        name="username"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{txt.username}</FormLabel>
+                            <FormControl>
+                              <Input placeholder="john.doe" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={registerForm.control}
+                        name="fullName"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{txt.fullName}</FormLabel>
+                            <FormControl>
+                              <Input placeholder="John Doe" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={registerForm.control}
+                        name="password"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{txt.password}</FormLabel>
+                            <FormControl>
+                              <Input type="password" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={registerForm.control}
+                        name="confirmPassword"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>{txt.confirmPassword}</FormLabel>
+                            <FormControl>
+                              <Input type="password" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <Button 
+                        type="submit" 
+                        className="w-full" 
+                        disabled={registerMutation.isPending}
+                      >
+                        {registerMutation.isPending ? txt.loading : txt.registerAction}
+                      </Button>
+                    </form>
+                  </Form>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
-      
-      {/* Hero */}
-      <div className="w-full md:w-1/2 bg-primary p-6 md:p-10 flex items-center justify-center">
-        <div className="max-w-md text-white">
-          <h1 className="text-4xl font-bold mb-4">{t.welcomeTitle}</h1>
-          <h2 className="text-xl mb-6">{t.welcomeSubtitle}</h2>
-          <p className="mb-8">{t.welcomeDesc}</p>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-white/10 p-4 rounded-lg">
-              <h3 className="font-bold mb-2">Contatos</h3>
-              <p className="text-sm">Organize seus contatos em categorias e adicione etiquetas personalizadas.</p>
+
+      {/* Imagem lateral / Descrição (visível apenas em telas médias e grandes) */}
+      <div className="hidden md:flex md:w-1/2 bg-primary text-primary-foreground p-10 flex-col justify-center items-center">
+        <div className="max-w-md flex flex-col gap-6">
+          <h1 className="text-4xl font-bold">{txt.welcomeTitle}</h1>
+          <p className="text-xl">{txt.welcomeDescription}</p>
+          <div className="flex flex-wrap gap-4 mt-6">
+            <div className="bg-primary-foreground/10 p-3 rounded-lg">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-primary-foreground">
+                <path d="M17 2H7C4.23858 2 2 4.23858 2 7V17C2 19.7614 4.23858 22 7 22H17C19.7614 22 22 19.7614 22 17V7C22 4.23858 19.7614 2 17 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M16 11.37C16.1234 12.2022 15.9813 13.0522 15.5938 13.799C15.2063 14.5458 14.5932 15.1514 13.8416 15.5297C13.0901 15.9079 12.2385 16.0396 11.4078 15.9059C10.5771 15.7723 9.80977 15.3801 9.21485 14.7852C8.61993 14.1902 8.22774 13.4229 8.09408 12.5922C7.96042 11.7615 8.09208 10.9099 8.47034 10.1584C8.8486 9.40685 9.4542 8.79374 10.201 8.40624C10.9478 8.01874 11.7978 7.87658 12.63 8C13.4789 8.12588 14.2649 8.52146 14.8717 9.12831C15.4785 9.73515 15.8741 10.5211 16 11.37Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M17.5 6.5H17.51" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
             </div>
-            <div className="bg-white/10 p-4 rounded-lg">
-              <h3 className="font-bold mb-2">Mensagens</h3>
-              <p className="text-sm">Envie e receba mensagens de texto, imagens e áudio em tempo real.</p>
+            <div className="bg-primary-foreground/10 p-3 rounded-lg">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-primary-foreground">
+                <path d="M21 11.5C21.0034 12.8199 20.6951 14.1219 20.1 15.3C19.3944 16.7118 18.3098 17.8992 16.9674 18.7293C15.6251 19.5594 14.0782 19.9994 12.5 20C11.1801 20.0035 9.87812 19.6951 8.7 19.1L3 21L4.9 15.3C4.30493 14.1219 3.99656 12.8199 4 11.5C4.00061 9.92179 4.44061 8.37488 5.27072 7.03258C6.10083 5.69028 7.28825 4.6056 8.7 3.90003C9.87812 3.30496 11.1801 2.99659 12.5 3.00003H13C15.0843 3.11502 17.053 3.99479 18.5291 5.47089C20.0052 6.94699 20.885 8.91568 21 11V11.5Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
             </div>
-            <div className="bg-white/10 p-4 rounded-lg">
-              <h3 className="font-bold mb-2">Histórico</h3>
-              <p className="text-sm">Acesse o histórico completo de conversas com seus contatos.</p>
-            </div>
-            <div className="bg-white/10 p-4 rounded-lg">
-              <h3 className="font-bold mb-2">Integrações</h3>
-              <p className="text-sm">Conecte com sistemas externos via API e webhook.</p>
+            <div className="bg-primary-foreground/10 p-3 rounded-lg">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-primary-foreground">
+                <path d="M18 2H15C13.9391 2 12.9217 2.42143 12.1716 3.17157C11.4214 3.92172 11 4.93913 11 6V8H8V11H11V19H14V11H17L18 8H14V6C14 5.73478 14.1054 5.48043 14.2929 5.29289C14.4804 5.10536 14.7348 5 15 5H18V2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
             </div>
           </div>
         </div>
