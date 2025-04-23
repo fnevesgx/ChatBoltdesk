@@ -379,16 +379,6 @@ const ChatApp: React.FC = () => {
         <div className="flex items-center space-x-3">
           <AppSettings />
           
-          <Button 
-            variant="outline" 
-            size="icon" 
-            className="rounded-full" 
-            title="Logout"
-            onClick={handleLogout}
-          >
-            <LogOut className="h-5 w-5" />
-          </Button>
-          
           {isMobile && (
             <button 
               onClick={() => setActiveMobilePanel('profile')}

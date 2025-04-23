@@ -1,9 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Sun, Moon, Globe, Check } from "lucide-react";
+import { Sun, Moon, Globe, Check, LogOut } from "lucide-react";
 import { useLanguageContext } from "../lib/LanguageContext";
 import { useThemeContext } from "../lib/ThemeContext";
+import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "wouter";
+import { webSocketService } from "@/lib/websocket";
 
 export type Language = 'pt-BR' | 'en-US' | 'es-ES';
 
@@ -16,12 +20,45 @@ interface LanguageOption {
 const AppSettings = () => {
   const { theme, setTheme } = useThemeContext();
   const { language, setLanguage, t } = useLanguageContext();
+  const { logoutMutation } = useAuth();
+  const { toast } = useToast();
+  const [_, navigate] = useLocation();
   
   const languages: LanguageOption[] = [
     { id: 'pt-BR', name: 'Português', flag: '🇧🇷' },
     { id: 'en-US', name: 'English', flag: '🇺🇸' },
     { id: 'es-ES', name: 'Español', flag: '🇪🇸' },
   ];
+  
+  const handleLogout = async () => {
+    try {
+      // Limpar dados locais e WebSocket
+      webSocketService.disconnect();
+      
+      // Chamar a API de logout
+      await logoutMutation.mutateAsync();
+      
+      // Limpar qualquer cache ou dados locais
+      localStorage.removeItem('theme');
+      localStorage.removeItem('language');
+      sessionStorage.clear();
+      
+      // Redirecionar para a página de login
+      toast({
+        title: "Logout efetuado com sucesso",
+        description: "Você foi desconectado do sistema"
+      });
+      
+      navigate('/auth');
+    } catch (error) {
+      console.error("Erro ao fazer logout:", error);
+      toast({
+        title: "Erro ao fazer logout",
+        description: "Tente novamente em alguns instantes",
+        variant: "destructive"
+      });
+    }
+  };
   
   return (
     <Popover>
@@ -32,9 +69,10 @@ const AppSettings = () => {
       </PopoverTrigger>
       <PopoverContent className="w-72">
         <Tabs defaultValue="language">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="language">{t('language')}</TabsTrigger>
             <TabsTrigger value="theme">{t('theme')}</TabsTrigger>
+            <TabsTrigger value="account">{t('account')}</TabsTrigger>
           </TabsList>
           
           <TabsContent value="language" className="mt-4">
@@ -76,6 +114,22 @@ const AppSettings = () => {
                 >
                   <Moon className="mr-2 h-4 w-4" />
                   {t('darkTheme')}
+                </Button>
+              </div>
+            </div>
+          </TabsContent>
+          
+          <TabsContent value="account" className="mt-4">
+            <div className="space-y-2">
+              <h4 className="font-medium text-sm">{t('accountOptions')}</h4>
+              <div className="grid gap-2">
+                <Button
+                  variant="outline"
+                  className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
+                  onClick={handleLogout}
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  {t('logout')}
                 </Button>
               </div>
             </div>

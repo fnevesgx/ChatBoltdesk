@@ -42,6 +42,9 @@ export type TranslationKey =
   | 'selectTheme'
   | 'lightTheme'
   | 'darkTheme'
+  | 'account'
+  | 'accountOptions'
+  | 'logout'
   // Chaves de transcrição de áudio
   | 'transcribingAudio'
   | 'audioProcessing'
@@ -114,6 +117,9 @@ export const translations: Translations = {
     settings: 'Configurações',
     language: 'Idioma',
     theme: 'Tema',
+    account: 'Conta',
+    accountOptions: 'Opções da Conta',
+    logout: 'Sair',
     selectLanguage: 'Selecione o idioma',
     selectTheme: 'Selecione o tema',
     lightTheme: 'Claro',
@@ -183,6 +189,9 @@ export const translations: Translations = {
     settings: 'Settings',
     language: 'Language',
     theme: 'Theme',
+    account: 'Account',
+    accountOptions: 'Account Options',
+    logout: 'Logout',
     selectLanguage: 'Select language',
     selectTheme: 'Select theme',
     lightTheme: 'Light',
@@ -252,6 +261,9 @@ export const translations: Translations = {
     settings: 'Configuraciones',
     language: 'Idioma',
     theme: 'Tema',
+    account: 'Cuenta',
+    accountOptions: 'Opciones de Cuenta',
+    logout: 'Cerrar Sesión',
     selectLanguage: 'Seleccionar idioma',
     selectTheme: 'Seleccionar tema',
     lightTheme: 'Claro',
