@@ -16,6 +16,7 @@ import multer from "multer";
 import path from "path";
 import { log } from "./vite";
 import { WebSocketServer, WebSocket } from 'ws';
+import { setupAuth } from './auth';
 
 // Tipo para mapear conexões WebSocket aos usuários
 interface WebSocketConnection {
@@ -25,6 +26,17 @@ interface WebSocketConnection {
 
 export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
+  
+  // Configurar autenticação
+  setupAuth(app);
+  
+  // Middleware para garantir que o usuário está autenticado
+  const ensureAuthenticated = (req: Request, res: Response, next: NextFunction) => {
+    if (req.isAuthenticated()) {
+      return next();
+    }
+    res.status(401).json({ message: 'Unauthorized' });
+  };
   
   // Inicializar servidor WebSocket com um caminho distinto para não conflitar com o HMR do Vite
   const wss = new WebSocketServer({ 
