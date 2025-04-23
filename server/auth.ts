@@ -61,6 +61,65 @@ export function getUrlService(hostname: string): string {
     : 'https://desenvolvimento.rubot.com.br/homologa/';
 }
 
+/**
+ * Busca dados de contadores e código do cliente da API RuBOT
+ * @param userGuid GUID do usuário autenticado
+ * @param token Token de autenticação do RuBOT
+ * @param campanhaGuid GUID da campanha selecionada
+ * @param urlService URL base do serviço RuBOT
+ * @returns Objeto com os dados de contadores e código do cliente
+ */
+export async function fetchRuBOTCounters(
+  userGuid: string,
+  token: string,
+  campanhaGuid: string,
+  urlService: string
+): Promise<{ clienteCodigo: string; [key: string]: any }> {
+  try {
+    console.log(`Buscando contadores do RuBOT para userGuid=${userGuid}, campanhaGuid=${campanhaGuid}`);
+    
+    // Configuração do cabeçalho com token de autenticação
+    const config = {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `OAuth ${token}`,
+      },
+    };
+    
+    // Parâmetros da requisição
+    const params = {
+      UsuarioGUID: userGuid,
+      EncurtadorURLGUID: campanhaGuid,
+    };
+    
+    // Log dos parâmetros da requisição
+    console.log(`Parâmetros para API prRetornaQdeReact:`, JSON.stringify(params, null, 2));
+    
+    // Fazer a requisição para a API do RuBOT
+    const response = await axios.post(
+      `${urlService}REST/prRetornaQdeReact`,
+      params,
+      config
+    );
+    
+    console.log("Resposta da API de contadores:", JSON.stringify(response.data, null, 2));
+    
+    // Extrair código do cliente da resposta (se disponível)
+    let clienteCodigo = "0";
+    if (response.data && response.data.SdtQde && response.data.SdtQde.ClienteCodigo) {
+      clienteCodigo = response.data.SdtQde.ClienteCodigo.toString();
+    }
+    
+    return {
+      ...response.data?.SdtQde || {},
+      clienteCodigo
+    };
+  } catch (error) {
+    console.error("Erro ao buscar contadores do RuBOT:", error);
+    throw error;
+  }
+}
+
 // Função para autenticar com o RuBOT
 async function authenticateWithRuBOT(username: string, password: string, hostname: string): Promise<RuBOTUserData> {
   try {
@@ -224,6 +283,35 @@ export function setupAuth(app: Express) {
           });
         }
         
+        // Pega a URL do serviço
+        const urlService = getUrlService(req.hostname);
+        
+        // Seleciona a campanha para buscar os contadores (primeiro da lista ou a selecionada por padrão)
+        const campanhaGuid = rubotUser.campanhaAtual?.EncurtadorURLGUID || 
+          (rubotUser.campanhas?.length > 0 ? rubotUser.campanhas[0].EncurtadorURLGUID : "");
+        
+        // Busca os dados de contadores do RuBOT
+        let clienteCodigo = "0";
+        try {
+          if (campanhaGuid && rubotUser.userGuid && rubotUser.token) {
+            const countersData = await fetchRuBOTCounters(
+              rubotUser.userGuid,
+              rubotUser.token,
+              campanhaGuid,
+              urlService
+            );
+            
+            // Atualiza o código do cliente se encontrado
+            if (countersData.clienteCodigo) {
+              clienteCodigo = countersData.clienteCodigo;
+              console.log(`Código do cliente obtido: ${clienteCodigo}`);
+            }
+          }
+        } catch (error) {
+          console.error("Erro ao buscar contadores do RuBOT:", error);
+          // Continuamos com o login mesmo em caso de erro na obtenção dos contadores
+        }
+        
         // Associa informações do RuBOT com o usuário
         // Primeiro, atualiza o usuário no armazenamento para garantir que as informações sejam persistidas
         await storage.updateUser(user.id, {
@@ -231,7 +319,8 @@ export function setupAuth(app: Express) {
             userGuid: rubotUser.userGuid,
             token: rubotUser.token,
             campanhas: rubotUser.campanhas,
-            campanhaAtual: rubotUser.campanhaAtual
+            campanhaAtual: rubotUser.campanhaAtual,
+            clienteCodigo: clienteCodigo // Adiciona o código do cliente
           }
         });
         
