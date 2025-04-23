@@ -363,6 +363,7 @@ const ChatApp: React.FC = () => {
             onCancelReply={handleCancelReply}
             currentUser={currentUser}
             isLoading={messagesLoading}
+            showDetailsPanel={showDetailsPanel}
           />
         </div>
 
