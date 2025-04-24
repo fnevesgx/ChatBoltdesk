@@ -473,7 +473,7 @@ const AuthPage = () => {
               </svg>
             </a>
             <a 
-              href="https://api.whatsapp.com/send?phone=5501234567890" 
+              href="https://api.whatsapp.com/send?phone=5511993368925" 
               target="_blank" 
               rel="noopener noreferrer"
               className="bg-white/10 p-3 rounded-lg hover:bg-white/20 transition-all"
@@ -484,7 +484,7 @@ const AuthPage = () => {
               </svg>
             </a>
             <a 
-              href="https://www.facebook.com/boltdesk" 
+              href="https://www.facebook.com/Boltdesk.brasil" 
               target="_blank" 
               rel="noopener noreferrer"
               className="bg-white/10 p-3 rounded-lg hover:bg-white/20 transition-all"
