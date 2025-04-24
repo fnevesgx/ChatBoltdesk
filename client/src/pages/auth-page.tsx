@@ -9,6 +9,40 @@ import { useThemeContext } from '@/lib/ThemeContext';
 import { VERSION } from '@/lib/version';
 import LanguageSelector from '@/components/LanguageSelector';
 
+// Imagens e cores para os banners rotativos
+const BANNERS = [
+  {
+    bgColor: "bg-orange-500",
+    title: "Atendimento Multicanal",
+    description: "Integre WhatsApp, Instagram e Facebook em uma única plataforma de atendimento.",
+    image: "/assets/banner-multichannel.jpg",
+  },
+  {
+    bgColor: "bg-blue-600",
+    title: "Comunicação Eficiente",
+    description: "Organize seus atendimentos por tickets e aumente a produtividade da sua equipe.",
+    image: "/assets/banner-productivity.jpg",
+  },
+  {
+    bgColor: "bg-purple-600",
+    title: "Análise de Desempenho",
+    description: "Acompanhe métricas de atendimento e melhore a experiência dos seus clientes.",
+    image: "/assets/banner-analytics.jpg",
+  },
+  {
+    bgColor: "bg-teal-600",
+    title: "Mensagens Automatizadas",
+    description: "Configure respostas automáticas e agilize o primeiro contato com seus clientes.",
+    image: "/assets/banner-automation.jpg",
+  },
+  {
+    bgColor: "bg-rose-600",
+    title: "Categorize seus Contatos",
+    description: "Use tags personalizadas para organizar e filtrar seus atendimentos de forma eficiente.",
+    image: "/assets/banner-tags.jpg",
+  },
+];
+
 // UI Components
 import {
   Card,
@@ -57,6 +91,12 @@ const AuthPage = () => {
   const { setTheme } = useThemeContext();
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  
+  // Seleciona um banner aleatório quando o componente é montado
+  const [selectedBanner, setSelectedBanner] = useState(() => {
+    const randomIndex = Math.floor(Math.random() * BANNERS.length);
+    return BANNERS[randomIndex];
+  });
   
   // Forçar o tema claro na página de login
   useEffect(() => {
@@ -453,11 +493,21 @@ const AuthPage = () => {
         </div>
       </div>
 
-      {/* Imagem lateral / Descrição (visível apenas em telas médias e grandes) */}
-      <div className="hidden md:flex md:w-1/2 bg-orange-500 text-white p-10 flex-col justify-center items-center">
-        <div className="max-w-md flex flex-col gap-6">
-          <h1 className="text-4xl font-bold">{txt.welcomeTitle}</h1>
-          <p className="text-xl">{txt.welcomeDescription}</p>
+      {/* Banner lateral / Descrição (visível apenas em telas médias e grandes) */}
+      <div 
+        className={`hidden md:flex md:w-1/2 ${selectedBanner.bgColor} text-white p-10 flex-col justify-center items-center relative overflow-hidden transition-all duration-500`}
+        style={{
+          backgroundImage: selectedBanner.image ? `url(${selectedBanner.image})` : 'none',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+        }}
+      >
+        {/* Gradiente de sobreposição para garantir legibilidade do texto */}
+        <div className="absolute inset-0 bg-gradient-to-r from-black/50 to-transparent z-0"></div>
+        
+        <div className="max-w-md flex flex-col gap-6 z-10 relative">
+          <h1 className="text-4xl font-bold">{selectedBanner.title || txt.welcomeTitle}</h1>
+          <p className="text-xl">{selectedBanner.description || txt.welcomeDescription}</p>
           <div className="flex flex-wrap gap-4 mt-6">
             <a 
               href="https://www.instagram.com/boltdesk/" 
