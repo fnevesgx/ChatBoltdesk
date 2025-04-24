@@ -9,38 +9,103 @@ import { useThemeContext } from '@/lib/ThemeContext';
 import { VERSION } from '@/lib/version';
 import LanguageSelector from '@/components/LanguageSelector';
 
-// Imagens e cores para os banners rotativos
+// Definição dos banners rotativos com suporte a internacionalização
 const BANNERS = [
   {
+    id: "multichannel",
     bgColor: "bg-orange-500",
-    title: "Atendimento Multicanal",
-    description: "Integre WhatsApp, Instagram e Facebook em uma única plataforma de atendimento.",
     image: "/assets/banner-multichannel.jpg",
+    translations: {
+      "pt-BR": {
+        title: "Atendimento Multicanal",
+        description: "Integre WhatsApp, Instagram e Facebook em uma única plataforma de atendimento."
+      },
+      "en-US": {
+        title: "Multichannel Support",
+        description: "Integrate WhatsApp, Instagram, and Facebook into a single service platform."
+      },
+      "es-ES": {
+        title: "Soporte Multicanal",
+        description: "Integre WhatsApp, Instagram y Facebook en una única plataforma de servicio."
+      }
+    }
   },
   {
+    id: "productivity",
     bgColor: "bg-blue-600",
-    title: "Comunicação Eficiente",
-    description: "Organize seus atendimentos por tickets e aumente a produtividade da sua equipe.",
     image: "/assets/banner-productivity.jpg",
+    translations: {
+      "pt-BR": {
+        title: "Comunicação Eficiente",
+        description: "Organize seus atendimentos por tickets e aumente a produtividade da sua equipe."
+      },
+      "en-US": {
+        title: "Efficient Communication",
+        description: "Organize your support through tickets and increase your team's productivity."
+      },
+      "es-ES": {
+        title: "Comunicación Eficiente",
+        description: "Organice su atención por tickets y aumente la productividad de su equipo."
+      }
+    }
   },
   {
+    id: "analytics",
     bgColor: "bg-purple-600",
-    title: "Análise de Desempenho",
-    description: "Acompanhe métricas de atendimento e melhore a experiência dos seus clientes.",
     image: "/assets/banner-analytics.jpg",
+    translations: {
+      "pt-BR": {
+        title: "Análise de Desempenho",
+        description: "Acompanhe métricas de atendimento e melhore a experiência dos seus clientes."
+      },
+      "en-US": {
+        title: "Performance Analytics",
+        description: "Track service metrics and improve your customers' experience."
+      },
+      "es-ES": {
+        title: "Análisis de Rendimiento",
+        description: "Siga las métricas de servicio y mejore la experiencia de sus clientes."
+      }
+    }
   },
   {
+    id: "automation",
     bgColor: "bg-teal-600",
-    title: "Mensagens Automatizadas",
-    description: "Configure respostas automáticas e agilize o primeiro contato com seus clientes.",
     image: "/assets/banner-automation.jpg",
+    translations: {
+      "pt-BR": {
+        title: "Mensagens Automatizadas",
+        description: "Configure respostas automáticas e agilize o primeiro contato com seus clientes."
+      },
+      "en-US": {
+        title: "Automated Messages",
+        description: "Set up automatic responses and streamline first contact with your customers."
+      },
+      "es-ES": {
+        title: "Mensajes Automatizados",
+        description: "Configure respuestas automáticas y agilice el primer contacto con sus clientes."
+      }
+    }
   },
   {
+    id: "tags",
     bgColor: "bg-rose-600",
-    title: "Categorize seus Contatos",
-    description: "Use tags personalizadas para organizar e filtrar seus atendimentos de forma eficiente.",
     image: "/assets/banner-tags.jpg",
-  },
+    translations: {
+      "pt-BR": {
+        title: "Categorize seus Contatos",
+        description: "Use tags personalizadas para organizar e filtrar seus atendimentos de forma eficiente."
+      },
+      "en-US": {
+        title: "Categorize your Contacts",
+        description: "Use custom tags to organize and filter your customer service efficiently."
+      },
+      "es-ES": {
+        title: "Categorice sus Contactos",
+        description: "Use etiquetas personalizadas para organizar y filtrar su servicio de manera eficiente."
+      }
+    }
+  }
 ];
 
 // UI Components
@@ -506,8 +571,14 @@ const AuthPage = () => {
         <div className="absolute inset-0 bg-gradient-to-r from-black/50 to-transparent z-0"></div>
         
         <div className="max-w-md flex flex-col gap-6 z-10 relative">
-          <h1 className="text-4xl font-bold">{selectedBanner.title || txt.welcomeTitle}</h1>
-          <p className="text-xl">{selectedBanner.description || txt.welcomeDescription}</p>
+          <h1 className="text-4xl font-bold">
+            {selectedBanner.translations[language as keyof typeof selectedBanner.translations]?.title || 
+             selectedBanner.translations["en-US"].title}
+          </h1>
+          <p className="text-xl">
+            {selectedBanner.translations[language as keyof typeof selectedBanner.translations]?.description || 
+             selectedBanner.translations["en-US"].description}
+          </p>
           <div className="flex flex-wrap gap-4 mt-6">
             <a 
               href="https://www.instagram.com/boltdesk/" 
