@@ -459,23 +459,41 @@ const AuthPage = () => {
           <h1 className="text-4xl font-bold">{txt.welcomeTitle}</h1>
           <p className="text-xl">{txt.welcomeDescription}</p>
           <div className="flex flex-wrap gap-4 mt-6">
-            <div className="bg-white/10 p-3 rounded-lg">
+            <a 
+              href="https://www.instagram.com/boltdesk/" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="bg-white/10 p-3 rounded-lg hover:bg-white/20 transition-all"
+              title="Siga-nos no Instagram"
+            >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-white">
                 <path d="M17 2H7C4.23858 2 2 4.23858 2 7V17C2 19.7614 4.23858 22 7 22H17C19.7614 22 22 19.7614 22 17V7C22 4.23858 19.7614 2 17 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                 <path d="M16 11.37C16.1234 12.2022 15.9813 13.0522 15.5938 13.799C15.2063 14.5458 14.5932 15.1514 13.8416 15.5297C13.0901 15.9079 12.2385 16.0396 11.4078 15.9059C10.5771 15.7723 9.80977 15.3801 9.21485 14.7852C8.61993 14.1902 8.22774 13.4229 8.09408 12.5922C7.96042 11.7615 8.09208 10.9099 8.47034 10.1584C8.8486 9.40685 9.4542 8.79374 10.201 8.40624C10.9478 8.01874 11.7978 7.87658 12.63 8C13.4789 8.12588 14.2649 8.52146 14.8717 9.12831C15.4785 9.73515 15.8741 10.5211 16 11.37Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                 <path d="M17.5 6.5H17.51" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
-            </div>
-            <div className="bg-white/10 p-3 rounded-lg">
+            </a>
+            <a 
+              href="https://api.whatsapp.com/send?phone=5501234567890" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="bg-white/10 p-3 rounded-lg hover:bg-white/20 transition-all"
+              title="Fale conosco no WhatsApp"
+            >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-white">
                 <path d="M21 11.5C21.0034 12.8199 20.6951 14.1219 20.1 15.3C19.3944 16.7118 18.3098 17.8992 16.9674 18.7293C15.6251 19.5594 14.0782 19.9994 12.5 20C11.1801 20.0035 9.87812 19.6951 8.7 19.1L3 21L4.9 15.3C4.30493 14.1219 3.99656 12.8199 4 11.5C4.00061 9.92179 4.44061 8.37488 5.27072 7.03258C6.10083 5.69028 7.28825 4.6056 8.7 3.90003C9.87812 3.30496 11.1801 2.99659 12.5 3.00003H13C15.0843 3.11502 17.053 3.99479 18.5291 5.47089C20.0052 6.94699 20.885 8.91568 21 11V11.5Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
-            </div>
-            <div className="bg-white/10 p-3 rounded-lg">
+            </a>
+            <a 
+              href="https://www.facebook.com/boltdesk" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="bg-white/10 p-3 rounded-lg hover:bg-white/20 transition-all"
+              title="Visite nossa página no Facebook"
+            >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-white">
                 <path d="M18 2H15C13.9391 2 12.9217 2.42143 12.1716 3.17157C11.4214 3.92172 11 4.93913 11 6V8H8V11H11V19H14V11H17L18 8H14V6C14 5.73478 14.1054 5.48043 14.2929 5.29289C14.4804 5.10536 14.7348 5 15 5H18V2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
-            </div>
+            </a>
           </div>
         </div>
       </div>
