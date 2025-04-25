@@ -408,8 +408,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
               // Mapear para o formato de contato do nosso sistema
               // Usamos phone (número do celular) como identificador único em vez de ID
               const phone = contact.celular || String(Date.now() + Math.floor(Math.random() * 1000));
+              
+              // Remove caracteres não numéricos do telefone para gerar um ID numérico
+              const phoneNumeric = phone.replace(/\D/g, '');
+              
+              // Gera um ID numérico a partir do telefone, mantendo o máximo de dígitos possível 
+              // dentro do limite de um número inteiro no JavaScript
+              // Number.MAX_SAFE_INTEGER é 9007199254740991 (16 dígitos)
+              // Então usamos no máximo os primeiros 15 dígitos para ficar seguro
+              const numDigits = Math.min(phoneNumeric.length, 15);
+              const phoneId = parseInt(phoneNumeric.substring(0, numDigits));
+              
               return {
-                id: parseInt(phone.replace(/\D/g, '').substring(0, 9)), // ID gerado a partir do telefone para compatibilidade
+                id: phoneId, // ID gerado a partir do telefone completo
                 username: phone || contact.title || "Unknown",
                 fullName: contact.title || phone || "Unknown",
                 avatar: contact.image || null,
