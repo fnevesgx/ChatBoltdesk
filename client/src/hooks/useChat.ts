@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
 import { Message } from '@shared/schema';
 // Removendo importação problemática do apiRequest
 import { webSocketService, WebSocketEventType } from '@/lib/websocket';
@@ -68,16 +68,36 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
     };
   }, [currentUserId, contactId, handleNewMessage, handleTranscriptionComplete]);
 
-  // Fetch messages between current user and contact
-  const { data: messages = [], isLoading, isError } = useQuery({
+  // Armazenar a página atual para o lazy loading
+  const [messagesPerPage] = useState<number>(20);
+  
+  // Fetch messages between current user and contact with lazy loading
+  const {
+    data,
+    isLoading,
+    isError,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage
+  } = useInfiniteQuery({
     queryKey: ['messages', currentUserId, contactId],
     enabled: !!currentUserId && !!contactId,
-    queryFn: async () => {
-      const res = await fetch(`/api/messages?senderId=${currentUserId}&receiverId=${contactId}`);
+    queryFn: async ({ pageParam = 1 }) => {
+      const res = await fetch(`/api/messages?senderId=${currentUserId}&receiverId=${contactId}&page=${pageParam}&limit=${messagesPerPage}`);
       if (!res.ok) throw new Error('Failed to fetch messages');
-      return res.json();
-    }
+      const data = await res.json();
+      return {
+        messages: data,
+        nextPage: data.length === messagesPerPage ? pageParam + 1 : undefined
+      };
+    },
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => lastPage.nextPage,
+    staleTime: 10000 // 10 segundos para considerar os dados obsoletos
   });
+  
+  // Unir as mensagens de todas as páginas em um único array
+  const messages = data?.pages.flatMap(page => page.messages) || [];
 
   // Send message mutation
   const sendMessageMutation = useMutation({
@@ -219,6 +239,9 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
     messages,
     isLoading,
     isError,
+    isFetchingMore: isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
     sendMessage: sendTextMessage,
     sendImageMessage,
     sendAudioMessage,

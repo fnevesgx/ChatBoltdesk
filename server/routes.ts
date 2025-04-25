@@ -645,6 +645,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/messages", ensureAuthenticated, async (req, res) => {
     const senderId = parseInt(req.query.senderId as string);
     const receiverId = parseInt(req.query.receiverId as string);
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 20;
 
     if (isNaN(senderId) || isNaN(receiverId)) {
       return res.status(400).json({ message: "Invalid sender or receiver ID" });
