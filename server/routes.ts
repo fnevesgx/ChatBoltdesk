@@ -688,8 +688,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // Verifica se o usuário tem autenticação RuBOT e se o contato tem metadados
     if (req.user?.rubotAuth && contact?.metadata) {
       try {
-        // Busca as mensagens diretamente da API do RuBOT
-        const messages = await fetchRuBOTMessages(req.user, contact);
+        // Busca as mensagens diretamente da API do RuBOT com suporte a paginação
+        const page = parseInt(req.query.page as string) || 1;
+        const limit = parseInt(req.query.limit as string) || 20;
+        
+        const messages = await fetchRuBOTMessages(req.user, contact, page, limit);
         return res.json(messages);
       } catch (error) {
         console.error("Erro ao buscar mensagens do RuBOT:", error);
@@ -1022,6 +1025,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   async function fetchRuBOTMessages(
     user: User,
     contact: User,
+    page: number = 1,
+    limit: number = 20
   ): Promise<Message[]> {
     // Verifica se o contato tem os metadados necessários
     let celular = contact.phone;  // Usar o telefone direto do contato
@@ -1072,7 +1077,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       MensagemTms: "",
       EncurtadorURLGUID: campanhaGuid,
       MensagemCelular: celular,
-      PageNumber: 1,
+      PageNumber: page,
+      PageSize: limit
     };
 
     console.log(

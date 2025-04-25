@@ -33,6 +33,9 @@ interface ChatPanelProps {
   onCancelReply: () => void;
   currentUser: User;
   isLoading: boolean;
+  isFetchingMore?: boolean;
+  hasNextPage?: boolean;
+  onLoadMore?: () => void;
   showDetailsPanel?: boolean;
 }
 
