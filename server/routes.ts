@@ -49,8 +49,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Inicializar servidor WebSocket com um caminho distinto para não conflitar com o HMR do Vite
   const wss = new WebSocketServer({
-    server: httpServer,
-    path: "/ws",
+    noServer: true,
+    path: "/ws"
+  });
+
+  httpServer.on('upgrade', (request, socket, head) => {
+    wss.handleUpgrade(request, socket, head, (ws) => {
+      wss.emit('connection', ws, request);
+    });
   });
 
   // Manter um registro das conexões ativas
