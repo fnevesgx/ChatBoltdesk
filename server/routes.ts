@@ -22,6 +22,14 @@ import { WebSocketServer, WebSocket } from "ws";
 import { setupAuth } from "./auth";
 import axios from "axios";
 import { getUrlService } from "./auth";
+import session from "express-session";
+
+// Declaração para estender a sessão do Express
+declare module "express-session" {
+  interface SessionData {
+    contacts?: Record<number, User>;
+  }
+}
 
 // Tipo para mapear conexões WebSocket aos usuários
 interface WebSocketConnection {
@@ -453,7 +461,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
           
           // Criar um objeto indexado pelo ID para acesso mais rápido
-          const contactsMap = contacts.reduce((acc, contact) => {
+          const contactsMap = contacts.reduce<Record<number, User>>((acc, contact) => {
             acc[contact.id] = contact;
             return acc;
           }, {});
@@ -494,7 +502,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
           
           // Criar um objeto indexado pelo ID para acesso mais rápido
-          const contactsMap = enrichedContacts.reduce((acc, contact) => {
+          const contactsMap = enrichedContacts.reduce<Record<number, User>>((acc, contact) => {
             acc[contact.id] = contact;
             return acc;
           }, {});
@@ -538,7 +546,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         
         // Criar um objeto indexado pelo ID para acesso mais rápido
-        const contactsMap = enrichedContacts.reduce((acc, contact) => {
+        const contactsMap = enrichedContacts.reduce<Record<number, User>>((acc, contact) => {
           acc[contact.id] = contact;
           return acc;
         }, {});
@@ -571,7 +579,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }),
       );
 
-      res.json(enrichedContacts);
+      // Armazenar os contatos na sessão
+      if (!req.session.contacts) {
+        req.session.contacts = {};
+      }
+      
+      // Criar um objeto indexado pelo ID para acesso mais rápido
+      const contactsMap = enrichedContacts.reduce<Record<number, User>>((acc, contact) => {
+        acc[contact.id] = contact;
+        return acc;
+      }, {});
+      
+      // Armazenar na sessão
+      req.session.contacts = contactsMap;
+      
+      // Salvar a sessão antes de responder
+      req.session.save(err => {
+        if (err) {
+          console.error("Erro ao salvar contatos na sessão:", err);
+        }
+        console.log("Contatos armazenados na sessão do usuário (local)");
+        return res.json(enrichedContacts);
+      });
     }
   });
 
@@ -583,8 +612,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(400).json({ message: "Invalid sender or receiver ID" });
     }
 
-    // Busca o contato para obter os metadados
-    const contact = await storage.getUser(receiverId);
+    // Tenta obter o contato da sessão primeiro
+    let contact: User | undefined;
+    
+    if (req.session.contacts && req.session.contacts[receiverId]) {
+      console.log("Usando contato da sessão para buscar mensagens");
+      contact = req.session.contacts[receiverId];
+    } else {
+      // Se não encontrar na sessão, busca do banco de dados
+      console.log("Contato não encontrado na sessão, buscando no banco de dados");
+      contact = await storage.getUser(receiverId);
+    }
     
     // Verifica se o usuário tem autenticação RuBOT e se o contato tem metadados
     if (req.user?.rubotAuth && contact?.metadata) {
@@ -594,7 +632,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json(messages);
       } catch (error) {
         console.error('Erro ao buscar mensagens do RuBOT:', error);
-        return res.status(500).json({ message: "Erro ao buscar mensagens do RuBOT", error: error.message });
+        return res.status(500).json({ 
+          message: "Erro ao buscar mensagens do RuBOT", 
+          error: error instanceof Error ? error.message : String(error) 
+        });
       }
     } else {
       return res.status(400).json({ 

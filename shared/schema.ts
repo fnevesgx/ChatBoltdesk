@@ -26,6 +26,7 @@ export const users = pgTable("users", {
     false,
   ), // Novo campo para ativar/desativar transcrição de áudio
   clientSettings: json("client_settings").default({}), // JSON para configurações específicas do cliente
+  metadata: text("metadata"), // Campo para armazenar metadados extras como campanhaGuid, chatId, etc.
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
@@ -41,6 +42,7 @@ export const insertUserSchema = createInsertSchema(users).pick({
   source: true,
   enableAudioTranscription: true,
   clientSettings: true,
+  metadata: true,
 });
 
 export const contacts = pgTable("contacts", {

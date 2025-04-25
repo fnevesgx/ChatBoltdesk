@@ -16,6 +16,7 @@ interface RubotAuthData {
   token: string;
   campanhas: any[];
   campanhaAtual?: any;
+  clienteCodigo: string;
 }
 
 // Criamos uma declaração de tipo para corresponder ao User real
@@ -33,6 +34,7 @@ type AppUser = {
   source: string | null;
   enableAudioTranscription: boolean | null;
   clientSettings: any;
+  metadata: string | null;
   rubotAuth?: RubotAuthData;
 };
 
@@ -52,6 +54,7 @@ interface RuBOTUserData {
   token: string;
   campanhas: any[];
   campanhaAtual?: any;
+  clienteCodigo?: string;
 }
 
 // Determina a URL base do serviço baseada no ambiente
@@ -309,6 +312,7 @@ export function setupAuth(app: Express) {
             email: null,
             company: null,
             location: null,
+            metadata: null,
             enableAudioTranscription: true,
             clientSettings: { language: "pt-BR", maxAudioLength: 60 },
           });
