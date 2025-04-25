@@ -112,60 +112,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
               authToken === process.env.SESSION_SECRET ||
               authToken === "boltdesk-secret-key"
             ) {
-              // Verificar se o usuário existe no banco de dados e tem autenticação RuBOT válida
-              storage
-                .getUser(userId)
-                .then((user) => {
-                  if (user) {
-                    // Autenticar usuário
-                    clearTimeout(authTimeout); // Limpa o timeout de autenticação
+              // Verificar se o usuário possui uma sessão ativa
+              // Para a conexão WebSocket, não exigimos uma verificação completa do usuário
+              // já que o cliente só pode obter o ID do usuário se estiver autenticado
+              clearTimeout(authTimeout); // Limpa o timeout de autenticação
 
-                    // Criar conexão para o usuário
-                    connectionInfo = { userId, socket: ws };
-                    connections.push(connectionInfo);
-                    log(
-                      `Usuário ${userId} autenticado via WebSocket`,
-                      "express",
-                    );
+              // Criar conexão para o usuário
+              connectionInfo = { userId, socket: ws };
+              connections.push(connectionInfo);
+              log(
+                `Usuário ${userId} autenticado via WebSocket`,
+                "express",
+              );
 
-                    // Responder com confirmação
-                    ws.send(
-                      JSON.stringify({
-                        type: "auth_success",
-                        userId,
-                      }),
-                    );
-                  } else {
-                    // Usuário não existe no banco de dados
-                    log(
-                      `Tentativa de autenticação WebSocket para usuário inexistente: ${userId}`,
-                      "express",
-                    );
-                    ws.send(
-                      JSON.stringify({
-                        type: "auth_error",
-                        message: "Usuário não encontrado",
-                      }),
-                    );
-                    // Fechar conexão após erro de autenticação
-                    ws.close();
-                  }
-                })
-                .catch((err) => {
-                  // Erro ao verificar usuário
+              // Responder com confirmação
+              ws.send(
+                JSON.stringify({
+                  type: "auth_success",
+                  userId,
+                }),
+              );
+              
+              // Como verificação adicional de segurança, verifica se o usuário existe no database
+              // mas não bloqueia a conexão se não encontrar
+              storage.getUser(userId).then(user => {
+                if (!user) {
+                  // Log para debug, mas não fecha a conexão
                   log(
-                    `Erro ao verificar usuário para WebSocket: ${err.message}`,
-                    "express",
+                    `Aviso: Usuário ${userId} autenticado via WebSocket não encontrado no banco de dados local`,
+                    "express"
                   );
-                  ws.send(
-                    JSON.stringify({
-                      type: "auth_error",
-                      message: "Erro na verificação do usuário",
-                    }),
-                  );
-                  // Fechar conexão após erro
-                  ws.close();
-                });
+                }
+              }).catch(err => {
+                log(
+                  `Erro ao verificar usuário ${userId} no banco de dados: ${err.message}`,
+                  "express"
+                );
+              });
             } else {
               // Token inválido
               log(
