@@ -1066,6 +1066,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Endpoint para atualizar a campanha atual do usuário
+  app.post("/api/user/campanha", ensureAuthenticated, async (req, res) => {
+    try {
+      const { campanhaGuid } = req.body;
+      const user = req.user as User;
+      
+      if (!user.rubotAuth) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Usuário não autenticado via RuBOT" 
+        });
+      }
+      
+      // Encontrar a campanha com o GUID fornecido
+      const campanha = user.rubotAuth.campanhas.find(
+        c => c.EncurtadorURLGUID === campanhaGuid
+      );
+      
+      if (campanhaGuid && !campanha) {
+        return res.status(404).json({ 
+          success: false, 
+          message: "Campanha não encontrada" 
+        });
+      }
+      
+      // Atualizar a campanha atual na sessão
+      if (req.user && (req.user as User).rubotAuth) {
+        (req.user as User).rubotAuth.campanhaAtual = campanha;
+        
+        // Salvar na sessão
+        req.session.save(err => {
+          if (err) {
+            console.error("Erro ao salvar sessão:", err);
+            return res.status(500).json({ 
+              success: false, 
+              message: "Erro ao atualizar campanha na sessão" 
+            });
+          }
+          
+          return res.status(200).json({ 
+            success: true, 
+            message: "Campanha atualizada com sucesso",
+            campanha
+          });
+        });
+      } else {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Não foi possível atualizar a campanha" 
+        });
+      }
+    } catch (error) {
+      console.error("Erro ao atualizar campanha:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Erro interno do servidor" 
+      });
+    }
+  });
+
   // Endpoint para enviar resposta às mensagens do RuBOT
   app.post("/api/webhook/response", async (req, res) => {
     try {
