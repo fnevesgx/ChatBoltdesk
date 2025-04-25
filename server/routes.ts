@@ -58,12 +58,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Inicializar servidor WebSocket com um caminho distinto para não conflitar com o HMR do Vite
   const wss = new WebSocketServer({
     noServer: true,
-    path: "/ws"
+    path: "/ws",
   });
 
-  httpServer.on('upgrade', (request, socket, head) => {
+  httpServer.on("upgrade", (request, socket, head) => {
     wss.handleUpgrade(request, socket, head, (ws) => {
-      wss.emit('connection', ws, request);
+      wss.emit("connection", ws, request);
     });
   });
 
@@ -120,10 +120,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               // Criar conexão para o usuário
               connectionInfo = { userId, socket: ws };
               connections.push(connectionInfo);
-              log(
-                `Usuário ${userId} autenticado via WebSocket`,
-                "express",
-              );
+              log(`Usuário ${userId} autenticado via WebSocket`, "express");
 
               // Responder com confirmação
               ws.send(
@@ -132,23 +129,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   userId,
                 }),
               );
-              
+
               // Como verificação adicional de segurança, verifica se o usuário existe no database
               // mas não bloqueia a conexão se não encontrar
-              storage.getUser(userId).then(user => {
-                if (!user) {
-                  // Log para debug, mas não fecha a conexão
+              storage
+                .getUser(userId)
+                .then((user) => {
+                  if (!user) {
+                    // Log para debug, mas não fecha a conexão
+                    log(
+                      `Aviso: Usuário ${userId} autenticado via WebSocket não encontrado no banco de dados local`,
+                      "express",
+                    );
+                  }
+                })
+                .catch((err) => {
                   log(
-                    `Aviso: Usuário ${userId} autenticado via WebSocket não encontrado no banco de dados local`,
-                    "express"
+                    `Erro ao verificar usuário ${userId} no banco de dados: ${err.message}`,
+                    "express",
                   );
-                }
-              }).catch(err => {
-                log(
-                  `Erro ao verificar usuário ${userId} no banco de dados: ${err.message}`,
-                  "express"
-                );
-              });
+                });
             } else {
               // Token inválido
               log(
@@ -406,15 +406,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
               }
 
               // Mapear para o formato de contato do nosso sistema
+              // Usamos phone (número do celular) como identificador único em vez de ID
+              const phone = contact.celular || String(Date.now() + Math.floor(Math.random() * 1000));
               return {
-                id: contact.id || Date.now() + Math.floor(Math.random() * 1000), // Gera ID se não existir
-                username: contact.celular || contact.title || "Unknown",
-                fullName: contact.title || contact.celular || "Unknown",
+                id: parseInt(phone.replace(/\D/g, '').substring(0, 9)), // ID gerado a partir do telefone para compatibilidade
+                username: phone || contact.title || "Unknown",
+                fullName: contact.title || phone || "Unknown",
                 avatar: contact.image || null,
                 status:
                   statusMapping[contact.statusAtendimento || "A"] ||
                   "inProgress",
-                phone: contact.celular || null,
+                phone,
                 email: null,
                 company: null,
                 location: null,
@@ -428,7 +430,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   : new Date(),
                 ticketNumber,
                 metadata: JSON.stringify({
-                  celular: contact.celular,
+                  celular: phone,
                   chatId: contact.chatId,
                   campanhaGuid: encurtadorURLGUID,
                   externalSystem: "RuBOT",
@@ -437,23 +439,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
             },
           );
           console.log("Contatos recebidos da API RuBOT:", contacts);
-          
+
           // Armazenar os contatos na sessão do usuário
           if (!req.session.contacts) {
             req.session.contacts = {};
           }
-          
-          // Criar um objeto indexado pelo ID para acesso mais rápido
-          const contactsMap = contacts.reduce((acc: Record<number, User>, contact: User) => {
-            acc[contact.id] = contact;
-            return acc;
-          }, {} as Record<number, User>);
-          
+
+          // Criar um objeto indexado pelo PHONE para acesso mais rápido
+          const contactsMap = contacts.reduce(
+            (acc: Record<string, User>, contact: User) => {
+              if (contact.phone) {
+                // Usar o telefone como chave (sem formatação)
+                const phoneKey = contact.phone.replace(/\D/g, '');
+                acc[phoneKey] = contact;
+              } else {
+                // Fallback para ID como string se não tiver telefone
+                acc[String(contact.id)] = contact;
+              }
+              return acc;
+            },
+            {} as Record<string, User>,
+          );
+
           // Armazenar na sessão
           req.session.contacts = contactsMap;
-          
+
           // Salvar a sessão antes de responder
-          req.session.save(err => {
+          req.session.save((err) => {
             if (err) {
               console.error("Erro ao salvar contatos na sessão:", err);
             }
@@ -483,18 +495,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (!req.session.contacts) {
             req.session.contacts = {};
           }
-          
-          // Criar um objeto indexado pelo ID para acesso mais rápido
-          const contactsMap = enrichedContacts.reduce((acc: Record<number, User>, contact: User) => {
-            acc[contact.id] = contact;
-            return acc;
-          }, {} as Record<number, User>);
-          
+
+          // Criar um objeto indexado pelo PHONE para acesso mais rápido
+          const contactsMap = enrichedContacts.reduce(
+            (acc: Record<string, User>, contact: User) => {
+              if (contact.phone) {
+                // Usar o telefone como chave (sem formatação)
+                const phoneKey = contact.phone.replace(/\D/g, '');
+                acc[phoneKey] = contact;
+              } else {
+                // Fallback para ID como string se não tiver telefone
+                acc[String(contact.id)] = contact;
+              }
+              return acc;
+            },
+            {} as Record<string, User>,
+          );
+
           // Armazenar na sessão
           req.session.contacts = contactsMap;
-          
+
           // Salvar a sessão antes de responder
-          req.session.save(err => {
+          req.session.save((err) => {
             if (err) {
               console.error("Erro ao salvar contatos locais na sessão:", err);
             }
@@ -527,22 +549,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (!req.session.contacts) {
           req.session.contacts = {};
         }
-        
-        // Criar um objeto indexado pelo ID para acesso mais rápido
-        const contactsMap = enrichedContacts.reduce<Record<number, User>>((acc, contact) => {
-          acc[contact.id] = contact;
-          return acc;
-        }, {});
-        
+
+        // Criar um objeto indexado pelo PHONE para acesso mais rápido
+        const contactsMap = enrichedContacts.reduce<Record<string, User>>(
+          (acc, contact) => {
+            if (contact.phone) {
+              // Usar o telefone como chave (sem formatação)
+              const phoneKey = contact.phone.replace(/\D/g, '');
+              acc[phoneKey] = contact;
+            } else {
+              // Fallback para ID como string se não tiver telefone
+              acc[String(contact.id)] = contact;
+            }
+            return acc;
+          },
+          {},
+        );
+
         // Armazenar na sessão
         req.session.contacts = contactsMap;
-        
+
         // Salvar a sessão antes de responder
-        req.session.save(err => {
+        req.session.save((err) => {
           if (err) {
             console.error("Erro ao salvar contatos na sessão:", err);
           }
-          console.log("Contatos armazenados na sessão do usuário (fallback RuBOT)");
+          console.log(
+            "Contatos armazenados na sessão do usuário (fallback RuBOT)",
+          );
           return res.json(enrichedContacts);
         });
       }
@@ -566,18 +600,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!req.session.contacts) {
         req.session.contacts = {};
       }
-      
-      // Criar um objeto indexado pelo ID para acesso mais rápido
-      const contactsMap = enrichedContacts.reduce<Record<number, User>>((acc, contact) => {
-        acc[contact.id] = contact;
-        return acc;
-      }, {});
-      
+
+      // Criar um objeto indexado pelo PHONE para acesso mais rápido
+      const contactsMap = enrichedContacts.reduce<Record<string, User>>(
+        (acc, contact) => {
+          if (contact.phone) {
+            // Usar o telefone como chave (sem formatação)
+            const phoneKey = contact.phone.replace(/\D/g, '');
+            acc[phoneKey] = contact;
+          } else {
+            // Fallback para ID como string se não tiver telefone
+            acc[String(contact.id)] = contact;
+          }
+          return acc;
+        },
+        {},
+      );
+
       // Armazenar na sessão
       req.session.contacts = contactsMap;
-      
+
       // Salvar a sessão antes de responder
-      req.session.save(err => {
+      req.session.save((err) => {
         if (err) {
           console.error("Erro ao salvar contatos na sessão:", err);
         }
@@ -598,15 +642,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // Tenta obter o contato da sessão primeiro
     let contact: User | undefined;
     
-    if (req.session.contacts && req.session.contacts[receiverId]) {
-      console.log("Usando contato da sessão para buscar mensagens");
-      contact = req.session.contacts[receiverId];
-    } else {
-      // Se não encontrar na sessão, busca do banco de dados
-      console.log("Contato não encontrado na sessão, buscando no banco de dados");
-      contact = await storage.getUser(receiverId);
-    }
+    // Buscar o contato pelo ID convertido para string
+    const receiverIdStr = String(receiverId);
     
+    console.log("buscando na sessão", receiverId, req.session.contacts);
+    
+    // Primeiro tentamos encontrar o contato diretamente pelo ID como string
+    if (req.session.contacts && req.session.contacts[receiverIdStr]) {
+      console.log("Usando contato da sessão (ID) para buscar mensagens");
+      contact = req.session.contacts[receiverIdStr];
+    } else {
+      // Se não encontrar pelo ID, percorrer os contatos procurando pelo ID numérico
+      if (req.session.contacts) {
+        // Procurar em todos os contatos da sessão
+        for (const key in req.session.contacts) {
+          if (req.session.contacts[key]?.id === receiverId) {
+            console.log("Contato encontrado na sessão através do ID numérico");
+            contact = req.session.contacts[key];
+            break;
+          }
+        }
+      }
+      
+      // Se ainda não encontrou, busca do banco de dados
+      if (!contact) {
+        console.log("Contato não encontrado na sessão, buscando no banco de dados");
+        contact = await storage.getUser(receiverId);
+      }
+    }
+
     // Verifica se o usuário tem autenticação RuBOT e se o contato tem metadados
     if (req.user?.rubotAuth && contact?.metadata) {
       try {
@@ -614,16 +678,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const messages = await fetchRuBOTMessages(req.user, contact);
         return res.json(messages);
       } catch (error) {
-        console.error('Erro ao buscar mensagens do RuBOT:', error);
-        return res.status(500).json({ 
-          message: "Erro ao buscar mensagens do RuBOT", 
-          error: error instanceof Error ? error.message : String(error) 
+        console.error("Erro ao buscar mensagens do RuBOT:", error);
+        return res.status(500).json({
+          message: "Erro ao buscar mensagens do RuBOT",
+          error: error instanceof Error ? error.message : String(error),
         });
       }
     } else {
-      return res.status(400).json({ 
+      return res.status(400).json({
         message: "Informações necessárias para buscar mensagens indisponíveis",
-        details: !req.user?.rubotAuth ? "Sem autenticação RuBOT" : "Contato sem metadados"
+        details: !req.user?.rubotAuth
+          ? "Sem autenticação RuBOT"
+          : "Contato sem metadados",
       });
     }
   });
@@ -939,66 +1005,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication is now handled by passport in auth.ts
 
   // Função para buscar mensagens da API do RuBOT
-  async function fetchRuBOTMessages(user: User, contact: User): Promise<Message[]> {
+  async function fetchRuBOTMessages(
+    user: User,
+    contact: User,
+  ): Promise<Message[]> {
     // Verifica se o contato tem os metadados necessários
-    if (!contact.metadata) {
-      throw new Error('Contato sem metadados necessários');
+    let celular = contact.phone;  // Usar o telefone direto do contato
+    let campanhaGuid = '';
+
+    if (contact.metadata) {
+      // Parse dos metadados do contato se estiverem disponíveis
+      try {
+        const metadata = JSON.parse(contact.metadata as string);
+        // Se o celular não estiver definido, tentamos pegá-lo dos metadados
+        if (!celular) {
+          celular = metadata.celular;
+        }
+        // Sempre pegamos campanhaGuid dos metadados
+        campanhaGuid = metadata.campanhaGuid;
+      } catch (error) {
+        console.error("Erro ao analisar metadados do contato:", error);
+      }
+    } else if (user.rubotAuth?.campanhaAtual?.EncurtadorURLGUID) {
+      // Se não tiver metadados mas tiver a campanha na autenticação, usamos ela
+      campanhaGuid = user.rubotAuth.campanhaAtual.EncurtadorURLGUID;
     }
-    
-    // Parse dos metadados do contato
-    const metadata = JSON.parse(contact.metadata as string);
-    const { celular, chatId, campanhaGuid } = metadata;
-    
+
     if (!celular || !campanhaGuid) {
-      throw new Error('Metadados do contato incompletos');
+      throw new Error("Informações insuficientes para buscar mensagens (telefone ou campanha ausente)");
     }
-    
+
     // Obter a URL do serviço RuBOT
-    const urlService = getUrlService('rubot.com.br'); // Usando o domínio padrão
-    
+    const urlService = getUrlService("rubot.com.br"); // Usando o domínio padrão
+
     // Configuração do cabeçalho com token de autenticação
     const config = {
       headers: {
         "Content-Type": "application/json",
         Authorization: `OAuth ${user.rubotAuth.token}`,
-        "Accept": "application/json, text/plain, */*",
+        Accept: "application/json, text/plain, */*",
       },
     };
-    
+
     // Parâmetros da requisição
     const params = {
       ClienteCodigo: user.rubotAuth.clienteCodigo || "0",
       MensagemTms: "",
       EncurtadorURLGUID: campanhaGuid,
       MensagemCelular: celular,
-      PageNumber: 1
+      PageNumber: 1,
     };
-    
-    console.log(`Buscando mensagens do RuBOT para celular=${celular}, campanhaGuid=${campanhaGuid}`);
-    console.log(`Parâmetros para API PrChatMessageReact:`, JSON.stringify(params, null, 2));
-    
+
+    console.log(
+      `Buscando mensagens do RuBOT para celular=${celular}, campanhaGuid=${campanhaGuid}`,
+    );
+    console.log(
+      `Parâmetros para API PrChatMessageReact:`,
+      JSON.stringify(params, null, 2),
+    );
+
     // Fazer a requisição para a API do RuBOT
     const response = await axios.post(
       `${urlService}REST/PrChatMessageReact`,
       params,
-      config
+      config,
     );
-    
-    console.log(`Resposta da API de mensagens recebida. Total de mensagens: ${response.data?.SdtChatMessageReact?.length || 0}`);
-    
+
+    console.log(
+      `Resposta da API de mensagens recebida. Total de mensagens: ${response.data?.SdtChatMessageReact?.length || 0}`,
+    );
+
     // Mapear as mensagens da API para o formato da nossa aplicação
     const messages: Message[] = [];
-    
+
     if (response.data && response.data.SdtChatMessageReact) {
       // Converter e retornar as mensagens
       response.data.SdtChatMessageReact.forEach((msg: any) => {
         const isFromClient = msg.corner === "P"; // P = cliente, A = atendente
-        
+
         // Determinar o tipo de mensagem
         let mediaType: string | null = null;
         let mediaUrl: string | null = null;
-        
-        switch(msg.type) {
+
+        switch (msg.type) {
           case "I":
             mediaType = "image";
             mediaUrl = msg.thumb || msg.body;
@@ -1020,31 +1109,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
             mediaType = null;
             mediaUrl = null;
         }
-        
+
         // Extrair o conteúdo real da mensagem (remover prefixo com nome se existir)
         let content = msg.body;
-        const colonIndex = content.indexOf(': ');
+        const colonIndex = content.indexOf(": ");
         if (colonIndex > 0) {
           content = content.substring(colonIndex + 2);
         }
-        
+
         // Criar objeto de mensagem no formato da aplicação
         messages.push({
-          id: parseInt(msg.mensagemcodigo) || Date.now() + Math.floor(Math.random() * 1000),
+          id:
+            parseInt(msg.mensagemcodigo) ||
+            Date.now() + Math.floor(Math.random() * 1000),
           senderId: isFromClient ? contact.id : user.id,
           receiverId: isFromClient ? user.id : contact.id,
-          content: mediaType ? '' : content,
+          content: mediaType ? "" : content,
           mediaUrl: mediaUrl,
           mediaType: mediaType,
           timestamp: new Date(msg.date),
           isRead: true,
           replyToId: null,
           transcription: null,
-          metadata: null
+          metadata: null,
         });
       });
     }
-    
+
     // Ordenar mensagens por data
     return messages.sort((a, b) => {
       const timeA = a.timestamp ? new Date(a.timestamp).getTime() : 0;
@@ -1168,58 +1259,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { campanhaGuid } = req.body;
       const user = req.user as User;
-      
+
       if (!user.rubotAuth) {
-        return res.status(400).json({ 
-          success: false, 
-          message: "Usuário não autenticado via RuBOT" 
+        return res.status(400).json({
+          success: false,
+          message: "Usuário não autenticado via RuBOT",
         });
       }
-      
+
       // Encontrar a campanha com o GUID fornecido
       const campanha = user.rubotAuth!.campanhas.find(
-        c => c.EncurtadorURLGUID === campanhaGuid
+        (c) => c.EncurtadorURLGUID === campanhaGuid,
       );
-      
+
       if (campanhaGuid && !campanha) {
-        return res.status(404).json({ 
-          success: false, 
-          message: "Campanha não encontrada" 
+        return res.status(404).json({
+          success: false,
+          message: "Campanha não encontrada",
         });
       }
-      
+
       // Atualizar a campanha atual na sessão
       if (req.user && user.rubotAuth) {
         // Usamos o operador de não-nulidade, já que verificamos acima
         user.rubotAuth!.campanhaAtual = campanha;
-        
+
         // Salvar na sessão
-        req.session.save(err => {
+        req.session.save((err) => {
           if (err) {
             console.error("Erro ao salvar sessão:", err);
-            return res.status(500).json({ 
-              success: false, 
-              message: "Erro ao atualizar campanha na sessão" 
+            return res.status(500).json({
+              success: false,
+              message: "Erro ao atualizar campanha na sessão",
             });
           }
-          
-          return res.status(200).json({ 
-            success: true, 
+
+          return res.status(200).json({
+            success: true,
             message: "Campanha atualizada com sucesso",
-            campanha
+            campanha,
           });
         });
       } else {
-        return res.status(400).json({ 
-          success: false, 
-          message: "Não foi possível atualizar a campanha" 
+        return res.status(400).json({
+          success: false,
+          message: "Não foi possível atualizar a campanha",
         });
       }
     } catch (error) {
       console.error("Erro ao atualizar campanha:", error);
-      res.status(500).json({ 
-        success: false, 
-        message: "Erro interno do servidor" 
+      res.status(500).json({
+        success: false,
+        message: "Erro interno do servidor",
       });
     }
   });
