@@ -381,7 +381,7 @@ const ContactsList: React.FC<ContactsListProps> = ({
                       </p>
                       
                       {/* Notification badge for unread messages */}
-                      {(contact as any).unreadCount && (contact as any).unreadCount > 0 && (
+                      {(contact as any).unreadCount > 0 && (
                         <span className="bg-blue-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center ml-2">
                           {(contact as any).unreadCount > 9 ? '9+' : (contact as any).unreadCount}
                         </span>
