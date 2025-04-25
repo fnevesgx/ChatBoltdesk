@@ -305,7 +305,8 @@ export class MemStorage implements IStorage {
         location: "New York, NY",
         source: "web",
         enableAudioTranscription: true,
-        clientSettings: { language: "pt-BR", maxAudioLength: 60 }
+        clientSettings: { language: "pt-BR", maxAudioLength: 60 },
+        metadata: null
       },
       {
         username: "sarah",
@@ -319,7 +320,8 @@ export class MemStorage implements IStorage {
         location: "San Francisco, CA",
         source: "whatsapp",
         enableAudioTranscription: false,
-        clientSettings: { language: "en-US" }
+        clientSettings: { language: "en-US" },
+        metadata: null
       },
       {
         username: "david",
@@ -333,7 +335,8 @@ export class MemStorage implements IStorage {
         location: "Seattle, WA",
         source: "telegram",
         enableAudioTranscription: true,
-        clientSettings: { language: "en-US", maxAudioLength: 120 }
+        clientSettings: { language: "en-US", maxAudioLength: 120 },
+        metadata: null
       },
       {
         username: "elena",
@@ -347,7 +350,8 @@ export class MemStorage implements IStorage {
         location: "Los Angeles, CA",
         source: "instagram",
         enableAudioTranscription: true,
-        clientSettings: { language: "es-ES", maxAudioLength: 90 }
+        clientSettings: { language: "es-ES", maxAudioLength: 90 },
+        metadata: null
       },
       {
         username: "michael",
@@ -361,7 +365,8 @@ export class MemStorage implements IStorage {
         location: "Chicago, IL",
         source: "facebook",
         enableAudioTranscription: false,
-        clientSettings: { language: "en-US" }
+        clientSettings: { language: "en-US" },
+        metadata: null
       },
       {
         username: "jessica",
@@ -375,7 +380,8 @@ export class MemStorage implements IStorage {
         location: "Miami, FL",
         source: "whatsapp",
         enableAudioTranscription: true,
-        clientSettings: { language: "en-US", maxAudioLength: 30 }
+        clientSettings: { language: "en-US", maxAudioLength: 30 },
+        metadata: null
       }
     ];
 
@@ -408,7 +414,8 @@ export class MemStorage implements IStorage {
       location: "",
       source: "web",
       enableAudioTranscription: false,
-      clientSettings: {}
+      clientSettings: {},
+      metadata: null
     });
 
     this.createContact({
