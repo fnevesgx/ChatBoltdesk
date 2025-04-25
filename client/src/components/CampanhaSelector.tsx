@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown, RefreshCw } from 'lucide-react';
 import { Campanha } from '@shared/schema';
 import { Button } from '@/components/ui/button';
+import { useLanguageContext } from '@/lib/LanguageContext';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,6 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useToast } from '@/hooks/use-toast';
 
 interface CampanhaSelectorProps {
   campanhas: Campanha[];
@@ -25,6 +27,9 @@ export function CampanhaSelector({
   selectedCampanha 
 }: CampanhaSelectorProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const { t } = useLanguageContext();
+  const { toast } = useToast();
 
   // Efeito para carregar a campanha salva quando o componente montar
   useEffect(() => {
@@ -37,15 +42,54 @@ export function CampanhaSelector({
     }
   }, [campanhas, onChange, selectedCampanha]);
 
-  const handleSelectCampanha = (campanha: Campanha | null) => {
-    onChange(campanha);
-    setIsOpen(false);
+  const handleSelectCampanha = async (campanha: Campanha | null) => {
+    setIsLoading(true);
     
-    // Salva a seleção no localStorage
-    if (campanha) {
-      localStorage.setItem(STORAGE_KEY, campanha.EncurtadorURLGUID);
-    } else {
-      localStorage.removeItem(STORAGE_KEY);
+    try {
+      // Fechar o dropdown antes de iniciar a mudança
+      setIsOpen(false);
+      
+      // Notificar sobre a mudança de campanha
+      toast({
+        title: campanha 
+          ? `${t('campaigns')}: ${campanha.EncurtadorURLCampanha}`
+          : t('viewAll'),
+        description: t('reconnecting'),
+      });
+      
+      // Enviar a mudança para o componente pai
+      await onChange(campanha);
+      
+      // Salvar a seleção no localStorage
+      if (campanha) {
+        localStorage.setItem(STORAGE_KEY, campanha.EncurtadorURLGUID);
+      } else {
+        localStorage.removeItem(STORAGE_KEY);
+      }
+      
+      // Simular um pequeno delay para que o usuário perceba a mudança
+      setTimeout(() => {
+        setIsLoading(false);
+        
+        // Notificar que a recarga foi concluída
+        toast({
+          title: campanha 
+            ? `${t('campaigns')}: ${campanha.EncurtadorURLCampanha}`
+            : t('viewAll'),
+          description: campanha 
+            ? `${t('campaigns')} ${campanha.EncurtadorURLCampanha} ${t('loaded')}`
+            : `${t('viewAll')} ${t('loaded')}`,
+        });
+      }, 1000);
+    } catch (error) {
+      console.error("Erro ao mudar campanha:", error);
+      setIsLoading(false);
+      
+      toast({
+        title: t('connectionError'),
+        description: t('errorLoadingContacts'),
+        variant: "destructive",
+      });
     }
   };
 
@@ -56,7 +100,15 @@ export function CampanhaSelector({
   return (
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" className="flex items-center gap-2">
+        <Button 
+          variant="outline" 
+          className="flex items-center gap-2" 
+          disabled={isLoading}
+        >
+          {isLoading && (
+            <RefreshCw className="h-4 w-4 mr-1 animate-spin" />
+          )}
+          
           {selectedCampanha ? (
             <>
               <img 
@@ -71,21 +123,22 @@ export function CampanhaSelector({
               <span className="max-w-[150px] truncate">{selectedCampanha.EncurtadorURLCampanha}</span>
             </>
           ) : (
-            <span>Visualizar Todos</span>
+            <span>{t('viewAll')}</span>
           )}
           <ChevronDown className="h-4 w-4 opacity-50" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[220px]">
-        <DropdownMenuLabel>Selecione uma Campanha</DropdownMenuLabel>
+        <DropdownMenuLabel>{t('selectCampaign')}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         
         {/* Opção para visualizar todos */}
         <DropdownMenuItem 
           onClick={() => handleSelectCampanha(null)}
           className="flex items-center justify-between"
+          disabled={isLoading}
         >
-          <span>Visualizar Todos</span>
+          <span>{t('viewAll')}</span>
           {!selectedCampanha && <Check className="h-4 w-4" />}
         </DropdownMenuItem>
         
@@ -97,6 +150,7 @@ export function CampanhaSelector({
             key={campanha.EncurtadorURLGUID}
             onClick={() => handleSelectCampanha(campanha)}
             className="flex items-center justify-between gap-2"
+            disabled={isLoading}
           >
             <div className="flex items-center gap-2">
               <img 

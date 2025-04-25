@@ -75,6 +75,7 @@ export type TranslationKey =
   | 'selectCampaign'
   | 'viewAll'
   | 'campaigns'
+  | 'loaded'
   // Chaves para mensagens de erro
   | 'failedToSendMessage'
   | 'errorSendingMessage'
@@ -169,6 +170,7 @@ export const translations: Translations = {
     selectCampaign: 'Selecione uma Campanha',
     viewAll: 'Visualizar Todos',
     campaigns: 'Campanhas',
+    loaded: 'carregado',
     // Mensagens de erro
     failedToSendMessage: 'Falha ao enviar mensagem',
     errorSendingMessage: 'Erro ao enviar mensagem',
@@ -256,6 +258,7 @@ export const translations: Translations = {
     selectCampaign: 'Select a Campaign',
     viewAll: 'View All',
     campaigns: 'Campaigns',
+    loaded: 'loaded',
     // Error messages
     failedToSendMessage: 'Failed to send message',
     errorSendingMessage: 'Error sending message',
@@ -338,7 +341,23 @@ export const translations: Translations = {
     closed: 'Cerrados',
     queue: 'En Cola',
     recentChats: 'Chats Recientes',
-    searchContacts: 'Buscar contactos...'
+    searchContacts: 'Buscar contactos...',
+    // Selector de campañas
+    selectCampaign: 'Seleccionar una Campaña',
+    viewAll: 'Ver Todos',
+    campaigns: 'Campañas',
+    loaded: 'cargado',
+    // Mensajes de error
+    failedToSendMessage: 'Error al enviar mensaje',
+    errorSendingMessage: 'Error al enviar mensaje',
+    errorLoadingContacts: 'Error al cargar contactos',
+    errorLoadingMessages: 'Error al cargar mensajes',
+    connectionError: 'Error de conexión',
+    reconnecting: 'Reconectando...',
+    logoutSuccess: 'Cierre de sesión exitoso',
+    logoutSuccessDesc: 'Has sido desconectado del sistema',
+    logoutError: 'Error al cerrar sesión',
+    logoutErrorDesc: 'Por favor, inténtelo de nuevo en unos momentos'
   }
 };
 
