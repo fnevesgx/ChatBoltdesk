@@ -31,6 +31,7 @@ const defaultUser: User = {
   source: 'Web',
   enableAudioTranscription: true,
   clientSettings: { language: 'pt-BR', maxAudioLength: 60 },
+  metadata: null,
 };
 
 const ChatApp: React.FC = () => {

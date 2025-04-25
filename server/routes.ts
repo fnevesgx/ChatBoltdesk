@@ -1056,15 +1056,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
           timestamp: new Date(msg.date),
           isRead: true,
           replyToId: null,
-          transcription: null
+          transcription: null,
+          metadata: null
         });
       });
     }
     
     // Ordenar mensagens por data
-    return messages.sort((a, b) => 
-      new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
-    );
+    return messages.sort((a, b) => {
+      const timeA = a.timestamp ? new Date(a.timestamp).getTime() : 0;
+      const timeB = b.timestamp ? new Date(b.timestamp).getTime() : 0;
+      return timeA - timeB;
+    });
   }
 
   // Webhook para receber mensagens de sistemas externos (RuBOT)
@@ -1191,7 +1194,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Encontrar a campanha com o GUID fornecido
-      const campanha = user.rubotAuth.campanhas.find(
+      const campanha = user.rubotAuth!.campanhas.find(
         c => c.EncurtadorURLGUID === campanhaGuid
       );
       
@@ -1203,8 +1206,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Atualizar a campanha atual na sessão
-      if (req.user && (req.user as User).rubotAuth) {
-        (req.user as User).rubotAuth.campanhaAtual = campanha;
+      if (req.user && user.rubotAuth) {
+        // Usamos o operador de não-nulidade, já que verificamos acima
+        user.rubotAuth!.campanhaAtual = campanha;
         
         // Salvar na sessão
         req.session.save(err => {
