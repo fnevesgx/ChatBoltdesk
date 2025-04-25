@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import ContactsList from '@/components/ContactsList';
 import ChatPanel from '@/components/ChatPanel';
@@ -47,7 +47,8 @@ const ChatApp: React.FC = () => {
   const [activeContact, setActiveContact] = useState<User | null>(null);
   const [replyToMessage, setReplyToMessage] = useState<Message | null>(null);
   const [showDetailsPanel, setShowDetailsPanel] = useState<boolean>(false); // Inicialmente oculto no desktop
-  const [selectedCampanha, setSelectedCampanha] = useState<Campanha | null>(null);
+  const [selectedCampanha, _setSelectedCampanha] = useState<Campanha | null>(null);
+  const queryClient = useQueryClient();
   const [activeContactStatus, setActiveContactStatus] = useState<ContactStatus>('inProgress'); // Status default: em atendimento
 
   const {
@@ -354,6 +355,69 @@ const ChatApp: React.FC = () => {
     setActiveContactStatus(status);
   };
   
+  // Função para gerenciar a mudança de campanha
+  const setSelectedCampanha = async (campanha: Campanha | null) => {
+    try {
+      // Atualizar o estado com a nova campanha
+      _setSelectedCampanha(campanha);
+      
+      // Limpar o contato ativo para forçar a recarga
+      setActiveContact(null);
+      
+      // Invalidar todas as queries para forçar a recarga dos dados
+      await queryClient.invalidateQueries({ 
+        queryKey: [`/api/users/${currentUser.id}/contacts`] 
+      });
+      
+      // Especificar o GUID da campanha como parâmetro para a API
+      // Isso será usado no backend para filtrar os contatos por campanha
+      const campanhaGuid = campanha?.EncurtadorURLGUID || null;
+      
+      // Atualizar a campanha selecionada, se o usuário estiver autenticado via RuBOT
+      if (user?.rubotAuth) {
+        // Atualizar o user local com a nova campanha
+        const updatedUser = {...user};
+        
+        if (updatedUser.rubotAuth) {
+          updatedUser.rubotAuth = {
+            ...updatedUser.rubotAuth,
+            campanhaAtual: campanha || undefined
+          };
+          
+          setCurrentUser(updatedUser);
+        }
+        
+        // Atualizar a sessão via API (opcional, depende do backend)
+        try {
+          await fetch('/api/user/campanha', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ campanhaGuid }),
+          });
+        } catch (error) {
+          console.error('Erro ao atualizar campanha na sessão:', error);
+        }
+      }
+      
+      // Força a recarga dos contatos
+      queryClient.refetchQueries({ 
+        queryKey: [`/api/users/${currentUser.id}/contacts`]
+      });
+      
+      return true;
+    } catch (error) {
+      console.error('Erro ao mudar de campanha:', error);
+      toast({
+        title: t('connectionError'),
+        description: t('errorLoadingContacts'),
+        variant: "destructive",
+      });
+      return false;
+    }
+  };
+
   const handleLogout = async () => {
     try {
       // Limpar dados locais e WebSocket
@@ -365,20 +429,21 @@ const ChatApp: React.FC = () => {
       // Limpar qualquer cache ou dados locais
       localStorage.removeItem('theme');
       localStorage.removeItem('language');
+      localStorage.removeItem('boltdesk_campanha_atual');
       sessionStorage.clear();
       
       // Redirecionar para a página de login
       toast({
-        title: "Logout efetuado com sucesso",
-        description: "Você foi desconectado do sistema"
+        title: t('logoutSuccess'),
+        description: t('logoutSuccessDesc')
       });
       
       navigate('/auth');
     } catch (error) {
       console.error("Erro ao fazer logout:", error);
       toast({
-        title: "Erro ao fazer logout",
-        description: "Tente novamente em alguns instantes",
+        title: t('logoutError'),
+        description: t('logoutErrorDesc'),
         variant: "destructive"
       });
     }
