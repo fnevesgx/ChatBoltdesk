@@ -58,7 +58,10 @@ const ChatApp: React.FC = () => {
     sendImageMessage,
     sendAudioMessage,
     markMessageAsRead,
-    isLoading: messagesLoading
+    isLoading: messagesLoading,
+    isFetchingMore,
+    hasNextPage,
+    fetchNextPage
   } = useChat(currentUser.id, activeContact?.id);
 
   // Mapeia nossos status internos para os status da API
@@ -540,6 +543,9 @@ const ChatApp: React.FC = () => {
               onCancelReply={handleCancelReply}
               currentUser={currentUser}
               isLoading={messagesLoading}
+              isFetchingMore={isFetchingMore}
+              hasNextPage={hasNextPage}
+              onLoadMore={fetchNextPage}
               showDetailsPanel={showDetailsPanel}
             />
           ) : (

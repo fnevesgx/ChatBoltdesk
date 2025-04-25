@@ -52,6 +52,9 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
   onCancelReply,
   currentUser,
   isLoading,
+  isFetchingMore,
+  hasNextPage,
+  onLoadMore,
   showDetailsPanel = false
 }) => {
   const [messageText, setMessageText] = useState('');
@@ -67,6 +70,9 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
   const audioChunksRef = useRef<BlobPart[]>([]);
   const recordingTimerRef = useRef<number | null>(null);
 
+  // Referência ao contêiner de mensagens para monitorar o scroll
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
+  
   // Efeito para rolar até a última mensagem quando a conversa é carregada ou alterada
   useEffect(() => {
     // Se houver mensagens, role até a última
@@ -79,6 +85,24 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
   useEffect(() => {
     scrollToBottom();
   }, []);
+  
+  // Efeito para detectar quando o usuário rola para o topo e carregar mais mensagens
+  useEffect(() => {
+    const container = messagesContainerRef.current;
+    if (!container) return;
+    
+    const handleScroll = () => {
+      // Se o usuário estiver perto do topo e houver mais mensagens para carregar
+      if (container.scrollTop < 100 && hasNextPage && !isFetchingMore && onLoadMore) {
+        onLoadMore();
+      }
+    };
+    
+    container.addEventListener('scroll', handleScroll);
+    return () => {
+      container.removeEventListener('scroll', handleScroll);
+    };
+  }, [hasNextPage, isFetchingMore, onLoadMore]);
 
   useEffect(() => {
     if (isRecording) {
@@ -366,7 +390,36 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
       </div>
       
       {/* Chat messages */}
-      <div className="flex-1 p-4 overflow-y-auto custom-scrollbar bg-gray-50">
+      <div 
+        ref={messagesContainerRef}
+        className="flex-1 p-4 overflow-y-auto custom-scrollbar bg-gray-50"
+      >
+        {/* Loading indicator for loading more messages */}
+        {isFetchingMore && (
+          <div className="flex justify-center mb-4">
+            <div className="flex items-center space-x-2 p-2 bg-white/80 rounded-full shadow-sm">
+              <div className="animate-spin w-4 h-4 border-2 border-primary border-t-transparent rounded-full"></div>
+              <span className="text-xs text-gray-600">Carregando mensagens...</span>
+            </div>
+          </div>
+        )}
+        
+        {/* "Load More" button when there are more messages */}
+        {hasNextPage && !isFetchingMore && (
+          <div className="flex justify-center mb-4">
+            <button 
+              onClick={onLoadMore}
+              className="px-4 py-1 rounded-full border border-gray-200 bg-white hover:bg-gray-50 transition-colors 
+                        text-xs font-medium text-gray-600 flex items-center space-x-1 shadow-sm"
+            >
+              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" />
+              </svg>
+              <span>Carregar mensagens anteriores</span>
+            </button>
+          </div>
+        )}
+        
         {/* Ticket number separator */}
         <div className="flex justify-center mb-2">
           <div className="px-4 py-1 rounded-full bg-primary/10 text-xs font-medium text-primary">
