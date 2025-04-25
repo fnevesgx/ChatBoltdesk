@@ -27,7 +27,7 @@ import session from "express-session";
 // Declaração para estender a sessão do Express
 declare module "express-session" {
   interface SessionData {
-    contacts?: Record<number, User>;
+    contacts?: Record<string, User>;
   }
 }
 
@@ -656,9 +656,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (req.session.contacts) {
         // Procurar em todos os contatos da sessão
         for (const key in req.session.contacts) {
-          if (req.session.contacts[key]?.id === receiverId) {
+          const sessionContact = req.session.contacts[key];
+          if (sessionContact && sessionContact.id === receiverId) {
             console.log("Contato encontrado na sessão através do ID numérico");
-            contact = req.session.contacts[key];
+            contact = sessionContact;
             break;
           }
         }
@@ -1037,6 +1038,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     // Obter a URL do serviço RuBOT
     const urlService = getUrlService("rubot.com.br"); // Usando o domínio padrão
+
+    // Verificar se o usuário tem rubotAuth definido
+    if (!user.rubotAuth) {
+      throw new Error("Autenticação RuBOT não encontrada para o usuário");
+    }
 
     // Configuração do cabeçalho com token de autenticação
     const config = {
