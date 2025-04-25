@@ -4,6 +4,7 @@ import { User, Message, Tag } from '@shared/schema';
 // Estendendo o tipo User para incluir tags
 interface UserWithTags extends User {
   tags?: Tag[];
+  ticketNumber?: string;
 }
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';

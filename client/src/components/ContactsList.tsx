@@ -327,25 +327,31 @@ const ContactsList: React.FC<ContactsListProps> = ({
                         {(contact.fullName || contact.username).charAt(0).toUpperCase()}
                       </div>
                     )}
-                    <div className={`absolute bottom-0 right-0 w-3 h-3 ${
-                      contact.status === 'Online' || contact.status === 'Available' 
-                        ? 'bg-green-500' 
-                        : 'bg-gray-300'
-                    } rounded-full border-2 border-white`}></div>
+                    <div className="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white"
+                      style={{
+                        backgroundColor: 
+                          contact.status === 'Online' || contact.status === 'Available' 
+                            ? '#10b981' // verde
+                            : contact.status === 'Pending' || contact.status === 'Waiting' 
+                              ? '#f59e0b' // amarelo
+                              : '#9ca3af' // cinza
+                      }}
+                    ></div>
+                    {contact.source && (
+                      <div className="absolute -bottom-1 -left-1 text-lg">
+                        {getSourceIcon(contact.source)}
+                      </div>
+                    )}
                   </div>
                   <div className="ml-3 flex-1 overflow-hidden">
                     <div className="flex justify-between items-center">
-                      <div className="flex items-center">
-                        <h3 className="font-medium text-gray-900 truncate">
-                          {contact.fullName || contact.username}
-                        </h3>
-                        <span className="ml-1.5 text-sm">
-                          {getSourceIcon(contact.source)}
-                        </span>
-                      </div>
+                      <h3 className="font-medium text-gray-900 truncate">
+                        {contact.fullName || contact.username}
+                      </h3>
                       <span className="text-xs text-gray-500">
-                        {/* In a real app, you'd use the timestamp from the last message */}
-                        {Math.random() > 0.5 ? '10:35 AM' : 'Yesterday'}
+                        {contact.lastMessageTime 
+                          ? formatMessageDate(contact.lastMessageTime, language) 
+                          : ''}
                       </span>
                     </div>
                     <div className="flex items-center">
@@ -423,6 +429,21 @@ const ContactsList: React.FC<ContactsListProps> = ({
                         {(contact.fullName || contact.username).charAt(0).toUpperCase()}
                       </div>
                     )}
+                    <div className="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white"
+                      style={{
+                        backgroundColor: 
+                          contact.status === 'Online' || contact.status === 'Available' 
+                            ? '#10b981' // verde
+                            : contact.status === 'Pending' || contact.status === 'Waiting' 
+                              ? '#f59e0b' // amarelo
+                              : '#9ca3af' // cinza
+                      }}
+                    ></div>
+                    {contact.source && (
+                      <div className="absolute -bottom-1 -left-1 text-lg">
+                        {getSourceIcon(contact.source)}
+                      </div>
+                    )}
                   </div>
                   <div className="ml-3 flex-1 overflow-hidden">
                     <div className="flex justify-between items-center">
@@ -430,8 +451,14 @@ const ContactsList: React.FC<ContactsListProps> = ({
                         {contact.fullName || contact.username}
                       </h3>
                       <span className="text-xs text-gray-500">
-                        {/* In a real app, you'd use the timestamp from the last message */}
-                        {Math.random() > 0.5 ? '10:35 AM' : 'Yesterday'}
+                        {contact.lastMessageTime 
+                          ? formatMessageDate(contact.lastMessageTime, language) 
+                          : ''}
+                      </span>
+                    </div>
+                    <div className="flex items-center">
+                      <span className="text-xs font-medium text-primary bg-primary/10 px-1.5 py-0.5 rounded-sm">
+                        {contact.ticketNumber || 'AT-' + String(100000 + contact.id).padStart(6, '0')}
                       </span>
                     </div>
                     <p className="text-sm text-gray-500 truncate">
@@ -477,6 +504,21 @@ const ContactsList: React.FC<ContactsListProps> = ({
                         {(contact.fullName || contact.username).charAt(0).toUpperCase()}
                       </div>
                     )}
+                    <div className="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white"
+                      style={{
+                        backgroundColor: 
+                          contact.status === 'Online' || contact.status === 'Available' 
+                            ? '#10b981' // verde
+                            : contact.status === 'Pending' || contact.status === 'Waiting' 
+                              ? '#f59e0b' // amarelo
+                              : '#9ca3af' // cinza
+                      }}
+                    ></div>
+                    {contact.source && (
+                      <div className="absolute -bottom-1 -left-1 text-lg">
+                        {getSourceIcon(contact.source)}
+                      </div>
+                    )}
                   </div>
                   <div className="ml-3 flex-1 overflow-hidden">
                     <div className="flex justify-between items-center">
@@ -484,8 +526,14 @@ const ContactsList: React.FC<ContactsListProps> = ({
                         {contact.fullName || contact.username}
                       </h3>
                       <span className="text-xs text-gray-500">
-                        {/* In a real app, you'd use the timestamp from the last message */}
-                        {Math.random() > 0.5 ? '10:35 AM' : 'Yesterday'}
+                        {contact.lastMessageTime 
+                          ? formatMessageDate(contact.lastMessageTime, language) 
+                          : ''}
+                      </span>
+                    </div>
+                    <div className="flex items-center">
+                      <span className="text-xs font-medium text-primary bg-primary/10 px-1.5 py-0.5 rounded-sm">
+                        {contact.ticketNumber || 'AT-' + String(100000 + contact.id).padStart(6, '0')}
                       </span>
                     </div>
                     <p className="text-sm text-gray-500 truncate">
