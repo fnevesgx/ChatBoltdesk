@@ -89,7 +89,25 @@ export class MemStorage implements IStorage {
 
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = this.currentUserId++;
-    const user: User = { ...insertUser, id };
+    
+    // Ensure nullable fields have correct null values
+    const user: User = { 
+      id,
+      username: insertUser.username,
+      password: insertUser.password,
+      fullName: insertUser.fullName ?? null,
+      avatar: insertUser.avatar ?? null,
+      status: insertUser.status ?? null,
+      phone: insertUser.phone ?? null,
+      email: insertUser.email ?? null,
+      company: insertUser.company ?? null,
+      location: insertUser.location ?? null,
+      source: insertUser.source ?? null,
+      enableAudioTranscription: insertUser.enableAudioTranscription ?? null,
+      clientSettings: insertUser.clientSettings ?? {},
+      metadata: insertUser.metadata ?? null
+    };
+    
     this.users.set(id, user);
     return user;
   }
@@ -137,7 +155,18 @@ export class MemStorage implements IStorage {
     const id = this.currentContactId++;
     // Generate ticket number if not provided
     const ticketNumber = insertContact.ticketNumber || `AT-${100000 + id}`;
-    const contact: Contact = { ...insertContact, id, ticketNumber };
+    
+    // Ensure nullable fields have correct null values
+    const contact: Contact = { 
+      id,
+      userId: insertContact.userId,
+      contactId: insertContact.contactId,
+      isGroup: insertContact.isGroup ?? null,
+      unreadCount: insertContact.unreadCount ?? null,
+      lastMessageId: insertContact.lastMessageId ?? null,
+      ticketNumber: ticketNumber ?? null
+    };
+    
     this.contacts.set(id, contact);
     return contact;
   }
@@ -168,7 +197,22 @@ export class MemStorage implements IStorage {
 
   async createMessage(insertMessage: InsertMessage): Promise<Message> {
     const id = this.currentMessageId++;
-    const message: Message = { ...insertMessage, id };
+    
+    // Ensure nullable fields have correct null values
+    const message: Message = {
+      id,
+      senderId: insertMessage.senderId,
+      receiverId: insertMessage.receiverId,
+      content: insertMessage.content ?? null,
+      mediaUrl: insertMessage.mediaUrl ?? null,
+      mediaType: insertMessage.mediaType ?? null,
+      transcription: insertMessage.transcription ?? null,
+      replyToId: insertMessage.replyToId ?? null,
+      timestamp: insertMessage.timestamp ?? null,
+      isRead: insertMessage.isRead ?? null,
+      metadata: insertMessage.metadata ?? null
+    };
+    
     this.messages.set(id, message);
     return message;
   }
@@ -215,7 +259,16 @@ export class MemStorage implements IStorage {
 
   async createSharedMedia(insertMedia: InsertSharedMedia): Promise<SharedMedia> {
     const id = this.currentSharedMediaId++;
-    const media: SharedMedia = { ...insertMedia, id };
+    
+    // Ensure nullable fields have correct null values
+    const media: SharedMedia = {
+      id,
+      mediaUrl: insertMedia.mediaUrl,
+      mediaType: insertMedia.mediaType,
+      messageId: insertMedia.messageId,
+      timestamp: insertMedia.timestamp ?? null
+    };
+    
     this.sharedMedia.set(id, media);
     return media;
   }
@@ -232,7 +285,16 @@ export class MemStorage implements IStorage {
   
   async createTag(insertTag: InsertTag): Promise<Tag> {
     const id = this.currentTagId++;
-    const tag: Tag = { ...insertTag, id };
+    
+    // Ensure nullable fields have correct null values
+    const tag: Tag = {
+      id,
+      name: insertTag.name,
+      color: insertTag.color,
+      userId: insertTag.userId,
+      createdAt: insertTag.createdAt ?? null
+    };
+    
     this.tags.set(id, tag);
     return tag;
   }

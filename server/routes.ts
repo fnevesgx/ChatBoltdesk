@@ -461,10 +461,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
           
           // Criar um objeto indexado pelo ID para acesso mais rápido
-          const contactsMap = contacts.reduce<Record<number, User>>((acc, contact) => {
+          const contactsMap = contacts.reduce((acc: Record<number, User>, contact: User) => {
             acc[contact.id] = contact;
             return acc;
-          }, {});
+          }, {} as Record<number, User>);
           
           // Armazenar na sessão
           req.session.contacts = contactsMap;
@@ -502,10 +502,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
           
           // Criar um objeto indexado pelo ID para acesso mais rápido
-          const contactsMap = enrichedContacts.reduce<Record<number, User>>((acc, contact) => {
+          const contactsMap = enrichedContacts.reduce((acc: Record<number, User>, contact: User) => {
             acc[contact.id] = contact;
             return acc;
-          }, {});
+          }, {} as Record<number, User>);
           
           // Armazenar na sessão
           req.session.contacts = contactsMap;
