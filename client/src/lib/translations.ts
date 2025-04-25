@@ -70,7 +70,22 @@ export type TranslationKey =
   | 'closed'
   | 'queue'
   | 'recentChats'
-  | 'searchContacts';
+  | 'searchContacts'
+  // Chaves para o seletor de campanhas
+  | 'selectCampaign'
+  | 'viewAll'
+  | 'campaigns'
+  // Chaves para mensagens de erro
+  | 'failedToSendMessage'
+  | 'errorSendingMessage'
+  | 'errorLoadingContacts'
+  | 'errorLoadingMessages'
+  | 'connectionError'
+  | 'reconnecting'
+  | 'logoutSuccess'
+  | 'logoutSuccessDesc'
+  | 'logoutError'
+  | 'logoutErrorDesc';
 
 type Translations = {
   [key in Language]: {
@@ -149,7 +164,22 @@ export const translations: Translations = {
     closed: 'Encerrados',
     queue: 'Fila',
     recentChats: 'Conversas Recentes',
-    searchContacts: 'Pesquisar contatos...'
+    searchContacts: 'Pesquisar contatos...',
+    // Seletor de campanhas
+    selectCampaign: 'Selecione uma Campanha',
+    viewAll: 'Visualizar Todos',
+    campaigns: 'Campanhas',
+    // Mensagens de erro
+    failedToSendMessage: 'Falha ao enviar mensagem',
+    errorSendingMessage: 'Erro ao enviar mensagem',
+    errorLoadingContacts: 'Erro ao carregar contatos',
+    errorLoadingMessages: 'Erro ao carregar mensagens',
+    connectionError: 'Erro de conexão',
+    reconnecting: 'Reconectando...',
+    logoutSuccess: 'Logout efetuado com sucesso',
+    logoutSuccessDesc: 'Você foi desconectado do sistema',
+    logoutError: 'Erro ao fazer logout',
+    logoutErrorDesc: 'Tente novamente em alguns instantes'
   },
   'en-US': {
     contacts: 'Contacts',
@@ -221,7 +251,22 @@ export const translations: Translations = {
     closed: 'Closed',
     queue: 'Queue',
     recentChats: 'Recent Chats',
-    searchContacts: 'Search contacts...'
+    searchContacts: 'Search contacts...',
+    // Campaign selector
+    selectCampaign: 'Select a Campaign',
+    viewAll: 'View All',
+    campaigns: 'Campaigns',
+    // Error messages
+    failedToSendMessage: 'Failed to send message',
+    errorSendingMessage: 'Error sending message',
+    errorLoadingContacts: 'Error loading contacts',
+    errorLoadingMessages: 'Error loading messages',
+    connectionError: 'Connection error',
+    reconnecting: 'Reconnecting...',
+    logoutSuccess: 'Logout successful',
+    logoutSuccessDesc: 'You have been disconnected from the system',
+    logoutError: 'Logout error',
+    logoutErrorDesc: 'Please try again in a few moments'
   },
   'es-ES': {
     contacts: 'Contactos',
