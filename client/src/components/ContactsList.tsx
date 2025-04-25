@@ -17,6 +17,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { formatDistanceToNow } from 'date-fns';
+import { formatMessageDate } from '@/lib/utils';
 import { 
   FaWhatsapp, 
   FaInstagram, 
@@ -349,7 +350,7 @@ const ContactsList: React.FC<ContactsListProps> = ({
                     </div>
                     <div className="flex items-center">
                       <span className="text-xs font-medium text-primary bg-primary/10 px-1.5 py-0.5 rounded-sm">
-                        {'AT-' + String(100000 + contact.id).padStart(6, '0')}
+                        {contact.ticketNumber || 'AT-' + String(100000 + contact.id).padStart(6, '0')}
                       </span>
                       
                       {/* Display tags if available */}
