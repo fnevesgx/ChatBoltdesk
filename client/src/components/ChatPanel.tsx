@@ -64,9 +64,18 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
   const audioChunksRef = useRef<BlobPart[]>([]);
   const recordingTimerRef = useRef<number | null>(null);
 
+  // Efeito para rolar até a última mensagem quando a conversa é carregada ou alterada
+  useEffect(() => {
+    // Se houver mensagens, role até a última
+    if (messages && messages.length > 0) {
+      scrollToBottom();
+    }
+  }, [messages, activeContact]); // Adicionamos activeContact para que o scroll ocorra quando mudamos de contato
+
+  // Efeito para rolar até a última mensagem quando o componente é montado
   useEffect(() => {
     scrollToBottom();
-  }, [messages]);
+  }, []);
 
   useEffect(() => {
     if (isRecording) {
@@ -89,7 +98,9 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
   }, [isRecording]);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // Usando 'auto' em vez de 'smooth' para um scroll mais rápido e imediato
+    // 'smooth' pode causar atrasos perceptíveis em conversas longas
+    messagesEndRef.current?.scrollIntoView({ behavior: 'auto' });
   };
 
   const handleSendMessage = () => {
@@ -99,6 +110,9 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
       
       // Reset emoji picker
       setShowEmojiPicker(false);
+      
+      // Forçar scroll para baixo imediatamente após enviar uma mensagem
+      setTimeout(scrollToBottom, 100);
     }
   };
 
@@ -123,6 +137,9 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
     // Check if it's an image
     if (file.type.startsWith('image/')) {
       onSendImage(file);
+      
+      // Forçar scroll para baixo após enviar uma imagem
+      setTimeout(scrollToBottom, 100);
     } else {
       toast({
         title: "Unsupported file type",
@@ -151,6 +168,9 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
       recorder.onstop = () => {
         const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/mp3' });
         onSendAudio(audioBlob);
+        
+        // Forçar scroll para baixo após enviar um áudio
+        setTimeout(scrollToBottom, 100);
         
         // Stop all tracks
         stream.getTracks().forEach(track => track.stop());
