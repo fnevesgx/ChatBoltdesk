@@ -129,12 +129,8 @@ const ChatApp: React.FC = () => {
     }
   }, [user]);
 
-  useEffect(() => {
-    // Set first contact as active if none selected and we have contacts
-    if (!activeContact && contacts.length > 0 && !contactsLoading) {
-      setActiveContact(contacts[0]);
-    }
-  }, [contacts, activeContact, contactsLoading]);
+  // Removemos o efeito que selecionava automaticamente o primeiro contato
+  // Agora o usuário deve escolher manualmente um contato na lista
 
   const handleSendMessage = async (content: string) => {
     if (!activeContact) return;
@@ -530,21 +526,40 @@ const ChatApp: React.FC = () => {
 
         {/* Middle Column - Chat Panel */}
         <div className="flex-1 flex flex-col h-full">
-          <ChatPanel 
-            activeContact={activeContactWithTags}
-            messages={messages}
-            onSendMessage={handleSendMessage}
-            onSendImage={handleSendImage}
-            onSendAudio={handleSendAudio}
-            onShowProfile={handleShowProfile}
-            onBackToContacts={handleBackToContacts}
-            replyToMessage={replyToMessage}
-            onReplyToMessage={handleReplyToMessage}
-            onCancelReply={handleCancelReply}
-            currentUser={currentUser}
-            isLoading={messagesLoading}
-            showDetailsPanel={showDetailsPanel}
-          />
+          {activeContact ? (
+            <ChatPanel 
+              activeContact={activeContactWithTags}
+              messages={messages}
+              onSendMessage={handleSendMessage}
+              onSendImage={handleSendImage}
+              onSendAudio={handleSendAudio}
+              onShowProfile={handleShowProfile}
+              onBackToContacts={handleBackToContacts}
+              replyToMessage={replyToMessage}
+              onReplyToMessage={handleReplyToMessage}
+              onCancelReply={handleCancelReply}
+              currentUser={currentUser}
+              isLoading={messagesLoading}
+              showDetailsPanel={showDetailsPanel}
+            />
+          ) : (
+            <div className="flex flex-col items-center justify-center h-full bg-muted/10 px-4">
+              <div className="bg-card shadow-lg rounded-lg p-8 max-w-md text-center">
+                <h2 className="text-2xl font-semibold mb-2 text-primary">{t('selectContactTitle')}</h2>
+                <p className="text-muted-foreground mb-6">
+                  {t('selectContactDescription')}
+                </p>
+                {isMobile && (
+                  <Button 
+                    onClick={() => setActiveMobilePanel('contacts')}
+                    className="bg-primary hover:bg-primary/90"
+                  >
+                    {t('viewContacts')}
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Right Column - Contact Details */}
