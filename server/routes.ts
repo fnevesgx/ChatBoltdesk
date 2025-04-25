@@ -446,7 +446,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
             },
           );
           console.log("Contatos recebidos da API RuBOT:", contacts);
-          return res.json(contacts);
+          
+          // Armazenar os contatos na sessão do usuário
+          if (!req.session.contacts) {
+            req.session.contacts = {};
+          }
+          
+          // Criar um objeto indexado pelo ID para acesso mais rápido
+          const contactsMap = contacts.reduce((acc, contact) => {
+            acc[contact.id] = contact;
+            return acc;
+          }, {});
+          
+          // Armazenar na sessão
+          req.session.contacts = contactsMap;
+          
+          // Salvar a sessão antes de responder
+          req.session.save(err => {
+            if (err) {
+              console.error("Erro ao salvar contatos na sessão:", err);
+            }
+            console.log("Contatos armazenados na sessão do usuário");
+            return res.json(contacts);
+          });
         } else {
           console.error("API RuBOT não retornou dados de contatos esperados");
 
@@ -466,7 +488,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }),
           );
 
-          return res.json(enrichedContacts);
+          // Armazenar os contatos na sessão
+          if (!req.session.contacts) {
+            req.session.contacts = {};
+          }
+          
+          // Criar um objeto indexado pelo ID para acesso mais rápido
+          const contactsMap = enrichedContacts.reduce((acc, contact) => {
+            acc[contact.id] = contact;
+            return acc;
+          }, {});
+          
+          // Armazenar na sessão
+          req.session.contacts = contactsMap;
+          
+          // Salvar a sessão antes de responder
+          req.session.save(err => {
+            if (err) {
+              console.error("Erro ao salvar contatos locais na sessão:", err);
+            }
+            console.log("Contatos locais armazenados na sessão do usuário");
+            return res.json(enrichedContacts);
+          });
         }
       } catch (error) {
         console.error("Erro ao buscar contatos da API RuBOT:", error);
@@ -489,7 +532,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }),
         );
 
-        res.json(enrichedContacts);
+        // Armazenar os contatos na sessão
+        if (!req.session.contacts) {
+          req.session.contacts = {};
+        }
+        
+        // Criar um objeto indexado pelo ID para acesso mais rápido
+        const contactsMap = enrichedContacts.reduce((acc, contact) => {
+          acc[contact.id] = contact;
+          return acc;
+        }, {});
+        
+        // Armazenar na sessão
+        req.session.contacts = contactsMap;
+        
+        // Salvar a sessão antes de responder
+        req.session.save(err => {
+          if (err) {
+            console.error("Erro ao salvar contatos na sessão:", err);
+          }
+          console.log("Contatos armazenados na sessão do usuário (fallback RuBOT)");
+          return res.json(enrichedContacts);
+        });
       }
     } else {
       // Usuário não tem autenticação RuBOT, usar método padrão
