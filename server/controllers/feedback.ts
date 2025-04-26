@@ -40,9 +40,9 @@ export const upload = multer({
 });
 
 // Email para onde os feedbacks serão enviados (a partir de variáveis de ambiente ou valores padrão)
-const FEEDBACK_RECIPIENT_EMAIL = process.env.FEEDBACK_RECIPIENT_EMAIL || 'feedback@boltdesk.com';
+const FEEDBACK_RECIPIENT_EMAIL = process.env.FEEDBACK_RECIPIENT_EMAIL || 'alexandre@thdesenvolvimento.com.br';
 // Email que aparecerá como remetente (deve ser verificado no SendGrid)
-const FEEDBACK_SENDER_EMAIL = process.env.FEEDBACK_SENDER_EMAIL || 'no-reply@boltdesk.com';
+const FEEDBACK_SENDER_EMAIL = process.env.FEEDBACK_SENDER_EMAIL || 'admin@rubot.com.br';
 
 // Função para converter um arquivo para base64
 function fileToBase64(filePath: string): Promise<string> {

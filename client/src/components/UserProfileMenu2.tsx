@@ -28,6 +28,7 @@ import { webSocketService } from '@/lib/websocket';
 import { FeedbackDialog } from '@/components/FeedbackDialog';
 import EditProfileDialog from '@/components/EditProfileDialog';
 import ChangePasswordDialog from '@/components/ChangePasswordDialog';
+import SettingsDialog from '@/components/SettingsDialog';
 
 interface UserProfileMenu2Props {
   user: User;
@@ -42,6 +43,7 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
   const [showFeedbackDialog, setShowFeedbackDialog] = useState(false);
   const [showEditProfileDialog, setShowEditProfileDialog] = useState(false);
   const [showChangePasswordDialog, setShowChangePasswordDialog] = useState(false);
+  const [showSettingsDialog, setShowSettingsDialog] = useState(false);
   
   // Obter o nome de usuário formatado (nickname em vez de email)
   const getFormattedUsername = () => {
@@ -151,110 +153,121 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
       <FeedbackDialog open={showFeedbackDialog} onOpenChange={setShowFeedbackDialog} />
       <EditProfileDialog open={showEditProfileDialog} onOpenChange={setShowEditProfileDialog} user={user} />
       <ChangePasswordDialog open={showChangePasswordDialog} onOpenChange={setShowChangePasswordDialog} user={user} />
+      <SettingsDialog open={showSettingsDialog} onOpenChange={setShowSettingsDialog} user={user} />
 
-      <div className="p-3 border-t border-gray-200 flex items-center bg-gray-50">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <div className="relative cursor-pointer">
-              <div className="transition-transform hover:scale-105">
+      <div className="p-3 border-t border-gray-200 flex items-center justify-between bg-gray-50 relative">
+        <div className="flex items-center">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <div className="relative cursor-pointer">
+                <div className="transition-transform hover:scale-105">
+                  {user.avatar ? (
+                    <Avatar className="h-10 w-10 border-2 border-transparent hover:border-primary">
+                      <AvatarImage src={user.avatar} alt="User profile" />
+                      <AvatarFallback className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
+                        {getFormattedUsername().charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                  ) : (
+                    <Avatar className="h-10 w-10 border-2 border-transparent hover:border-primary">
+                      <AvatarFallback className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
+                        {getFormattedUsername().charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                  )}
+                  <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white"></div>
+                </div>
+              </div>
+            </DropdownMenuTrigger>
+            
+            <DropdownMenuContent className="w-64" align="start">
+              {/* User info header como na imagem de referência */}
+              <div className="flex p-4 items-center gap-3">
                 {user.avatar ? (
-                  <Avatar className="h-10 w-10 border-2 border-transparent hover:border-primary">
-                    <AvatarImage src={user.avatar} alt="User profile" />
+                  <Avatar className="h-10 w-10">
+                    <AvatarImage src={user.avatar} alt="User avatar" />
                     <AvatarFallback className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
                       {getFormattedUsername().charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                 ) : (
-                  <Avatar className="h-10 w-10 border-2 border-transparent hover:border-primary">
+                  <Avatar className="h-10 w-10">
                     <AvatarFallback className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
                       {getFormattedUsername().charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                 )}
-                <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white"></div>
+                <div className="flex flex-col">
+                  <span className="text-base font-medium">{getFormattedUsername()}</span>
+                  <div className="flex items-center gap-1">
+                    <div className="w-2 h-2 rounded-full bg-green-500" />
+                    <span className="text-gray-500">Online</span>
+                  </div>
+                </div>
               </div>
-            </div>
-          </DropdownMenuTrigger>
-          
-          <DropdownMenuContent className="w-64" align="start">
-            {/* User info header como na imagem de referência */}
-            <div className="flex p-4 items-center gap-3">
-              {user.avatar ? (
-                <Avatar className="h-10 w-10">
-                  <AvatarImage src={user.avatar} alt="User avatar" />
-                  <AvatarFallback className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
-                    {getFormattedUsername().charAt(0).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-              ) : (
-                <Avatar className="h-10 w-10">
-                  <AvatarFallback className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
-                    {getFormattedUsername().charAt(0).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+
+              {/* Status options - apenas online e ocupado conforme solicitado */}
+              <DropdownMenuItem className="h-12 px-4 py-2 flex items-center gap-2 bg-orange-100">
+                <div className="w-3 h-3 rounded-full bg-green-500" />
+                <span>{t('online')}</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem className="h-12 px-4 py-2 flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-red-500" />
+                <span>Ocupado</span>
+              </DropdownMenuItem>
+              
+              <DropdownMenuSeparator />
+
+              {/* Additional menu options */}
+              <DropdownMenuItem className="h-10 px-4 py-2" onClick={() => setShowFeedbackDialog(true)}>
+                <MessageSquare className="mr-2 h-4 w-4" />
+                <span>Feedback</span>
+              </DropdownMenuItem>
+              
+              <DropdownMenuItem className="h-10 px-4 py-2" onClick={() => setShowEditProfileDialog(true)}>
+                <Edit className="mr-2 h-4 w-4" />
+                <span>{t('editProfile') || 'Editar Perfil'}</span>
+              </DropdownMenuItem>
+
+              <DropdownMenuItem className="h-10 px-4 py-2" onClick={() => setShowChangePasswordDialog(true)}>
+                <KeyRound className="mr-2 h-4 w-4" />
+                <span>{t('changePassword') || 'Alterar senha'}</span>
+              </DropdownMenuItem>
+              
+              <DropdownMenuItem className="h-10 px-4 py-2 text-destructive" onClick={confirmLogout}>
+                <LogOut className="mr-2 h-4 w-4" />
+                <span>{t('logout') || 'Desconectar'}</span>
+              </DropdownMenuItem>
+
+              {user?.id && (
+                <>
+                  <DropdownMenuSeparator />
+                  <div className="p-2 text-xs text-muted-foreground">
+                    <div>Id: <span className="font-medium">{user.id}</span></div>
+                  </div>
+                </>
               )}
-              <div className="flex flex-col">
-                <span className="text-base font-medium">{getFormattedUsername()}</span>
-                <div className="flex items-center gap-1">
-                  <div className="w-2 h-2 rounded-full bg-green-500" />
-                  <span className="text-gray-500">Online</span>
-                </div>
-              </div>
+            </DropdownMenuContent>
+          </DropdownMenu>
+            
+          <div className="ml-3 overflow-hidden">
+            <h3 className="font-medium text-gray-900 truncate">
+              {getFormattedUsername()}
+            </h3>
+            <div className="flex items-center gap-1">
+              <p className="text-xs text-gray-500 truncate">{t('online')}</p>
             </div>
-
-            {/* Status options - apenas online e ocupado conforme solicitado */}
-            <DropdownMenuItem className="h-12 px-4 py-2 flex items-center gap-2 bg-orange-100">
-              <div className="w-3 h-3 rounded-full bg-green-500" />
-              <span>{t('online')}</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="h-12 px-4 py-2 flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-red-500" />
-              <span>Ocupado</span>
-            </DropdownMenuItem>
-            
-            <DropdownMenuSeparator />
-
-            {/* Additional menu options */}
-            <DropdownMenuItem className="h-10 px-4 py-2" onClick={() => setShowFeedbackDialog(true)}>
-              <MessageSquare className="mr-2 h-4 w-4" />
-              <span>Feedback</span>
-            </DropdownMenuItem>
-            
-            <DropdownMenuItem className="h-10 px-4 py-2" onClick={() => setShowEditProfileDialog(true)}>
-              <Edit className="mr-2 h-4 w-4" />
-              <span>{t('editProfile') || 'Editar Perfil'}</span>
-            </DropdownMenuItem>
-
-            <DropdownMenuItem className="h-10 px-4 py-2" onClick={() => setShowChangePasswordDialog(true)}>
-              <KeyRound className="mr-2 h-4 w-4" />
-              <span>{t('changePassword') || 'Alterar senha'}</span>
-            </DropdownMenuItem>
-            
-            <DropdownMenuItem className="h-10 px-4 py-2 text-destructive" onClick={confirmLogout}>
-              <LogOut className="mr-2 h-4 w-4" />
-              <span>{t('logout') || 'Desconectar'}</span>
-            </DropdownMenuItem>
-
-            {user?.id && (
-              <>
-                <DropdownMenuSeparator />
-                <div className="p-2 text-xs text-muted-foreground">
-                  <div>Id: <span className="font-medium">{user.id}</span></div>
-                </div>
-              </>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-          
-        <div className="ml-3 flex-1 overflow-hidden">
-          <h3 className="font-medium text-gray-900 truncate">
-            {getFormattedUsername()}
-          </h3>
-          <div className="flex items-center gap-1">
-            <p className="text-xs text-gray-500 truncate">{t('online')}</p>
-            <Settings size={14} className="text-gray-500 hover:text-primary cursor-pointer transition-colors" />
           </div>
         </div>
+        
+        {/* Botão de configurações maior no canto direito */}
+        <button 
+          onClick={() => setShowSettingsDialog(true)}
+          className="p-2 rounded-full hover:bg-gray-200 transition-colors flex items-center justify-center"
+          aria-label={t('settings') || "Configurações"}
+        >
+          <Settings size={28} className="text-gray-600 hover:text-primary" />
+        </button>
       </div>
     </>
   );

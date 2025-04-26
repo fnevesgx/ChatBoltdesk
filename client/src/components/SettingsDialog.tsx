@@ -1,0 +1,199 @@
+import React, { useState } from 'react';
+import { useLanguageContext } from '@/lib/LanguageContext';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
+import { 
+  User as UserIcon, 
+  Settings as SettingsIcon, 
+  MessageSquare, 
+  Bell, 
+  Volume2, 
+  Shield, 
+  Smartphone, 
+  Users, 
+  Headphones 
+} from 'lucide-react';
+import { User } from '@shared/schema';
+
+interface SettingsDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  user: User;
+}
+
+export function SettingsDialog({ open, onOpenChange, user }: SettingsDialogProps) {
+  const { t } = useLanguageContext();
+  const [activeTab, setActiveTab] = useState('general');
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[900px] max-h-[80vh] overflow-hidden flex flex-col p-0">
+        <DialogHeader className="p-6 pb-2">
+          <DialogTitle className="text-2xl font-bold flex items-center gap-2">
+            <SettingsIcon className="h-6 w-6" />
+            {t('settings') || "Configurações"}
+          </DialogTitle>
+          <DialogDescription>
+            {t('settingsDescription') || "Configure seu ambiente e personalize suas preferências."}
+          </DialogDescription>
+        </DialogHeader>
+        
+        <div className="flex flex-1 overflow-hidden">
+          {/* Sidebar de navegação */}
+          <div className="w-[220px] border-r border-gray-200 p-4 overflow-y-auto">
+            <Tabs 
+              orientation="vertical" 
+              value={activeTab} 
+              onValueChange={setActiveTab}
+              className="h-full flex flex-col"
+            >
+              <TabsList className="flex flex-col h-auto gap-1 bg-transparent">
+                <TabsTrigger 
+                  value="general" 
+                  className="w-full justify-start gap-2 px-3 py-2 data-[state=active]:bg-gray-100 mb-1 rounded-md"
+                >
+                  <SettingsIcon className="h-4 w-4" />
+                  {t('general') || "Geral"}
+                </TabsTrigger>
+                
+                <TabsTrigger 
+                  value="profile" 
+                  className="w-full justify-start gap-2 px-3 py-2 data-[state=active]:bg-gray-100 mb-1 rounded-md"
+                >
+                  <UserIcon className="h-4 w-4" />
+                  {t('profile') || "Perfil"}
+                </TabsTrigger>
+                
+                <TabsTrigger 
+                  value="notifications" 
+                  className="w-full justify-start gap-2 px-3 py-2 data-[state=active]:bg-gray-100 mb-1 rounded-md"
+                >
+                  <Bell className="h-4 w-4" />
+                  {t('notifications') || "Notificações"}
+                </TabsTrigger>
+                
+                <TabsTrigger 
+                  value="sound" 
+                  className="w-full justify-start gap-2 px-3 py-2 data-[state=active]:bg-gray-100 mb-1 rounded-md"
+                >
+                  <Volume2 className="h-4 w-4" />
+                  {t('sound') || "Som"}
+                </TabsTrigger>
+                
+                <TabsTrigger 
+                  value="privacy" 
+                  className="w-full justify-start gap-2 px-3 py-2 data-[state=active]:bg-gray-100 mb-1 rounded-md"
+                >
+                  <Shield className="h-4 w-4" />
+                  {t('privacy') || "Privacidade"}
+                </TabsTrigger>
+                
+                <TabsTrigger 
+                  value="devices" 
+                  className="w-full justify-start gap-2 px-3 py-2 data-[state=active]:bg-gray-100 mb-1 rounded-md"
+                >
+                  <Smartphone className="h-4 w-4" />
+                  {t('devices') || "Dispositivos"}
+                </TabsTrigger>
+                
+                <TabsTrigger 
+                  value="contacts" 
+                  className="w-full justify-start gap-2 px-3 py-2 data-[state=active]:bg-gray-100 mb-1 rounded-md"
+                >
+                  <Users className="h-4 w-4" />
+                  {t('contacts') || "Contatos"}
+                </TabsTrigger>
+                
+                <TabsTrigger 
+                  value="support" 
+                  className="w-full justify-start gap-2 px-3 py-2 data-[state=active]:bg-gray-100 mb-1 rounded-md"
+                >
+                  <Headphones className="h-4 w-4" />
+                  {t('support') || "Suporte"}
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
+          
+          {/* Conteúdo principal */}
+          <div className="flex-1 p-6 overflow-y-auto">
+            <TabsContent value="general" className="mt-0 h-full">
+              <h3 className="text-lg font-medium mb-4">{t('generalSettings') || "Configurações Gerais"}</h3>
+              <p className="text-muted-foreground">
+                Essa seção vai conter configurações gerais do aplicativo quando implementada.
+              </p>
+            </TabsContent>
+            
+            <TabsContent value="profile" className="mt-0 h-full">
+              <h3 className="text-lg font-medium mb-4">{t('profileSettings') || "Configurações de Perfil"}</h3>
+              <p className="text-muted-foreground">
+                Aqui você poderá editar informações do seu perfil.
+              </p>
+            </TabsContent>
+            
+            <TabsContent value="notifications" className="mt-0 h-full">
+              <h3 className="text-lg font-medium mb-4">{t('notificationSettings') || "Configurações de Notificações"}</h3>
+              <p className="text-muted-foreground">
+                Configure como e quando deseja receber notificações.
+              </p>
+            </TabsContent>
+            
+            <TabsContent value="sound" className="mt-0 h-full">
+              <h3 className="text-lg font-medium mb-4">{t('soundSettings') || "Configurações de Som"}</h3>
+              <p className="text-muted-foreground">
+                Ajuste os sons e alertas do aplicativo.
+              </p>
+            </TabsContent>
+            
+            <TabsContent value="privacy" className="mt-0 h-full">
+              <h3 className="text-lg font-medium mb-4">{t('privacySettings') || "Configurações de Privacidade"}</h3>
+              <p className="text-muted-foreground">
+                Gerencie suas configurações de privacidade e segurança.
+              </p>
+            </TabsContent>
+            
+            <TabsContent value="devices" className="mt-0 h-full">
+              <h3 className="text-lg font-medium mb-4">{t('deviceSettings') || "Dispositivos Conectados"}</h3>
+              <p className="text-muted-foreground">
+                Veja e gerencie os dispositivos que têm acesso à sua conta.
+              </p>
+            </TabsContent>
+            
+            <TabsContent value="contacts" className="mt-0 h-full">
+              <h3 className="text-lg font-medium mb-4">{t('contactSettings') || "Gerenciamento de Contatos"}</h3>
+              <p className="text-muted-foreground">
+                Gerencie sua lista de contatos e grupos.
+              </p>
+            </TabsContent>
+            
+            <TabsContent value="support" className="mt-0 h-full">
+              <h3 className="text-lg font-medium mb-4">{t('supportHelp') || "Suporte e Ajuda"}</h3>
+              <p className="text-muted-foreground">
+                Obtenha ajuda e entre em contato com o suporte.
+              </p>
+            </TabsContent>
+          </div>
+        </div>
+        
+        <DialogFooter className="p-6 pt-2 border-t border-gray-200">
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            {t('close') || "Fechar"}
+          </Button>
+          <Button type="submit">
+            {t('saveChanges') || "Salvar alterações"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export default SettingsDialog;
