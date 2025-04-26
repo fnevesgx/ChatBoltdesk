@@ -1,0 +1,100 @@
+import { MailService } from '@sendgrid/mail';
+
+if (!process.env.SENDGRID_API_KEY) {
+  throw new Error("SENDGRID_API_KEY environment variable must be set");
+}
+
+const mailService = new MailService();
+mailService.setApiKey(process.env.SENDGRID_API_KEY);
+
+interface EmailParams {
+  to: string;
+  from: string;
+  subject: string;
+  text?: string;
+  html?: string;
+}
+
+export async function sendEmail(params: EmailParams): Promise<boolean> {
+  try {
+    await mailService.send({
+      to: params.to,
+      from: params.from,
+      subject: params.subject,
+      text: params.text,
+      html: params.html,
+    });
+    console.log('Email enviado com sucesso para:', params.to);
+    return true;
+  } catch (error) {
+    console.error('SendGrid email error:', error);
+    return false;
+  }
+}
+
+export interface FeedbackEmailParams {
+  subject: string;
+  message: string;
+  phone: string;
+  mediaFile?: string; // URL ou Base64 da mídia
+  username?: string;
+  email?: string;
+}
+
+export async function sendFeedbackEmail(
+  toEmail: string,
+  fromEmail: string,
+  params: FeedbackEmailParams
+): Promise<boolean> {
+  // Construir o HTML do email
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+      <h2 style="color: #2563eb; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px;">Feedback do Usuário</h2>
+      
+      <div style="margin: 20px 0;">
+        <p><strong>Assunto:</strong> ${params.subject}</p>
+        <p><strong>Mensagem:</strong></p>
+        <div style="background-color: #f9fafb; padding: 15px; border-radius: 4px; margin: 10px 0;">
+          ${params.message.replace(/\n/g, '<br>')}
+        </div>
+        
+        <p><strong>Telefone para contato:</strong> ${params.phone || 'Não informado'}</p>
+        
+        ${params.username ? `<p><strong>Usuário:</strong> ${params.username}</p>` : ''}
+        ${params.email ? `<p><strong>Email:</strong> ${params.email}</p>` : ''}
+      </div>
+      
+      ${params.mediaFile ? `
+      <div style="margin-top: 20px;">
+        <p><strong>Arquivo de mídia anexado:</strong></p>
+        <img src="${params.mediaFile}" alt="Mídia anexada" style="max-width: 100%; max-height: 300px; border: 1px solid #e5e7eb; border-radius: 4px;">
+      </div>
+      ` : ''}
+      
+      <div style="margin-top: 30px; padding-top: 15px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #6b7280;">
+        <p>Este e-mail foi enviado automaticamente pelo sistema Boltdesk.</p>
+      </div>
+    </div>
+  `;
+
+  const text = `
+    Feedback do Usuário
+    
+    Assunto: ${params.subject}
+    Mensagem: ${params.message}
+    Telefone para contato: ${params.phone || 'Não informado'}
+    ${params.username ? `Usuário: ${params.username}` : ''}
+    ${params.email ? `Email: ${params.email}` : ''}
+    ${params.mediaFile ? 'Arquivo de mídia anexado.' : ''}
+    
+    Este e-mail foi enviado automaticamente pelo sistema Boltdesk.
+  `;
+
+  return sendEmail({
+    to: toEmail,
+    from: fromEmail,
+    subject: `Feedback Boltdesk: ${params.subject}`,
+    html,
+    text,
+  });
+}
