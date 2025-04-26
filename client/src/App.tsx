@@ -11,11 +11,13 @@ import { ProtectedRoute } from "./lib/protected-route";
 import NotFound from "@/pages/not-found";
 import ChatApp from "@/pages/ChatApp";
 import AuthPage from "@/pages/auth-page";
+import DepartamentosPage from "@/pages/DepartamentosPage";
 
 function Router() {
   return (
     <Switch>
       <ProtectedRoute path="/" component={ChatApp} />
+      <ProtectedRoute path="/departamentos" component={DepartamentosPage} />
       <Route path="/auth">
         <AuthPage />
       </Route>

@@ -492,19 +492,21 @@ export default function DepartamentosPage() {
               <Pagination>
                 <PaginationContent>
                   <PaginationItem>
-                    <PaginationPrevious 
-                      onClick={() => setPage(Math.max(1, page - 1))} 
-                      disabled={page === 1}
-                    />
+                    {page === 1 ? (
+                      <PaginationPrevious className="pointer-events-none opacity-50" />
+                    ) : (
+                      <PaginationPrevious onClick={() => setPage(Math.max(1, page - 1))} />
+                    )}
                   </PaginationItem>
                   
                   {generatePaginationLinks()}
                   
                   <PaginationItem>
-                    <PaginationNext 
-                      onClick={() => setPage(Math.min(totalPages, page + 1))} 
-                      disabled={page === totalPages}
-                    />
+                    {page === totalPages ? (
+                      <PaginationNext className="pointer-events-none opacity-50" />
+                    ) : (
+                      <PaginationNext onClick={() => setPage(Math.min(totalPages, page + 1))} />
+                    )}
                   </PaginationItem>
                 </PaginationContent>
               </Pagination>
