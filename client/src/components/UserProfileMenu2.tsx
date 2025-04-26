@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { User as UserIcon, Edit, KeyRound, LogOut, MessageSquare, Settings } from 'lucide-react';
 import { webSocketService } from '@/lib/websocket';
+import { FeedbackDialog } from '@/components/FeedbackDialog';
 
 interface UserProfileMenu2Props {
   user: User;
@@ -36,6 +37,7 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
   const [_, navigate] = useLocation();
   const { language, t } = useLanguageContext();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [showFeedbackDialog, setShowFeedbackDialog] = useState(false);
   
   // Obter o nome de usuário formatado (nickname em vez de email)
   const getFormattedUsername = () => {
@@ -141,6 +143,8 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      
+      <FeedbackDialog open={showFeedbackDialog} onOpenChange={setShowFeedbackDialog} />
 
       <div className="p-3 border-t border-gray-200 flex items-center bg-gray-50">
         <DropdownMenu>
@@ -205,7 +209,7 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
             <DropdownMenuSeparator />
 
             {/* Additional menu options */}
-            <DropdownMenuItem className="h-10 px-4 py-2">
+            <DropdownMenuItem className="h-10 px-4 py-2" onClick={() => setShowFeedbackDialog(true)}>
               <MessageSquare className="mr-2 h-4 w-4" />
               <span>Feedback</span>
             </DropdownMenuItem>
