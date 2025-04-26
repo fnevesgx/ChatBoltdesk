@@ -100,9 +100,18 @@ export class MemStorage implements IStorage {
     ];
     
     // Criar cada departamento mock
-    departamentos.forEach(dept => {
-      this.createDepartamento(dept);
-    });
+    for (const dept of departamentos) {
+      const codigo = this.currentDepartamentoCodigo++;
+      const now = new Date();
+      const newDepartamento: Departamento = {
+        codigo,
+        nome: dept.nome,
+        ativo: dept.ativo ?? true,
+        createdAt: now,
+        updatedAt: now
+      };
+      this.departamentos.set(codigo, newDepartamento);
+    }
   }
 
   // User operations
@@ -416,7 +425,7 @@ export class MemStorage implements IStorage {
     const newDepartamento: Departamento = {
       codigo,
       nome: departamento.nome,
-      ativo: departamento.ativo,
+      ativo: departamento.ativo ?? true, // Default para true se não fornecido
       createdAt: now,
       updatedAt: now
     };

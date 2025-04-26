@@ -12,6 +12,8 @@ import {
   insertContactSchema,
   Contact,
   Campanha,
+  insertDepartamentoSchema,
+  Departamento,
 } from "@shared/schema";
 import { transcribeAudio } from "./openai";
 import fs from "fs";
@@ -1585,6 +1587,149 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.redirect(307, `/api/users/${userId}/contacts?status=${apiStatus}`);
     },
   );
+
+  // -------------------- API de Departamentos --------------------
+
+  // Listar Departamentos (com paginação e filtro de busca)
+  app.get("/api/departamentos", ensureAuthenticated, async (req, res) => {
+    try {
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 10;
+      const search = (req.query.search as string) || '';
+      
+      // Validar parâmetros
+      if (page < 1 || limit < 1 || limit > 100) {
+        return res.status(400).json({ 
+          message: "Invalid pagination parameters. Page must be >= 1 and limit must be between 1 and 100."
+        });
+      }
+      
+      const result = await storage.getDepartamentos(page, limit, search);
+      
+      // Retornar resultado paginado com metadados
+      res.json({
+        data: result.data,
+        meta: {
+          total: result.total,
+          page,
+          limit,
+          totalPages: Math.ceil(result.total / limit)
+        }
+      });
+    } catch (error) {
+      console.error("Error fetching departamentos:", error);
+      res.status(500).json({ message: "Erro ao buscar departamentos" });
+    }
+  });
+
+  // Obter um departamento específico
+  app.get("/api/departamentos/:codigo", ensureAuthenticated, async (req, res) => {
+    try {
+      const codigo = parseInt(req.params.codigo);
+      
+      if (isNaN(codigo)) {
+        return res.status(400).json({ message: "Código de departamento inválido" });
+      }
+      
+      const departamento = await storage.getDepartamento(codigo);
+      
+      if (!departamento) {
+        return res.status(404).json({ message: "Departamento não encontrado" });
+      }
+      
+      res.json(departamento);
+    } catch (error) {
+      console.error("Error fetching departamento:", error);
+      res.status(500).json({ message: "Erro ao buscar departamento" });
+    }
+  });
+
+  // Criar novo departamento
+  app.post("/api/departamentos", ensureAuthenticated, async (req, res) => {
+    try {
+      const departamentoData = insertDepartamentoSchema.parse(req.body);
+      
+      const novoDepartamento = await storage.createDepartamento(departamentoData);
+      
+      res.status(201).json(novoDepartamento);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Dados inválidos para o departamento", 
+          errors: error.errors 
+        });
+      }
+      
+      console.error("Error creating departamento:", error);
+      res.status(500).json({ message: "Erro ao criar departamento" });
+    }
+  });
+
+  // Atualizar departamento existente
+  app.put("/api/departamentos/:codigo", ensureAuthenticated, async (req, res) => {
+    try {
+      const codigo = parseInt(req.params.codigo);
+      
+      if (isNaN(codigo)) {
+        return res.status(400).json({ message: "Código de departamento inválido" });
+      }
+      
+      // Verificar se o departamento existe
+      const departamentoExistente = await storage.getDepartamento(codigo);
+      
+      if (!departamentoExistente) {
+        return res.status(404).json({ message: "Departamento não encontrado" });
+      }
+      
+      // Validar os dados de atualização usando o schema
+      const dadosAtualizacao = insertDepartamentoSchema.parse(req.body);
+      
+      // Atualizar o departamento
+      const departamentoAtualizado = await storage.updateDepartamento(codigo, dadosAtualizacao);
+      
+      res.json(departamentoAtualizado);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Dados inválidos para atualização do departamento", 
+          errors: error.errors 
+        });
+      }
+      
+      console.error("Error updating departamento:", error);
+      res.status(500).json({ message: "Erro ao atualizar departamento" });
+    }
+  });
+
+  // Excluir departamento
+  app.delete("/api/departamentos/:codigo", ensureAuthenticated, async (req, res) => {
+    try {
+      const codigo = parseInt(req.params.codigo);
+      
+      if (isNaN(codigo)) {
+        return res.status(400).json({ message: "Código de departamento inválido" });
+      }
+      
+      // Verificar se o departamento existe
+      const departamentoExistente = await storage.getDepartamento(codigo);
+      
+      if (!departamentoExistente) {
+        return res.status(404).json({ message: "Departamento não encontrado" });
+      }
+      
+      // Excluir o departamento
+      const sucesso = await storage.deleteDepartamento(codigo);
+      
+      if (sucesso) {
+        res.status(204).send(); // 204 No Content (sucesso sem corpo de resposta)
+      } else {
+        res.status(500).json({ message: "Erro ao excluir departamento" });
+      }
+    } catch (error) {
+      console.error("Error deleting departamento:", error);
+      res.status(500).json({ message: "Erro ao excluir departamento" });
+    }
+  });
 
   return httpServer;
 }
