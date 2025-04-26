@@ -602,7 +602,7 @@ const ContactsList: React.FC<ContactsListProps> = ({
                 </div>
               )}
               <div className="flex flex-col">
-                <span className="text-base font-medium">{currentUser.username}</span>
+                <span className="text-base font-medium">alexandreluchini@uol</span>
                 <div className="flex items-center gap-1">
                   <div className="w-2 h-2 rounded-full bg-green-500" />
                   <span className="text-gray-500">Online</span>

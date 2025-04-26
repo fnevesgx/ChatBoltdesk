@@ -373,9 +373,15 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
                 </svg>
                 Encerrar atendimento
               </DropdownMenuItem>
+              {/* Opção de detalhes adicionada no dropdown em vez do botão separado */}
+              <DropdownMenuItem onClick={onShowProfile}>
+                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Detalhes do contato
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          {/* Botão de detalhes removido conforme solicitado */}
         </div>
       </div>
       
