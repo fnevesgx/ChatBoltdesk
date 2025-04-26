@@ -25,6 +25,7 @@ import { setupAuth } from "./auth";
 import axios from "axios";
 import { getUrlService } from "./auth";
 import session from "express-session";
+import { submitFeedback, upload } from "./controllers/feedback";
 
 // Declaração para estender a sessão do Express
 declare module "express-session" {
@@ -1730,6 +1731,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Erro ao excluir departamento" });
     }
   });
+
+  // Rotas para envio de feedback com suporte a upload de arquivos
+  // Esta rota não exige autenticação para permitir feedback de usuários não autenticados
+  app.post('/api/feedback', upload.single('mediaFile'), submitFeedback);
+  
+  // Rota para feedback com autenticação do usuário (opcional)
+  app.post('/api/feedback/authenticated', ensureAuthenticated, upload.single('mediaFile'), submitFeedback);
 
   return httpServer;
 }

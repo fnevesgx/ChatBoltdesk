@@ -11,8 +11,8 @@ interface EmailParams {
   to: string;
   from: string;
   subject: string;
-  text?: string;
-  html?: string;
+  text: string;
+  html: string;
 }
 
 export async function sendEmail(params: EmailParams): Promise<boolean> {

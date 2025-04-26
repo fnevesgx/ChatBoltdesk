@@ -92,20 +92,22 @@ export const submitFeedback = async (req: Request, res: Response) => {
     
     // Obter informações do usuário se estiver logado
     const username = req.user ? req.user.username : undefined;
-    const userEmail = req.user ? req.user.email : undefined;
+    const userEmail = req.user && req.user.email ? req.user.email : undefined;
     
     // Enviar email
+    const emailParams = {
+      subject,
+      message,
+      phone: phone || 'Não informado',
+      ...(mediaFileBase64 ? { mediaFile: mediaFileBase64 } : {}),
+      ...(username ? { username } : {}),
+      ...(userEmail ? { email: userEmail } : {})
+    };
+    
     const success = await sendFeedbackEmail(
       FEEDBACK_RECIPIENT_EMAIL,
       FEEDBACK_SENDER_EMAIL,
-      {
-        subject,
-        message,
-        phone: phone || 'Não informado',
-        mediaFile: mediaFileBase64,
-        username,
-        email: userEmail
-      }
+      emailParams
     );
     
     if (success) {
