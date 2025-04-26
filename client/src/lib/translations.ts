@@ -52,6 +52,43 @@ export type TranslationKey =
   | 'logout'
   | 'logoutConfirmTitle'
   | 'logoutConfirmDescription'
+  // Editar perfil e alterar senha
+  | 'editProfile'
+  | 'editProfileDesc'
+  | 'fullName'
+  | 'fullNamePlaceholder'
+  | 'emailPlaceholder'
+  | 'phonePlaceholder'
+  | 'company'
+  | 'companyPlaceholder'
+  | 'location'
+  | 'locationPlaceholder'
+  | 'uploadNewAvatar'
+  | 'profileUpdated'
+  | 'profileUpdatedDesc'
+  | 'profileUpdateError'
+  | 'profileUpdateErrorDesc'
+  | 'avatarUpdated'
+  | 'avatarUpdatedDesc'
+  | 'saveProfile'
+  | 'saving'
+  | 'changePasswordDesc'
+  | 'currentPassword'
+  | 'currentPasswordPlaceholder'
+  | 'newPassword'
+  | 'newPasswordPlaceholder'
+  | 'confirmPassword'
+  | 'confirmPasswordPlaceholder'
+  | 'passwordRequirements'
+  | 'passwordTooShort'
+  | 'passwordsDoNotMatch'
+  | 'currentPasswordRequired'
+  | 'incorrectPassword'
+  | 'passwordChanged'
+  | 'passwordChangedDesc'
+  | 'passwordChangeError'
+  | 'passwordChangeErrorDesc'
+  | 'savePassword'
   // Feedback dialog
   | 'howToImprove'
   | 'feedbackDescription'
@@ -161,6 +198,44 @@ type Translations = {
 
 export const translations: Translations = {
   'pt-BR': {
+    // Editar perfil e alterar senha
+    editProfile: 'Editar Perfil',
+    editProfileDesc: 'Atualize suas informações pessoais.',
+    fullName: 'Nome completo',
+    fullNamePlaceholder: 'Digite seu nome completo',
+    emailPlaceholder: 'Digite seu e-mail',
+    phonePlaceholder: 'Digite seu telefone',
+    company: 'Empresa',
+    companyPlaceholder: 'Digite sua empresa',
+    location: 'Localização',
+    locationPlaceholder: 'Digite sua localização',
+    uploadNewAvatar: 'Clique no ícone para alterar seu avatar',
+    profileUpdated: 'Perfil atualizado',
+    profileUpdatedDesc: 'Suas informações foram atualizadas com sucesso',
+    profileUpdateError: 'Erro ao atualizar perfil',
+    profileUpdateErrorDesc: 'Não foi possível salvar as alterações. Tente novamente.',
+    avatarUpdated: 'Avatar atualizado',
+    avatarUpdatedDesc: 'Seu avatar foi atualizado',
+    saveProfile: 'Salvar Perfil',
+    saving: 'Salvando...',
+    changePasswordDesc: 'Digite sua senha atual e a nova senha.',
+    currentPassword: 'Senha atual',
+    currentPasswordPlaceholder: 'Digite sua senha atual',
+    newPassword: 'Nova senha',
+    newPasswordPlaceholder: 'Digite sua nova senha',
+    confirmPassword: 'Confirmar senha',
+    confirmPasswordPlaceholder: 'Confirme sua nova senha',
+    passwordRequirements: 'A senha deve ter pelo menos 8 caracteres',
+    passwordTooShort: 'A senha deve ter pelo menos 8 caracteres',
+    passwordsDoNotMatch: 'As senhas não coincidem',
+    currentPasswordRequired: 'Digite sua senha atual',
+    incorrectPassword: 'Senha atual incorreta',
+    passwordChanged: 'Senha alterada',
+    passwordChangedDesc: 'Sua senha foi alterada com sucesso',
+    passwordChangeError: 'Erro ao alterar senha',
+    passwordChangeErrorDesc: 'Não foi possível alterar sua senha',
+    savePassword: 'Salvar Senha',
+    
     // Diálogo de feedback
     howToImprove: 'Como podemos melhorar?',
     feedbackDescription: 'Descreva abaixo as suas sugestões de melhoria.',
@@ -317,6 +392,44 @@ export const translations: Translations = {
     of: 'de'
   },
   'en-US': {
+    // Edit profile and change password
+    editProfile: 'Edit Profile',
+    editProfileDesc: 'Update your personal information.',
+    fullName: 'Full name',
+    fullNamePlaceholder: 'Enter your full name',
+    emailPlaceholder: 'Enter your email',
+    phonePlaceholder: 'Enter your phone',
+    company: 'Company',
+    companyPlaceholder: 'Enter your company',
+    location: 'Location',
+    locationPlaceholder: 'Enter your location',
+    uploadNewAvatar: 'Click the icon to change your avatar',
+    profileUpdated: 'Profile updated',
+    profileUpdatedDesc: 'Your information was successfully updated',
+    profileUpdateError: 'Error updating profile',
+    profileUpdateErrorDesc: 'Could not save changes. Please try again.',
+    avatarUpdated: 'Avatar updated',
+    avatarUpdatedDesc: 'Your avatar has been updated',
+    saveProfile: 'Save Profile',
+    saving: 'Saving...',
+    changePasswordDesc: 'Enter your current password and the new password.',
+    currentPassword: 'Current password',
+    currentPasswordPlaceholder: 'Enter your current password',
+    newPassword: 'New password',
+    newPasswordPlaceholder: 'Enter your new password',
+    confirmPassword: 'Confirm password',
+    confirmPasswordPlaceholder: 'Confirm your new password',
+    passwordRequirements: 'Password must be at least 8 characters long',
+    passwordTooShort: 'Password must be at least 8 characters long',
+    passwordsDoNotMatch: 'Passwords do not match',
+    currentPasswordRequired: 'Enter your current password',
+    incorrectPassword: 'Current password is incorrect',
+    passwordChanged: 'Password changed',
+    passwordChangedDesc: 'Your password has been successfully changed',
+    passwordChangeError: 'Error changing password',
+    passwordChangeErrorDesc: 'Could not change your password',
+    savePassword: 'Save Password',
+    
     // Feedback dialog
     howToImprove: 'How can we improve?',
     feedbackDescription: 'Describe your improvement suggestions below.',
@@ -473,6 +586,44 @@ export const translations: Translations = {
     of: 'of'
   },
   'es-ES': {
+    // Editar perfil y cambiar contraseña
+    editProfile: 'Editar Perfil',
+    editProfileDesc: 'Actualice su información personal.',
+    fullName: 'Nombre completo',
+    fullNamePlaceholder: 'Introduzca su nombre completo',
+    emailPlaceholder: 'Introduzca su correo electrónico',
+    phonePlaceholder: 'Introduzca su teléfono',
+    company: 'Empresa',
+    companyPlaceholder: 'Introduzca su empresa',
+    location: 'Ubicación',
+    locationPlaceholder: 'Introduzca su ubicación',
+    uploadNewAvatar: 'Haga clic en el icono para cambiar su avatar',
+    profileUpdated: 'Perfil actualizado',
+    profileUpdatedDesc: 'Su información se ha actualizado con éxito',
+    profileUpdateError: 'Error al actualizar el perfil',
+    profileUpdateErrorDesc: 'No se pudieron guardar los cambios. Inténtelo de nuevo.',
+    avatarUpdated: 'Avatar actualizado',
+    avatarUpdatedDesc: 'Su avatar ha sido actualizado',
+    saveProfile: 'Guardar Perfil',
+    saving: 'Guardando...',
+    changePasswordDesc: 'Introduzca su contraseña actual y la nueva contraseña.',
+    currentPassword: 'Contraseña actual',
+    currentPasswordPlaceholder: 'Introduzca su contraseña actual',
+    newPassword: 'Nueva contraseña',
+    newPasswordPlaceholder: 'Introduzca su nueva contraseña',
+    confirmPassword: 'Confirmar contraseña',
+    confirmPasswordPlaceholder: 'Confirme su nueva contraseña',
+    passwordRequirements: 'La contraseña debe tener al menos 8 caracteres',
+    passwordTooShort: 'La contraseña debe tener al menos 8 caracteres',
+    passwordsDoNotMatch: 'Las contraseñas no coinciden',
+    currentPasswordRequired: 'Introduzca su contraseña actual',
+    incorrectPassword: 'La contraseña actual es incorrecta',
+    passwordChanged: 'Contraseña cambiada',
+    passwordChangedDesc: 'Su contraseña ha sido cambiada con éxito',
+    passwordChangeError: 'Error al cambiar la contraseña',
+    passwordChangeErrorDesc: 'No se pudo cambiar su contraseña',
+    savePassword: 'Guardar Contraseña',
+    
     // Diálogo de feedback
     howToImprove: '¿Cómo podemos mejorar?',
     feedbackDescription: 'Describa a continuación sus sugerencias de mejora.',
