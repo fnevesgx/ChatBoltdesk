@@ -46,17 +46,25 @@ export function UserProfileMenu({ user }: UserProfileMenuProps) {
 
   const handleLogout = async () => {
     try {
+      console.log("Realizando logout...");
+      
       // Limpar dados locais e WebSocket
       webSocketService.disconnect();
       
       // Chamar a API de logout
       await logoutMutation.mutateAsync();
       
-      // Limpar qualquer cache ou dados locais
-      localStorage.removeItem('theme');
-      localStorage.removeItem('language');
+      // Limpar qualquer cache ou dados locais (manter language e theme)
+      const language = localStorage.getItem('preferred-language');
+      const theme = localStorage.getItem('theme');
+      
+      // Limpar armazenamento mas preservar preferências
       localStorage.removeItem('boltdesk_campanha_atual');
       sessionStorage.clear();
+      
+      // Restaurar preferências
+      if (language) localStorage.setItem('preferred-language', language);
+      if (theme) localStorage.setItem('theme', theme);
       
       // Redirecionar para a página de login
       toast({
@@ -72,6 +80,9 @@ export function UserProfileMenu({ user }: UserProfileMenuProps) {
         description: t('logoutErrorDesc'),
         variant: "destructive"
       });
+    } finally {
+      // Garantir que o diálogo seja fechado independente do resultado
+      setShowLogoutConfirm(false);
     }
   };
 
@@ -98,25 +109,36 @@ export function UserProfileMenu({ user }: UserProfileMenuProps) {
   const getFormattedUsername = () => {
     if (!user) return 'User';
     
-    // Log dos dados do usuário para verificarmos sua estrutura
-    console.log("Dados do usuário no menu:", {
-      username: user.username, 
-      email: user.email, 
-      fullName: user.fullName
-    });
+    // Se o usuário tem fullName, priorizar esse campo
+    if (user.fullName) {
+      return user.fullName;
+    }
     
     // Se o username for um email, usar apenas a parte antes do @
     if (user.username && typeof user.username === 'string' && user.username.includes('@')) {
-      return user.username.split('@')[0];
+      const nickname = user.username.split('@')[0];
+      // Se o nickname for só números, não é provavelmente um nome de usuário
+      if (!/^\d+$/.test(nickname)) {
+        return nickname;
+      }
     } 
     
     // Se o email existe e é um email, usar a parte antes do @
     if (user.email && typeof user.email === 'string' && user.email.includes('@')) {
-      return user.email.split('@')[0];
+      const nickname = user.email.split('@')[0];
+      // Se o nickname for só números, não é provavelmente um nome de usuário
+      if (!/^\d+$/.test(nickname)) {
+        return nickname;
+      }
     }
     
-    // Caso contrário, usar o nome completo ou username
-    return user.fullName || user.username || 'User';
+    // Se temos username mas não é email, usar diretamente
+    if (user.username && typeof user.username === 'string' && !user.username.includes('@')) {
+      return user.username;
+    }
+    
+    // Fallback para um valor genérico se nada funcionar
+    return 'Usuário';
   };
 
   return (
