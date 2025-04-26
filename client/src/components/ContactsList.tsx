@@ -557,18 +557,27 @@ const ContactsList: React.FC<ContactsListProps> = ({
       {/* Footer with user info */}
       <div className="p-3 border-t border-gray-200 flex items-center bg-gray-50">
         <div className="relative">
-          {currentUser.avatar ? (
-            <img 
-              src={currentUser.avatar} 
-              alt={currentUser.fullName || currentUser.username} 
-              className="w-10 h-10 rounded-full object-cover"
-            />
-          ) : (
-            <div className="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold">
-              {(currentUser.fullName || currentUser.username).charAt(0).toUpperCase()}
-            </div>
-          )}
-          <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white"></div>
+          <div 
+            className="cursor-pointer transition-transform hover:scale-105 relative"
+            onClick={() => {
+              // Importar e utilizar o UserProfileMenu diretamente na interface do ChatApp
+              const event = new CustomEvent('openUserProfileMenu', { detail: { user: currentUser } });
+              window.dispatchEvent(event);
+            }}
+          >
+            {currentUser.avatar ? (
+              <img 
+                src={currentUser.avatar} 
+                alt={currentUser.fullName || currentUser.username} 
+                className="w-10 h-10 rounded-full object-cover border-2 border-transparent hover:border-primary"
+              />
+            ) : (
+              <div className="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold border-2 border-transparent hover:border-primary">
+                {(currentUser.fullName || currentUser.username).charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white"></div>
+          </div>
         </div>
         <div className="ml-3 flex-1 overflow-hidden">
           <h3 className="font-medium text-gray-900 truncate">

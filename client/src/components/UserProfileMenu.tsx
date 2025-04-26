@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -22,10 +22,33 @@ interface UserProfileMenuProps {
 
 export function UserProfileMenu({ user }: UserProfileMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const { logoutMutation } = useAuth();
   const { toast } = useToast();
   const [_, navigate] = useLocation();
   const { t } = useLanguageContext();
+  
+  // Ouvir eventos de abertura do menu de perfil disparados pela lista de contatos
+  useEffect(() => {
+    const handleOpenMenu = (event: CustomEvent) => {
+      console.log('Evento personalizado recebido:', event);
+      setIsOpen(true);
+      
+      // Simular um clique no botão de trigger para abrir o menu
+      if (buttonRef.current) {
+        // Adicionamos um pequeno delay para garantir que o DOM foi atualizado
+        setTimeout(() => {
+          buttonRef.current?.click();
+        }, 100);
+      }
+    };
+    
+    window.addEventListener('openUserProfileMenu', handleOpenMenu as EventListener);
+    
+    return () => {
+      window.removeEventListener('openUserProfileMenu', handleOpenMenu as EventListener);
+    };
+  }, []);
 
   const handleLogout = async () => {
     try {
@@ -82,6 +105,7 @@ export function UserProfileMenu({ user }: UserProfileMenuProps) {
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenuTrigger asChild>
         <button 
+          ref={buttonRef}
           className="rounded-full overflow-hidden focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 cursor-pointer transition-transform hover:scale-105"
         >
           <Avatar className="h-10 w-10 border-2 border-transparent hover:border-primary">
