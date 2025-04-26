@@ -43,7 +43,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { Pencil, Plus, Search, Trash2, MoreVertical } from "lucide-react";
+import { Pencil, Plus, Search, Trash2, MoreVertical, ArrowUp, ArrowDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -69,6 +69,10 @@ export default function DepartamentosPage() {
   const [limit, setLimit] = useState<number>(10);
   const [search, setSearch] = useState<string>("");
   const [searchInput, setSearchInput] = useState<string>("");
+  
+  // Estado para ordenação
+  const [sortColumn, setSortColumn] = useState<string | null>(null);
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
   // Estados para modais
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState<boolean>(false);
@@ -228,6 +232,60 @@ export default function DepartamentosPage() {
       deleteMutation.mutate(currentDepartamento.codigo);
     }
   };
+  
+  // Manipulador para ordenação de colunas
+  const handleSort = (column: string) => {
+    if (sortColumn === column) {
+      // Se já está ordenando por esta coluna, inverte a direção
+      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+    } else {
+      // Se está ordenando por uma nova coluna, define a coluna e direção padrão
+      setSortColumn(column);
+      setSortDirection('asc');
+    }
+  };
+  
+  // Função para ordenar os dados
+  const getSortedData = useCallback(() => {
+    if (!departamentosResponse || !sortColumn) return departamentosResponse?.data;
+    
+    return [...departamentosResponse.data].sort((a, b) => {
+      let valueA, valueB;
+      
+      switch (sortColumn) {
+        case 'codigo':
+          valueA = a.codigo;
+          valueB = b.codigo;
+          break;
+        case 'nome':
+          valueA = a.nome.toLowerCase();
+          valueB = b.nome.toLowerCase();
+          break;
+        case 'ativo':
+          valueA = a.ativo ? 1 : 0;
+          valueB = b.ativo ? 1 : 0;
+          break;
+        case 'createdAt':
+          valueA = new Date(a.createdAt).getTime();
+          valueB = new Date(b.createdAt).getTime();
+          break;
+        case 'updatedAt':
+          valueA = new Date(a.updatedAt).getTime();
+          valueB = new Date(b.updatedAt).getTime();
+          break;
+        default:
+          return 0;
+      }
+      
+      if (valueA < valueB) {
+        return sortDirection === 'asc' ? -1 : 1;
+      }
+      if (valueA > valueB) {
+        return sortDirection === 'asc' ? 1 : -1;
+      }
+      return 0;
+    });
+  }, [departamentosResponse, sortColumn, sortDirection]);
 
   // Calcular o número total de páginas
   const totalPages = departamentosResponse?.meta.totalPages || 1;
@@ -333,31 +391,33 @@ export default function DepartamentosPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex justify-between items-center mb-6">
-            <form onSubmit={handleSearch} className="flex gap-2 w-full max-w-sm">
-              <div className="relative flex-1">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+            <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-2 w-full md:max-w-sm">
+              <div className="relative flex-1 w-full">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
                 <Input
                   type="text"
                   placeholder={t('searchDepartments')}
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
-                  className="pl-8"
+                  className="pl-8 w-full"
                 />
               </div>
-              <Button type="submit" variant="default">
-                {t('search')}
-              </Button>
-              {search && (
-                <Button type="button" variant="outline" onClick={clearSearch}>
-                  {t('close')}
+              <div className="flex gap-2">
+                <Button type="submit" variant="default">
+                  {t('search')}
                 </Button>
-              )}
+                {search && (
+                  <Button type="button" variant="outline" onClick={clearSearch}>
+                    {t('close')}
+                  </Button>
+                )}
+              </div>
             </form>
 
             <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
               <DialogTrigger asChild>
-                <Button className="flex items-center gap-1">
+                <Button className="flex items-center gap-1 w-full md:w-auto justify-center">
                   <Plus className="h-4 w-4" />
                   {t('newDepartment')}
                 </Button>
@@ -437,16 +497,91 @@ export default function DepartamentosPage() {
               <Table className="table-fixed">
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-14 text-center md:table-cell">{t('departmentCode')}</TableHead>
-                    <TableHead className="w-full md:w-auto">{t('departmentName')}</TableHead>
-                    <TableHead className="w-20 text-center hidden md:table-cell">{t('status')}</TableHead>
-                    <TableHead className="w-40 text-center hidden md:table-cell">{t('createdAt')}</TableHead>
-                    <TableHead className="w-40 text-center hidden md:table-cell">{t('updatedAt')}</TableHead>
+                    <TableHead 
+                      className="w-14 text-center md:table-cell cursor-pointer"
+                      onClick={() => handleSort('codigo')}
+                    >
+                      <div className="flex items-center justify-center">
+                        {t('departmentCode')}
+                        {sortColumn === 'codigo' && (
+                          <span className="ml-1">
+                            {sortDirection === 'asc' 
+                              ? <ArrowUp className="h-3 w-3" /> 
+                              : <ArrowDown className="h-3 w-3" />
+                            }
+                          </span>
+                        )}
+                      </div>
+                    </TableHead>
+                    <TableHead 
+                      className="w-full md:w-auto cursor-pointer"
+                      onClick={() => handleSort('nome')}
+                    >
+                      <div className="flex items-center">
+                        {t('departmentName')}
+                        {sortColumn === 'nome' && (
+                          <span className="ml-1">
+                            {sortDirection === 'asc' 
+                              ? <ArrowUp className="h-3 w-3" /> 
+                              : <ArrowDown className="h-3 w-3" />
+                            }
+                          </span>
+                        )}
+                      </div>
+                    </TableHead>
+                    <TableHead 
+                      className="w-20 text-center hidden md:table-cell cursor-pointer"
+                      onClick={() => handleSort('ativo')}
+                    >
+                      <div className="flex items-center justify-center">
+                        {t('status')}
+                        {sortColumn === 'ativo' && (
+                          <span className="ml-1">
+                            {sortDirection === 'asc' 
+                              ? <ArrowUp className="h-3 w-3" /> 
+                              : <ArrowDown className="h-3 w-3" />
+                            }
+                          </span>
+                        )}
+                      </div>
+                    </TableHead>
+                    <TableHead 
+                      className="w-40 text-center hidden md:table-cell cursor-pointer"
+                      onClick={() => handleSort('createdAt')}
+                    >
+                      <div className="flex items-center justify-center">
+                        {t('createdAt')}
+                        {sortColumn === 'createdAt' && (
+                          <span className="ml-1">
+                            {sortDirection === 'asc' 
+                              ? <ArrowUp className="h-3 w-3" /> 
+                              : <ArrowDown className="h-3 w-3" />
+                            }
+                          </span>
+                        )}
+                      </div>
+                    </TableHead>
+                    <TableHead 
+                      className="w-40 text-center hidden md:table-cell cursor-pointer"
+                      onClick={() => handleSort('updatedAt')}
+                    >
+                      <div className="flex items-center justify-center">
+                        {t('updatedAt')}
+                        {sortColumn === 'updatedAt' && (
+                          <span className="ml-1">
+                            {sortDirection === 'asc' 
+                              ? <ArrowUp className="h-3 w-3" /> 
+                              : <ArrowDown className="h-3 w-3" />
+                            }
+                          </span>
+                        )}
+                      </div>
+                    </TableHead>
                     <TableHead className="w-16 text-center">{t('actions')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {departamentosResponse?.data.map((departamento: Departamento) => (
+                  {getSortedData()?.map((departamento: Departamento) => (
                     <TableRow key={departamento.codigo}>
                       <TableCell className="text-center font-medium md:table-cell">
                         {departamento.codigo}
