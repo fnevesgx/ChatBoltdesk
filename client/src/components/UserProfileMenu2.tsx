@@ -23,7 +23,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { User as UserIcon, Edit, KeyRound, LogOut, MessageSquare } from 'lucide-react';
+import { User as UserIcon, Edit, KeyRound, LogOut, MessageSquare, Settings } from 'lucide-react';
 import { webSocketService } from '@/lib/websocket';
 
 interface UserProfileMenu2Props {
@@ -151,13 +151,13 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
                   <Avatar className="h-10 w-10 border-2 border-transparent hover:border-primary">
                     <AvatarImage src={user.avatar} alt="User profile" />
                     <AvatarFallback className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
-                      A
+                      {getFormattedUsername().charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                 ) : (
                   <Avatar className="h-10 w-10 border-2 border-transparent hover:border-primary">
                     <AvatarFallback className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
-                      A
+                      {getFormattedUsername().charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                 )}
@@ -172,11 +172,16 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
               {user.avatar ? (
                 <Avatar className="h-10 w-10">
                   <AvatarImage src={user.avatar} alt="User avatar" />
+                  <AvatarFallback className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
+                    {getFormattedUsername().charAt(0).toUpperCase()}
+                  </AvatarFallback>
                 </Avatar>
               ) : (
-                <div className="h-10 w-10 flex items-center justify-center text-2xl font-bold text-orange-400">
-                  A
-                </div>
+                <Avatar className="h-10 w-10">
+                  <AvatarFallback className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
+                    {getFormattedUsername().charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
               )}
               <div className="flex flex-col">
                 <span className="text-base font-medium">{getFormattedUsername()}</span>
@@ -236,7 +241,10 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
           <h3 className="font-medium text-gray-900 truncate">
             {getFormattedUsername()}
           </h3>
-          <p className="text-xs text-gray-500 truncate">{t('online')}</p>
+          <div className="flex items-center gap-1">
+            <p className="text-xs text-gray-500 truncate">{t('online')}</p>
+            <Settings size={14} className="text-gray-500 hover:text-primary cursor-pointer transition-colors" />
+          </div>
         </div>
       </div>
     </>
