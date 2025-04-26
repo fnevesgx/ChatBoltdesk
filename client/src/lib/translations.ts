@@ -221,6 +221,7 @@ export const translations: Translations = {
     logoutSuccessDesc: 'Você foi desconectado do sistema',
     logoutError: 'Erro ao fazer logout',
     logoutErrorDesc: 'Tente novamente em alguns instantes',
+    tryAgain: 'Tentar novamente',
     // Navegação
     navigation: 'Navegação',
     chat: 'Chat',
@@ -347,6 +348,7 @@ export const translations: Translations = {
     logoutSuccessDesc: 'You have been disconnected from the system',
     logoutError: 'Logout error',
     logoutErrorDesc: 'Please try again in a few moments',
+    tryAgain: 'Try again',
     // Navigation
     navigation: 'Navigation',
     chat: 'Chat',
@@ -473,6 +475,7 @@ export const translations: Translations = {
     logoutSuccessDesc: 'Has sido desconectado del sistema',
     logoutError: 'Error al cerrar sesión',
     logoutErrorDesc: 'Por favor, inténtelo de nuevo en unos momentos',
+    tryAgain: 'Intentar de nuevo',
     // Navegación
     navigation: 'Navegación',
     chat: 'Chat',
