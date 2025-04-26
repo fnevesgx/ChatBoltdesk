@@ -3,6 +3,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Departamento } from "@shared/schema";
+import { useLanguageContext } from "@/lib/LanguageContext";
+import { AppNavigation } from "@/components/AppNavigation";
 import {
   Card,
   CardContent,
@@ -54,6 +56,7 @@ interface DepartamentoFormData {
 export default function DepartamentosPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { t } = useLanguageContext();
 
   // Estado para paginação e busca
   const [page, setPage] = useState<number>(1);
@@ -311,11 +314,16 @@ export default function DepartamentosPage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
+      <div className="flex justify-between items-center mb-4">
+        <h1 className="text-3xl font-bold">{t('departmentsManagement')}</h1>
+        <AppNavigation />
+      </div>
+      
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl font-bold">Gerenciamento de Departamentos</CardTitle>
+          <CardTitle className="text-2xl font-bold">{t('departmentsManagement')}</CardTitle>
           <CardDescription>
-            Visualize, adicione, edite e exclua departamentos do sistema.
+            {t('departmentsDescription')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -325,18 +333,18 @@ export default function DepartamentosPage() {
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
                 <Input
                   type="text"
-                  placeholder="Buscar departamentos..."
+                  placeholder={t('searchDepartments')}
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   className="pl-8"
                 />
               </div>
               <Button type="submit" variant="default">
-                Buscar
+                {t('search')}
               </Button>
               {search && (
                 <Button type="button" variant="outline" onClick={clearSearch}>
-                  Limpar
+                  {t('close')}
                 </Button>
               )}
             </form>
@@ -345,20 +353,20 @@ export default function DepartamentosPage() {
               <DialogTrigger asChild>
                 <Button className="flex items-center gap-1">
                   <Plus className="h-4 w-4" />
-                  Novo Departamento
+                  {t('newDepartment')}
                 </Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>Criar Departamento</DialogTitle>
+                  <DialogTitle>{t('createDepartment')}</DialogTitle>
                   <DialogDescription>
-                    Preencha os dados do novo departamento.
+                    {t('createDepartmentDesc')}
                   </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleCreateSubmit}>
                   <div className="grid gap-4 py-4">
                     <div className="grid gap-2">
-                      <Label htmlFor="nome">Nome do departamento*</Label>
+                      <Label htmlFor="nome">{t('departmentName')}*</Label>
                       <Input
                         id="nome"
                         name="nome"
@@ -375,7 +383,7 @@ export default function DepartamentosPage() {
                           setFormData({ ...formData, ativo: checked === true })
                         }
                       />
-                      <Label htmlFor="ativo">Departamento ativo</Label>
+                      <Label htmlFor="ativo">{t('departmentActive')}</Label>
                     </div>
                   </div>
                   <DialogFooter>
@@ -384,13 +392,13 @@ export default function DepartamentosPage() {
                       variant="outline" 
                       onClick={() => setIsCreateDialogOpen(false)}
                     >
-                      Cancelar
+                      {t('cancel')}
                     </Button>
                     <Button 
                       type="submit" 
                       disabled={createMutation.isPending}
                     >
-                      {createMutation.isPending ? "Salvando..." : "Salvar"}
+                      {createMutation.isPending ? t('saveSettings') + "..." : t('save')}
                     </Button>
                   </DialogFooter>
                 </form>

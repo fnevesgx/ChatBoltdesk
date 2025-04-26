@@ -86,7 +86,44 @@ export type TranslationKey =
   | 'logoutSuccess'
   | 'logoutSuccessDesc'
   | 'logoutError'
-  | 'logoutErrorDesc';
+  | 'logoutErrorDesc'
+  // Chaves para navegação
+  | 'navigation'
+  | 'chat'
+  | 'departments'
+  // Chaves para página de departamentos
+  | 'departmentsManagement'
+  | 'departmentsDescription'
+  | 'searchDepartments'
+  | 'newDepartment'
+  | 'departmentCode'
+  | 'departmentName'
+  | 'status'
+  | 'active'
+  | 'inactive'
+  | 'createdAt'
+  | 'updatedAt'
+  | 'actions'
+  | 'edit'
+  | 'delete'
+  | 'createDepartment'
+  | 'editDepartment'
+  | 'deleteDepartment'
+  | 'createDepartmentDesc'
+  | 'editDepartmentDesc'
+  | 'deleteDepartmentDesc'
+  | 'departmentActive'
+  | 'departmentCreated'
+  | 'departmentUpdated'
+  | 'departmentDeleted'
+  | 'errorCreatingDepartment'
+  | 'errorUpdatingDepartment'
+  | 'errorDeletingDepartment'
+  | 'departmentNotFound'
+  | 'confirmDeleteDepartment'
+  | 'noDepartmentsFound'
+  | 'noDepartmentsForSearch'
+  | 'searchingFor';
 
 type Translations = {
   [key in Language]: {
@@ -181,7 +218,44 @@ export const translations: Translations = {
     logoutSuccess: 'Logout efetuado com sucesso',
     logoutSuccessDesc: 'Você foi desconectado do sistema',
     logoutError: 'Erro ao fazer logout',
-    logoutErrorDesc: 'Tente novamente em alguns instantes'
+    logoutErrorDesc: 'Tente novamente em alguns instantes',
+    // Navegação
+    navigation: 'Navegação',
+    chat: 'Chat',
+    departments: 'Departamentos',
+    // Página de departamentos
+    departmentsManagement: 'Gerenciamento de Departamentos',
+    departmentsDescription: 'Visualize, adicione, edite e exclua departamentos do sistema.',
+    searchDepartments: 'Buscar departamentos...',
+    newDepartment: 'Novo Departamento',
+    departmentCode: 'Código',
+    departmentName: 'Nome',
+    status: 'Status',
+    active: 'Ativo',
+    inactive: 'Inativo',
+    createdAt: 'Data de criação',
+    updatedAt: 'Última atualização',
+    actions: 'Ações',
+    edit: 'Editar',
+    delete: 'Excluir',
+    createDepartment: 'Criar Departamento',
+    editDepartment: 'Editar Departamento',
+    deleteDepartment: 'Excluir Departamento',
+    createDepartmentDesc: 'Preencha os dados do novo departamento.',
+    editDepartmentDesc: 'Edite os dados do departamento.',
+    deleteDepartmentDesc: 'Tem certeza que deseja excluir este departamento?',
+    departmentActive: 'Departamento ativo',
+    departmentCreated: 'Departamento criado com sucesso',
+    departmentUpdated: 'Departamento atualizado com sucesso',
+    departmentDeleted: 'Departamento excluído com sucesso',
+    errorCreatingDepartment: 'Erro ao criar departamento',
+    errorUpdatingDepartment: 'Erro ao atualizar departamento',
+    errorDeletingDepartment: 'Erro ao excluir departamento',
+    departmentNotFound: 'Departamento não encontrado',
+    confirmDeleteDepartment: 'Você tem certeza que deseja excluir este departamento?',
+    noDepartmentsFound: 'Nenhum departamento cadastrado.',
+    noDepartmentsForSearch: 'Nenhum departamento encontrado para a pesquisa realizada.',
+    searchingFor: 'Pesquisando por'
   },
   'en-US': {
     contacts: 'Contacts',
@@ -269,7 +343,44 @@ export const translations: Translations = {
     logoutSuccess: 'Logout successful',
     logoutSuccessDesc: 'You have been disconnected from the system',
     logoutError: 'Logout error',
-    logoutErrorDesc: 'Please try again in a few moments'
+    logoutErrorDesc: 'Please try again in a few moments',
+    // Navigation
+    navigation: 'Navigation',
+    chat: 'Chat',
+    departments: 'Departments',
+    // Departments page
+    departmentsManagement: 'Departments Management',
+    departmentsDescription: 'View, add, edit and delete departments from the system.',
+    searchDepartments: 'Search departments...',
+    newDepartment: 'New Department',
+    departmentCode: 'Code',
+    departmentName: 'Name',
+    status: 'Status',
+    active: 'Active',
+    inactive: 'Inactive',
+    createdAt: 'Created at',
+    updatedAt: 'Last update',
+    actions: 'Actions',
+    edit: 'Edit',
+    delete: 'Delete',
+    createDepartment: 'Create Department',
+    editDepartment: 'Edit Department',
+    deleteDepartment: 'Delete Department',
+    createDepartmentDesc: 'Fill in the details for the new department.',
+    editDepartmentDesc: 'Edit the department details.',
+    deleteDepartmentDesc: 'Are you sure you want to delete this department?',
+    departmentActive: 'Department active',
+    departmentCreated: 'Department created successfully',
+    departmentUpdated: 'Department updated successfully',
+    departmentDeleted: 'Department deleted successfully',
+    errorCreatingDepartment: 'Error creating department',
+    errorUpdatingDepartment: 'Error updating department',
+    errorDeletingDepartment: 'Error deleting department',
+    departmentNotFound: 'Department not found',
+    confirmDeleteDepartment: 'Are you sure you want to delete this department?',
+    noDepartmentsFound: 'No departments found.',
+    noDepartmentsForSearch: 'No departments found for your search.',
+    searchingFor: 'Searching for'
   },
   'es-ES': {
     contacts: 'Contactos',
@@ -357,7 +468,44 @@ export const translations: Translations = {
     logoutSuccess: 'Cierre de sesión exitoso',
     logoutSuccessDesc: 'Has sido desconectado del sistema',
     logoutError: 'Error al cerrar sesión',
-    logoutErrorDesc: 'Por favor, inténtelo de nuevo en unos momentos'
+    logoutErrorDesc: 'Por favor, inténtelo de nuevo en unos momentos',
+    // Navegación
+    navigation: 'Navegación',
+    chat: 'Chat',
+    departments: 'Departamentos',
+    // Página de departamentos
+    departmentsManagement: 'Gestión de Departamentos',
+    departmentsDescription: 'Ver, añadir, editar y eliminar departamentos del sistema.',
+    searchDepartments: 'Buscar departamentos...',
+    newDepartment: 'Nuevo Departamento',
+    departmentCode: 'Código',
+    departmentName: 'Nombre',
+    status: 'Estado',
+    active: 'Activo',
+    inactive: 'Inactivo',
+    createdAt: 'Fecha de creación',
+    updatedAt: 'Última actualización',
+    actions: 'Acciones',
+    edit: 'Editar',
+    delete: 'Eliminar',
+    createDepartment: 'Crear Departamento',
+    editDepartment: 'Editar Departamento',
+    deleteDepartment: 'Eliminar Departamento',
+    createDepartmentDesc: 'Complete los datos del nuevo departamento.',
+    editDepartmentDesc: 'Edite los datos del departamento.',
+    deleteDepartmentDesc: '¿Está seguro de que desea eliminar este departamento?',
+    departmentActive: 'Departamento activo',
+    departmentCreated: 'Departamento creado con éxito',
+    departmentUpdated: 'Departamento actualizado con éxito',
+    departmentDeleted: 'Departamento eliminado con éxito',
+    errorCreatingDepartment: 'Error al crear departamento',
+    errorUpdatingDepartment: 'Error al actualizar departamento',
+    errorDeletingDepartment: 'Error al eliminar departamento',
+    departmentNotFound: 'Departamento no encontrado',
+    confirmDeleteDepartment: '¿Está seguro de que desea eliminar este departamento?',
+    noDepartmentsFound: 'No se encontraron departamentos.',
+    noDepartmentsForSearch: 'No se encontraron departamentos para su búsqueda.',
+    searchingFor: 'Buscando por'
   }
 };
 
