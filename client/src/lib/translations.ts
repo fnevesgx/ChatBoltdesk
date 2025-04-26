@@ -50,6 +50,8 @@ export type TranslationKey =
   | 'account'
   | 'accountOptions'
   | 'logout'
+  | 'logoutConfirmTitle'
+  | 'logoutConfirmDescription'
   // Chaves de transcrição de áudio
   | 'transcribingAudio'
   | 'audioProcessing'

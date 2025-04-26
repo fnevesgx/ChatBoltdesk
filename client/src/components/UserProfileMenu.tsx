@@ -98,9 +98,21 @@ export function UserProfileMenu({ user }: UserProfileMenuProps) {
   const getFormattedUsername = () => {
     if (!user) return 'User';
     
-    // Se for um email, usar apenas a parte antes do @
-    if (user.username && user.username.includes('@')) {
+    // Log dos dados do usuário para verificarmos sua estrutura
+    console.log("Dados do usuário no menu:", {
+      username: user.username, 
+      email: user.email, 
+      fullName: user.fullName
+    });
+    
+    // Se o username for um email, usar apenas a parte antes do @
+    if (user.username && typeof user.username === 'string' && user.username.includes('@')) {
       return user.username.split('@')[0];
+    } 
+    
+    // Se o email existe e é um email, usar a parte antes do @
+    if (user.email && typeof user.email === 'string' && user.email.includes('@')) {
+      return user.email.split('@')[0];
     }
     
     // Caso contrário, usar o nome completo ou username
