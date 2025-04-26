@@ -493,11 +493,6 @@ const ChatApp: React.FC = () => {
           <AppSettings />
           <AppNavigation version={VERSION} />
           
-          {/* Menu de perfil de usuário para desktop */}
-          {!isMobile && (
-            <UserProfileMenu user={currentUser} />
-          )}
-          
           {/* Botão para exibir detalhes do perfil em telas móveis */}
           {isMobile && (
             <button 
