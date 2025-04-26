@@ -8,6 +8,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { 
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { User, Edit, KeyRound, LogOut, MessageSquare } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
@@ -22,11 +32,18 @@ interface UserProfileMenuProps {
 
 export function UserProfileMenu({ user }: UserProfileMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const { logoutMutation } = useAuth();
   const { toast } = useToast();
   const [_, navigate] = useLocation();
   const { t } = useLanguageContext();
+
+  // Função para mostrar o diálogo de confirmação
+  const confirmLogout = () => {
+    setIsOpen(false); // Fecha o dropdown
+    setShowLogoutConfirm(true); // Abre o diálogo de confirmação
+  };
 
   const handleLogout = async () => {
     try {
@@ -79,39 +96,64 @@ export function UserProfileMenu({ user }: UserProfileMenuProps) {
   const currentStatus = statusOptions.find(status => status.id === 'available') || statusOptions[0];
 
   return (
-    <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
-      <DropdownMenuTrigger asChild>
-        <button 
-          ref={buttonRef}
-          className="rounded-full overflow-hidden focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 cursor-pointer transition-transform hover:scale-105"
-        >
-          <Avatar className="h-10 w-10 border-2 border-transparent hover:border-primary">
-            <AvatarImage src={user?.avatar || ''} alt={user?.fullName || 'User'} />
-            <AvatarFallback className="bg-primary-foreground text-primary">
-              {getInitials(user?.fullName || 'User')}
-            </AvatarFallback>
-          </Avatar>
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-64" align="end">
-        <div className="p-2 space-y-2">
-          {/* User info header */}
-          <div className="flex items-center gap-3 p-2">
-            <Avatar className="h-14 w-14">
+    <>
+      <AlertDialog open={showLogoutConfirm} onOpenChange={setShowLogoutConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('logoutConfirmTitle') || "Confirmar saída"}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('logoutConfirmDescription') || "Você realmente deseja sair do sistema? Todas as suas sessões serão encerradas."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('cancel') || "Cancelar"}</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleLogout}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {t('logout') || "Sair"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
+        <DropdownMenuTrigger asChild>
+          <button 
+            ref={buttonRef}
+            className="rounded-full overflow-hidden focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 cursor-pointer transition-transform hover:scale-105"
+          >
+            <Avatar className="h-10 w-10 border-2 border-transparent hover:border-primary">
               <AvatarImage src={user?.avatar || ''} alt={user?.fullName || 'User'} />
               <AvatarFallback className="bg-primary-foreground text-primary">
                 {getInitials(user?.fullName || 'User')}
               </AvatarFallback>
             </Avatar>
-            <div className="flex flex-col">
-              <span className="text-base font-semibold">{user?.fullName}</span>
-              <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                <div className={cn("w-2 h-2 rounded-full", currentStatus.color)} />
-                <span>{currentStatus.label}</span>
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="w-64" align="end">
+          <div className="p-2 space-y-2">
+            {/* User info header */}
+            <div className="flex items-center gap-3 p-2">
+              <Avatar className="h-14 w-14">
+                <AvatarImage src={user?.avatar || ''} alt={user?.fullName || 'User'} />
+                <AvatarFallback className="bg-primary-foreground text-primary">
+                  {getInitials(user?.fullName || 'User')}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex flex-col">
+                <span className="text-base font-semibold">
+                  {user?.username?.includes('@') 
+                    ? user?.username?.split('@')[0] 
+                    : user?.fullName || user?.username}
+                </span>
+                <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                  <div className={cn("w-2 h-2 rounded-full", currentStatus.color)} />
+                  <span>{currentStatus.label}</span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
         {/* Status options */}
         {statusOptions.map(status => (
@@ -139,7 +181,7 @@ export function UserProfileMenu({ user }: UserProfileMenuProps) {
           <span>{t('changePassword') || 'Alterar senha'}</span>
         </DropdownMenuItem>
         
-        <DropdownMenuItem className="h-10 px-4 py-2 text-destructive" onClick={handleLogout}>
+        <DropdownMenuItem className="h-10 px-4 py-2 text-destructive" onClick={confirmLogout}>
           <LogOut className="mr-2 h-4 w-4" />
           <span>{t('logout') || 'Desconectar'}</span>
         </DropdownMenuItem>
