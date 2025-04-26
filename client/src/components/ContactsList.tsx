@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { User, Tag } from '@shared/schema';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -17,7 +17,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { formatDistanceToNow } from 'date-fns';
-import { formatMessageDate } from '@/lib/utils';
+import { formatMessageDate, cn } from '@/lib/utils';
 import { 
   FaWhatsapp, 
   FaInstagram, 
@@ -32,6 +32,16 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { webSocketService } from '@/lib/websocket';
 import { useLanguageContext } from '../lib/LanguageContext';
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { User as UserIcon, Edit, KeyRound, LogOut, MessageSquare } from 'lucide-react';
 
 interface ContactsListProps {
   contacts: User[];
@@ -556,29 +566,98 @@ const ContactsList: React.FC<ContactsListProps> = ({
       
       {/* Footer with user info */}
       <div className="p-3 border-t border-gray-200 flex items-center bg-gray-50">
-        <div className="relative">
-          <div 
-            className="cursor-pointer transition-transform hover:scale-105 relative"
-            onClick={() => {
-              // Importar e utilizar o UserProfileMenu diretamente na interface do ChatApp
-              const event = new CustomEvent('openUserProfileMenu', { detail: { user: currentUser } });
-              window.dispatchEvent(event);
-            }}
-          >
-            {currentUser.avatar ? (
-              <img 
-                src={currentUser.avatar} 
-                alt={currentUser.fullName || currentUser.username} 
-                className="w-10 h-10 rounded-full object-cover border-2 border-transparent hover:border-primary"
-              />
-            ) : (
-              <div className="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold border-2 border-transparent hover:border-primary">
-                {(currentUser.fullName || currentUser.username).charAt(0).toUpperCase()}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <div className="relative cursor-pointer">
+              <div className="transition-transform hover:scale-105">
+                {currentUser.avatar ? (
+                  <Avatar className="h-10 w-10 border-2 border-transparent hover:border-primary">
+                    <AvatarImage src={currentUser.avatar} alt={currentUser.fullName || currentUser.username} />
+                    <AvatarFallback className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
+                      {(currentUser.fullName || currentUser.username).charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                ) : (
+                  <Avatar className="h-10 w-10 border-2 border-transparent hover:border-primary">
+                    <AvatarFallback className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
+                      {(currentUser.fullName || currentUser.username).charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                )}
+                <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white"></div>
               </div>
+            </div>
+          </DropdownMenuTrigger>
+          
+          <DropdownMenuContent className="w-64" align="start">
+            <div className="p-2 space-y-2">
+              {/* User info header */}
+              <div className="flex items-center gap-3 p-2">
+                <Avatar className="h-14 w-14">
+                  <AvatarImage src={currentUser.avatar || ''} alt={currentUser.fullName || 'User'} />
+                  <AvatarFallback className="bg-primary-foreground text-primary">
+                    {(currentUser.fullName || 'User').charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex flex-col">
+                  <span className="text-base font-semibold">{currentUser.fullName}</span>
+                  <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                    <div className="w-2 h-2 rounded-full bg-green-500" />
+                    <span>{t('online')}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Status options */}
+            <DropdownMenuItem className="h-10 px-4 py-2 flex items-center gap-2">
+              <div className="w-3 h-3 rounded-full bg-green-500" />
+              <span>{t('online')}</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem className="h-10 px-4 py-2 flex items-center gap-2">
+              <div className="w-3 h-3 rounded-full bg-yellow-500" />
+              <span>{t('away')}</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem className="h-10 px-4 py-2 flex items-center gap-2">
+              <div className="w-3 h-3 rounded-full bg-gray-500" />
+              <span>{t('offline')}</span>
+            </DropdownMenuItem>
+            
+            <DropdownMenuSeparator />
+
+            {/* Additional menu options */}
+            <DropdownMenuItem className="h-10 px-4 py-2">
+              <MessageSquare className="mr-2 h-4 w-4" />
+              <span>Feedback</span>
+            </DropdownMenuItem>
+            
+            <DropdownMenuItem className="h-10 px-4 py-2">
+              <Edit className="mr-2 h-4 w-4" />
+              <span>{t('edit') || 'Editar Perfil'}</span>
+            </DropdownMenuItem>
+
+            <DropdownMenuItem className="h-10 px-4 py-2">
+              <KeyRound className="mr-2 h-4 w-4" />
+              <span>{t('changePassword') || 'Alterar senha'}</span>
+            </DropdownMenuItem>
+            
+            <DropdownMenuItem className="h-10 px-4 py-2 text-destructive" onClick={handleLogout}>
+              <LogOut className="mr-2 h-4 w-4" />
+              <span>{t('logout') || 'Desconectar'}</span>
+            </DropdownMenuItem>
+
+            {currentUser?.id && (
+              <>
+                <DropdownMenuSeparator />
+                <div className="p-2 text-xs text-muted-foreground">
+                  <div>Subdomínio: <span className="font-medium">o{currentUser.id}-266</span></div>
+                  <div>Id: <span className="font-medium">{currentUser.id}</span></div>
+                </div>
+              </>
             )}
-            <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white"></div>
-          </div>
-        </div>
+          </DropdownMenuContent>
+        </DropdownMenu>
+          
         <div className="ml-3 flex-1 overflow-hidden">
           <h3 className="font-medium text-gray-900 truncate">
             {currentUser.fullName || currentUser.username}
