@@ -4,7 +4,8 @@ import {
   messages, type Message, type InsertMessage,
   sharedMedia, type SharedMedia, type InsertSharedMedia,
   tags, type Tag, type InsertTag,
-  contactTags, type ContactTag, type InsertContactTag
+  contactTags, type ContactTag, type InsertContactTag,
+  departamentos, type Departamento, type InsertDepartamento
 } from "@shared/schema";
 
 export interface IStorage {
@@ -40,6 +41,13 @@ export interface IStorage {
   getContactTags(contactId: number): Promise<Tag[]>;
   addTagToContact(contactId: number, tagId: number): Promise<ContactTag>;
   removeTagFromContact(contactId: number, tagId: number): Promise<boolean>;
+  
+  // Departamento operations
+  getDepartamentos(page?: number, limit?: number, search?: string): Promise<{data: Departamento[], total: number}>;
+  getDepartamento(codigo: number): Promise<Departamento | undefined>;
+  createDepartamento(departamento: InsertDepartamento): Promise<Departamento>;
+  updateDepartamento(codigo: number, departamentoData: Partial<Departamento>): Promise<Departamento | undefined>;
+  deleteDepartamento(codigo: number): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -49,6 +57,7 @@ export class MemStorage implements IStorage {
   private sharedMedia: Map<number, SharedMedia>;
   private tags: Map<number, Tag>;
   private contactTags: Map<number, ContactTag>;
+  private departamentos: Map<number, Departamento>;
   
   currentUserId: number;
   currentContactId: number;
@@ -56,6 +65,7 @@ export class MemStorage implements IStorage {
   currentSharedMediaId: number;
   currentTagId: number;
   currentContactTagId: number;
+  currentDepartamentoCodigo: number;
 
   constructor() {
     this.users = new Map();
@@ -64,6 +74,7 @@ export class MemStorage implements IStorage {
     this.sharedMedia = new Map();
     this.tags = new Map();
     this.contactTags = new Map();
+    this.departamentos = new Map();
     
     this.currentUserId = 1;
     this.currentContactId = 1;
@@ -71,9 +82,27 @@ export class MemStorage implements IStorage {
     this.currentSharedMediaId = 1;
     this.currentTagId = 1;
     this.currentContactTagId = 1;
+    this.currentDepartamentoCodigo = 1;
     
     // Initialize with some mock users
     this.initializeMockData();
+    this.initMockDepartamentos();
+  }
+  
+  // Método para inicializar alguns departamentos para testes
+  private initMockDepartamentos() {
+    const departamentos: InsertDepartamento[] = [
+      { nome: "Comercial", ativo: true },
+      { nome: "Financeiro", ativo: true },
+      { nome: "Recursos Humanos", ativo: true },
+      { nome: "Tecnologia da Informação", ativo: true },
+      { nome: "Marketing", ativo: false }
+    ];
+    
+    // Criar cada departamento mock
+    departamentos.forEach(dept => {
+      this.createDepartamento(dept);
+    });
   }
 
   // User operations
@@ -349,6 +378,77 @@ export class MemStorage implements IStorage {
     }
     
     return false;
+  }
+  
+  // Departamento operations
+  async getDepartamentos(page: number = 1, limit: number = 10, search: string = ''): Promise<{data: Departamento[], total: number}> {
+    const allDepartamentos = Array.from(this.departamentos.values());
+    
+    // Filtrar por termo de busca, se fornecido
+    const filteredData = search
+      ? allDepartamentos.filter(dept => 
+          dept.nome.toLowerCase().includes(search.toLowerCase())
+        )
+      : allDepartamentos;
+    
+    // Ordenar por nome para uma melhor experiência do usuário
+    const sortedData = filteredData.sort((a, b) => a.nome.localeCompare(b.nome));
+    
+    // Aplicar paginação
+    const startIndex = (page - 1) * limit;
+    const endIndex = startIndex + limit;
+    const paginatedData = sortedData.slice(startIndex, endIndex);
+    
+    return {
+      data: paginatedData,
+      total: filteredData.length
+    };
+  }
+  
+  async getDepartamento(codigo: number): Promise<Departamento | undefined> {
+    return this.departamentos.get(codigo);
+  }
+  
+  async createDepartamento(departamento: InsertDepartamento): Promise<Departamento> {
+    const codigo = this.currentDepartamentoCodigo++;
+    
+    const now = new Date();
+    const newDepartamento: Departamento = {
+      codigo,
+      nome: departamento.nome,
+      ativo: departamento.ativo,
+      createdAt: now,
+      updatedAt: now
+    };
+    
+    this.departamentos.set(codigo, newDepartamento);
+    return newDepartamento;
+  }
+  
+  async updateDepartamento(codigo: number, departamentoData: Partial<Departamento>): Promise<Departamento | undefined> {
+    const existingDepartamento = this.departamentos.get(codigo);
+    
+    if (!existingDepartamento) {
+      return undefined;
+    }
+    
+    const updatedDepartamento = {
+      ...existingDepartamento,
+      ...departamentoData,
+      codigo, // Garantir que o código não seja alterado
+      updatedAt: new Date() // Atualizar a data de modificação
+    };
+    
+    this.departamentos.set(codigo, updatedDepartamento);
+    return updatedDepartamento;
+  }
+  
+  async deleteDepartamento(codigo: number): Promise<boolean> {
+    if (!this.departamentos.has(codigo)) {
+      return false;
+    }
+    
+    return this.departamentos.delete(codigo);
   }
 
   // Initialize with some mock data

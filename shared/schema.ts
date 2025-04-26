@@ -177,3 +177,20 @@ export type Tag = typeof tags.$inferSelect;
 
 export type InsertContactTag = z.infer<typeof insertContactTagSchema>;
 export type ContactTag = typeof contactTags.$inferSelect;
+
+// Departamentos
+export const departamentos = pgTable("departamentos", {
+  codigo: serial("codigo").primaryKey(),
+  nome: text("nome").notNull(),
+  ativo: boolean("ativo").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertDepartamentoSchema = createInsertSchema(departamentos).pick({
+  nome: true,
+  ativo: true,
+});
+
+export type InsertDepartamento = z.infer<typeof insertDepartamentoSchema>;
+export type Departamento = typeof departamentos.$inferSelect;
