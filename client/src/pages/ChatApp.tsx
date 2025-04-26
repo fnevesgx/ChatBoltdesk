@@ -6,6 +6,7 @@ import ChatPanel from '@/components/ChatPanel';
 import ContactDetails from '@/components/ContactDetails';
 import AppSettings from '@/components/AppSettings';
 import { AppNavigation } from '@/components/AppNavigation';
+import { UserProfileMenu } from '@/components/UserProfileMenu';
 import { User, Message, Tag, Campanha } from '@shared/schema';
 import { useToast } from '@/hooks/use-toast';
 import useMobileView from '@/hooks/useMobileView';
