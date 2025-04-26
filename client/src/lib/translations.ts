@@ -105,7 +105,7 @@ export type TranslationKey =
   | 'other'
   | 'feedbackPlaceholder'
   | 'contactPhone'
-  | 'phonePlaceholder'
+  | 'contactPhonePlaceholder'
   | 'addMediaFile'
   | 'sendComment'
   // Chaves de transcrição de áudio
@@ -252,7 +252,7 @@ export const translations: Translations = {
     other: 'Outro',
     feedbackPlaceholder: 'Nos dê o seu feedback, por favor.',
     contactPhone: 'Telefone de contato',
-    phonePlaceholder: 'Informe o número de telefone',
+    contactPhonePlaceholder: 'Informe o número de telefone',
     addMediaFile: 'Adicione um vídeo ou uma captura de tela',
     sendComment: 'Enviar comentário',
     // Tela de seleção de contato
@@ -446,7 +446,7 @@ export const translations: Translations = {
     other: 'Other',
     feedbackPlaceholder: 'Please give us your feedback.',
     contactPhone: 'Contact phone',
-    phonePlaceholder: 'Enter phone number',
+    contactPhonePlaceholder: 'Enter phone number',
     addMediaFile: 'Add a video or a screenshot',
     sendComment: 'Send comment',
     // Contact selection screen
@@ -640,7 +640,7 @@ export const translations: Translations = {
     other: 'Otro',
     feedbackPlaceholder: 'Por favor, dénos su opinión.',
     contactPhone: 'Teléfono de contacto',
-    phonePlaceholder: 'Introduzca el número de teléfono',
+    contactPhonePlaceholder: 'Introduzca el número de teléfono',
     addMediaFile: 'Añadir un vídeo o una captura de pantalla',
     sendComment: 'Enviar comentario',
     // Pantalla de selección de contacto

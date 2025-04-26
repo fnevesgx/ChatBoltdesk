@@ -251,7 +251,7 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
                 className="rounded-l-none flex-1"
-                placeholder={t('phonePlaceholder') || "Informe o número de telefone"}
+                placeholder={t('contactPhonePlaceholder') || "Informe o número de telefone"}
               />
             </div>
           </div>

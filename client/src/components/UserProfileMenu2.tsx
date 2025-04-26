@@ -26,6 +26,8 @@ import {
 import { User as UserIcon, Edit, KeyRound, LogOut, MessageSquare, Settings } from 'lucide-react';
 import { webSocketService } from '@/lib/websocket';
 import { FeedbackDialog } from '@/components/FeedbackDialog';
+import EditProfileDialog from '@/components/EditProfileDialog';
+import ChangePasswordDialog from '@/components/ChangePasswordDialog';
 
 interface UserProfileMenu2Props {
   user: User;
@@ -38,6 +40,8 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
   const { language, t } = useLanguageContext();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showFeedbackDialog, setShowFeedbackDialog] = useState(false);
+  const [showEditProfileDialog, setShowEditProfileDialog] = useState(false);
+  const [showChangePasswordDialog, setShowChangePasswordDialog] = useState(false);
   
   // Obter o nome de usuário formatado (nickname em vez de email)
   const getFormattedUsername = () => {
@@ -145,6 +149,8 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
       </AlertDialog>
       
       <FeedbackDialog open={showFeedbackDialog} onOpenChange={setShowFeedbackDialog} />
+      <EditProfileDialog open={showEditProfileDialog} onOpenChange={setShowEditProfileDialog} user={user} />
+      <ChangePasswordDialog open={showChangePasswordDialog} onOpenChange={setShowChangePasswordDialog} user={user} />
 
       <div className="p-3 border-t border-gray-200 flex items-center bg-gray-50">
         <DropdownMenu>
@@ -214,12 +220,12 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
               <span>Feedback</span>
             </DropdownMenuItem>
             
-            <DropdownMenuItem className="h-10 px-4 py-2">
+            <DropdownMenuItem className="h-10 px-4 py-2" onClick={() => setShowEditProfileDialog(true)}>
               <Edit className="mr-2 h-4 w-4" />
-              <span>{t('edit') || 'Editar Perfil'}</span>
+              <span>{t('editProfile') || 'Editar Perfil'}</span>
             </DropdownMenuItem>
 
-            <DropdownMenuItem className="h-10 px-4 py-2">
+            <DropdownMenuItem className="h-10 px-4 py-2" onClick={() => setShowChangePasswordDialog(true)}>
               <KeyRound className="mr-2 h-4 w-4" />
               <span>{t('changePassword') || 'Alterar senha'}</span>
             </DropdownMenuItem>
