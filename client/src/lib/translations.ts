@@ -41,6 +41,24 @@ export type TranslationKey =
   | 'recordAudio'
   | 'stopRecording'
   | 'settings'
+  | 'settingsDescription'
+  | 'general'
+  | 'profile'
+  | 'notifications'
+  | 'sound'
+  | 'privacy'
+  | 'devices'
+  | 'contacts'
+  | 'support'
+  | 'generalSettings'
+  | 'profileSettings'
+  | 'notificationSettings'
+  | 'soundSettings'
+  | 'privacySettings'
+  | 'deviceSettings'
+  | 'contactSettings'
+  | 'supportHelp'
+  | 'saveChanges'
   | 'language'
   | 'theme'
   | 'selectLanguage'
@@ -298,6 +316,23 @@ export const translations: Translations = {
     recordAudio: 'Gravar áudio',
     stopRecording: 'Parar gravação',
     settings: 'Configurações',
+    settingsDescription: 'Configure seu ambiente e personalize suas preferências.',
+    general: 'Geral',
+    profile: 'Perfil',
+    notifications: 'Notificações',
+    sound: 'Som',
+    privacy: 'Privacidade',
+    devices: 'Dispositivos',
+    support: 'Suporte',
+    generalSettings: 'Configurações Gerais',
+    profileSettings: 'Configurações de Perfil',
+    notificationSettings: 'Configurações de Notificações',
+    soundSettings: 'Configurações de Som',
+    privacySettings: 'Configurações de Privacidade',
+    deviceSettings: 'Dispositivos Conectados',
+    contactSettings: 'Gerenciamento de Contatos',
+    supportHelp: 'Suporte e Ajuda',
+    saveChanges: 'Salvar alterações',
     language: 'Idioma',
     theme: 'Tema',
     account: 'Conta',
@@ -492,6 +527,23 @@ export const translations: Translations = {
     recordAudio: 'Record audio',
     stopRecording: 'Stop recording',
     settings: 'Settings',
+    settingsDescription: 'Configure your environment and personalize your preferences.',
+    general: 'General',
+    profile: 'Profile',
+    notifications: 'Notifications',
+    sound: 'Sound',
+    privacy: 'Privacy',
+    devices: 'Devices',
+    support: 'Support',
+    generalSettings: 'General Settings',
+    profileSettings: 'Profile Settings',
+    notificationSettings: 'Notification Settings',
+    soundSettings: 'Sound Settings',
+    privacySettings: 'Privacy Settings',
+    deviceSettings: 'Connected Devices',
+    contactSettings: 'Contact Management',
+    supportHelp: 'Support and Help',
+    saveChanges: 'Save changes',
     language: 'Language',
     theme: 'Theme',
     account: 'Account',
@@ -686,6 +738,23 @@ export const translations: Translations = {
     recordAudio: 'Grabar audio',
     stopRecording: 'Detener grabación',
     settings: 'Configuraciones',
+    settingsDescription: 'Configure su entorno y personalice sus preferencias.',
+    general: 'General',
+    profile: 'Perfil',
+    notifications: 'Notificaciones',
+    sound: 'Sonido',
+    privacy: 'Privacidad',
+    devices: 'Dispositivos',
+    support: 'Soporte',
+    generalSettings: 'Configuración General',
+    profileSettings: 'Configuración de Perfil',
+    notificationSettings: 'Configuración de Notificaciones',
+    soundSettings: 'Configuración de Sonido',
+    privacySettings: 'Configuración de Privacidad',
+    deviceSettings: 'Dispositivos Conectados',
+    contactSettings: 'Gestión de Contactos',
+    supportHelp: 'Soporte y Ayuda',
+    saveChanges: 'Guardar cambios',
     language: 'Idioma',
     theme: 'Tema',
     account: 'Cuenta',
