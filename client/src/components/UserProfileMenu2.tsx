@@ -233,7 +233,6 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
               <>
                 <DropdownMenuSeparator />
                 <div className="p-2 text-xs text-muted-foreground">
-                  <div>Subdomínio: <span className="font-medium">o{user.id}-266</span></div>
                   <div>Id: <span className="font-medium">{user.id}</span></div>
                 </div>
               </>
