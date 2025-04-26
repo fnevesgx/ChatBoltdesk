@@ -87,6 +87,7 @@ export type TranslationKey =
   | 'logoutSuccessDesc'
   | 'logoutError'
   | 'logoutErrorDesc'
+  | 'tryAgain'
   // Chaves para navegação
   | 'navigation'
   | 'chat'

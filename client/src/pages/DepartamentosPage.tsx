@@ -43,7 +43,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { Pencil, Plus, Search, Trash2, MoreVertical, ArrowUp, ArrowDown } from "lucide-react";
+import { Pencil, Plus, Search, Trash2, MoreVertical, ArrowUp, ArrowDown, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -481,16 +481,91 @@ export default function DepartamentosPage() {
           )}
 
           {isLoading ? (
-            <div className="text-center py-10">{t('loading') || "Loading..."}</div>
+            <div className="flex flex-col items-center justify-center py-16 space-y-4">
+              <Loader2 className="h-12 w-12 animate-spin text-primary" />
+              <p className="text-lg font-medium text-muted-foreground">{t('loading') || "Loading..."}</p>
+            </div>
           ) : error ? (
-            <div className="text-center py-10 text-red-500">
-              {t('errorLoadingContacts')}
+            <div className="flex flex-col items-center justify-center py-16 space-y-4">
+              <div className="rounded-full bg-red-100 p-3">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-6 w-6 text-red-600"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+              </div>
+              <p className="text-lg font-medium text-red-600">{t('errorLoadingContacts')}</p>
+              <Button onClick={() => queryClient.invalidateQueries({ queryKey: ["/api/departamentos"] })} variant="outline" size="sm">
+                <svg 
+                  className="mr-2 h-4 w-4" 
+                  xmlns="http://www.w3.org/2000/svg" 
+                  width="24" 
+                  height="24" 
+                  viewBox="0 0 24 24" 
+                  fill="none" 
+                  stroke="currentColor" 
+                  strokeWidth="2" 
+                  strokeLinecap="round" 
+                  strokeLinejoin="round"
+                >
+                  <path d="M21 2v6h-6"></path>
+                  <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+                  <path d="M3 22v-6h6"></path>
+                  <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+                </svg>
+                {t('tryAgain')}
+              </Button>
             </div>
           ) : departamentosResponse?.data.length === 0 ? (
-            <div className="text-center py-10 text-gray-500">
-              {search 
-                ? t('noDepartmentsForSearch')
-                : t('noDepartmentsFound')}
+            <div className="flex flex-col items-center justify-center py-16 space-y-4">
+              <div className="rounded-full bg-gray-100 p-3">
+                <svg 
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-6 w-6 text-gray-500"
+                >
+                  <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                  <path d="M12 11h4" />
+                  <path d="M12 16h4" />
+                  <path d="M8 11h.01" />
+                  <path d="M8 16h.01" />
+                </svg>
+              </div>
+              <p className="text-lg font-medium text-gray-600">
+                {search 
+                  ? t('noDepartmentsForSearch')
+                  : t('noDepartmentsFound')}
+              </p>
+              {search && (
+                <Button onClick={clearSearch} variant="outline" size="sm">
+                  {t('clearSearch')}
+                </Button>
+              )}
+              {!search && (
+                <Button onClick={() => setIsCreateDialogOpen(true)} variant="outline" size="sm">
+                  <Plus className="mr-2 h-4 w-4" />
+                  {t('createNewDepartment')}
+                </Button>
+              )}
             </div>
           ) : (
             <div className="rounded-md border">
