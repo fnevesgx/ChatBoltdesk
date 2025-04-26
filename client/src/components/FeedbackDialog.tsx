@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguageContext } from '@/lib/LanguageContext';
+import { Loader2 } from 'lucide-react';
 import { 
   Dialog,
   DialogContent,
@@ -63,6 +64,8 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [selectedCountry, setSelectedCountry] = useState<Country>(countries[0]);
   const [characterCount, setCharacterCount] = useState(0);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const MAX_CHARACTERS = 255;
@@ -84,18 +87,47 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files && files.length > 0) {
+      const file = files[0];
+      // Verifica o tamanho do arquivo (máximo de 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          title: "Arquivo muito grande",
+          description: "O arquivo deve ter no máximo 5MB.",
+          variant: "destructive",
+        });
+        if (fileInputRef.current) {
+          fileInputRef.current.value = '';
+        }
+        setSelectedFile(null);
+        return;
+      }
+      
+      setSelectedFile(file);
       toast({
         title: "Arquivo selecionado",
-        description: `${files[0].name} foi adicionado ao seu feedback.`,
+        description: `${file.name} foi adicionado ao seu feedback.`,
       });
+    } else {
+      setSelectedFile(null);
     }
   };
   
-  const handleSubmit = () => {
+  const resetForm = () => {
+    setFeedback('');
+    setSubject('');
+    setPhoneNumber('');
+    setCharacterCount(0);
+    setSelectedFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+  
+  const handleSubmit = async () => {
     if (!subject) {
       toast({
-        title: "Erro ao enviar feedback",
-        description: "Por favor, selecione um assunto.",
+        title: t('error') || "Erro ao enviar feedback",
+        description: t('selectSubjectError') || "Por favor, selecione um assunto.",
         variant: "destructive",
       });
       return;
@@ -103,29 +135,69 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
     
     if (!feedback.trim()) {
       toast({
-        title: "Erro ao enviar feedback",
-        description: "Por favor, digite sua sugestão ou comentário.",
+        title: t('error') || "Erro ao enviar feedback",
+        description: t('enterFeedbackError') || "Por favor, digite sua sugestão ou comentário.",
         variant: "destructive",
       });
       return;
     }
     
-    // Aqui seria implementada a lógica para enviar o feedback
-    console.log("Enviando feedback:", { subject, feedback, phoneNumber });
+    // Prevenir envios múltiplos
+    if (isSubmitting) return;
     
-    toast({
-      title: "Feedback enviado",
-      description: "Agradecemos seu comentário, ele é muito importante para melhorarmos!",
-    });
+    setIsSubmitting(true);
     
-    // Limpar o formulário
-    setFeedback('');
-    setSubject('');
-    setPhoneNumber('');
-    setCharacterCount(0);
-    
-    // Fechar o diálogo
-    onOpenChange(false);
+    try {
+      // Criar FormData para envio de arquivo
+      const formData = new FormData();
+      formData.append('subject', subject);
+      formData.append('message', feedback);
+      
+      if (phoneNumber && phoneNumber.trim() !== '') {
+        // Incluir código do país se tiver sido selecionado
+        const fullPhoneNumber = selectedCountry 
+          ? `${selectedCountry.dialCode} ${phoneNumber}` 
+          : phoneNumber;
+        formData.append('phone', fullPhoneNumber);
+      }
+      
+      // Adicionar arquivo se tiver sido selecionado
+      if (selectedFile) {
+        formData.append('mediaFile', selectedFile);
+      }
+      
+      // Enviar para a rota de feedback
+      const endpoint = '/api/feedback';
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        body: formData,
+        // Não definimos o Content-Type pois o navegador vai 
+        // configurar automaticamente com o boundary correto para o FormData
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`Erro ${response.status}: ${errorText}`);
+      }
+      
+      // Feedback bem-sucedido
+      toast({
+        title: t('feedbackSent') || "Feedback enviado",
+        description: t('feedbackThanks') || "Agradecemos seu comentário, ele é muito importante para melhorarmos!",
+      });
+      
+      resetForm();
+      onOpenChange(false);
+    } catch (error) {
+      console.error('Erro ao enviar feedback:', error);
+      toast({
+        title: t('error') || "Erro ao enviar feedback",
+        description: t('feedbackSendError') || "Não foi possível enviar seu feedback. Por favor, tente novamente mais tarde.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
   
   return (
@@ -282,8 +354,20 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
               {t('cancel') || "Cancelar"}
             </Button>
           </DialogClose>
-          <Button type="button" onClick={handleSubmit} className="bg-blue-50 text-blue-600 hover:bg-blue-100">
-            {t('sendComment') || "Enviar comentário"}
+          <Button 
+            type="button" 
+            onClick={handleSubmit} 
+            className="bg-blue-50 text-blue-600 hover:bg-blue-100"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                {t('sending') || "Enviando..."}
+              </>
+            ) : (
+              t('sendComment') || "Enviar comentário"
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>
