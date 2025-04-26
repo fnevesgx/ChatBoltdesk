@@ -27,28 +27,6 @@ export function UserProfileMenu({ user }: UserProfileMenuProps) {
   const { toast } = useToast();
   const [_, navigate] = useLocation();
   const { t } = useLanguageContext();
-  
-  // Ouvir eventos de abertura do menu de perfil disparados pela lista de contatos
-  useEffect(() => {
-    const handleOpenMenu = (event: CustomEvent) => {
-      console.log('Evento personalizado recebido:', event);
-      setIsOpen(true);
-      
-      // Simular um clique no botão de trigger para abrir o menu
-      if (buttonRef.current) {
-        // Adicionamos um pequeno delay para garantir que o DOM foi atualizado
-        setTimeout(() => {
-          buttonRef.current?.click();
-        }, 100);
-      }
-    };
-    
-    window.addEventListener('openUserProfileMenu', handleOpenMenu as EventListener);
-    
-    return () => {
-      window.removeEventListener('openUserProfileMenu', handleOpenMenu as EventListener);
-    };
-  }, []);
 
   const handleLogout = async () => {
     try {
@@ -92,11 +70,10 @@ export function UserProfileMenu({ user }: UserProfileMenuProps) {
       .toUpperCase();
   };
 
-  // Status options for the dropdown
+  // Status options for the dropdown - apenas Online e Ocupado
   const statusOptions = [
-    { id: 'available', label: t('online') || 'Disponível', color: 'bg-green-500' },
-    { id: 'away', label: t('away') || 'Ausente', color: 'bg-yellow-500' },
-    { id: 'offline', label: t('offline') || 'Offline', color: 'bg-gray-500' },
+    { id: 'available', label: t('online') || 'Online', color: 'bg-green-500' },
+    { id: 'busy', label: t('busy') || 'Ocupado', color: 'bg-red-500' },
   ];
 
   const currentStatus = statusOptions.find(status => status.id === 'available') || statusOptions[0];
