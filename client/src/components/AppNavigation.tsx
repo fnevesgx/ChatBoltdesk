@@ -22,7 +22,7 @@ export interface AppNavigationProps {
 export function AppNavigation({ version }: AppNavigationProps) {
   const [location] = useLocation();
   const { logoutMutation } = useAuth();
-  const { translations } = useLanguageContext();
+  const { t } = useLanguageContext();
   const [isOpen, setIsOpen] = useState(false);
 
   const handleLogout = () => {
@@ -40,21 +40,21 @@ export function AppNavigation({ version }: AppNavigationProps) {
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-56" align="end" forceMount>
           <DropdownMenuLabel>
-            {translations.navigation?.title || "Navegação"}
+            {t('navigation') || "Navegação"}
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuItem asChild disabled={location === '/'}>
               <Link href="/" onClick={() => setIsOpen(false)}>
                 <Home className="mr-2 h-4 w-4" />
-                <span>{translations.navigation?.home || "Chat"}</span>
+                <span>{t('chat') || "Chat"}</span>
               </Link>
             </DropdownMenuItem>
             
             <DropdownMenuItem asChild disabled={location === '/departamentos'}>
               <Link href="/departamentos" onClick={() => setIsOpen(false)}>
                 <Building2 className="mr-2 h-4 w-4" />
-                <span>{translations.navigation?.departments || "Departamentos"}</span>
+                <span>{t('departments') || "Departamentos"}</span>
               </Link>
             </DropdownMenuItem>
           </DropdownMenuGroup>
@@ -63,7 +63,7 @@ export function AppNavigation({ version }: AppNavigationProps) {
           
           <DropdownMenuItem onClick={handleLogout}>
             <LogOut className="mr-2 h-4 w-4" />
-            <span>{translations.auth?.logout || "Sair"}</span>
+            <span>{t('logout') || "Sair"}</span>
           </DropdownMenuItem>
           
           {version && (

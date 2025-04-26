@@ -5,6 +5,7 @@ import ContactsList from '@/components/ContactsList';
 import ChatPanel from '@/components/ChatPanel';
 import ContactDetails from '@/components/ContactDetails';
 import AppSettings from '@/components/AppSettings';
+import { AppNavigation } from '@/components/AppNavigation';
 import { User, Message, Tag, Campanha } from '@shared/schema';
 import { useToast } from '@/hooks/use-toast';
 import useMobileView from '@/hooks/useMobileView';
@@ -489,6 +490,7 @@ const ChatApp: React.FC = () => {
         
         <div className="flex items-center space-x-3">
           <AppSettings />
+          <AppNavigation version={VERSION} />
           
           {isMobile && (
             <button 
