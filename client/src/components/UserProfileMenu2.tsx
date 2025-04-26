@@ -13,6 +13,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { 
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { User as UserIcon, Edit, KeyRound, LogOut, MessageSquare } from 'lucide-react';
 import { webSocketService } from '@/lib/websocket';
 
@@ -25,135 +35,211 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
   const { toast } = useToast();
   const [_, navigate] = useLocation();
   const { language, t } = useLanguageContext();
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  
+  // Obter o nome de usuário formatado (nickname em vez de email)
+  const getFormattedUsername = () => {
+    if (!user) return 'User';
+    
+    // Se o usuário tem fullName, priorizar esse campo
+    if (user.fullName) {
+      return user.fullName;
+    }
+    
+    // Se o username for um email, usar apenas a parte antes do @
+    if (user.username && typeof user.username === 'string' && user.username.includes('@')) {
+      const nickname = user.username.split('@')[0];
+      // Se o nickname for só números, não é provavelmente um nome de usuário
+      if (!/^\d+$/.test(nickname)) {
+        return nickname;
+      }
+    } 
+    
+    // Se o email existe e é um email, usar a parte antes do @
+    if (user.email && typeof user.email === 'string' && user.email.includes('@')) {
+      const nickname = user.email.split('@')[0];
+      // Se o nickname for só números, não é provavelmente um nome de usuário
+      if (!/^\d+$/.test(nickname)) {
+        return nickname;
+      }
+    }
+    
+    // Se temos username mas não é email, usar diretamente
+    if (user.username && typeof user.username === 'string' && !user.username.includes('@')) {
+      return user.username;
+    }
+    
+    // Fallback para um valor genérico se nada funcionar
+    return 'Usuário';
+  };
+  
+  // Função para mostrar o diálogo de confirmação
+  const confirmLogout = () => {
+    setShowLogoutConfirm(true);
+  };
   
   const handleLogout = async () => {
     try {
+      console.log("Realizando logout...");
+      
       // Limpar dados locais e WebSocket
       webSocketService.disconnect();
       
       // Chamar a API de logout
       await logoutMutation.mutateAsync();
       
-      // Limpar qualquer cache ou dados locais
-      localStorage.removeItem('theme');
-      localStorage.removeItem('language');
+      // Limpar qualquer cache ou dados locais (manter language e theme)
+      const language = localStorage.getItem('preferred-language');
+      const theme = localStorage.getItem('theme');
+      
+      // Limpar armazenamento mas preservar preferências
+      localStorage.removeItem('boltdesk_campanha_atual');
       sessionStorage.clear();
+      
+      // Restaurar preferências
+      if (language) localStorage.setItem('preferred-language', language);
+      if (theme) localStorage.setItem('theme', theme);
       
       // Redirecionar para a página de login
       toast({
-        title: "Logout efetuado com sucesso",
-        description: "Você foi desconectado do sistema"
+        title: t('logoutSuccess') || 'Logout efetuado com sucesso',
+        description: t('logoutSuccessDesc') || 'Você foi desconectado do sistema'
       });
       
       navigate('/auth');
     } catch (error) {
       console.error("Erro ao fazer logout:", error);
       toast({
-        title: "Erro ao fazer logout",
-        description: "Tente novamente em alguns instantes",
+        title: t('logoutError') || 'Erro ao fazer logout',
+        description: t('logoutErrorDesc') || 'Tente novamente em alguns instantes',
         variant: "destructive"
       });
+    } finally {
+      // Garantir que o diálogo seja fechado independente do resultado
+      setShowLogoutConfirm(false);
     }
   };
 
   return (
-    <div className="p-3 border-t border-gray-200 flex items-center bg-gray-50">
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <div className="relative cursor-pointer">
-            <div className="transition-transform hover:scale-105">
+    <>
+      <AlertDialog open={showLogoutConfirm} onOpenChange={setShowLogoutConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('logoutConfirmTitle') || "Confirmar saída"}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('logoutConfirmDescription') || "Você realmente deseja sair do sistema? Todas as suas sessões serão encerradas."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('cancel') || "Cancelar"}</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleLogout}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {t('logout') || "Sair"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <div className="p-3 border-t border-gray-200 flex items-center bg-gray-50">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <div className="relative cursor-pointer">
+              <div className="transition-transform hover:scale-105">
+                {user.avatar ? (
+                  <Avatar className="h-10 w-10 border-2 border-transparent hover:border-primary">
+                    <AvatarImage src={user.avatar} alt="User profile" />
+                    <AvatarFallback className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
+                      A
+                    </AvatarFallback>
+                  </Avatar>
+                ) : (
+                  <Avatar className="h-10 w-10 border-2 border-transparent hover:border-primary">
+                    <AvatarFallback className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
+                      A
+                    </AvatarFallback>
+                  </Avatar>
+                )}
+                <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white"></div>
+              </div>
+            </div>
+          </DropdownMenuTrigger>
+          
+          <DropdownMenuContent className="w-64" align="start">
+            {/* User info header como na imagem de referência */}
+            <div className="flex p-4 items-center gap-3">
               {user.avatar ? (
-                <Avatar className="h-10 w-10 border-2 border-transparent hover:border-primary">
-                  <AvatarImage src={user.avatar} alt="User profile" />
-                  <AvatarFallback className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
-                    A
-                  </AvatarFallback>
+                <Avatar className="h-10 w-10">
+                  <AvatarImage src={user.avatar} alt="User avatar" />
                 </Avatar>
               ) : (
-                <Avatar className="h-10 w-10 border-2 border-transparent hover:border-primary">
-                  <AvatarFallback className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
-                    A
-                  </AvatarFallback>
-                </Avatar>
+                <div className="h-10 w-10 flex items-center justify-center text-2xl font-bold text-orange-400">
+                  A
+                </div>
               )}
-              <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white"></div>
-            </div>
-          </div>
-        </DropdownMenuTrigger>
-        
-        <DropdownMenuContent className="w-64" align="start">
-          {/* User info header como na imagem de referência */}
-          <div className="flex p-4 items-center gap-3">
-            {user.avatar ? (
-              <Avatar className="h-10 w-10">
-                <AvatarImage src={user.avatar} alt="User avatar" />
-              </Avatar>
-            ) : (
-              <div className="h-10 w-10 flex items-center justify-center text-2xl font-bold text-orange-400">
-                A
+              <div className="flex flex-col">
+                <span className="text-base font-medium">{getFormattedUsername()}</span>
+                <div className="flex items-center gap-1">
+                  <div className="w-2 h-2 rounded-full bg-green-500" />
+                  <span className="text-gray-500">Online</span>
+                </div>
               </div>
+            </div>
+
+            {/* Status options - apenas online e ocupado conforme solicitado */}
+            <DropdownMenuItem className="h-12 px-4 py-2 flex items-center gap-2 bg-orange-100">
+              <div className="w-3 h-3 rounded-full bg-green-500" />
+              <span>{t('online')}</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem className="h-12 px-4 py-2 flex items-center gap-2">
+              <div className="w-3 h-3 rounded-full bg-red-500" />
+              <span>Ocupado</span>
+            </DropdownMenuItem>
+            
+            <DropdownMenuSeparator />
+
+            {/* Additional menu options */}
+            <DropdownMenuItem className="h-10 px-4 py-2">
+              <MessageSquare className="mr-2 h-4 w-4" />
+              <span>Feedback</span>
+            </DropdownMenuItem>
+            
+            <DropdownMenuItem className="h-10 px-4 py-2">
+              <Edit className="mr-2 h-4 w-4" />
+              <span>{t('edit') || 'Editar Perfil'}</span>
+            </DropdownMenuItem>
+
+            <DropdownMenuItem className="h-10 px-4 py-2">
+              <KeyRound className="mr-2 h-4 w-4" />
+              <span>{t('changePassword') || 'Alterar senha'}</span>
+            </DropdownMenuItem>
+            
+            <DropdownMenuItem className="h-10 px-4 py-2 text-destructive" onClick={confirmLogout}>
+              <LogOut className="mr-2 h-4 w-4" />
+              <span>{t('logout') || 'Desconectar'}</span>
+            </DropdownMenuItem>
+
+            {user?.id && (
+              <>
+                <DropdownMenuSeparator />
+                <div className="p-2 text-xs text-muted-foreground">
+                  <div>Subdomínio: <span className="font-medium">o{user.id}-266</span></div>
+                  <div>Id: <span className="font-medium">{user.id}</span></div>
+                </div>
+              </>
             )}
-            <div className="flex flex-col">
-              <span className="text-base font-medium">alexandreluchini@uol</span>
-              <div className="flex items-center gap-1">
-                <div className="w-2 h-2 rounded-full bg-green-500" />
-                <span className="text-gray-500">Online</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Status options - apenas online e ocupado conforme solicitado */}
-          <DropdownMenuItem className="h-12 px-4 py-2 flex items-center gap-2 bg-orange-100">
-            <div className="w-3 h-3 rounded-full bg-green-500" />
-            <span>{t('online')}</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem className="h-12 px-4 py-2 flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-red-500" />
-            <span>Ocupado</span>
-          </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
           
-          <DropdownMenuSeparator />
-
-          {/* Additional menu options */}
-          <DropdownMenuItem className="h-10 px-4 py-2">
-            <MessageSquare className="mr-2 h-4 w-4" />
-            <span>Feedback</span>
-          </DropdownMenuItem>
-          
-          <DropdownMenuItem className="h-10 px-4 py-2">
-            <Edit className="mr-2 h-4 w-4" />
-            <span>{t('edit') || 'Editar Perfil'}</span>
-          </DropdownMenuItem>
-
-          <DropdownMenuItem className="h-10 px-4 py-2">
-            <KeyRound className="mr-2 h-4 w-4" />
-            <span>{t('changePassword') || 'Alterar senha'}</span>
-          </DropdownMenuItem>
-          
-          <DropdownMenuItem className="h-10 px-4 py-2 text-destructive" onClick={handleLogout}>
-            <LogOut className="mr-2 h-4 w-4" />
-            <span>{t('logout') || 'Desconectar'}</span>
-          </DropdownMenuItem>
-
-          {user?.id && (
-            <>
-              <DropdownMenuSeparator />
-              <div className="p-2 text-xs text-muted-foreground">
-                <div>Subdomínio: <span className="font-medium">o{user.id}-266</span></div>
-                <div>Id: <span className="font-medium">{user.id}</span></div>
-              </div>
-            </>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
-        
-      <div className="ml-3 flex-1 overflow-hidden">
-        <h3 className="font-medium text-gray-900 truncate">
-          {user.fullName || user.username}
-        </h3>
-        <p className="text-xs text-gray-500 truncate">{t('online')}</p>
+        <div className="ml-3 flex-1 overflow-hidden">
+          <h3 className="font-medium text-gray-900 truncate">
+            {getFormattedUsername()}
+          </h3>
+          <p className="text-xs text-gray-500 truncate">{t('online')}</p>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
