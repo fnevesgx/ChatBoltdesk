@@ -123,7 +123,8 @@ export type TranslationKey =
   | 'confirmDeleteDepartment'
   | 'noDepartmentsFound'
   | 'noDepartmentsForSearch'
-  | 'searchingFor';
+  | 'searchingFor'
+  | 'of';
 
 type Translations = {
   [key in Language]: {
@@ -255,7 +256,8 @@ export const translations: Translations = {
     confirmDeleteDepartment: 'Você tem certeza que deseja excluir este departamento?',
     noDepartmentsFound: 'Nenhum departamento cadastrado.',
     noDepartmentsForSearch: 'Nenhum departamento encontrado para a pesquisa realizada.',
-    searchingFor: 'Pesquisando por'
+    searchingFor: 'Pesquisando por',
+    of: 'de'
   },
   'en-US': {
     contacts: 'Contacts',
@@ -380,7 +382,8 @@ export const translations: Translations = {
     confirmDeleteDepartment: 'Are you sure you want to delete this department?',
     noDepartmentsFound: 'No departments found.',
     noDepartmentsForSearch: 'No departments found for your search.',
-    searchingFor: 'Searching for'
+    searchingFor: 'Searching for',
+    of: 'of'
   },
   'es-ES': {
     contacts: 'Contactos',
@@ -505,7 +508,8 @@ export const translations: Translations = {
     confirmDeleteDepartment: '¿Está seguro de que desea eliminar este departamento?',
     noDepartmentsFound: 'No se encontraron departamentos.',
     noDepartmentsForSearch: 'No se encontraron departamentos para su búsqueda.',
-    searchingFor: 'Buscando por'
+    searchingFor: 'Buscando por',
+    of: 'de'
   }
 };
 

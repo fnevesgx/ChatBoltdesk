@@ -415,7 +415,7 @@ export default function DepartamentosPage() {
           )}
 
           {isLoading ? (
-            <div className="text-center py-10">Loading...</div>
+            <div className="text-center py-10">{t('loading') || "Loading..."}</div>
           ) : error ? (
             <div className="text-center py-10 text-red-500">
               {t('errorLoadingContacts')}
@@ -495,7 +495,7 @@ export default function DepartamentosPage() {
           <CardFooter>
             <div className="w-full flex flex-col md:flex-row justify-between items-center gap-4">
               <div className="text-sm text-gray-500">
-                Mostrando {Math.min((page - 1) * limit + 1, departamentosResponse.meta.total)} - {Math.min(page * limit, departamentosResponse.meta.total)} de {departamentosResponse.meta.total} departamentos
+                {Math.min((page - 1) * limit + 1, departamentosResponse.meta.total)} - {Math.min(page * limit, departamentosResponse.meta.total)} {t('of')} {departamentosResponse.meta.total} {t('departments')}
               </div>
               <Pagination>
                 <PaginationContent>
