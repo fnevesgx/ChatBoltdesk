@@ -1,10 +1,9 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -18,7 +17,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { User, Edit, KeyRound, LogOut, MessageSquare } from 'lucide-react';
+import { Edit, KeyRound, LogOut, MessageSquare } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
@@ -95,6 +94,19 @@ export function UserProfileMenu({ user }: UserProfileMenuProps) {
 
   const currentStatus = statusOptions.find(status => status.id === 'available') || statusOptions[0];
 
+  // Obter o nome de usuário formatado (nickname em vez de email)
+  const getFormattedUsername = () => {
+    if (!user) return 'User';
+    
+    // Se for um email, usar apenas a parte antes do @
+    if (user.username && user.username.includes('@')) {
+      return user.username.split('@')[0];
+    }
+    
+    // Caso contrário, usar o nome completo ou username
+    return user.fullName || user.username || 'User';
+  };
+
   return (
     <>
       <AlertDialog open={showLogoutConfirm} onOpenChange={setShowLogoutConfirm}>
@@ -131,6 +143,7 @@ export function UserProfileMenu({ user }: UserProfileMenuProps) {
             </Avatar>
           </button>
         </DropdownMenuTrigger>
+        
         <DropdownMenuContent className="w-64" align="end">
           <div className="p-2 space-y-2">
             {/* User info header */}
@@ -143,9 +156,7 @@ export function UserProfileMenu({ user }: UserProfileMenuProps) {
               </Avatar>
               <div className="flex flex-col">
                 <span className="text-base font-semibold">
-                  {user?.username?.includes('@') 
-                    ? user?.username?.split('@')[0] 
-                    : user?.fullName || user?.username}
+                  {getFormattedUsername()}
                 </span>
                 <div className="flex items-center gap-1 text-sm text-muted-foreground">
                   <div className={cn("w-2 h-2 rounded-full", currentStatus.color)} />
@@ -155,47 +166,48 @@ export function UserProfileMenu({ user }: UserProfileMenuProps) {
             </div>
           </div>
 
-        {/* Status options */}
-        {statusOptions.map(status => (
-          <DropdownMenuItem key={status.id} className="h-10 px-4 py-2 flex items-center gap-2">
-            <div className={cn("w-3 h-3 rounded-full", status.color)} />
-            <span>{status.label}</span>
+          {/* Status options */}
+          {statusOptions.map(status => (
+            <DropdownMenuItem key={status.id} className="h-10 px-4 py-2 flex items-center gap-2">
+              <div className={cn("w-3 h-3 rounded-full", status.color)} />
+              <span>{status.label}</span>
+            </DropdownMenuItem>
+          ))}
+          
+          <DropdownMenuSeparator />
+
+          {/* Additional menu options */}
+          <DropdownMenuItem className="h-10 px-4 py-2">
+            <MessageSquare className="mr-2 h-4 w-4" />
+            <span>Feedback</span>
           </DropdownMenuItem>
-        ))}
-        
-        <DropdownMenuSeparator />
+          
+          <DropdownMenuItem className="h-10 px-4 py-2">
+            <Edit className="mr-2 h-4 w-4" />
+            <span>{t('edit') || 'Editar Perfil'}</span>
+          </DropdownMenuItem>
 
-        {/* Additional menu options */}
-        <DropdownMenuItem className="h-10 px-4 py-2">
-          <MessageSquare className="mr-2 h-4 w-4" />
-          <span>Feedback</span>
-        </DropdownMenuItem>
-        
-        <DropdownMenuItem className="h-10 px-4 py-2">
-          <Edit className="mr-2 h-4 w-4" />
-          <span>{t('edit') || 'Editar Perfil'}</span>
-        </DropdownMenuItem>
+          <DropdownMenuItem className="h-10 px-4 py-2">
+            <KeyRound className="mr-2 h-4 w-4" />
+            <span>{t('changePassword') || 'Alterar senha'}</span>
+          </DropdownMenuItem>
+          
+          <DropdownMenuItem className="h-10 px-4 py-2 text-destructive" onClick={confirmLogout}>
+            <LogOut className="mr-2 h-4 w-4" />
+            <span>{t('logout') || 'Desconectar'}</span>
+          </DropdownMenuItem>
 
-        <DropdownMenuItem className="h-10 px-4 py-2">
-          <KeyRound className="mr-2 h-4 w-4" />
-          <span>{t('changePassword') || 'Alterar senha'}</span>
-        </DropdownMenuItem>
-        
-        <DropdownMenuItem className="h-10 px-4 py-2 text-destructive" onClick={confirmLogout}>
-          <LogOut className="mr-2 h-4 w-4" />
-          <span>{t('logout') || 'Desconectar'}</span>
-        </DropdownMenuItem>
-
-        {user?.id && (
-          <>
-            <DropdownMenuSeparator />
-            <div className="p-2 text-xs text-muted-foreground">
-              <div>Subdomínio: <span className="font-medium">o{user.id}-266</span></div>
-              <div>Id: <span className="font-medium">{user.id}</span></div>
-            </div>
-          </>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+          {user?.id && (
+            <>
+              <DropdownMenuSeparator />
+              <div className="p-2 text-xs text-muted-foreground">
+                <div>Subdomínio: <span className="font-medium">o{user.id}-266</span></div>
+                <div>Id: <span className="font-medium">{user.id}</span></div>
+              </div>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
   );
 }
