@@ -590,37 +590,34 @@ const ContactsList: React.FC<ContactsListProps> = ({
           </DropdownMenuTrigger>
           
           <DropdownMenuContent className="w-64" align="start">
-            <div className="p-2 space-y-2">
-              {/* User info header */}
-              <div className="flex items-center gap-3 p-2">
-                <Avatar className="h-14 w-14">
-                  <AvatarImage src={currentUser.avatar || ''} alt={currentUser.fullName || 'User'} />
-                  <AvatarFallback className="bg-primary-foreground text-primary">
-                    {(currentUser.fullName || 'User').charAt(0).toUpperCase()}
-                  </AvatarFallback>
+            {/* User info header como na imagem de referência */}
+            <div className="flex p-4 items-center gap-3">
+              {currentUser.avatar ? (
+                <Avatar className="h-10 w-10">
+                  <AvatarImage src={currentUser.avatar} alt={currentUser.username || ''} />
                 </Avatar>
-                <div className="flex flex-col">
-                  <span className="text-base font-semibold">{currentUser.fullName}</span>
-                  <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                    <div className="w-2 h-2 rounded-full bg-green-500" />
-                    <span>{t('online')}</span>
-                  </div>
+              ) : (
+                <div className="h-10 w-10 flex items-center justify-center text-2xl font-bold text-orange-400">
+                  {currentUser.username ? currentUser.username.charAt(0).toUpperCase() : 'A'}
+                </div>
+              )}
+              <div className="flex flex-col">
+                <span className="text-base font-medium">{currentUser.username}</span>
+                <div className="flex items-center gap-1">
+                  <div className="w-2 h-2 rounded-full bg-green-500" />
+                  <span className="text-gray-500">Online</span>
                 </div>
               </div>
             </div>
 
-            {/* Status options */}
-            <DropdownMenuItem className="h-10 px-4 py-2 flex items-center gap-2">
+            {/* Status options - apenas online e ocupado conforme solicitado */}
+            <DropdownMenuItem className="h-12 px-4 py-2 flex items-center gap-2 bg-orange-100">
               <div className="w-3 h-3 rounded-full bg-green-500" />
               <span>{t('online')}</span>
             </DropdownMenuItem>
-            <DropdownMenuItem className="h-10 px-4 py-2 flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-yellow-500" />
-              <span>{t('away')}</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="h-10 px-4 py-2 flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-gray-500" />
-              <span>{t('offline')}</span>
+            <DropdownMenuItem className="h-12 px-4 py-2 flex items-center gap-2">
+              <div className="w-3 h-3 rounded-full bg-red-500" />
+              <span>Ocupado</span>
             </DropdownMenuItem>
             
             <DropdownMenuSeparator />
