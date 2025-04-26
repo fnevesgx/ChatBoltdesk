@@ -43,8 +43,14 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Pencil, Plus, Search, Trash2, MoreVertical } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 // Interface para o formulário de departamento
 interface DepartamentoFormData {
@@ -428,25 +434,40 @@ export default function DepartamentosPage() {
             </div>
           ) : (
             <div className="rounded-md border">
-              <Table>
+              <Table className="table-fixed">
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-14 text-center">{t('departmentCode')}</TableHead>
-                    <TableHead>{t('departmentName')}</TableHead>
-                    <TableHead className="w-20 text-center">{t('status')}</TableHead>
-                    <TableHead className="w-40 text-center">{t('createdAt')}</TableHead>
-                    <TableHead className="w-40 text-center">{t('updatedAt')}</TableHead>
-                    <TableHead className="w-32 text-center">{t('actions')}</TableHead>
+                    <TableHead className="w-14 text-center md:table-cell">{t('departmentCode')}</TableHead>
+                    <TableHead className="w-full md:w-auto">{t('departmentName')}</TableHead>
+                    <TableHead className="w-20 text-center hidden md:table-cell">{t('status')}</TableHead>
+                    <TableHead className="w-40 text-center hidden md:table-cell">{t('createdAt')}</TableHead>
+                    <TableHead className="w-40 text-center hidden md:table-cell">{t('updatedAt')}</TableHead>
+                    <TableHead className="w-16 text-center">{t('actions')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {departamentosResponse?.data.map((departamento: Departamento) => (
                     <TableRow key={departamento.codigo}>
-                      <TableCell className="text-center font-medium">
+                      <TableCell className="text-center font-medium md:table-cell">
                         {departamento.codigo}
                       </TableCell>
-                      <TableCell>{departamento.nome}</TableCell>
-                      <TableCell className="text-center">
+                      <TableCell>
+                        <div>
+                          <div>{departamento.nome}</div>
+                          <div className="md:hidden mt-1">
+                            {departamento.ativo ? (
+                              <Badge className="bg-green-100 text-green-800 hover:bg-green-100">
+                                {t('active')}
+                              </Badge>
+                            ) : (
+                              <Badge variant="outline" className="text-gray-500">
+                                {t('inactive')}
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-center hidden md:table-cell">
                         {departamento.ativo ? (
                           <Badge className="bg-green-100 text-green-800 hover:bg-green-100">
                             {t('active')}
@@ -457,32 +478,38 @@ export default function DepartamentosPage() {
                           </Badge>
                         )}
                       </TableCell>
-                      <TableCell className="text-center">
+                      <TableCell className="text-center hidden md:table-cell">
                         {new Date(departamento.createdAt).toLocaleString("pt-BR")}
                       </TableCell>
-                      <TableCell className="text-center">
+                      <TableCell className="text-center hidden md:table-cell">
                         {new Date(departamento.updatedAt).toLocaleString("pt-BR")}
                       </TableCell>
                       <TableCell>
-                        <div className="flex justify-center gap-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleEdit(departamento)}
-                          >
-                            <Pencil className="h-4 w-4" />
-                            <span className="sr-only">{t('edit')}</span>
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="text-red-500 hover:text-red-700"
-                            onClick={() => handleDelete(departamento)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                            <span className="sr-only">{t('delete')}</span>
-                          </Button>
-                        </div>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-8 w-8 p-0"
+                            >
+                              <span className="sr-only">{t('actions')}</span>
+                              <MoreVertical className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleEdit(departamento)}>
+                              <Pencil className="mr-2 h-4 w-4" />
+                              <span>{t('edit')}</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() => handleDelete(departamento)}
+                              className="text-red-600"
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />
+                              <span>{t('delete')}</span>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </TableCell>
                     </TableRow>
                   ))}
