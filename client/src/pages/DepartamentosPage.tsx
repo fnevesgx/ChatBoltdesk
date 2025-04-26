@@ -100,15 +100,15 @@ export default function DepartamentosPage() {
     },
     onSuccess: () => {
       toast({
-        title: "Departamento criado",
-        description: "O departamento foi criado com sucesso.",
+        title: t('createDepartment'),
+        description: t('departmentCreated'),
       });
       queryClient.invalidateQueries({ queryKey: ["/api/departamentos"] });
       resetAndCloseModals();
     },
     onError: (error: Error) => {
       toast({
-        title: "Erro ao criar departamento",
+        title: t('errorCreatingDepartment'),
         description: error.message,
         variant: "destructive",
       });
@@ -123,15 +123,15 @@ export default function DepartamentosPage() {
     },
     onSuccess: () => {
       toast({
-        title: "Departamento atualizado",
-        description: "O departamento foi atualizado com sucesso.",
+        title: t('editDepartment'),
+        description: t('departmentUpdated'),
       });
       queryClient.invalidateQueries({ queryKey: ["/api/departamentos"] });
       resetAndCloseModals();
     },
     onError: (error: Error) => {
       toast({
-        title: "Erro ao atualizar departamento",
+        title: t('errorUpdatingDepartment'),
         description: error.message,
         variant: "destructive",
       });
@@ -145,15 +145,15 @@ export default function DepartamentosPage() {
     },
     onSuccess: () => {
       toast({
-        title: "Departamento excluído",
-        description: "O departamento foi excluído com sucesso.",
+        title: t('deleteDepartment'),
+        description: t('departmentDeleted'),
       });
       queryClient.invalidateQueries({ queryKey: ["/api/departamentos"] });
       resetAndCloseModals();
     },
     onError: (error: Error) => {
       toast({
-        title: "Erro ao excluir departamento",
+        title: t('errorDeletingDepartment'),
         description: error.message,
         variant: "destructive",
       });
@@ -409,34 +409,34 @@ export default function DepartamentosPage() {
           {search && (
             <div className="mb-4">
               <Badge variant="secondary" className="text-sm px-3 py-1">
-                Pesquisando por: {search}
+                {t('searchingFor')}: {search}
               </Badge>
             </div>
           )}
 
           {isLoading ? (
-            <div className="text-center py-10">Carregando departamentos...</div>
+            <div className="text-center py-10">Loading...</div>
           ) : error ? (
             <div className="text-center py-10 text-red-500">
-              Erro ao carregar departamentos. Tente novamente.
+              {t('errorLoadingContacts')}
             </div>
           ) : departamentosResponse?.data.length === 0 ? (
             <div className="text-center py-10 text-gray-500">
               {search 
-                ? "Nenhum departamento encontrado para a pesquisa realizada." 
-                : "Nenhum departamento cadastrado."}
+                ? t('noDepartmentsForSearch')
+                : t('noDepartmentsFound')}
             </div>
           ) : (
             <div className="rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-14 text-center">Código</TableHead>
-                    <TableHead>Nome</TableHead>
-                    <TableHead className="w-20 text-center">Status</TableHead>
-                    <TableHead className="w-40 text-center">Data de criação</TableHead>
-                    <TableHead className="w-40 text-center">Última atualização</TableHead>
-                    <TableHead className="w-32 text-center">Ações</TableHead>
+                    <TableHead className="w-14 text-center">{t('departmentCode')}</TableHead>
+                    <TableHead>{t('departmentName')}</TableHead>
+                    <TableHead className="w-20 text-center">{t('status')}</TableHead>
+                    <TableHead className="w-40 text-center">{t('createdAt')}</TableHead>
+                    <TableHead className="w-40 text-center">{t('updatedAt')}</TableHead>
+                    <TableHead className="w-32 text-center">{t('actions')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -449,11 +449,11 @@ export default function DepartamentosPage() {
                       <TableCell className="text-center">
                         {departamento.ativo ? (
                           <Badge className="bg-green-100 text-green-800 hover:bg-green-100">
-                            Ativo
+                            {t('active')}
                           </Badge>
                         ) : (
                           <Badge variant="outline" className="text-gray-500">
-                            Inativo
+                            {t('inactive')}
                           </Badge>
                         )}
                       </TableCell>
@@ -471,7 +471,7 @@ export default function DepartamentosPage() {
                             onClick={() => handleEdit(departamento)}
                           >
                             <Pencil className="h-4 w-4" />
-                            <span className="sr-only">Editar</span>
+                            <span className="sr-only">{t('edit')}</span>
                           </Button>
                           <Button
                             size="sm"
@@ -480,7 +480,7 @@ export default function DepartamentosPage() {
                             onClick={() => handleDelete(departamento)}
                           >
                             <Trash2 className="h-4 w-4" />
-                            <span className="sr-only">Excluir</span>
+                            <span className="sr-only">{t('delete')}</span>
                           </Button>
                         </div>
                       </TableCell>
@@ -523,19 +523,19 @@ export default function DepartamentosPage() {
         )}
       </Card>
 
-      {/* Modal de Edição */}
+      {/* Edit Modal */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Editar Departamento</DialogTitle>
+            <DialogTitle>{t('editDepartment')}</DialogTitle>
             <DialogDescription>
-              Atualize os dados do departamento.
+              {t('editDepartmentDesc')}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleEditSubmit}>
             <div className="grid gap-4 py-4">
               <div className="grid gap-2">
-                <Label htmlFor="edit-nome">Nome do departamento*</Label>
+                <Label htmlFor="edit-nome">{t('departmentName')}*</Label>
                 <Input
                   id="edit-nome"
                   name="nome"
@@ -552,7 +552,7 @@ export default function DepartamentosPage() {
                     setFormData({ ...formData, ativo: checked === true })
                   }
                 />
-                <Label htmlFor="edit-ativo">Departamento ativo</Label>
+                <Label htmlFor="edit-ativo">{t('departmentActive')}</Label>
               </div>
             </div>
             <DialogFooter>
@@ -561,28 +561,27 @@ export default function DepartamentosPage() {
                 variant="outline" 
                 onClick={() => setIsEditDialogOpen(false)}
               >
-                Cancelar
+                {t('cancel')}
               </Button>
               <Button 
                 type="submit" 
                 disabled={updateMutation.isPending}
               >
-                {updateMutation.isPending ? "Salvando..." : "Salvar"}
+                {updateMutation.isPending ? t('saveSettings') + "..." : t('save')}
               </Button>
             </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
 
-      {/* Modal de Exclusão */}
+      {/* Delete Modal */}
       <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Confirmar Exclusão</DialogTitle>
+            <DialogTitle>{t('deleteDepartment')}</DialogTitle>
             <DialogDescription>
-              Tem certeza que deseja excluir o departamento{" "}
+              {t('confirmDeleteDepartment')}{" "}
               <strong>{currentDepartamento?.nome}</strong>?
-              Esta ação não pode ser desfeita.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -591,7 +590,7 @@ export default function DepartamentosPage() {
               variant="outline" 
               onClick={() => setIsDeleteDialogOpen(false)}
             >
-              Cancelar
+              {t('cancel')}
             </Button>
             <Button 
               type="button" 
@@ -599,7 +598,7 @@ export default function DepartamentosPage() {
               onClick={handleDeleteConfirm}
               disabled={deleteMutation.isPending}
             >
-              {deleteMutation.isPending ? "Excluindo..." : "Excluir"}
+              {deleteMutation.isPending ? t('delete') + "..." : t('delete')}
             </Button>
           </DialogFooter>
         </DialogContent>
