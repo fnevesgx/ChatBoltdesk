@@ -52,6 +52,25 @@ export type TranslationKey =
   | 'logout'
   | 'logoutConfirmTitle'
   | 'logoutConfirmDescription'
+  // Feedback dialog
+  | 'howToImprove'
+  | 'feedbackDescription'
+  | 'forSpecificProblems'
+  | 'helpCenter'
+  | 'orContact'
+  | 'support'
+  | 'subject'
+  | 'selectSubject'
+  | 'suggestion'
+  | 'bug'
+  | 'complaint'
+  | 'compliment'
+  | 'other'
+  | 'feedbackPlaceholder'
+  | 'contactPhone'
+  | 'phonePlaceholder'
+  | 'addMediaFile'
+  | 'sendComment'
   // Chaves de transcrição de áudio
   | 'transcribingAudio'
   | 'audioProcessing'
@@ -142,6 +161,25 @@ type Translations = {
 
 export const translations: Translations = {
   'pt-BR': {
+    // Diálogo de feedback
+    howToImprove: 'Como podemos melhorar?',
+    feedbackDescription: 'Descreva abaixo as suas sugestões de melhoria.',
+    forSpecificProblems: 'Se precisar resolver um problema específico, acesse a',
+    helpCenter: 'Central de Ajuda',
+    orContact: 'ou entre em contato com o nosso',
+    support: 'Suporte',
+    subject: 'Assunto',
+    selectSubject: 'Selecione...',
+    suggestion: 'Sugestão de melhoria',
+    bug: 'Problema técnico',
+    complaint: 'Reclamação',
+    compliment: 'Elogio',
+    other: 'Outro',
+    feedbackPlaceholder: 'Nos dê o seu feedback, por favor.',
+    contactPhone: 'Telefone de contato',
+    phonePlaceholder: 'Informe o número de telefone',
+    addMediaFile: 'Adicione um vídeo ou uma captura de tela',
+    sendComment: 'Enviar comentário',
     // Tela de seleção de contato
     selectContactTitle: 'Selecione um contato',
     selectContactDescription: 'Selecione um contato da lista para iniciar uma conversa.',
@@ -279,6 +317,25 @@ export const translations: Translations = {
     of: 'de'
   },
   'en-US': {
+    // Feedback dialog
+    howToImprove: 'How can we improve?',
+    feedbackDescription: 'Describe your improvement suggestions below.',
+    forSpecificProblems: 'If you need to solve a specific problem, visit our',
+    helpCenter: 'Help Center',
+    orContact: 'or contact our',
+    support: 'Support',
+    subject: 'Subject',
+    selectSubject: 'Select...',
+    suggestion: 'Improvement suggestion',
+    bug: 'Technical issue',
+    complaint: 'Complaint',
+    compliment: 'Compliment',
+    other: 'Other',
+    feedbackPlaceholder: 'Please give us your feedback.',
+    contactPhone: 'Contact phone',
+    phonePlaceholder: 'Enter phone number',
+    addMediaFile: 'Add a video or a screenshot',
+    sendComment: 'Send comment',
     // Contact selection screen
     selectContactTitle: 'Select a contact',
     selectContactDescription: 'Select a contact from the list to start a conversation.',
@@ -416,6 +473,25 @@ export const translations: Translations = {
     of: 'of'
   },
   'es-ES': {
+    // Diálogo de feedback
+    howToImprove: '¿Cómo podemos mejorar?',
+    feedbackDescription: 'Describa a continuación sus sugerencias de mejora.',
+    forSpecificProblems: 'Si necesita resolver un problema específico, visite nuestro',
+    helpCenter: 'Centro de Ayuda',
+    orContact: 'o contacte con nuestro',
+    support: 'Soporte',
+    subject: 'Asunto',
+    selectSubject: 'Seleccione...',
+    suggestion: 'Sugerencia de mejora',
+    bug: 'Problema técnico',
+    complaint: 'Reclamación',
+    compliment: 'Elogio',
+    other: 'Otro',
+    feedbackPlaceholder: 'Por favor, dénos su opinión.',
+    contactPhone: 'Teléfono de contacto',
+    phonePlaceholder: 'Introduzca el número de teléfono',
+    addMediaFile: 'Añadir un vídeo o una captura de pantalla',
+    sendComment: 'Enviar comentario',
     // Pantalla de selección de contacto
     selectContactTitle: 'Seleccione un contacto',
     selectContactDescription: 'Seleccione un contacto de la lista para iniciar una conversación.',

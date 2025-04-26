@@ -21,12 +21,39 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Bold, Italic, Underline, Smile, File } from 'lucide-react';
+import { Bold, Italic, Underline, Smile, File, ChevronDown } from 'lucide-react';
 
 interface FeedbackDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
+
+// Interface para os países
+interface Country {
+  code: string;
+  name: string;
+  dialCode: string;
+  flag: string;
+}
+
+// Lista de países com códigos de discagem
+const countries: Country[] = [
+  { code: 'BR', name: 'Brasil', dialCode: '+55', flag: '🇧🇷' },
+  { code: 'US', name: 'United States', dialCode: '+1', flag: '🇺🇸' },
+  { code: 'ES', name: 'España', dialCode: '+34', flag: '🇪🇸' },
+  { code: 'PT', name: 'Portugal', dialCode: '+351', flag: '🇵🇹' },
+  { code: 'MX', name: 'México', dialCode: '+52', flag: '🇲🇽' },
+  { code: 'CA', name: 'Canada', dialCode: '+1', flag: '🇨🇦' },
+  { code: 'AR', name: 'Argentina', dialCode: '+54', flag: '🇦🇷' },
+  { code: 'FR', name: 'France', dialCode: '+33', flag: '🇫🇷' },
+  { code: 'GB', name: 'United Kingdom', dialCode: '+44', flag: '🇬🇧' },
+  { code: 'IT', name: 'Italia', dialCode: '+39', flag: '🇮🇹' },
+  { code: 'DE', name: 'Deutschland', dialCode: '+49', flag: '🇩🇪' },
+  { code: 'JP', name: 'Japan', dialCode: '+81', flag: '🇯🇵' },
+  { code: 'CN', name: 'China', dialCode: '+86', flag: '🇨🇳' },
+  { code: 'IN', name: 'India', dialCode: '+91', flag: '🇮🇳' },
+  { code: 'AU', name: 'Australia', dialCode: '+61', flag: '🇦🇺' },
+];
 
 export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
   const { toast } = useToast();
@@ -34,6 +61,7 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
   const [feedback, setFeedback] = useState('');
   const [subject, setSubject] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
+  const [selectedCountry, setSelectedCountry] = useState<Country>(countries[0]);
   const [characterCount, setCharacterCount] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   
@@ -190,14 +218,39 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
               {t('contactPhone') || "Telefone de contato"}
             </Label>
             <div className="flex">
-              <div className="flex items-center px-3 border border-r-0 rounded-l-md bg-muted">
-                +55 <span className="ml-1 mr-1">🇧🇷</span>
+              <div className="relative">
+                <Select 
+                  value={selectedCountry.code} 
+                  onValueChange={(value) => {
+                    const country = countries.find(c => c.code === value);
+                    if (country) setSelectedCountry(country);
+                  }}
+                >
+                  <SelectTrigger className="w-[120px] rounded-r-none border-r-0 flex items-center gap-1">
+                    <div className="flex items-center">
+                      <span className="mr-1">{selectedCountry.flag}</span>
+                      <span>{selectedCountry.dialCode}</span>
+                    </div>
+                    <ChevronDown className="h-4 w-4 opacity-50" />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-[280px]">
+                    {countries.map((country) => (
+                      <SelectItem key={country.code} value={country.code} className="flex items-center gap-2">
+                        <div className="flex items-center gap-2">
+                          <span>{country.flag}</span>
+                          <span>{country.name}</span>
+                          <span className="text-muted-foreground text-xs">{country.dialCode}</span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <Input
                 id="phone"
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
-                className="rounded-l-none"
+                className="rounded-l-none flex-1"
                 placeholder={t('phonePlaceholder') || "Informe o número de telefone"}
               />
             </div>
