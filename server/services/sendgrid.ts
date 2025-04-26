@@ -1,5 +1,17 @@
 import { MailService } from '@sendgrid/mail';
 
+/**
+ * IMPORTANTE: Para usar o SendGrid, é necessário:
+ * 1. Obter uma chave de API do SendGrid e configurar como variável de ambiente SENDGRID_API_KEY
+ * 2. Verificar o domínio de email que será usado como remetente no SendGrid
+ *    - Emails não verificados serão rejeitados pelo SendGrid
+ *    - Você pode verificar um email ou domínio inteiro no painel do SendGrid em: 
+ *      Settings > Sender Authentication > Verify a Single Sender
+ * 3. Configurar as variáveis de ambiente:
+ *    - FEEDBACK_RECIPIENT_EMAIL: Email para onde os feedbacks serão enviados
+ *    - FEEDBACK_SENDER_EMAIL: Email que aparecerá como remetente (deve ser verificado)
+ */
+
 if (!process.env.SENDGRID_API_KEY) {
   throw new Error("SENDGRID_API_KEY environment variable must be set");
 }
