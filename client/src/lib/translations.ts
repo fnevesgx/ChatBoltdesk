@@ -11,6 +11,11 @@ export type TranslationKey =
   | 'online'
   | 'offline'
   | 'lastSeen'
+  | 'selectContactTitle'
+  | 'selectContactDescription'
+  | 'viewContacts'
+  | 'away'
+  | 'changePassword'
   | 'transferChat'
   | 'cancel'
   | 'confirm'
@@ -135,6 +140,14 @@ type Translations = {
 
 export const translations: Translations = {
   'pt-BR': {
+    // Tela de seleção de contato
+    selectContactTitle: 'Selecione um contato',
+    selectContactDescription: 'Selecione um contato da lista para iniciar uma conversa.',
+    viewContacts: 'Ver contatos',
+    // Status do usuário
+    away: 'Ausente',
+    changePassword: 'Alterar senha',
+    // Geral
     contacts: 'Contatos',
     search: 'Pesquisar',
     ticket: 'Atendimento',
@@ -262,6 +275,14 @@ export const translations: Translations = {
     of: 'de'
   },
   'en-US': {
+    // Contact selection screen
+    selectContactTitle: 'Select a contact',
+    selectContactDescription: 'Select a contact from the list to start a conversation.',
+    viewContacts: 'View contacts',
+    // User status
+    away: 'Away',
+    changePassword: 'Change password',
+    // General
     contacts: 'Contacts',
     search: 'Search',
     ticket: 'Ticket',
@@ -389,6 +410,14 @@ export const translations: Translations = {
     of: 'of'
   },
   'es-ES': {
+    // Pantalla de selección de contacto
+    selectContactTitle: 'Seleccione un contacto',
+    selectContactDescription: 'Seleccione un contacto de la lista para iniciar una conversación.',
+    viewContacts: 'Ver contactos',
+    // Estado del usuario
+    away: 'Ausente',
+    changePassword: 'Cambiar contraseña',
+    // General
     contacts: 'Contactos',
     search: 'Buscar',
     ticket: 'Ticket',
