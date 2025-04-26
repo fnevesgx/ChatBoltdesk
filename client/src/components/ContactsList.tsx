@@ -5,17 +5,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { formatDistanceToNow } from 'date-fns';
 import { formatMessageDate, cn } from '@/lib/utils';
 import { 
@@ -32,16 +21,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { webSocketService } from '@/lib/websocket';
 import { useLanguageContext } from '../lib/LanguageContext';
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { User as UserIcon, Edit, KeyRound, LogOut, MessageSquare } from 'lucide-react';
+import UserProfileMenu2 from '@/components/UserProfileMenu2';
 
 interface ContactsListProps {
   contacts: User[];
@@ -564,142 +544,8 @@ const ContactsList: React.FC<ContactsListProps> = ({
         </Tabs>
       </div>
       
-      {/* Footer with user info */}
-      <div className="p-3 border-t border-gray-200 flex items-center bg-gray-50">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <div className="relative cursor-pointer">
-              <div className="transition-transform hover:scale-105">
-                {currentUser.avatar ? (
-                  <Avatar className="h-10 w-10 border-2 border-transparent hover:border-primary">
-                    <AvatarImage src={currentUser.avatar} alt={currentUser.fullName || currentUser.username} />
-                    <AvatarFallback className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
-                      {(currentUser.fullName || currentUser.username).charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                ) : (
-                  <Avatar className="h-10 w-10 border-2 border-transparent hover:border-primary">
-                    <AvatarFallback className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
-                      {(currentUser.fullName || currentUser.username).charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                )}
-                <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white"></div>
-              </div>
-            </div>
-          </DropdownMenuTrigger>
-          
-          <DropdownMenuContent className="w-64" align="start">
-            {/* User info header como na imagem de referência */}
-            <div className="flex p-4 items-center gap-3">
-              {currentUser.avatar ? (
-                <Avatar className="h-10 w-10">
-                  <AvatarImage src={currentUser.avatar} alt={currentUser.username || ''} />
-                </Avatar>
-              ) : (
-                <div className="h-10 w-10 flex items-center justify-center text-2xl font-bold text-orange-400">
-                  {currentUser.username ? currentUser.username.charAt(0).toUpperCase() : 'A'}
-                </div>
-              )}
-              <div className="flex flex-col">
-                <span className="text-base font-medium">alexandreluchini@uol</span>
-                <div className="flex items-center gap-1">
-                  <div className="w-2 h-2 rounded-full bg-green-500" />
-                  <span className="text-gray-500">Online</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Status options - apenas online e ocupado conforme solicitado */}
-            <DropdownMenuItem className="h-12 px-4 py-2 flex items-center gap-2 bg-orange-100">
-              <div className="w-3 h-3 rounded-full bg-green-500" />
-              <span>{t('online')}</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem className="h-12 px-4 py-2 flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-red-500" />
-              <span>Ocupado</span>
-            </DropdownMenuItem>
-            
-            <DropdownMenuSeparator />
-
-            {/* Additional menu options */}
-            <DropdownMenuItem className="h-10 px-4 py-2">
-              <MessageSquare className="mr-2 h-4 w-4" />
-              <span>Feedback</span>
-            </DropdownMenuItem>
-            
-            <DropdownMenuItem className="h-10 px-4 py-2">
-              <Edit className="mr-2 h-4 w-4" />
-              <span>{t('edit') || 'Editar Perfil'}</span>
-            </DropdownMenuItem>
-
-            <DropdownMenuItem className="h-10 px-4 py-2">
-              <KeyRound className="mr-2 h-4 w-4" />
-              <span>{t('changePassword') || 'Alterar senha'}</span>
-            </DropdownMenuItem>
-            
-            <DropdownMenuItem className="h-10 px-4 py-2 text-destructive" onClick={handleLogout}>
-              <LogOut className="mr-2 h-4 w-4" />
-              <span>{t('logout') || 'Desconectar'}</span>
-            </DropdownMenuItem>
-
-            {currentUser?.id && (
-              <>
-                <DropdownMenuSeparator />
-                <div className="p-2 text-xs text-muted-foreground">
-                  <div>Subdomínio: <span className="font-medium">o{currentUser.id}-266</span></div>
-                  <div>Id: <span className="font-medium">{currentUser.id}</span></div>
-                </div>
-              </>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-          
-        <div className="ml-3 flex-1 overflow-hidden">
-          <h3 className="font-medium text-gray-900 truncate">
-            {currentUser.fullName || currentUser.username}
-          </h3>
-          <p className="text-xs text-gray-500 truncate">{t('online')}</p>
-        </div>
-        
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="px-2"
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                <path d="M16 17L21 12L16 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                <path d="M21 12H9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>
-                {language === 'pt-BR' ? 'Tem certeza que deseja sair?' : 
-                 language === 'en-US' ? 'Are you sure you want to log out?' : 
-                 '¿Estás seguro de que quieres cerrar sesión?'}
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                {language === 'pt-BR' ? 'Isso encerrará sua sessão atual.' : 
-                 language === 'en-US' ? 'This will end your current session.' : 
-                 'Esto terminará tu sesión actual.'}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
-              <AlertDialogAction onClick={handleLogout}>
-                {language === 'pt-BR' ? 'Sair' : 
-                 language === 'en-US' ? 'Log out' : 
-                 'Cerrar sesión'}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      </div>
+      {/* Footer with user info - usando o novo componente para garantir que as alterações sejam aplicadas */}
+      <UserProfileMenu2 user={currentUser} />
     </div>
   );
 };

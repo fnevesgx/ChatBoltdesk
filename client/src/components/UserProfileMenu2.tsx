@@ -1,0 +1,160 @@
+import { useState, useEffect, useRef } from 'react';
+import { User } from '@shared/schema';
+import { useAuth } from '@/hooks/use-auth';
+import { useToast } from '@/hooks/use-toast';
+import { useLocation } from 'wouter';
+import { useLanguageContext } from '@/lib/LanguageContext';
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { User as UserIcon, Edit, KeyRound, LogOut, MessageSquare } from 'lucide-react';
+import { webSocketService } from '@/lib/websocket';
+
+interface UserProfileMenu2Props {
+  user: User;
+}
+
+export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
+  const { logoutMutation } = useAuth();
+  const { toast } = useToast();
+  const [_, navigate] = useLocation();
+  const { language, t } = useLanguageContext();
+  
+  const handleLogout = async () => {
+    try {
+      // Limpar dados locais e WebSocket
+      webSocketService.disconnect();
+      
+      // Chamar a API de logout
+      await logoutMutation.mutateAsync();
+      
+      // Limpar qualquer cache ou dados locais
+      localStorage.removeItem('theme');
+      localStorage.removeItem('language');
+      sessionStorage.clear();
+      
+      // Redirecionar para a página de login
+      toast({
+        title: "Logout efetuado com sucesso",
+        description: "Você foi desconectado do sistema"
+      });
+      
+      navigate('/auth');
+    } catch (error) {
+      console.error("Erro ao fazer logout:", error);
+      toast({
+        title: "Erro ao fazer logout",
+        description: "Tente novamente em alguns instantes",
+        variant: "destructive"
+      });
+    }
+  };
+
+  return (
+    <div className="p-3 border-t border-gray-200 flex items-center bg-gray-50">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <div className="relative cursor-pointer">
+            <div className="transition-transform hover:scale-105">
+              {user.avatar ? (
+                <Avatar className="h-10 w-10 border-2 border-transparent hover:border-primary">
+                  <AvatarImage src={user.avatar} alt="User profile" />
+                  <AvatarFallback className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
+                    A
+                  </AvatarFallback>
+                </Avatar>
+              ) : (
+                <Avatar className="h-10 w-10 border-2 border-transparent hover:border-primary">
+                  <AvatarFallback className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
+                    A
+                  </AvatarFallback>
+                </Avatar>
+              )}
+              <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white"></div>
+            </div>
+          </div>
+        </DropdownMenuTrigger>
+        
+        <DropdownMenuContent className="w-64" align="start">
+          {/* User info header como na imagem de referência */}
+          <div className="flex p-4 items-center gap-3">
+            {user.avatar ? (
+              <Avatar className="h-10 w-10">
+                <AvatarImage src={user.avatar} alt="User avatar" />
+              </Avatar>
+            ) : (
+              <div className="h-10 w-10 flex items-center justify-center text-2xl font-bold text-orange-400">
+                A
+              </div>
+            )}
+            <div className="flex flex-col">
+              <span className="text-base font-medium">alexandreluchini@uol</span>
+              <div className="flex items-center gap-1">
+                <div className="w-2 h-2 rounded-full bg-green-500" />
+                <span className="text-gray-500">Online</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Status options - apenas online e ocupado conforme solicitado */}
+          <DropdownMenuItem className="h-12 px-4 py-2 flex items-center gap-2 bg-orange-100">
+            <div className="w-3 h-3 rounded-full bg-green-500" />
+            <span>{t('online')}</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem className="h-12 px-4 py-2 flex items-center gap-2">
+            <div className="w-3 h-3 rounded-full bg-red-500" />
+            <span>Ocupado</span>
+          </DropdownMenuItem>
+          
+          <DropdownMenuSeparator />
+
+          {/* Additional menu options */}
+          <DropdownMenuItem className="h-10 px-4 py-2">
+            <MessageSquare className="mr-2 h-4 w-4" />
+            <span>Feedback</span>
+          </DropdownMenuItem>
+          
+          <DropdownMenuItem className="h-10 px-4 py-2">
+            <Edit className="mr-2 h-4 w-4" />
+            <span>{t('edit') || 'Editar Perfil'}</span>
+          </DropdownMenuItem>
+
+          <DropdownMenuItem className="h-10 px-4 py-2">
+            <KeyRound className="mr-2 h-4 w-4" />
+            <span>{t('changePassword') || 'Alterar senha'}</span>
+          </DropdownMenuItem>
+          
+          <DropdownMenuItem className="h-10 px-4 py-2 text-destructive" onClick={handleLogout}>
+            <LogOut className="mr-2 h-4 w-4" />
+            <span>{t('logout') || 'Desconectar'}</span>
+          </DropdownMenuItem>
+
+          {user?.id && (
+            <>
+              <DropdownMenuSeparator />
+              <div className="p-2 text-xs text-muted-foreground">
+                <div>Subdomínio: <span className="font-medium">o{user.id}-266</span></div>
+                <div>Id: <span className="font-medium">{user.id}</span></div>
+              </div>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+        
+      <div className="ml-3 flex-1 overflow-hidden">
+        <h3 className="font-medium text-gray-900 truncate">
+          {user.fullName || user.username}
+        </h3>
+        <p className="text-xs text-gray-500 truncate">{t('online')}</p>
+      </div>
+    </div>
+  );
+}
+
+export default UserProfileMenu2;
