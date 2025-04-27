@@ -260,14 +260,15 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
           </div>
         </div>
         
-        {/* Botão de configurações maior no canto direito */}
-        <button 
-          onClick={() => setShowSettingsDialog(true)}
-          className="p-2 rounded-full hover:bg-gray-200 transition-colors flex items-center justify-center"
-          aria-label={t('settings') || "Configurações"}
-        >
-          <Settings size={28} className="text-gray-600 hover:text-primary" />
-        </button>
+        {/* Botão de configurações no canto direito */}
+        <div className="flex items-center">
+          <Settings 
+            size={20} 
+            className="text-gray-500 hover:text-primary cursor-pointer transition-colors" 
+            onClick={() => setShowSettingsDialog(true)}
+            aria-label={t('settings') || "Configurações"}
+          />
+        </div>
       </div>
     </>
   );

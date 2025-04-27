@@ -47,14 +47,14 @@ export function SettingsDialog({ open, onOpenChange, user }: SettingsDialogProps
         </DialogHeader>
         
         <div className="flex flex-1 overflow-hidden">
-          {/* Sidebar de navegação */}
-          <div className="w-[220px] border-r border-gray-200 p-4 overflow-y-auto">
-            <Tabs 
-              orientation="vertical" 
-              value={activeTab} 
-              onValueChange={setActiveTab}
-              className="h-full flex flex-col"
-            >
+          <Tabs 
+            orientation="vertical" 
+            value={activeTab} 
+            onValueChange={setActiveTab}
+            className="flex flex-1 overflow-hidden"
+          >
+            {/* Sidebar de navegação */}
+            <div className="w-[220px] border-r border-gray-200 p-4 overflow-y-auto">
               <TabsList className="flex flex-col h-auto gap-1 bg-transparent">
                 <TabsTrigger 
                   value="general" 
@@ -120,67 +120,67 @@ export function SettingsDialog({ open, onOpenChange, user }: SettingsDialogProps
                   {t('support') || "Suporte"}
                 </TabsTrigger>
               </TabsList>
-            </Tabs>
-          </div>
-          
-          {/* Conteúdo principal */}
-          <div className="flex-1 p-6 overflow-y-auto">
-            <TabsContent value="general" className="mt-0 h-full">
-              <h3 className="text-lg font-medium mb-4">{t('generalSettings') || "Configurações Gerais"}</h3>
-              <p className="text-muted-foreground">
-                Essa seção vai conter configurações gerais do aplicativo quando implementada.
-              </p>
-            </TabsContent>
+            </div>
             
-            <TabsContent value="profile" className="mt-0 h-full">
-              <h3 className="text-lg font-medium mb-4">{t('profileSettings') || "Configurações de Perfil"}</h3>
-              <p className="text-muted-foreground">
-                Aqui você poderá editar informações do seu perfil.
-              </p>
-            </TabsContent>
-            
-            <TabsContent value="notifications" className="mt-0 h-full">
-              <h3 className="text-lg font-medium mb-4">{t('notificationSettings') || "Configurações de Notificações"}</h3>
-              <p className="text-muted-foreground">
-                Configure como e quando deseja receber notificações.
-              </p>
-            </TabsContent>
-            
-            <TabsContent value="sound" className="mt-0 h-full">
-              <h3 className="text-lg font-medium mb-4">{t('soundSettings') || "Configurações de Som"}</h3>
-              <p className="text-muted-foreground">
-                Ajuste os sons e alertas do aplicativo.
-              </p>
-            </TabsContent>
-            
-            <TabsContent value="privacy" className="mt-0 h-full">
-              <h3 className="text-lg font-medium mb-4">{t('privacySettings') || "Configurações de Privacidade"}</h3>
-              <p className="text-muted-foreground">
-                Gerencie suas configurações de privacidade e segurança.
-              </p>
-            </TabsContent>
-            
-            <TabsContent value="devices" className="mt-0 h-full">
-              <h3 className="text-lg font-medium mb-4">{t('deviceSettings') || "Dispositivos Conectados"}</h3>
-              <p className="text-muted-foreground">
-                Veja e gerencie os dispositivos que têm acesso à sua conta.
-              </p>
-            </TabsContent>
-            
-            <TabsContent value="contacts" className="mt-0 h-full">
-              <h3 className="text-lg font-medium mb-4">{t('contactSettings') || "Gerenciamento de Contatos"}</h3>
-              <p className="text-muted-foreground">
-                Gerencie sua lista de contatos e grupos.
-              </p>
-            </TabsContent>
-            
-            <TabsContent value="support" className="mt-0 h-full">
-              <h3 className="text-lg font-medium mb-4">{t('supportHelp') || "Suporte e Ajuda"}</h3>
-              <p className="text-muted-foreground">
-                Obtenha ajuda e entre em contato com o suporte.
-              </p>
-            </TabsContent>
-          </div>
+            {/* Conteúdo principal */}
+            <div className="flex-1 p-6 overflow-y-auto">
+              <TabsContent value="general" className="mt-0 h-full">
+                <h3 className="text-lg font-medium mb-4">{t('generalSettings') || "Configurações Gerais"}</h3>
+                <p className="text-muted-foreground">
+                  Essa seção vai conter configurações gerais do aplicativo quando implementada.
+                </p>
+              </TabsContent>
+              
+              <TabsContent value="profile" className="mt-0 h-full">
+                <h3 className="text-lg font-medium mb-4">{t('profileSettings') || "Configurações de Perfil"}</h3>
+                <p className="text-muted-foreground">
+                  Aqui você poderá editar informações do seu perfil.
+                </p>
+              </TabsContent>
+              
+              <TabsContent value="notifications" className="mt-0 h-full">
+                <h3 className="text-lg font-medium mb-4">{t('notificationSettings') || "Configurações de Notificações"}</h3>
+                <p className="text-muted-foreground">
+                  Configure como e quando deseja receber notificações.
+                </p>
+              </TabsContent>
+              
+              <TabsContent value="sound" className="mt-0 h-full">
+                <h3 className="text-lg font-medium mb-4">{t('soundSettings') || "Configurações de Som"}</h3>
+                <p className="text-muted-foreground">
+                  Ajuste os sons e alertas do aplicativo.
+                </p>
+              </TabsContent>
+              
+              <TabsContent value="privacy" className="mt-0 h-full">
+                <h3 className="text-lg font-medium mb-4">{t('privacySettings') || "Configurações de Privacidade"}</h3>
+                <p className="text-muted-foreground">
+                  Gerencie suas configurações de privacidade e segurança.
+                </p>
+              </TabsContent>
+              
+              <TabsContent value="devices" className="mt-0 h-full">
+                <h3 className="text-lg font-medium mb-4">{t('deviceSettings') || "Dispositivos Conectados"}</h3>
+                <p className="text-muted-foreground">
+                  Veja e gerencie os dispositivos que têm acesso à sua conta.
+                </p>
+              </TabsContent>
+              
+              <TabsContent value="contacts" className="mt-0 h-full">
+                <h3 className="text-lg font-medium mb-4">{t('contactSettings') || "Gerenciamento de Contatos"}</h3>
+                <p className="text-muted-foreground">
+                  Gerencie sua lista de contatos e grupos.
+                </p>
+              </TabsContent>
+              
+              <TabsContent value="support" className="mt-0 h-full">
+                <h3 className="text-lg font-medium mb-4">{t('supportHelp') || "Suporte e Ajuda"}</h3>
+                <p className="text-muted-foreground">
+                  Obtenha ajuda e entre em contato com o suporte.
+                </p>
+              </TabsContent>
+            </div>
+          </Tabs>
         </div>
         
         <DialogFooter className="p-6 pt-2 border-t border-gray-200">
