@@ -156,7 +156,7 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
       <ChangePasswordDialog open={showChangePasswordDialog} onOpenChange={setShowChangePasswordDialog} user={user} />
       <SettingsDialog open={showSettingsDialog} onOpenChange={setShowSettingsDialog} user={user} />
 
-      <div className="p-3 border-t border-gray-200 flex items-center justify-between bg-gray-50 relative">
+      <div className="p-4 border-t border-gray-200 flex items-center justify-between bg-gray-50 relative">
         <div className="flex items-center">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -269,8 +269,8 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
           </div>
         </div>
         
-        {/* Versão no canto inferior direito */}
-        <div className="text-xs text-muted-foreground">
+        {/* Versão no canto inferior direito com melhor posicionamento e estilo */}
+        <div className="px-2 py-1 text-xs text-gray-400 font-semibold bg-gray-100 rounded-md">
           v{VERSION}
         </div>
       </div>
