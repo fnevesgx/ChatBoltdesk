@@ -261,14 +261,12 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
         </div>
         
         {/* Botão de configurações alinhado com a palavra Online */}
-        <div className="absolute right-[40px] top-[125px]">
-          <Settings 
-            size={20} 
-            className="text-gray-500 hover:text-primary cursor-pointer transition-colors" 
-            onClick={() => setShowSettingsDialog(true)}
-            aria-label={t('settings') || "Configurações"}
-          />
-        </div>
+        <Settings 
+          size={20} 
+          className="text-gray-500 hover:text-primary cursor-pointer transition-colors ml-2 mt-1" 
+          onClick={() => setShowSettingsDialog(true)}
+          aria-label={t('settings') || "Configurações"}
+        />
       </div>
     </>
   );
