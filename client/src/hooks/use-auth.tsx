@@ -9,6 +9,8 @@ import { User } from "@shared/schema";
 import { getQueryFn, apiRequest } from "../lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { forceDisconnectWebSocket } from "../lib/websocket";
+import { useTranslation } from "@/lib/translations";
+import { useLanguageContext } from "@/lib/LanguageContext";
 
 type AuthContextType = {
   user: User | null;
@@ -35,6 +37,8 @@ export const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { language } = useLanguageContext();
+  const { t } = useTranslation(language);
 
   const {
     data: user = null,
@@ -53,8 +57,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         
         // Verificar se a resposta não é de sucesso e lançar um erro explicitamente
         if (!res.ok) {
-          const errorData = await res.json().catch(() => ({ message: "Erro na resposta do servidor" }));
-          throw new Error(errorData.message || "Credenciais inválidas");
+          const errorData = await res.json().catch(() => ({ message: t('serverResponseError') }));
+          throw new Error(errorData.message || t('invalidCredentials'));
         }
         
         // Obter dados do usuário da resposta

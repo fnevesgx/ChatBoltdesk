@@ -168,6 +168,10 @@ export type TranslationKey =
   | 'logoutSuccessDesc'
   | 'logoutError'
   | 'logoutErrorDesc'
+  | 'serverResponseError'
+  | 'invalidCredentials'
+  | 'authError'
+  | 'authErrorDesc'
   | 'tryAgain'
   // Chaves para navegação
   | 'navigation'
@@ -385,6 +389,10 @@ export const translations: Translations = {
     logoutSuccessDesc: 'Você foi desconectado do sistema',
     logoutError: 'Erro ao fazer logout',
     logoutErrorDesc: 'Tente novamente em alguns instantes',
+    serverResponseError: 'Erro na resposta do servidor',
+    invalidCredentials: 'Credenciais inválidas',
+    authError: 'Erro de autenticação',
+    authErrorDesc: 'Verifique seus dados e tente novamente',
     tryAgain: 'Tentar novamente',
     // Navegação
     navigation: 'Navegação',
@@ -595,6 +603,10 @@ export const translations: Translations = {
     logoutSuccessDesc: 'You have been disconnected from the system',
     logoutError: 'Logout error',
     logoutErrorDesc: 'Please try again in a few moments',
+    serverResponseError: 'Server response error',
+    invalidCredentials: 'Invalid credentials',
+    authError: 'Authentication Error',
+    authErrorDesc: 'Please check your credentials and try again',
     tryAgain: 'Try again',
     // Navigation
     navigation: 'Navigation',
@@ -805,6 +817,10 @@ export const translations: Translations = {
     logoutSuccessDesc: 'Has sido desconectado del sistema',
     logoutError: 'Error al cerrar sesión',
     logoutErrorDesc: 'Por favor, inténtelo de nuevo en unos momentos',
+    serverResponseError: 'Error en la respuesta del servidor',
+    invalidCredentials: 'Credenciales inválidas',
+    authError: 'Error de autenticación',
+    authErrorDesc: 'Verifique sus credenciales e inténtelo nuevamente',
     tryAgain: 'Intentar de nuevo',
     // Navegación
     navigation: 'Navegación',
