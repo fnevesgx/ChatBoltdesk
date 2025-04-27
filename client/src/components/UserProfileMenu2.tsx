@@ -260,8 +260,8 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
           </div>
         </div>
         
-        {/* Botão de configurações no canto direito */}
-        <div className="flex items-center">
+        {/* Botão de configurações alinhado com a palavra Online */}
+        <div className="absolute right-[40px] top-[125px]">
           <Settings 
             size={20} 
             className="text-gray-500 hover:text-primary cursor-pointer transition-colors" 
