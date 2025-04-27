@@ -66,7 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         
         // Verificar se os dados de autenticação do RuBOT estão presentes
         if (!userData.rubotAuth || !userData.rubotAuth.token) {
-          throw new Error("Dados de autenticação RuBOT ausentes ou incompletos");
+          throw new Error(t('authErrorDesc'));
         }
         
         return userData;
@@ -103,8 +103,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       
       toast({
-        title: "Falha no login",
-        description: error.message || "Usuário ou senha incorretos",
+        title: t('authError'),
+        description: error.message || t('invalidCredentials'),
         variant: "destructive",
       });
     },
@@ -151,8 +151,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       queryClient.invalidateQueries();
       
       toast({
-        title: "Logout realizado com sucesso",
-        description: "Você foi desconectado do sistema",
+        title: t('logoutSuccess'),
+        description: t('logoutSuccessDesc'),
       });
     },
     onError: (error: Error) => {
@@ -160,8 +160,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       queryClient.setQueryData(["/api/user"], null);
       
       toast({
-        title: "Erro ao fazer logout",
-        description: error.message || "Tente novamente",
+        title: t('logoutError'),
+        description: error.message || t('logoutErrorDesc'),
         variant: "destructive",
       });
     },
