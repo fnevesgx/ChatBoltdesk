@@ -256,17 +256,17 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
             </h3>
             <div className="flex items-center gap-1">
               <p className="text-xs text-gray-500 truncate">{t('online')}</p>
+              
+              {/* Ícone de configurações ao lado da palavra Online */}
+              <Settings 
+                size={20} 
+                className="text-gray-500 hover:text-primary cursor-pointer transition-colors ml-2" 
+                onClick={() => setShowSettingsDialog(true)}
+                aria-label={t('settings') || "Configurações"}
+              />
             </div>
           </div>
         </div>
-        
-        {/* Botão de configurações alinhado com a palavra Online */}
-        <Settings 
-          size={20} 
-          className="text-gray-500 hover:text-primary cursor-pointer transition-colors ml-2 mt-1" 
-          onClick={() => setShowSettingsDialog(true)}
-          aria-label={t('settings') || "Configurações"}
-        />
       </div>
     </>
   );

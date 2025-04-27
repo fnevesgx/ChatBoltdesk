@@ -491,7 +491,7 @@ const ChatApp: React.FC = () => {
         
         <div className="flex items-center space-x-3">
           <AppSettings />
-          <AppNavigation version={VERSION} />
+          <AppNavigation />
           
           {/* Botão para exibir detalhes do perfil em telas móveis */}
           {isMobile && (
