@@ -467,14 +467,13 @@ const ChatApp: React.FC = () => {
             </button>
           )}
           
-          {/* Logo Boltdesk e versão */}
+          {/* Logo Boltdesk */}
           <div className="flex items-center">
             <img 
               src="/assets/boltdesk-logo.png" 
               alt="Boltdesk Logo" 
               className="h-8 sm:h-10" 
             />
-            <span className="text-xs text-muted-foreground ml-2">v{VERSION}</span>
           </div>
         </div>
         

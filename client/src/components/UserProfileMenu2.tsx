@@ -29,6 +29,7 @@ import { FeedbackDialog } from '@/components/FeedbackDialog';
 import EditProfileDialog from '@/components/EditProfileDialog';
 import ChangePasswordDialog from '@/components/ChangePasswordDialog';
 import SettingsDialog from '@/components/SettingsDialog';
+import { VERSION } from '@/lib/version';
 
 interface UserProfileMenu2Props {
   user: User;
@@ -266,6 +267,11 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
               />
             </div>
           </div>
+        </div>
+        
+        {/* Versão no canto inferior direito */}
+        <div className="text-xs text-muted-foreground">
+          v{VERSION}
         </div>
       </div>
     </>
