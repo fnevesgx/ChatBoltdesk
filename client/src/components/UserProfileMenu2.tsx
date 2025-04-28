@@ -87,8 +87,15 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
         return;
       }
       
+      console.log("Atualizando status do usuário:", status);
+      console.log("UserGuid:", user.rubotAuth.userGuid);
+      
       // Atualizar o estado local
       setUserStatus(status);
+      
+      // Salvar a configuração localmente para persistência entre sessões antes da chamada ao servidor
+      // Isso garante que mesmo que a API falhe, a UI mantenha a seleção do usuário
+      localStorage.setItem('boltdesk_user_status', status.toString());
       
       // Chamar a API para atualizar o status
       await updateUserStatusMutation.mutateAsync({
@@ -111,21 +118,31 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
       // Atribuir de volta ao usuário
       user.clientSettings = updatedSettings;
       
-      // Salvar a configuração localmente para persistência entre sessões
-      localStorage.setItem('boltdesk_user_status', status.toString());
-      
       // Feedback visual sobre o novo status
       toast({
         title: "Status atualizado",
         description: status === 1 ? "Você está Online" : "Você está Ocupado",
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("Erro ao atualizar status:", error);
+      
+      // Mostrar mensagem de erro mais específica se disponível
+      const errorMessage = error?.message || "Não foi possível atualizar seu status no momento";
+      
       toast({
         title: "Erro ao atualizar status",
-        description: "Não foi possível atualizar seu status no momento",
+        description: errorMessage,
         variant: "destructive",
       });
+      
+      // Restaurar o status anterior na interface
+      const savedStatus = localStorage.getItem('boltdesk_user_status');
+      if (savedStatus) {
+        const previousStatus = parseInt(savedStatus, 10);
+        if (!isNaN(previousStatus) && (previousStatus === 1 || previousStatus === 2)) {
+          setUserStatus(previousStatus);
+        }
+      }
     }
   };
   

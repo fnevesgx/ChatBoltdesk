@@ -422,21 +422,37 @@ export function useBoltApi() {
     return useMutation({
       mutationFn: async ({ userId, status }: { userId: string, status: number }) => {
         if (!isReady()) throw new Error("Não está pronto para usar a API");
-        const res = await apiRequest("POST", `/api/boltapi/usuario/${userId}/status`, { status });
-        return await res.json();
+        
+        console.log(`useBoltApi - Iniciando atualização de status - userId: ${userId}, status: ${status}`);
+        
+        try {
+          const res = await apiRequest("POST", `/api/boltapi/usuario/${userId}/status`, { status });
+          
+          if (!res.ok) {
+            const errorData = await res.text();
+            console.error('Erro na resposta da API de status:', {
+              status: res.status,
+              statusText: res.statusText,
+              body: errorData
+            });
+            throw new Error(`Falha na atualização de status (${res.status}): ${errorData || res.statusText}`);
+          }
+          
+          const data = await res.json();
+          console.log('Resposta da API de status:', data);
+          return data;
+        } catch (error) {
+          console.error('Exceção ao atualizar status:', error);
+          throw error;
+        }
       },
       onSuccess: () => {
-        toast({
-          title: "Sucesso",
-          description: "Status atualizado com sucesso",
-        });
+        // Removido toast aqui pois já mostramos uma mensagem no componente
+        console.log('Status atualizado com sucesso');
       },
       onError: (error: Error) => {
-        toast({
-          title: "Erro ao atualizar status",
-          description: error.message,
-          variant: "destructive",
-        });
+        console.error('Erro na mutation de status:', error);
+        // Removido toast aqui pois já mostramos uma mensagem no componente
       }
     });
   };

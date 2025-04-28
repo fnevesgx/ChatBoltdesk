@@ -46,13 +46,22 @@ export async function apiRequest(
 
   // Garantir que credentials sempre seja 'include'
   options.credentials = 'include';
+  
+  // Garantir que o cabeçalho Content-Type esteja definido para requisições com corpo
+  if (options.body && !options.headers) {
+    options.headers = { 'Content-Type': 'application/json' };
+  }
 
+  console.log(`API Request: ${options.method || 'GET'} ${url}`);
+  
   try {
     const res = await fetch(url, options);
+    console.log(`API Response: ${res.status} ${res.statusText} for ${options.method || 'GET'} ${url}`);
+    
     // Don't throw automatically to allow the component to handle the response
     return res;
   } catch (error) {
-    console.error("API request failed:", error);
+    console.error(`API request failed for ${options.method || 'GET'} ${url}:`, error);
     throw error;
   }
 }
