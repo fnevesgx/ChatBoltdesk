@@ -1,215 +1,163 @@
-"use client"
+import React, { useState, useEffect, useRef, ReactNode } from 'react';
+import { X } from 'lucide-react';
+import { Button } from './button';
+import { cn } from '@/lib/utils';
 
-import * as React from "react"
-import * as DialogPrimitive from "@radix-ui/react-dialog"
-import { X } from "lucide-react"
+interface React19DialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description?: string;
+  children: ReactNode;
+  className?: string;
+  closeOnClickOutside?: boolean;
+  closeOnEsc?: boolean;
+  showCloseButton?: boolean;
+  maxWidth?: string;
+}
 
-import { cn } from "@/lib/utils"
-
-// Esta é uma versão modificada do Dialog para trabalhar com o React 19
-// Ela contém alterações que ajudam a evitar problemas de travamento na UI
-
-// Componente de contexto para garantir limpeza adequada
-const DialogMountContext = React.createContext<{
-  mounted: boolean;
-  setMounted: React.Dispatch<React.SetStateAction<boolean>>;
-}>({
-  mounted: false,
-  setMounted: () => {},
-});
-
-// Componente Root modificado que garante desmontagem total do conteúdo
-const Dialog = ({ children, ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) => {
-  const [mounted, setMounted] = React.useState(false);
+/**
+ * Um componente de diálogo otimizado para React 19 que evita os problemas de travamento
+ * relacionados a modais. Este componente isola o conteúdo do diálogo em um elemento
+ * separado na árvore DOM.
+ */
+export function React19Dialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  className,
+  closeOnClickOutside = true,
+  closeOnEsc = true,
+  showCloseButton = true,
+  maxWidth = '500px',
+}: React19DialogProps) {
+  const [mounted, setMounted] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   
-  // Controlamos o ciclo de vida do diálogo explicitamente
-  React.useEffect(() => {
-    if (props.open) {
-      setMounted(true);
+  // Gerenciar o estado de montagem
+  useEffect(() => {
+    setMounted(true);
+    
+    return () => setMounted(false);
+  }, []);
+  
+  // Gerenciar eventos de teclado (Escape)
+  useEffect(() => {
+    if (!open || !closeOnEsc) return;
+    
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onOpenChange(false);
+      }
+    };
+    
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [open, closeOnEsc, onOpenChange]);
+  
+  // Gerenciar cliques fora do diálogo
+  useEffect(() => {
+    if (!open || !closeOnClickOutside) return;
+    
+    const handleClickOutside = (e: MouseEvent) => {
+      if (contentRef.current && !contentRef.current.contains(e.target as Node)) {
+        onOpenChange(false);
+      }
+    };
+    
+    // Adicionar um pequeno atraso para evitar fechamento imediato ao abrir
+    const timer = setTimeout(() => {
+      document.addEventListener('mousedown', handleClickOutside);
+    }, 100);
+    
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [open, closeOnClickOutside, onOpenChange]);
+  
+  // Bloquear rolagem de fundo quando o diálogo estiver aberto
+  useEffect(() => {
+    if (open) {
+      document.body.style.overflow = 'hidden';
     } else {
-      // Desmontamos com delay para permitir animações
-      const timer = setTimeout(() => {
-        setMounted(false);
-      }, 300); // Tempo suficiente para animação completar
-      return () => clearTimeout(timer);
+      document.body.style.overflow = '';
     }
-  }, [props.open]);
+    
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [open]);
   
-  return (
-    <DialogMountContext.Provider value={{ mounted, setMounted }}>
-      <DialogPrimitive.Root {...props}>
-        {children}
-      </DialogPrimitive.Root>
-    </DialogMountContext.Provider>
-  );
-};
-
-const DialogTrigger = DialogPrimitive.Trigger;
-const DialogPortal = DialogPrimitive.Portal;
-const DialogClose = DialogPrimitive.Close;
-
-const DialogOverlay = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Overlay>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Overlay
-    ref={ref}
-    className={cn(
-      "fixed inset-0 z-50 bg-black/80 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-      className
-    )}
-    {...props}
-  />
-));
-DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
-
-// Content modificado para lidar melhor com estados de foco
-const DialogContent = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => {
-  const { mounted } = React.useContext(DialogMountContext);
-  const contentRef = React.useRef<HTMLDivElement>(null);
-  
-  // Usamos ref para combinar com o fornecido externamente
-  const combinedRef = (node: HTMLDivElement) => {
-    if (typeof ref === 'function') ref(node);
-    else if (ref) ref.current = node;
-    contentRef.current = node;
-  };
-  
-  // Gerenciamos foco manualmente para evitar problemas de travamento
-  React.useEffect(() => {
-    if (mounted && contentRef.current) {
-      const focusableElements = contentRef.current.querySelectorAll(
+  // Acessibilidade - foco automático na abertura
+  useEffect(() => {
+    if (open && dialogRef.current) {
+      const focusableElements = dialogRef.current.querySelectorAll(
         'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
       );
       
       if (focusableElements.length > 0) {
-        // Apenas se houver elementos focáveis
         (focusableElements[0] as HTMLElement).focus();
       }
     }
-  }, [mounted]);
-
-  // Limpamos o foco ao desmontar para evitar loops de foco
-  React.useEffect(() => {
-    return () => {
-      if (document.activeElement instanceof HTMLElement) {
-        // Força o foco de volta para o body ao fechar
-        document.body.focus();
-      }
-    };
-  }, []);
-
-  if (!mounted) return null;
+  }, [open]);
+  
+  // Não renderizar nada se não estiver montado ou aberto
+  if (!mounted || !open) return null;
 
   return (
-    <DialogPortal>
-      <DialogOverlay />
-      <DialogPrimitive.Content
-        ref={combinedRef}
+    <div 
+      className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dialog-title"
+      ref={dialogRef}
+      onClick={closeOnClickOutside ? (e) => {
+        if (e.target === e.currentTarget) {
+          onOpenChange(false);
+        }
+      } : undefined}
+    >
+      <div 
         className={cn(
-          "fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg",
+          "bg-white dark:bg-gray-900 rounded-lg shadow-lg w-full p-6 relative transform transition-all duration-200", 
           className
         )}
-        onEscapeKeyDown={(e) => {
-          // Prevenir múltiplos eventos de Escape
-          e.preventDefault();
-          if (props.onEscapeKeyDown) {
-            props.onEscapeKeyDown(e);
-          }
-        }}
-        onPointerDownOutside={(e) => {
-          // Prevenir múltiplos eventos de clique externo
-          e.preventDefault();
-          if (props.onPointerDownOutside) {
-            props.onPointerDownOutside(e);
-          }
-        }}
-        {...props}
+        ref={contentRef}
+        style={{ maxWidth }}
+        onClick={(e) => e.stopPropagation()}
       >
-        {children}
-        <DialogPrimitive.Close 
-          className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground"
-          onClick={(e) => {
-            // Garantir que o evento de clique não cause efeitos colaterais
-            e.stopPropagation();
-          }}
-        >
-          <X className="h-4 w-4" />
-          <span className="sr-only">Close</span>
-        </DialogPrimitive.Close>
-      </DialogPrimitive.Content>
-    </DialogPortal>
+        {showCloseButton && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute top-2 right-2 rounded-full h-8 w-8 p-0"
+            onClick={() => onOpenChange(false)}
+            aria-label="Fechar"
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        )}
+        
+        <div className="space-y-2 pb-3 border-b border-gray-200 dark:border-gray-800">
+          <h2 id="dialog-title" className="text-xl font-semibold text-gray-900 dark:text-gray-100">
+            {title}
+          </h2>
+          {description && (
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              {description}
+            </p>
+          )}
+        </div>
+        
+        <div className="pt-4">
+          {children}
+        </div>
+      </div>
+    </div>
   );
-});
-DialogContent.displayName = DialogPrimitive.Content.displayName;
-
-const DialogHeader = ({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    className={cn(
-      "flex flex-col space-y-1.5 text-center sm:text-left",
-      className
-    )}
-    {...props}
-  />
-);
-DialogHeader.displayName = "DialogHeader";
-
-const DialogFooter = ({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    className={cn(
-      "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
-      className
-    )}
-    {...props}
-  />
-);
-DialogFooter.displayName = "DialogFooter";
-
-const DialogTitle = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Title>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Title
-    ref={ref}
-    className={cn(
-      "text-lg font-semibold leading-none tracking-tight",
-      className
-    )}
-    {...props}
-  />
-));
-DialogTitle.displayName = DialogPrimitive.Title.displayName;
-
-const DialogDescription = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Description>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
->(({ className, ...props }, ref) => (
-  <DialogPrimitive.Description
-    ref={ref}
-    className={cn("text-sm text-muted-foreground", className)}
-    {...props}
-  />
-));
-DialogDescription.displayName = DialogPrimitive.Description.displayName;
-
-export {
-  Dialog,
-  DialogPortal,
-  DialogOverlay,
-  DialogClose,
-  DialogTrigger,
-  DialogContent,
-  DialogHeader,
-  DialogFooter,
-  DialogTitle,
-  DialogDescription,
-};
+}

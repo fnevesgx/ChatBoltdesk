@@ -34,10 +34,11 @@ import { User as UserIcon, Edit, KeyRound, LogOut, MessageSquare, Settings } fro
 import { webSocketService } from '@/lib/websocket';
 import { VERSION } from '@/lib/version';
 
-// Usando lazy loading para os componentes de diálogo para melhorar o gerenciamento de estado
-const EditProfileDialog = lazy(() => import('@/components/EditProfileDialog'));
-const ChangePasswordDialog = lazy(() => import('@/components/ChangePasswordDialog'));
-const SettingsDialog = lazy(() => import('@/components/SettingsDialog'));
+// Usando os novos componentes de diálogo compatíveis com React 19
+import FeedbackDialogReact19 from '@/components/FeedbackDialogReact19';
+import EditProfileDialogReact19 from '@/components/EditProfileDialogReact19';
+import ChangePasswordDialogReact19 from '@/components/ChangePasswordDialogReact19';
+import SettingsDialogReact19 from '@/components/SettingsDialogReact19';
 
 interface UserProfileMenu2Props {
   user: User;
@@ -53,6 +54,7 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
   const [showEditProfileDialog, setShowEditProfileDialog] = useState(false);
   const [showChangePasswordDialog, setShowChangePasswordDialog] = useState(false);
   const [showSettingsDialog, setShowSettingsDialog] = useState(false);
+  const [showFeedbackDialog, setShowFeedbackDialog] = useState(false);
   
   // API Boltapi para atualizar status
   const { useUpdateUserStatus } = useBoltApi();
@@ -251,58 +253,29 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
         </AlertDialogContent>
       </AlertDialog>
       
-      {/* Feedback movido para botão fixo - para evitar travamentos */}
+      {/* Novos diálogos React19 compatíveis */}
+      <FeedbackDialogReact19
+        open={showFeedbackDialog}
+        onOpenChange={setShowFeedbackDialog}
+      />
       
-      {showEditProfileDialog && (
-        <Suspense fallback={null}>
-          <EditProfileDialog 
-            key={`profile-${Date.now()}`}
-            open={showEditProfileDialog} 
-            onOpenChange={(open) => {
-              if (!open) {
-                setTimeout(() => setShowEditProfileDialog(false), 0);
-              } else {
-                setShowEditProfileDialog(open);
-              }
-            }} 
-            user={user} 
-          />
-        </Suspense>
-      )}
+      <EditProfileDialogReact19
+        open={showEditProfileDialog}
+        onOpenChange={setShowEditProfileDialog}
+        user={user}
+      />
       
-      {showChangePasswordDialog && (
-        <Suspense fallback={null}>
-          <ChangePasswordDialog 
-            key={`password-${Date.now()}`}
-            open={showChangePasswordDialog} 
-            onOpenChange={(open) => {
-              if (!open) {
-                setTimeout(() => setShowChangePasswordDialog(false), 0);
-              } else {
-                setShowChangePasswordDialog(open);
-              }
-            }} 
-            user={user} 
-          />
-        </Suspense>
-      )}
+      <ChangePasswordDialogReact19
+        open={showChangePasswordDialog}
+        onOpenChange={setShowChangePasswordDialog}
+        user={user}
+      />
       
-      {showSettingsDialog && (
-        <Suspense fallback={null}>
-          <SettingsDialog 
-            key={`settings-${Date.now()}`}
-            open={showSettingsDialog} 
-            onOpenChange={(open) => {
-              if (!open) {
-                setTimeout(() => setShowSettingsDialog(false), 0);
-              } else {
-                setShowSettingsDialog(open);
-              }
-            }} 
-            user={user} 
-          />
-        </Suspense>
-      )}
+      <SettingsDialogReact19
+        open={showSettingsDialog}
+        onOpenChange={setShowSettingsDialog}
+        user={user}
+      />
 
       <div className="p-4 border-t border-gray-200 bg-gray-50 relative">
         <div className="flex items-center w-full justify-between">
@@ -375,12 +348,13 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
                 
                 <DropdownMenuSeparator />
 
-                {/* Feedback como link externo para evitar travamentos */}
-                <DropdownMenuItem className="h-10 px-4 py-2" asChild>
-                  <a href="/standalone/feedback" target="_blank" rel="noopener noreferrer" className="flex items-center">
-                    <MessageSquare className="mr-2 h-4 w-4" />
-                    <span>{t('feedback') || 'Feedback'}</span>
-                  </a>
+                {/* Feedback agora usa o diálogo React19 compatível */}
+                <DropdownMenuItem 
+                  className="h-10 px-4 py-2" 
+                  onClick={() => setShowFeedbackDialog(true)}
+                >
+                  <MessageSquare className="mr-2 h-4 w-4" />
+                  <span>{t('feedback') || 'Feedback'}</span>
                 </DropdownMenuItem>
                 
                 <DropdownMenuItem className="h-10 px-4 py-2" onClick={() => setShowEditProfileDialog(true)}>
