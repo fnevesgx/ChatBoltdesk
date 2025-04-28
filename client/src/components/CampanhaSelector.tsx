@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
+import { useBoltApi } from '@/hooks/useBoltApi';
 
 interface CampanhaSelectorProps {
   campanhas: Campanha[];
