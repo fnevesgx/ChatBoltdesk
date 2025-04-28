@@ -1,0 +1,315 @@
+ onChatRefresh: async (
+    setChatList,
+    setChatListCopy,
+    setNewList,
+    aba,
+    setNotifica,
+    tmsScroll,
+    handleActiveChat,
+    visualizaTodosContatos
+  ) => {
+    let sdtClient = fGetStorage("sdtClient");
+
+    if (sdtClient !== null) {
+      visualizaTodosContatos = fGetStorage("VisualizaTodosContatos");
+      if (!visualizaTodosContatos || visualizaTodosContatos == "") {
+        visualizaTodosContatos = sdtClient.visualizatodoscontatos;
+      }
+
+      if (sdtClient.visualizatodoscontatos === "N") {
+        visualizaTodosContatos = sdtClient.visualizatodoscontatos;
+      }
+
+      const EncurtadorURLGUID = fGetStorage("EncurtadorURLGUID");
+
+      let fila = "N";
+      let myAba = aba;
+      if (aba === "I") {
+        fila = "S";
+        myAba = "A";
+      }
+
+      var config = { headers: { "Content-Type": "application/json" } };
+
+      let tms = fGetStorage("globalData");
+      let cpTmsScroll = "";
+
+      // if (tms !== null) {
+      //   let newdate = pegadataserver(tms);
+      //   tms = newdate.replaceAll("-", "/").replace("T", " ").replace("Z", "");
+
+      //   if (tmsScroll !== undefined) {
+      //     let newdate = pegadataserver(tmsScroll);
+      //     cpTmsScroll = newdate
+      //       .replaceAll("-", "/")
+      //       .replace("T", " ")
+      //       .replace("Z", "");
+      //   }
+      // } else {
+        tms = "";
+        cpTmsScroll = "";
+      // }
+
+      let params = {
+        ClienteCodigo: sdtClient.clientecodigo,
+        EncurtadorURlGUID: EncurtadorURLGUID,
+        EncurtadorURLCelular: "",
+        UsuarioGUID: fGetStorage("UsuarioGUID"),
+        UsuarioGUIDCollection: sdtClient.usuarioguidcollection,
+        // "PesquisaVarChar": query,
+        ClienteChatUtilizaNroAtendimento: sdtClient.utilizanroatendimento,
+        UsuarioVisTodosContatoChat: visualizaTodosContatos,
+        MensagemTms: tms,
+        MensagemTmsScroll: cpTmsScroll,
+        domStatusAtendimento: myAba,
+        AtendimentoFila: fila,
+        ContatoCodigo: "",
+        MensagemCodigo: "",
+      };
+
+      fGravaLog("onChatList", "params prContactListReact = ", params);
+
+      let myurl = urlService + "REST/prContactListReact";
+
+      await axios.post(myurl, params, config).then((res) => {
+        console.log("respondi o request", res);
+        if (res) {
+          // recupera a lista do chat atual
+          let chatlist = fGetStorage("chatlist");
+
+          if (chatlist === null) {
+            chatlist = res.data.SdtContactListReact;
+            tms = "null";
+          }
+
+          if (tms !== "null") {
+            // varre o que chegou do server pela ultima data do click
+            let marcou = false;
+
+            let e = 0;
+
+            //for (let e in res.data.SdtContactListReact) {
+            if (res.data.SdtContactListReact[e]) {
+              if (myAba === "A") {
+                // varre na lista recuperada
+                for (let m in chatlist) {
+                  // se existe e remove
+                  if (
+                    chatlist[m].celular ===
+                    res.data.SdtContactListReact[e].celular
+                  ) {
+                    chatlist.splice(m, 1);
+                  }
+
+                  // se for chat ativo zera
+                  if (
+                    res.data.SdtContactListReact[e].celular ===
+                      fGetStorage("activeChatId") &&
+                    marcou === false
+                  ) {
+                    let sdtClient = fGetStorage("sdtClient");
+                    marcou = true;
+                    //zera o contador no servidor porque está no chat ativo
+                    let mens = {
+                      ClienteCodigo: sdtClient.clientecodigo,
+                      ContatoNumero: fGetStorage("activeChatId"),
+                      ContatoEncurtadorURLGUID: EncurtadorURLGUID,
+                    };
+                    axios.post(
+                      urlService + "rest/prMarcarMensagemLidaReact",
+                      mens,
+                      config
+                    );
+
+                    res.data.SdtContactListReact[e].lastCount = 0;
+                  }
+                }
+              }
+
+              let lastType =
+                res.data.SdtContactListReact[e].lastMessageType ||
+                res.data.SdtContactListReact[e].lastType ||
+                "T";
+              res.data.SdtContactListReact[e].lastType = lastType;
+
+              let lastMessage = "";
+
+              switch (lastType) {
+                case "A":
+                  lastMessage = "Áudio";
+                  break;
+                case "I":
+                  lastMessage = "Foto";
+                  break;
+                case "V":
+                  lastMessage = "Vídeo";
+                  break;
+                case "O":
+                  lastMessage = "Arquivo";
+                  break;
+                case "F":
+                  lastMessage = "Arquivo";
+                  break;
+                case "C":
+                  lastMessage = "Contato";
+                  break;
+                case "L":
+                  lastMessage = "Localização";
+                  break;
+                case "S":
+                  lastMessage = "Figurinha";
+                  break;
+                default:
+                  lastMessage = res.data.SdtContactListReact[e].lastMessage;
+                  break;
+              }
+              res.data.SdtContactListReact[e].lastMessage = lastMessage;
+
+              if (tmsScroll === undefined) {
+                if (
+                  setNotifica &&
+                  res.data.SdtContactListReact[e].lastMessageCorner === "P"
+                ) {
+                  setNotifica({
+                    title: res.data.SdtContactListReact[e].title,
+                    msg: lastMessage,
+                  });
+                }
+              }
+
+              if (myAba === "F" && tmsScroll !== undefined) {
+                chatlist.push(res.data.SdtContactListReact[e]);
+              } else {
+                res.data.SdtContactListReact.forEach((element) => {
+                  chatlist.unshift(element);
+                });
+              }
+
+              // se for o chat ativo, vou buscar da api
+              if (
+                res.data.SdtContactListReact[e].celular ===
+                fGetStorage("activeChatId")
+              ) {
+                setNewList([]);
+                fSetStorage("lastMessageReady", new Date("01/01/2040"));
+
+                let url = urlService + "REST/prChatMessageReact";
+                config = {
+                  headers: {
+                    "Content-Type": "application/json",
+                    Authorization: "OAuth " + fGetStorage("access_token"),
+                  },
+                };
+                let sdtClient = fGetStorage("sdtClient");
+                params = {
+                  ClienteCodigo: sdtClient.clientecodigo,
+                  MensagemTms: tms,
+                  EncurtadorURLGUID: fGetStorage("EncurtadorURLGUID"),
+                  MensagemCelular: res.data.SdtContactListReact[e].celular,
+                  PageNumber: 1,
+                  // mensagemnroatendimento: res.data.SdtContactListReact[
+                  //   e
+                  // ].nroAtendimento.replaceAll(" ", ""),
+                  UsuarioGUID:
+                    res.data.SdtContactListReact[e].lastMessageCorner === "P"
+                      ? ""
+                      : fGetStorage("UsuarioGUID"),
+                };
+
+                fGravaLog("onChatList", "params prChatMessageReact = ", params);
+
+                // eslint-disable-next-line
+                async function getList() {
+                  await axios
+                    .post(url, params, config)
+                    .then((res) => {
+                      let chats = res.data.SdtChatMessageReact;
+
+                      // ordena do mais antigo para o mais novo
+                      //sortMsg(chats)
+
+                      // adiciona a colecao no final da lista (somente P)
+                      setNewList((lts) => (lts = chats));
+                    })
+                    .catch(function (error) {
+                      fErro(error);
+                    });
+                }
+                getList();
+              } else {
+                let sdtClient = fGetStorage("sdtClient");
+                if (
+                  tms !== "null" &&
+                  res.data.SdtContactListReact[e].lastCount > 0
+                ) {
+                  if (sdtClient.usuariochatemitesom === "S") {
+                    playSong();
+                  }
+                  setNotifica({
+                    title: "RuBOT",
+                    msg: "Você tem uma nova mensagem",
+                  });
+                }
+              }
+            }
+            switch (aba) {
+              case "F":
+                chatlist = sortChatEncerrado(chatlist)
+                break;
+
+              case "A":
+                chatlist = sortChat(chatlist);
+                break;
+
+              case "I":
+                chatlist = sortChatFila(chatlist);
+                break;
+                          
+            }
+
+            const chatlistclean = chatlist.filter((item) => item.chatId !== "");
+            //if (chatlistclean.length > 0) {
+            setChatList(chatlistclean);
+            setChatListCopy([]);
+            setChatListCopy(chatlistclean);
+            fSetStorage("chatlist", chatlistclean);
+            //}
+
+            const sdtClient = fGetStorage("sdtClient");
+            if (
+              sdtClient.onlyonecontact === "S" &&
+              chatlistclean.length > 0 &&
+              handleActiveChat
+            ) {
+              handleActiveChat(chatlistclean[0]);
+            }
+          } else {
+            const chatlistclean = res.data.SdtContactListReact.filter(
+              (item) => item.chatId !== ""
+            );
+            //if (chatlistclean.length > 0) {
+            setChatList(chatlistclean);
+            setChatListCopy([]);
+            setChatListCopy(chatlistclean);
+            fSetStorage("chatlist", chatlistclean);
+            // }
+
+            const sdtClient = fGetStorage("sdtClient");
+            if (sdtClient.onlyonecontact === "S") {
+              handleActiveChat(chatlistclean[0]);
+            }
+          }
+
+          if (res.data.SdtContactListReact.length === 0) {
+            fSetStorage("globalData", new Date());
+          } else {
+            //fSetStorage('globalData', new Date(res.data.SdtContactListReact[res.data.SdtContactListReact.length-1].lastMessageDate))
+            fSetStorage(
+              "globalData",
+              new Date(res.data.SdtContactListReact[0].lastMessageDate)
+            );
+          }
+        }
+      });
+    }
+  },  

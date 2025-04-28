@@ -1,0 +1,597 @@
+import { useState, useEffect, useMemo } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
+import ContactsList from '@/components/ContactsList';
+import ChatPanel from '@/components/ChatPanel';
+import ContactDetails from '@/components/ContactDetails';
+import AppSettings from '@/components/AppSettings';
+import { AppNavigation } from '@/components/AppNavigation';
+import { UserProfileMenu } from '@/components/UserProfileMenu';
+import { User, Message, Tag, Campanha } from '@shared/schema';
+import { useToast } from '@/hooks/use-toast';
+import useMobileView from '@/hooks/useMobileView';
+import useChat from '@/hooks/useChat';
+import { useAuth } from '@/hooks/use-auth';
+import { useLanguageContext } from '@/lib/LanguageContext';
+import { webSocketService } from '@/lib/websocket';
+import { VERSION } from '@/lib/version';
+import { Button } from '@/components/ui/button';
+import { LogOut } from 'lucide-react';
+import { CampanhaSelector } from '@/components/CampanhaSelector';
+
+const defaultUser: User = {
+  id: 1,
+  username: 'john',
+  password: '',
+  fullName: 'John Doe',
+  avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80',
+  status: 'Available',
+  phone: '+1 (555) 123-4567',
+  email: 'john.doe@example.com',
+  company: 'ACME Inc.',
+  location: 'New York, NY',
+  source: 'Web',
+  enableAudioTranscription: true,
+  clientSettings: { language: 'pt-BR', maxAudioLength: 60 },
+  metadata: null,
+};
+
+const ChatApp: React.FC = () => {
+  const { toast } = useToast();
+  const { isMobile, activeMobilePanel, setActiveMobilePanel } = useMobileView();
+  const { t } = useLanguageContext();
+  const { logoutMutation, user } = useAuth();
+  const [_, navigate] = useLocation();
+  
+  // Importar tipo ContactStatus do componente ContactsList
+  type ContactStatus = 'inProgress' | 'closed' | 'queue';
+  
+  const [currentUser, setCurrentUser] = useState<User>(defaultUser);
+  const [activeContact, setActiveContact] = useState<User | null>(null);
+  const [replyToMessage, setReplyToMessage] = useState<Message | null>(null);
+  const [showDetailsPanel, setShowDetailsPanel] = useState<boolean>(false); // Inicialmente oculto no desktop
+  const [selectedCampanha, _setSelectedCampanha] = useState<Campanha | null>(null);
+  const queryClient = useQueryClient();
+  const [activeContactStatus, setActiveContactStatus] = useState<ContactStatus>('inProgress'); // Status default: em atendimento
+
+  const {
+    messages,
+    sendMessage,
+    sendImageMessage,
+    sendAudioMessage,
+    markMessageAsRead,
+    isLoading: messagesLoading,
+    isFetchingMore,
+    hasNextPage,
+    fetchNextPage
+  } = useChat(currentUser.id, activeContact?.id);
+
+  // Mapeia nossos status internos para os status da API
+  const mapStatusToApiStatus = (status: ContactStatus): string => {
+    switch(status) {
+      case 'inProgress': return 'A'; // A = Ativos (em atendimento)
+      case 'closed': return 'F';     // F = Encerrados
+      case 'queue': return 'I';      // I = Fila
+      default: return 'A';
+    }
+  };
+  
+  // Fetch contacts for current user based on status
+  const { data: contacts = [], isLoading: contactsLoading } = useQuery<User[]>({
+    queryKey: [`/api/users/${currentUser.id}/contacts`, { status: mapStatusToApiStatus(activeContactStatus) }],
+    enabled: !!currentUser.id,
+  });
+  
+  // Fetch all contacts for counting
+  const { data: allContacts = [] } = useQuery<User[]>({
+    queryKey: [`/api/users/${currentUser.id}/contacts`],
+    enabled: !!currentUser.id,
+  });
+  
+  // Fetch tags for active contact
+  const { data: contactTags = [] } = useQuery<Tag[]>({
+    queryKey: [`/api/contacts/${activeContact?.id}/tags`],
+    enabled: !!activeContact?.id,
+  });
+  
+  // Add tags to active contact object
+  const activeContactWithTags = useMemo(() => {
+    if (!activeContact) return null;
+    return { ...activeContact, tags: contactTags };
+  }, [activeContact, contactTags]);
+
+  // Atualizar o usuário atual com as informações do usuário autenticado
+  // E inicializar WebSocket somente se o usuário estiver autenticado
+  useEffect(() => {
+    if (user) {
+      // Já que agora o usuário vem integrado do servidor (incluindo dados do RuBOT se disponível)
+      setCurrentUser(current => ({
+        ...current,
+        ...user,
+      }));
+      
+      // Verificar se é um usuário do sistema
+      console.log("Usuário autenticado:", user.username);
+      
+      // Podemos acessar outros dados do usuário diretamente também
+      if (user.source === 'RuBOT') {
+        console.log("Usuário autenticado via RuBOT API");
+        
+        // Log das campanhas disponíveis
+        if (user.rubotAuth?.campanhas) {
+          console.log("Campanhas disponíveis:", user.rubotAuth.campanhas);
+        }
+      } else {
+        console.log("Usuário autenticado localmente");
+      }
+      
+      // Inicializar o WebSocket apenas se o usuário estiver autenticado
+      // Aqui usamos o ID do usuário para identificação no WebSocket
+      if (user.id) {
+        console.log("Inicializando WebSocket para o usuário", user.id);
+        webSocketService.init(user.id, user.id.toString());
+      }
+    }
+  }, [user]);
+
+  // Removemos o efeito que selecionava automaticamente o primeiro contato
+  // Agora o usuário deve escolher manualmente um contato na lista
+
+  const handleSendMessage = async (content: string) => {
+    if (!activeContact) return;
+    
+    try {
+      // Verificar se estamos respondendo a uma mensagem do bot RuBOT
+      let isRuBOTResponse = false;
+      let campaignGuid = '';
+      
+      if (replyToMessage) {
+        // Verificar se a mensagem tem metadados
+        try {
+          // Metadados são armazenados como JSON string
+          if (replyToMessage.metadata) {
+            const metadata = JSON.parse(replyToMessage.metadata);
+            // Verificar se é uma mensagem do RuBOT
+            if (metadata.source === 'webhook' && metadata.externalSystem === 'RuBOT') {
+              isRuBOTResponse = true;
+              campaignGuid = metadata.campanhaGuid || '';
+              console.log(`Respondendo a uma mensagem do RuBOT, campanhaGuid: ${campaignGuid}`);
+            }
+          }
+        } catch (e) {
+          console.warn('Erro ao analisar metadados da mensagem:', e);
+        }
+      }
+      
+      // Enviar a mensagem normalmente através do sistema de chat
+      const sentMessage = await sendMessage({
+        content,
+        replyToId: replyToMessage?.id
+      });
+      
+      // Se for uma resposta ao RuBOT, enviar para o endpoint de resposta
+      if (isRuBOTResponse && replyToMessage && sentMessage) {
+        try {
+          // Enviar para o endpoint de resposta
+          const response = await fetch('/api/webhook/response', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              messageId: replyToMessage.id, // ID da mensagem do bot que estamos respondendo
+              content: content, // Texto da resposta
+              campaignGuid: campaignGuid // Identificador da campanha
+            })
+          });
+          
+          if (!response.ok) {
+            console.warn('Resposta enviada para o chat, mas falhou ao enviar para o sistema RuBOT');
+          } else {
+            console.log('Resposta enviada com sucesso para o sistema RuBOT');
+          }
+        } catch (error) {
+          console.error('Erro ao enviar resposta para o webhook:', error);
+        }
+      }
+      
+      // Clear reply state after sending
+      if (replyToMessage) {
+        setReplyToMessage(null);
+      }
+    } catch (error) {
+      console.error("Error sending message:", error);
+      toast({
+        title: "Failed to send message",
+        description: "Please try again later",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleSendImage = async (file: File) => {
+    if (!activeContact) return;
+    
+    try {
+      // In a real app, you'd upload the file to a server first
+      // Here we just create a local URL
+      const imageUrl = URL.createObjectURL(file);
+      
+      await sendImageMessage({
+        mediaUrl: imageUrl,
+        replyToId: replyToMessage?.id
+      });
+      
+      if (replyToMessage) {
+        setReplyToMessage(null);
+      }
+    } catch (error) {
+      console.error("Error sending image:", error);
+      toast({
+        title: "Failed to send image",
+        description: "Please try again later",
+        variant: "destructive",
+      });
+    }
+  };
+  
+  const handleSendAudio = async (audioBlob: Blob) => {
+    if (!activeContact) return;
+    
+    try {
+      // In a real app, you'd upload the file to a server first
+      // Here we just create a local URL
+      const audioUrl = URL.createObjectURL(audioBlob);
+      
+      // Send the audio message and get the message object back
+      const sentMessage = await sendAudioMessage({
+        mediaUrl: audioUrl,
+        replyToId: replyToMessage?.id
+      });
+      
+      // If the message was sent successfully, verificar se o receptor tem transcrição ativada
+      if (sentMessage && sentMessage.id) {
+        // Verificamos se o receptor (cliente) tem a transcrição ativada
+        if (activeContact.enableAudioTranscription) {
+          // We need a slight delay to ensure the message is fully processed
+          setTimeout(() => {
+            // Create a FormData object to send the audio file
+            const formData = new FormData();
+            formData.append('audio', audioBlob);
+            
+            toast({
+              title: t("transcribingAudio"),
+              description: t("audioProcessing"),
+            });
+            
+            // Send the transcription request
+            fetch(`/api/messages/${sentMessage.id}/transcribe`, {
+              method: 'POST',
+              body: formData
+            }).then(async response => {
+              if (response.ok) {
+                toast({
+                  title: t("audioTranscribed"),
+                  description: t("transcriptionSuccess")
+                });
+              } else {
+                // Se o erro for porque a transcrição está desativada (403), não mostrar erro
+                if (response.status === 403) {
+                  const data = await response.json();
+                  if (data.enabledForClient === false) {
+                    console.info("Transcrição de áudio desativada para este cliente");
+                    return;
+                  }
+                }
+                
+                toast({
+                  title: t("transcriptionError"),
+                  description: t("transcriptionFailed"),
+                  variant: "destructive"
+                });
+              }
+            }).catch(err => {
+              console.error("Erro ao transcrever áudio:", err);
+              toast({
+                title: t("transcriptionError"),
+                description: t("transcriptionFailed"),
+                variant: "destructive"
+              });
+            });
+          }, 500);
+        } else {
+          console.info("Transcrição de áudio não disponível para este contato/cliente");
+        }
+      }
+      
+      if (replyToMessage) {
+        setReplyToMessage(null);
+      }
+    } catch (error) {
+      toast({
+        title: t("sendAudioFailed"),
+        description: t("tryAgainLater"),
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleSelectContact = (contact: User) => {
+    setActiveContact(contact);
+    if (isMobile) {
+      setActiveMobilePanel('chat');
+    }
+  };
+
+  const handleShowProfile = () => {
+    if (isMobile) {
+      setActiveMobilePanel('profile');
+    } else {
+      setShowDetailsPanel(!showDetailsPanel);
+    }
+  };
+
+  const handleBackToContacts = () => {
+    if (isMobile) {
+      setActiveMobilePanel('contacts');
+    }
+  };
+
+  const handleBackFromProfile = () => {
+    if (isMobile) {
+      setActiveMobilePanel('chat');
+    }
+  };
+
+  const handleReplyToMessage = (message: Message) => {
+    setReplyToMessage(message);
+  };
+
+  const handleCancelReply = () => {
+    setReplyToMessage(null);
+  };
+  
+  // Função para lidar com a mudança de status de contatos
+  const handleStatusChange = (status: ContactStatus) => {
+    console.log("Mudando status para:", status);
+    setActiveContactStatus(status);
+  };
+  
+  // Função para gerenciar a mudança de campanha
+  const setSelectedCampanha = async (campanha: Campanha | null) => {
+    try {
+      // Atualizar o estado com a nova campanha
+      _setSelectedCampanha(campanha);
+      
+      // Limpar o contato ativo para forçar a recarga
+      setActiveContact(null);
+      
+      // Invalidar todas as queries para forçar a recarga dos dados
+      await queryClient.invalidateQueries({ 
+        queryKey: [`/api/users/${currentUser.id}/contacts`] 
+      });
+      
+      // Especificar o GUID da campanha como parâmetro para a API
+      // Isso será usado no backend para filtrar os contatos por campanha
+      const campanhaGuid = campanha?.EncurtadorURLGUID || null;
+      
+      // Atualizar a campanha selecionada, se o usuário estiver autenticado via RuBOT
+      if (user?.rubotAuth) {
+        // Atualizar o user local com a nova campanha
+        const updatedUser = {...user};
+        
+        if (updatedUser.rubotAuth) {
+          updatedUser.rubotAuth = {
+            ...updatedUser.rubotAuth,
+            campanhaAtual: campanha || undefined
+          };
+          
+          setCurrentUser(updatedUser);
+        }
+        
+        // Atualizar a sessão via API (opcional, depende do backend)
+        try {
+          await fetch('/api/user/campanha', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ campanhaGuid }),
+          });
+        } catch (error) {
+          console.error('Erro ao atualizar campanha na sessão:', error);
+        }
+      }
+      
+      // Força a recarga dos contatos
+      queryClient.refetchQueries({ 
+        queryKey: [`/api/users/${currentUser.id}/contacts`]
+      });
+      
+      return true;
+    } catch (error) {
+      console.error('Erro ao mudar de campanha:', error);
+      toast({
+        title: t('connectionError'),
+        description: t('errorLoadingContacts'),
+        variant: "destructive",
+      });
+      return false;
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      // Limpar dados locais e WebSocket
+      webSocketService.disconnect();
+      
+      // Chamar a API de logout
+      await logoutMutation.mutateAsync();
+      
+      // Limpar qualquer cache ou dados locais
+      localStorage.removeItem('theme');
+      localStorage.removeItem('language');
+      localStorage.removeItem('boltdesk_campanha_atual');
+      sessionStorage.clear();
+      
+      // Redirecionar para a página de login
+      toast({
+        title: t('logoutSuccess'),
+        description: t('logoutSuccessDesc')
+      });
+      
+      navigate('/auth');
+    } catch (error) {
+      console.error("Erro ao fazer logout:", error);
+      toast({
+        title: t('logoutError'),
+        description: t('logoutErrorDesc'),
+        variant: "destructive"
+      });
+    }
+  };
+
+  return (
+    <div className="h-screen flex flex-col bg-background text-foreground">
+      {/* Header - fixed at top on all devices */}
+      <header className="bg-card shadow-sm p-3 flex items-center justify-between z-10">
+        <div className="flex items-center space-x-2">
+          {isMobile && (
+            <button 
+              onClick={() => setActiveMobilePanel('contacts')}
+              className="text-foreground focus:outline-none"
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+          )}
+          
+          {/* Logo Boltdesk */}
+          <div className="flex items-center">
+            <img 
+              src="/assets/boltdesk-logo.png" 
+              alt="Boltdesk Logo" 
+              className="h-8 sm:h-10" 
+            />
+          </div>
+        </div>
+        
+        {/* Seletor de Campanhas - centralizado */}
+        <div className="flex-1 flex justify-center">
+          {user?.rubotAuth?.campanhas && (
+            <CampanhaSelector 
+              campanhas={user.rubotAuth.campanhas}
+              selectedCampanha={selectedCampanha}
+              onChange={setSelectedCampanha}
+            />
+          )}
+        </div>
+        
+        <div className="flex items-center space-x-3">
+          <AppSettings />
+          <AppNavigation />
+          
+          {/* Botão para exibir detalhes do perfil em telas móveis */}
+          {isMobile && (
+            <button 
+              onClick={() => setActiveMobilePanel('profile')}
+              className="text-foreground focus:outline-none"
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+            </button>
+          )}
+        </div>
+      </header>
+
+      {/* Main Container */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* Left Column - Contacts List */}
+        <div 
+          className={`${
+            isMobile 
+              ? `w-full absolute h-full z-20 transform transition-transform ${
+                  activeMobilePanel === 'contacts' ? 'translate-x-0' : '-translate-x-full'
+                }`
+              : 'w-72 lg:w-80 relative'
+          } bg-card border-r border-border flex flex-col h-full`}
+        >
+          <ContactsList 
+            contacts={contacts}
+            activeContact={activeContact}
+            onSelectContact={handleSelectContact}
+            currentUser={currentUser}
+            isLoading={contactsLoading}
+            onStatusChange={handleStatusChange}
+            activeTab={activeContactStatus}
+            allContacts={allContacts}
+          />
+        </div>
+
+        {/* Middle Column - Chat Panel */}
+        <div className="flex-1 flex flex-col h-full">
+          {activeContact ? (
+            <ChatPanel 
+              activeContact={activeContactWithTags}
+              messages={messages}
+              onSendMessage={handleSendMessage}
+              onSendImage={handleSendImage}
+              onSendAudio={handleSendAudio}
+              onShowProfile={handleShowProfile}
+              onBackToContacts={handleBackToContacts}
+              replyToMessage={replyToMessage}
+              onReplyToMessage={handleReplyToMessage}
+              onCancelReply={handleCancelReply}
+              currentUser={currentUser}
+              isLoading={messagesLoading}
+              isFetchingMore={isFetchingMore}
+              hasNextPage={hasNextPage}
+              onLoadMore={fetchNextPage}
+              showDetailsPanel={showDetailsPanel}
+            />
+          ) : (
+            <div className="flex flex-col items-center justify-center h-full bg-muted/10 px-4">
+              <div className="bg-card shadow-lg rounded-lg p-8 max-w-md text-center">
+                <h2 className="text-2xl font-semibold mb-2 text-primary">{t('selectContactTitle')}</h2>
+                <p className="text-muted-foreground mb-6">
+                  {t('selectContactDescription')}
+                </p>
+                {isMobile && (
+                  <Button 
+                    onClick={() => setActiveMobilePanel('contacts')}
+                    className="bg-primary hover:bg-primary/90"
+                  >
+                    {t('viewContacts')}
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Right Column - Contact Details */}
+        {(isMobile || showDetailsPanel) && (
+          <div 
+            className={`${
+              isMobile 
+                ? `w-full absolute right-0 h-full z-20 transform transition-transform ${
+                    activeMobilePanel === 'profile' ? 'translate-x-0' : 'translate-x-full'
+                  }`
+                : 'w-80 lg:w-96 relative transform transition-transform duration-300'
+            } bg-card border-l border-border flex flex-col h-full`}
+          >
+            <ContactDetails 
+              contact={activeContact}
+              onBack={isMobile ? handleBackFromProfile : () => setShowDetailsPanel(false)}
+              isMobile={isMobile}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default ChatApp;
