@@ -20,7 +20,7 @@ export class BoltApiService {
     this.baseUrl = url;
     this.headers = {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
+      'Authorization': `OAuth ${token}`  // Alterado para OAuth em vez de Bearer
     };
     console.log(`BoltApiService inicializado com URL base: ${this.baseUrl}`);
   }

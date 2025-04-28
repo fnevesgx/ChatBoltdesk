@@ -60,9 +60,9 @@ interface RuBOTUserData {
 // Determina a URL base do serviço baseada no ambiente
 export function getUrlService(hostname: string): string {
   return hostname.indexOf("localhost") < 0
-    ? "https://desenvolvimento.rubot.com.br/homologa/"
-    //"https://rubot.com.br/backoffice/"
-    : "https://desenvolvimento.rubot.com.br/homologa/";
+    ? "https://desenvolvimento.rubot.com.br/homologa"
+    //"https://rubot.com.br/backoffice"
+    : "https://desenvolvimento.rubot.com.br/homologa";
 }
 
 /**
