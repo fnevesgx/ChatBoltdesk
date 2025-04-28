@@ -415,6 +415,32 @@ export function useBoltApi() {
     });
   };
 
+  /**
+   * Atualiza o status do usuário (Online/Ocupado)
+   */
+  const useUpdateUserStatus = () => {
+    return useMutation({
+      mutationFn: async ({ userId, status }: { userId: string, status: number }) => {
+        if (!isReady()) throw new Error("Não está pronto para usar a API");
+        const res = await apiRequest("POST", `/api/boltapi/usuario/${userId}/status`, { status });
+        return await res.json();
+      },
+      onSuccess: () => {
+        toast({
+          title: "Sucesso",
+          description: "Status atualizado com sucesso",
+        });
+      },
+      onError: (error: Error) => {
+        toast({
+          title: "Erro ao atualizar status",
+          description: error.message,
+          variant: "destructive",
+        });
+      }
+    });
+  };
+
   // Retorna todos os hooks disponíveis para uso na aplicação
   return {
     useCampanhas,
@@ -438,5 +464,6 @@ export function useBoltApi() {
     useEnviarPesquisaSatisfacao,
     useEnviarMensagemTemplate,
     useMarcarVisualizado,
+    useUpdateUserStatus,
   };
 }

@@ -1778,6 +1778,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ----- Rotas para Ações Especiais -----
   app.get("/api/boltapi/usuario/campanha/:campanhaGuid", ensureAuthenticated, BoltApiController.atualizaCampanhaUsuarioChat);
   app.post("/api/boltapi/pesquisa-satisfacao/:campanhaGuid", ensureAuthenticated, BoltApiController.enviarPesquisaDeSatisfacao);
+  
+  // ----- Rotas para Usuário -----
+  app.post("/api/boltapi/usuario/:userId/status", ensureAuthenticated, BoltApiController.updateUserChatStatus);
 
   return httpServer;
 }

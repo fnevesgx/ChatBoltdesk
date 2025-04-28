@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
 import { useLanguageContext } from '@/lib/LanguageContext';
+import { useBoltApi } from '@/hooks/useBoltApi';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -40,11 +41,52 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
   const { toast } = useToast();
   const [_, navigate] = useLocation();
   const { language, t } = useLanguageContext();
+  const [userStatus, setUserStatus] = useState<number>(1); // 1 = Online, 2 = Ocupado
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showFeedbackDialog, setShowFeedbackDialog] = useState(false);
   const [showEditProfileDialog, setShowEditProfileDialog] = useState(false);
   const [showChangePasswordDialog, setShowChangePasswordDialog] = useState(false);
   const [showSettingsDialog, setShowSettingsDialog] = useState(false);
+  
+  // API Boltapi para atualizar status
+  const { useUpdateUserStatus } = useBoltApi();
+  const updateUserStatusMutation = useUpdateUserStatus();
+  
+  // Função para atualizar o status do usuário
+  const handleUpdateStatus = async (status: number) => {
+    try {
+      if (!user.rubotAuth?.userGuid) {
+        toast({
+          title: "Erro",
+          description: "Dados de autenticação incompletos",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      // Atualizar o estado local
+      setUserStatus(status);
+      
+      // Chamar a API para atualizar o status
+      await updateUserStatusMutation.mutateAsync({
+        userId: user.rubotAuth.userGuid,
+        status: status
+      });
+      
+      // Feedback visual sobre o novo status
+      toast({
+        title: "Status atualizado",
+        description: status === 1 ? "Você está Online" : "Você está Ocupado",
+      });
+    } catch (error) {
+      console.error("Erro ao atualizar status:", error);
+      toast({
+        title: "Erro ao atualizar status",
+        description: "Não foi possível atualizar seu status no momento",
+        variant: "destructive",
+      });
+    }
+  };
   
   // Obter o nome de usuário formatado (nickname em vez de email)
   const getFormattedUsername = () => {
@@ -178,7 +220,7 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
                         </AvatarFallback>
                       </Avatar>
                     )}
-                    <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white"></div>
+                    <div className={`absolute bottom-0 right-0 w-2.5 h-2.5 ${userStatus === 1 ? 'bg-green-500' : 'bg-red-500'} rounded-full border-2 border-white`}></div>
                   </div>
                 </div>
               </DropdownMenuTrigger>
@@ -203,20 +245,26 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
                   <div className="flex flex-col">
                     <span className="text-base font-medium">{getFormattedUsername()}</span>
                     <div className="flex items-center gap-1">
-                      <div className="w-2 h-2 rounded-full bg-green-500" />
-                      <span className="text-gray-500">Online</span>
+                      <div className={`w-2 h-2 rounded-full ${userStatus === 1 ? 'bg-green-500' : 'bg-red-500'}`} />
+                      <span className="text-gray-500">{userStatus === 1 ? t('online') : t('busy') || 'Ocupado'}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Status options - apenas online e ocupado conforme solicitado */}
-                <DropdownMenuItem className="h-12 px-4 py-2 flex items-center gap-2 bg-orange-100">
+                <DropdownMenuItem 
+                  className={`h-12 px-4 py-2 flex items-center gap-2 ${userStatus === 1 ? 'bg-orange-100' : ''}`}
+                  onClick={() => handleUpdateStatus(1)}
+                >
                   <div className="w-3 h-3 rounded-full bg-green-500" />
                   <span>{t('online')}</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem className="h-12 px-4 py-2 flex items-center gap-2">
+                <DropdownMenuItem 
+                  className={`h-12 px-4 py-2 flex items-center gap-2 ${userStatus === 2 ? 'bg-orange-100' : ''}`}
+                  onClick={() => handleUpdateStatus(2)}
+                >
                   <div className="w-3 h-3 rounded-full bg-red-500" />
-                  <span>Ocupado</span>
+                  <span>{t('busy') || 'Ocupado'}</span>
                 </DropdownMenuItem>
                 
                 <DropdownMenuSeparator />
