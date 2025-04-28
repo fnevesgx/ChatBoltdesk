@@ -16,11 +16,13 @@ export class BoltApiService {
    * @param userGuid GUID do usuário autenticado
    */
   constructor(url: string, private token: string, private userGuid: string) {
-    this.baseUrl = `${url}/Boltapi/chat`;
+    // Usar apenas '/Boltapi/v1' como base da URL
+    this.baseUrl = `/Boltapi/v1`;
     this.headers = {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${token}`
     };
+    console.log(`BoltApiService inicializado com URL base: ${this.baseUrl}`);
   }
 
   /**
