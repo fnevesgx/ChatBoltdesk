@@ -200,9 +200,32 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
     }
   };
   
+  // React 19 mudou o comportamento dos portals e foco - implementando uma solução mais robusta
+  // usando useEffect para garantir limpeza adequada
+  useEffect(() => {
+    if (!open) {
+      // Se o diálogo for fechado, garantimos reset do formulário
+      resetForm();
+    }
+  }, [open]);
+
+  // Função para lidar com o fechamento via escape ou botão X
+  const handleClose = () => {
+    if (!isSubmitting) {
+      onOpenChange(false);
+    }
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md md:max-w-lg">
+    <Dialog 
+      open={open} 
+      onOpenChange={(newOpen) => {
+        if (!isSubmitting) {
+          onOpenChange(newOpen);
+        }
+      }}
+    >
+      <DialogContent className="sm:max-w-md md:max-w-lg" onEscapeKeyDown={handleClose}>
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">
             {t('howToImprove') || "Como podemos melhorar?"}
@@ -349,11 +372,14 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
         </div>
         
         <DialogFooter className="sm:justify-between">
-          <DialogClose asChild>
-            <Button type="button" variant="outline">
-              {t('cancel') || "Cancelar"}
-            </Button>
-          </DialogClose>
+          <Button 
+            type="button" 
+            variant="outline" 
+            onClick={() => onOpenChange(false)}
+            disabled={isSubmitting}
+          >
+            {t('cancel') || "Cancelar"}
+          </Button>
           <Button 
             type="button" 
             onClick={handleSubmit} 
