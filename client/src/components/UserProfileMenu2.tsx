@@ -35,8 +35,7 @@ import { webSocketService } from '@/lib/websocket';
 import { VERSION } from '@/lib/version';
 
 // Usando lazy loading para os componentes de diálogo para melhorar o gerenciamento de estado
-// Novo componente de feedback que resolve os problemas de UI no React 19
-const NewFeedbackDialog = lazy(() => import('@/components/NewFeedbackDialog'));
+const FeedbackDialog = lazy(() => import('@/components/FeedbackDialog'));
 const EditProfileDialog = lazy(() => import('@/components/EditProfileDialog'));
 const ChangePasswordDialog = lazy(() => import('@/components/ChangePasswordDialog'));
 const SettingsDialog = lazy(() => import('@/components/SettingsDialog'));
@@ -254,15 +253,20 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
         </AlertDialogContent>
       </AlertDialog>
       
-      {/* Novo componente de Feedback que usa o sistema de portais isolados */}
+      {/* Componente de Feedback com sistema de desmontagem otimizado */}
       {showFeedbackDialog && (
         <Suspense fallback={null}>
-          <NewFeedbackDialog 
+          <FeedbackDialog 
             key={`feedback-${Date.now()}`} // Forçar remontagem completa a cada abertura
             open={showFeedbackDialog} 
             onOpenChange={(open) => {
-              // Configuração simplificada usando o novo sistema de portais
-              setShowFeedbackDialog(open);
+              // Abordagem otimizada de atualização de estado
+              if (!open) {
+                // Fecha com um timeout mínimo para garantir a limpeza dos eventos
+                setTimeout(() => setShowFeedbackDialog(false), 10);
+              } else {
+                setShowFeedbackDialog(open);
+              }
             }} 
           />
         </Suspense>
