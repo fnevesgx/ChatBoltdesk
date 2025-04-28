@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import { useLanguageContext } from '@/contexts/LanguageContext';
-import { useTheme } from '@/hooks/use-theme';
+import { useLanguageContext } from '@/lib/LanguageContext';
+import { useThemeContext } from '@/lib/ThemeContext';
 
 interface IframeDialogProps {
   title: string;
@@ -21,7 +21,7 @@ export function IframeDialog({
   height = "80vh" 
 }: IframeDialogProps) {
   const [isMounted, setIsMounted] = useState(false);
-  const { theme } = useTheme();
+  const { theme } = useThemeContext();
   const { t } = useLanguageContext();
 
   // Montar e desmontar com segurança

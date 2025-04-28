@@ -35,7 +35,7 @@ import { webSocketService } from '@/lib/websocket';
 import { VERSION } from '@/lib/version';
 
 // Usando lazy loading para os componentes de diálogo para melhorar o gerenciamento de estado
-const FeedbackDialog = lazy(() => import('@/components/FeedbackDialog'));
+import IframeDialog from '@/components/IframeDialog';
 const EditProfileDialog = lazy(() => import('@/components/EditProfileDialog'));
 const ChangePasswordDialog = lazy(() => import('@/components/ChangePasswordDialog'));
 const SettingsDialog = lazy(() => import('@/components/SettingsDialog'));
@@ -253,24 +253,15 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
         </AlertDialogContent>
       </AlertDialog>
       
-      {/* Componente de Feedback com sistema de desmontagem otimizado */}
-      {showFeedbackDialog && (
-        <Suspense fallback={null}>
-          <FeedbackDialog 
-            key={`feedback-${Date.now()}`} // Forçar remontagem completa a cada abertura
-            open={showFeedbackDialog} 
-            onOpenChange={(open) => {
-              // Abordagem otimizada de atualização de estado
-              if (!open) {
-                // Fecha com um timeout mínimo para garantir a limpeza dos eventos
-                setTimeout(() => setShowFeedbackDialog(false), 10);
-              } else {
-                setShowFeedbackDialog(open);
-              }
-            }} 
-          />
-        </Suspense>
-      )}
+      {/* Componente de Feedback com iframe isolado - solução para o travamento */}
+      <IframeDialog
+        title="Enviar Feedback"
+        url="/standalone/feedback"
+        isOpen={showFeedbackDialog}
+        onClose={() => setShowFeedbackDialog(false)}
+        width="600px"
+        height="80vh"
+      />
       
       {showEditProfileDialog && (
         <Suspense fallback={null}>
