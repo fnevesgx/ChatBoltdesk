@@ -1,5 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { User } from '@shared/schema';
+
+// Definição da interface para clientSettings do usuário
+interface UserClientSettings {
+  userChatStatus?: number;
+  [key: string]: any;
+}
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
@@ -52,6 +58,23 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
   const { useUpdateUserStatus } = useBoltApi();
   const updateUserStatusMutation = useUpdateUserStatus();
   
+  // Efeito para verificar e configurar o status inicial com base no status do usuário
+  useEffect(() => {
+    // Se o usuário tiver um status armazenado, usar este status
+    if (user?.clientSettings && typeof user.clientSettings === 'object' && 'userChatStatus' in user.clientSettings) {
+      setUserStatus(user.clientSettings.userChatStatus as number);
+    } else {
+      // Tenta recuperar do localStorage se existir
+      const savedStatus = localStorage.getItem('boltdesk_user_status');
+      if (savedStatus) {
+        const statusNumber = parseInt(savedStatus, 10);
+        if (!isNaN(statusNumber) && (statusNumber === 1 || statusNumber === 2)) {
+          setUserStatus(statusNumber);
+        }
+      }
+    }
+  }, [user]);
+  
   // Função para atualizar o status do usuário
   const handleUpdateStatus = async (status: number) => {
     try {
@@ -72,6 +95,24 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
         userId: user.rubotAuth.userGuid,
         status: status
       });
+      
+      // Atualizar as configurações do usuário (type-safe)
+      if (!user.clientSettings || typeof user.clientSettings !== 'object') {
+        user.clientSettings = {};
+      }
+      
+      // Criar uma cópia segura das configurações do usuário
+      const updatedSettings: UserClientSettings = 
+        (typeof user.clientSettings === 'object' ? { ...user.clientSettings as object } : {}) as UserClientSettings;
+      
+      // Atualizar o status nas configurações
+      updatedSettings.userChatStatus = status;
+      
+      // Atribuir de volta ao usuário
+      user.clientSettings = updatedSettings;
+      
+      // Salvar a configuração localmente para persistência entre sessões
+      localStorage.setItem('boltdesk_user_status', status.toString());
       
       // Feedback visual sobre o novo status
       toast({
@@ -313,9 +354,11 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
                 {getFormattedUsername()}
               </h3>
               <div className="flex items-center gap-1">
-                <p className="text-xs text-gray-500 truncate">{t('online')}</p>
+                <p className="text-xs text-gray-500 truncate">
+                  {userStatus === 1 ? t('online') : t('busy') || 'Ocupado'}
+                </p>
                 
-                {/* Ícone de configurações ao lado da palavra Online */}
+                {/* Ícone de configurações ao lado da palavra Online/Ocupado */}
                 <Settings 
                   size={20} 
                   className="text-gray-500 hover:text-primary cursor-pointer transition-colors ml-2" 
