@@ -64,6 +64,12 @@ export class BoltApiService {
         url = url.replace('{&EncurtadorURLGUID}', campanhaGuid);
       }
 
+      console.log(`[BoltApi] Fazendo requisição: ${method} ${url}`);
+      if (body) {
+        console.log(`[BoltApi] Body:`, JSON.stringify(body, null, 2));
+      }
+      console.log(`[BoltApi] Headers:`, JSON.stringify(this.headers, null, 2));
+
       // Fazer a requisição
       const response = await fetch(url, {
         method,
@@ -71,13 +77,19 @@ export class BoltApiService {
         body: body ? JSON.stringify(body) : undefined
       });
 
+      console.log(`[BoltApi] Status da resposta: ${response.status} ${response.statusText}`);
+      
       // Verificar se a resposta foi bem-sucedida
       if (!response.ok) {
-        throw new Error(`API error: ${response.status} ${response.statusText}`);
+        const responseText = await response.text();
+        console.error(`[BoltApi] Erro na resposta: ${responseText}`);
+        throw new Error(`API error: ${response.status} ${response.statusText} - ${responseText}`);
       }
 
       // Retornar dados já convertidos para JSON
-      return await response.json() as T;
+      const result = await response.json() as T;
+      console.log(`[BoltApi] Resposta (parcial):`, JSON.stringify(result).substring(0, 200) + '...');
+      return result;
     } catch (error) {
       console.error(`Error in BoltApi request to ${endpoint}:`, error);
       throw error;
@@ -286,7 +298,17 @@ export class BoltApiService {
    * @returns Resultado da operação
    */
   async updateUserChatStatus(userId: string, status: number) {
-    return this.request<any>(`/User/${userId}/UpdateStatus`, 'POST', { UserChatStatus: status });
+    console.log(`BoltApiService.updateUserChatStatus - userId: ${userId}, status: ${status}`);
+    console.log(`Enviando parâmetro: { UserChatStatus: ${status} }`);
+    
+    try {
+      const result = await this.request<any>(`/User/${userId}/UpdateStatus`, 'POST', { UserChatStatus: status });
+      console.log("Resposta da API:", result);
+      return result;
+    } catch (error) {
+      console.error("Erro na chamada à API de status:", error);
+      throw error;
+    }
   }
 }
 

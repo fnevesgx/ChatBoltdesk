@@ -456,20 +456,27 @@ export class BoltApiController {
    */
   static async updateUserChatStatus(req: Request, res: Response) {
     try {
+      console.log("Iniciando updateUserChatStatus");
+      console.log("Parâmetros recebidos:", req.params, req.body);
+      
       const service = BoltApiController.getService(req);
       if (!BoltApiController.validateService(service, res)) return;
 
       const { userId } = req.params;
       if (!userId) {
+        console.log("ID do usuário não fornecido");
         return res.status(400).json({ error: "ID do usuário não fornecido" });
       }
 
       const { status } = req.body;
       if (status === undefined || ![1, 2].includes(status)) {
+        console.log("Status inválido:", status);
         return res.status(400).json({ error: "Status inválido. Use 1 (Online) ou 2 (Ocupado)" });
       }
 
+      console.log(`Chamando service.updateUserChatStatus - userId: ${userId}, status: ${status}`);
       const resultado = await service.updateUserChatStatus(userId, status);
+      console.log("Resultado da operação:", resultado);
       res.json(resultado);
     } catch (error) {
       console.error("Erro ao atualizar status do usuário:", error);
