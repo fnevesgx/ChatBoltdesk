@@ -107,7 +107,7 @@ export async function fetchRuBOTClientData(
 
     // Fazer a requisição para a API do RuBOT
     const response = await axios.post(
-      `${urlService}REST/PrRetornaClienteSdtReact`,
+      `${urlService}/REST/PrRetornaClienteSdtReact`, // Adicionada a barra após urlService
       params,
       config,
     );
@@ -167,7 +167,7 @@ async function authenticateWithRuBOT(
     // Configuração da requisição
     const config = {
       method: "post",
-      url: urlService + "aprloginrubot.aspx",
+      url: urlService + "/aprloginrubot.aspx", // Adicionada a barra após urlService
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
       },
