@@ -1,3 +1,4 @@
+// Atualizado para React 19
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useTheme } from "next-themes";
 
@@ -14,7 +15,8 @@ const ThemeContext = createContext<ThemeContextType>({
   isMounted: false,
 });
 
-export const ThemeContextProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+// React 19: Usando tipagem explícita em vez do tipo FC genérico
+export function ThemeContextProvider({ children }: { children: React.ReactNode }): React.JSX.Element {
   const [isMounted, setIsMounted] = useState(false);
   const { theme, setTheme: setNextTheme } = useTheme();
   const [currentTheme, setCurrentTheme] = useState('light');
@@ -112,4 +114,7 @@ export const ThemeContextProvider: React.FC<{ children: React.ReactNode }> = ({ 
   );
 };
 
-export const useThemeContext = () => useContext(ThemeContext);
+// React 19: hook com tipagem de retorno explícita
+export function useThemeContext(): ThemeContextType {
+  return useContext(ThemeContext);
+}

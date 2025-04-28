@@ -1,3 +1,4 @@
+// Atualizando importações para React 19
 import { createContext, ReactNode, useContext } from "react";
 import {
   useQuery,
@@ -32,9 +33,11 @@ type RegisterData = {
   fullName: string;
 };
 
+// React 19: definindo um valor padrão explícito para o contexto
 export const AuthContext = createContext<AuthContextType | null>(null);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+// React 19: adicionando tipagem explícita para o componente provider
+export function AuthProvider({ children }: { children: ReactNode }): React.JSX.Element {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { language } = useLanguageContext();
@@ -183,7 +186,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function useAuth() {
+// Hook useAuth com tipagem de retorno explícita para o React 19
+export function useAuth(): AuthContextType {
   const context = useContext(AuthContext);
   if (!context) {
     throw new Error("useAuth deve ser usado dentro de um AuthProvider");
