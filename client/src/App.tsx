@@ -12,6 +12,7 @@ import NotFound from "@/pages/not-found";
 import ChatApp from "@/pages/ChatApp";
 import AuthPage from "@/pages/auth-page";
 import DepartamentosPage from "@/pages/DepartamentosPage";
+import FeedbackFormPage from "@/pages/standalone/feedback-form";
 
 // React 19 recomenda tipos mais explícitos
 
@@ -23,6 +24,10 @@ function Router(): React.JSX.Element {
       <ProtectedRoute path="/departamentos" component={DepartamentosPage} />
       <Route path="/auth">
         <AuthPage />
+      </Route>
+      {/* Páginas standalone não precisam de autenticação */}
+      <Route path="/standalone/feedback">
+        <FeedbackFormPage />
       </Route>
       <Route>
         <NotFound />
