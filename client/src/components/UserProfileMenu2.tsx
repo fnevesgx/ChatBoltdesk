@@ -35,7 +35,6 @@ import { webSocketService } from '@/lib/websocket';
 import { VERSION } from '@/lib/version';
 
 // Usando lazy loading para os componentes de diálogo para melhorar o gerenciamento de estado
-import IframeDialog from '@/components/IframeDialog';
 const EditProfileDialog = lazy(() => import('@/components/EditProfileDialog'));
 const ChangePasswordDialog = lazy(() => import('@/components/ChangePasswordDialog'));
 const SettingsDialog = lazy(() => import('@/components/SettingsDialog'));
@@ -51,7 +50,6 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
   const { language, t } = useLanguageContext();
   const [userStatus, setUserStatus] = useState<number>(1); // 1 = Online, 2 = Ocupado
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
-  const [showFeedbackDialog, setShowFeedbackDialog] = useState(false);
   const [showEditProfileDialog, setShowEditProfileDialog] = useState(false);
   const [showChangePasswordDialog, setShowChangePasswordDialog] = useState(false);
   const [showSettingsDialog, setShowSettingsDialog] = useState(false);
@@ -253,15 +251,7 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
         </AlertDialogContent>
       </AlertDialog>
       
-      {/* Componente de Feedback com iframe isolado - solução para o travamento */}
-      <IframeDialog
-        title="Enviar Feedback"
-        url="/standalone/feedback"
-        isOpen={showFeedbackDialog}
-        onClose={() => setShowFeedbackDialog(false)}
-        width="600px"
-        height="80vh"
-      />
+      {/* Feedback movido para botão fixo - para evitar travamentos */}
       
       {showEditProfileDialog && (
         <Suspense fallback={null}>
@@ -385,11 +375,7 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
                 
                 <DropdownMenuSeparator />
 
-                {/* Additional menu options */}
-                <DropdownMenuItem className="h-10 px-4 py-2" onClick={() => setShowFeedbackDialog(true)}>
-                  <MessageSquare className="mr-2 h-4 w-4" />
-                  <span>Feedback</span>
-                </DropdownMenuItem>
+                {/* Opções adicionais - Feedback removido para evitar travamentos */}
                 
                 <DropdownMenuItem className="h-10 px-4 py-2" onClick={() => setShowEditProfileDialog(true)}>
                   <Edit className="mr-2 h-4 w-4" />
