@@ -278,6 +278,16 @@ export class BoltApiService {
   async marcarVisualizado(campanhaGuid: string, params: any) {
     return this.request<any>('/MarcarVisualizado/{&EncurtadorURLGUID}', 'POST', params, campanhaGuid);
   }
+
+  /**
+   * Atualiza o status do usuário no chat (Online/Ocupado)
+   * @param userId ID do usuário
+   * @param status Status de chat do usuário (1 = Online, 2 = Ocupado)
+   * @returns Resultado da operação
+   */
+  async updateUserChatStatus(userId: string, status: number) {
+    return this.request<any>(`/User/${userId}/UpdateStatus`, 'POST', { UserChatStatus: status });
+  }
 }
 
 // Exporta a classe para uso em outros módulos
