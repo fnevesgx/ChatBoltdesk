@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { User } from '@shared/schema';
 
 // Definição da interface para clientSettings do usuário
@@ -32,11 +32,13 @@ import {
 } from "@/components/ui/alert-dialog";
 import { User as UserIcon, Edit, KeyRound, LogOut, MessageSquare, Settings } from 'lucide-react';
 import { webSocketService } from '@/lib/websocket';
-import { FeedbackDialog } from '@/components/FeedbackDialog';
-import EditProfileDialog from '@/components/EditProfileDialog';
-import ChangePasswordDialog from '@/components/ChangePasswordDialog';
-import SettingsDialog from '@/components/SettingsDialog';
 import { VERSION } from '@/lib/version';
+
+// Usando lazy loading para os componentes de diálogo para melhorar o gerenciamento de estado
+const FeedbackDialog = lazy(() => import('@/components/FeedbackDialog'));
+const EditProfileDialog = lazy(() => import('@/components/EditProfileDialog'));
+const ChangePasswordDialog = lazy(() => import('@/components/ChangePasswordDialog'));
+const SettingsDialog = lazy(() => import('@/components/SettingsDialog'));
 
 interface UserProfileMenu2Props {
   user: User;
@@ -251,10 +253,74 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
         </AlertDialogContent>
       </AlertDialog>
       
-      <FeedbackDialog open={showFeedbackDialog} onOpenChange={setShowFeedbackDialog} />
-      <EditProfileDialog open={showEditProfileDialog} onOpenChange={setShowEditProfileDialog} user={user} />
-      <ChangePasswordDialog open={showChangePasswordDialog} onOpenChange={setShowChangePasswordDialog} user={user} />
-      <SettingsDialog open={showSettingsDialog} onOpenChange={setShowSettingsDialog} user={user} />
+      {/* Envolva cada diálogo em um componente Suspense que apenas renderiza quando o diálogo está aberto */}
+      {showFeedbackDialog && (
+        <Suspense fallback={null}>
+          <FeedbackDialog 
+            key={`feedback-${Date.now()}`} // Forçar remontagem completa a cada abertura
+            open={showFeedbackDialog} 
+            onOpenChange={(open) => {
+              // Prevenir problemas de foco e estado pós-fechamento no React 19
+              if (!open) {
+                setTimeout(() => setShowFeedbackDialog(false), 0);
+              } else {
+                setShowFeedbackDialog(open);
+              }
+            }} 
+          />
+        </Suspense>
+      )}
+      
+      {showEditProfileDialog && (
+        <Suspense fallback={null}>
+          <EditProfileDialog 
+            key={`profile-${Date.now()}`}
+            open={showEditProfileDialog} 
+            onOpenChange={(open) => {
+              if (!open) {
+                setTimeout(() => setShowEditProfileDialog(false), 0);
+              } else {
+                setShowEditProfileDialog(open);
+              }
+            }} 
+            user={user} 
+          />
+        </Suspense>
+      )}
+      
+      {showChangePasswordDialog && (
+        <Suspense fallback={null}>
+          <ChangePasswordDialog 
+            key={`password-${Date.now()}`}
+            open={showChangePasswordDialog} 
+            onOpenChange={(open) => {
+              if (!open) {
+                setTimeout(() => setShowChangePasswordDialog(false), 0);
+              } else {
+                setShowChangePasswordDialog(open);
+              }
+            }} 
+            user={user} 
+          />
+        </Suspense>
+      )}
+      
+      {showSettingsDialog && (
+        <Suspense fallback={null}>
+          <SettingsDialog 
+            key={`settings-${Date.now()}`}
+            open={showSettingsDialog} 
+            onOpenChange={(open) => {
+              if (!open) {
+                setTimeout(() => setShowSettingsDialog(false), 0);
+              } else {
+                setShowSettingsDialog(open);
+              }
+            }} 
+            user={user} 
+          />
+        </Suspense>
+      )}
 
       <div className="p-4 border-t border-gray-200 bg-gray-50 relative">
         <div className="flex items-center w-full justify-between">

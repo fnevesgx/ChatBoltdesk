@@ -56,7 +56,8 @@ const countries: Country[] = [
   { code: 'AU', name: 'Australia', dialCode: '+61', flag: '🇦🇺' },
 ];
 
-export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
+// Definição padrão da função, modificada para melhor compatibilidade com React 19
+function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
   const { toast } = useToast();
   const { t } = useLanguageContext();
   const [feedback, setFeedback] = useState('');
@@ -401,4 +402,6 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
   );
 }
 
+// React 19 requer exportação padrão para lazy loading e melhor gerenciamento de portals 
+export { FeedbackDialog };
 export default FeedbackDialog;
