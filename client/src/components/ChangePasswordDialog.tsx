@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguageContext } from '@/lib/LanguageContext';
 import { User } from '@shared/schema';
@@ -114,9 +114,36 @@ export function ChangePasswordDialog({ open, onOpenChange, user }: ChangePasswor
     }
   };
   
+  // Reset form quando o dialog é fechado
+  useEffect(() => {
+    if (!open) {
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setError(null);
+      setShowCurrentPassword(false);
+      setShowNewPassword(false);
+      setShowConfirmPassword(false);
+    }
+  }, [open]);
+
+  // Função para lidar com o fechamento do diálogo
+  const handleClose = () => {
+    if (!isLoading) {
+      onOpenChange(false);
+    }
+  };
+  
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+    <Dialog 
+      open={open} 
+      onOpenChange={(newOpen) => {
+        if (!isLoading) {
+          onOpenChange(newOpen);
+        }
+      }}
+    >
+      <DialogContent className="sm:max-w-md" onEscapeKeyDown={handleClose}>
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">
             {t('changePassword') || "Alterar Senha"}
@@ -226,11 +253,14 @@ export function ChangePasswordDialog({ open, onOpenChange, user }: ChangePasswor
         </div>
         
         <DialogFooter className="sm:justify-between">
-          <DialogClose asChild>
-            <Button type="button" variant="outline">
-              {t('cancel') || "Cancelar"}
-            </Button>
-          </DialogClose>
+          <Button 
+            type="button" 
+            variant="outline"
+            onClick={handleClose}
+            disabled={isLoading}
+          >
+            {t('cancel') || "Cancelar"}
+          </Button>
           <Button 
             type="button" 
             onClick={handleSubmit} 

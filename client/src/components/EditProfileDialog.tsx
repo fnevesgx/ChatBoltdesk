@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useLanguageContext } from '@/lib/LanguageContext';
 import { User } from '@shared/schema';
@@ -105,9 +105,36 @@ export function EditProfileDialog({ open, onOpenChange, user }: EditProfileDialo
     });
   };
   
+  // React 19 compatibilidade - reset de estados quando o diálogo é fechado
+  useEffect(() => {
+    if (!open) {
+      // Reset do formulário ao fechar
+      setFullName(user.fullName || '');
+      setEmail(user.email || '');
+      setPhone(user.phone || '');
+      setCompany(user.company || '');
+      setLocation(user.location || '');
+      setAvatar(user.avatar || '');
+    }
+  }, [open, user]);
+
+  // Função para lidar com o fechamento do diálogo
+  const handleClose = () => {
+    if (!isLoading) {
+      onOpenChange(false);
+    }
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md md:max-w-lg">
+    <Dialog 
+      open={open} 
+      onOpenChange={(newOpen) => {
+        if (!isLoading) {
+          onOpenChange(newOpen);
+        }
+      }}
+    >
+      <DialogContent className="sm:max-w-md md:max-w-lg" onEscapeKeyDown={handleClose}>
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">
             {t('editProfile') || "Editar Perfil"}
@@ -206,11 +233,14 @@ export function EditProfileDialog({ open, onOpenChange, user }: EditProfileDialo
         </div>
         
         <DialogFooter className="sm:justify-between">
-          <DialogClose asChild>
-            <Button type="button" variant="outline">
-              {t('cancel') || "Cancelar"}
-            </Button>
-          </DialogClose>
+          <Button 
+            type="button" 
+            variant="outline"
+            onClick={handleClose}
+            disabled={isLoading}
+          >
+            {t('cancel') || "Cancelar"}
+          </Button>
           <Button 
             type="button" 
             onClick={handleSubmit} 
