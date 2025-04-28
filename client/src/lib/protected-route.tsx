@@ -2,13 +2,14 @@ import { useAuth } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
 import { Redirect, Route } from "wouter";
 
+// Usando tipagem mais explícita com React 19
 export function ProtectedRoute({
   path,
   component: Component,
 }: {
   path: string;
-  component: React.ComponentType;
-}) {
+  component: React.ComponentType<any>; // Tipagem mais específica para o React 19
+}): React.JSX.Element {
   const { user, isLoading } = useAuth();
 
   if (isLoading) {
