@@ -68,10 +68,16 @@ function fileToBase64(filePath: string): Promise<string> {
 
 export const submitFeedback = async (req: Request, res: Response) => {
   try {
-    const { subject, message, phone } = req.body;
+    // Capturar os campos do novo formulário - mapeando para os campos esperados pelo serviço
+    const { title, description, type, email } = req.body;
+    
+    // Adaptar os novos campos para o formato esperado
+    const subject = title ? `${type ? `[${type.toUpperCase()}] ` : ''}${title}` : '';
+    const message = description || '';
+    const phone = ''; // Não temos mais o campo telefone no novo formulário
     
     if (!subject || !message) {
-      return res.status(400).json({ success: false, message: 'Assunto e mensagem são obrigatórios' });
+      return res.status(400).json({ success: false, message: 'Título e descrição são obrigatórios' });
     }
     
     let mediaFileBase64 = undefined;
@@ -101,7 +107,8 @@ export const submitFeedback = async (req: Request, res: Response) => {
       phone: phone || 'Não informado',
       ...(mediaFileBase64 ? { mediaFile: mediaFileBase64 } : {}),
       ...(username ? { username } : {}),
-      ...(userEmail ? { email: userEmail } : {})
+      // Se o email foi fornecido no formulário, usá-lo, senão usar o email do usuário logado se disponível
+      ...(email ? { email: email } : userEmail ? { email: userEmail } : {})
     };
     
     const success = await sendFeedbackEmail(

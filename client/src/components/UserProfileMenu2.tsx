@@ -375,7 +375,13 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
                 
                 <DropdownMenuSeparator />
 
-                {/* Opções adicionais - Feedback removido para evitar travamentos */}
+                {/* Feedback como link externo para evitar travamentos */}
+                <DropdownMenuItem className="h-10 px-4 py-2" asChild>
+                  <a href="/standalone/feedback" target="_blank" rel="noopener noreferrer" className="flex items-center">
+                    <MessageSquare className="mr-2 h-4 w-4" />
+                    <span>{t('feedback') || 'Feedback'}</span>
+                  </a>
+                </DropdownMenuItem>
                 
                 <DropdownMenuItem className="h-10 px-4 py-2" onClick={() => setShowEditProfileDialog(true)}>
                   <Edit className="mr-2 h-4 w-4" />
