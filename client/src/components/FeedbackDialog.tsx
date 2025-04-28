@@ -10,7 +10,7 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
-} from '@/components/ui/dialog';
+} from '@/components/ui/react19-dialog'; // Usando a versão corrigida do Dialog para o React 19
 import {
   Select,
   SelectContent,
