@@ -26,7 +26,8 @@ import axios from "axios";
 import { getUrlService } from "./auth";
 import session from "express-session";
 import { submitFeedback, upload } from "./controllers/feedback";
-import BoltApiController from './controllers/boltapi';
+import BoltApiController from "./controllers/boltapi";
+import BoltApiService from "./services/boltapi";
 
 // Declaração para estender a sessão do Express
 declare module "express-session" {
@@ -295,11 +296,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       try {
         // Usar o BoltApiController para acessar o serviço BoltApi
         const boltApiService = BoltApiService.fromUser(req, user);
-        
+
         if (!boltApiService) {
           console.error("Não foi possível criar o serviço BoltApi");
-          return res.status(401).json({ 
-            error: "Não foi possível acessar a API Boltapi. Verifique a autenticação." 
+          return res.status(401).json({
+            error:
+              "Não foi possível acessar a API Boltapi. Verifique a autenticação.",
           });
         }
 
@@ -318,122 +320,125 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Parâmetros para a API do RuBOT adaptados para o método ListaContatos
         const params = {
           domStatusAtendimento: aba,
-          AtendimentoFila: fila
+          AtendimentoFila: fila,
         };
 
         console.log(
           `Solicitando contatos via BoltApi.listaContatos - GUID da campanha: ${encurtadorURLGUID}`,
           `Status: ${status} (fila: ${fila}, aba: ${aba})`,
-          `Parâmetros:`, JSON.stringify(params, null, 2)
+          `Parâmetros:`,
+          JSON.stringify(params, null, 2),
         );
 
         // Fazer a requisição para a API do BoltApi utilizando o método ListaContatos
-        const response = await boltApiService.listaContatos(encurtadorURLGUID, params);
-        
+        const response = await boltApiService.listaContatos(
+          encurtadorURLGUID,
+          params,
+        );
+
         // Verificar se a resposta contém os dados esperados
         if (response) {
           // Converter os dados do formato ListaContatos para o formato esperado pelo chat
-          const contacts = response.map(
-            (contact: any) => {
-              // Determinar o tipo de mensagem
-              let messageType = "text";
-              let lastMessageContent = contact.lastMessage || "";
+          const contacts = response.map((contact: any) => {
+            // De acordo com o schema SdtContatosApi na documentação YAML
+            // Determinar o tipo de mensagem
+            let messageType = "text";
+            let lastMessageContent = contact.ultima_mensagem_contato || "";
 
-              switch (contact.lastType || contact.lastMessageType || "T") {
-                case "A":
-                  messageType = "audio";
-                  lastMessageContent = "Áudio";
-                  break;
-                case "I":
-                  messageType = "image";
-                  lastMessageContent = "Foto";
-                  break;
-                case "V":
-                  messageType = "video";
-                  lastMessageContent = "Vídeo";
-                  break;
-                case "O":
-                case "F":
-                  messageType = "file";
-                  lastMessageContent = "Arquivo";
-                  break;
-                case "C":
-                  messageType = "contact";
-                  lastMessageContent = "Contato";
-                  break;
-                case "L":
-                  messageType = "location";
-                  lastMessageContent = "Localização";
-                  break;
-                case "S":
-                  messageType = "sticker";
-                  lastMessageContent = "Figurinha";
-                  break;
-                case "T":
-                default:
-                  messageType = "text";
-                  lastMessageContent = contact.lastMessage || "";
-              }
+            // Mapear tipo de mensagem baseado no campo tipo_ultimamensagem_contato
+            switch (contact.tipo_ultimamensagem_contato || "T") {
+              case "A":
+                messageType = "audio";
+                lastMessageContent = "Áudio";
+                break;
+              case "I":
+                messageType = "image";
+                lastMessageContent = "Foto";
+                break;
+              case "V":
+                messageType = "video";
+                lastMessageContent = "Vídeo";
+                break;
+              case "O":
+              case "F":
+                messageType = "file";
+                lastMessageContent = "Arquivo";
+                break;
+              case "C":
+                messageType = "contact";
+                lastMessageContent = "Contato";
+                break;
+              case "L":
+                messageType = "location";
+                lastMessageContent = "Localização";
+                break;
+              case "S":
+                messageType = "sticker";
+                lastMessageContent = "Figurinha";
+                break;
+              case "T":
+              default:
+                messageType = "text";
+                lastMessageContent = contact.ultima_mensagem_contato || "";
+            }
 
-              // Determinar o status do contato baseado no statusAtendimento
-              const statusMapping: Record<string, string> = {
-                A: "inProgress", // Em atendimento
-                F: "closed", // Encerrado
-                I: "queue", // Fila
-              };
+            // Determinar o status do contato baseado no parâmetro de busca (domStatusAtendimento)
+            const statusMapping: Record<string, string> = {
+              A: "inProgress", // Em atendimento
+              F: "closed", // Encerrado
+              I: "queue", // Fila
+            };
+            // Status determinado pelo parâmetro de domStatusAtendimento
+            const contactStatus = statusMapping[params.domStatusAtendimento || "A"] || "inProgress";
 
-              // Extrair o ticket number do nroAtendimento (formatando como AT-XXXXXX)
-              let ticketNumber = "";
-              if (contact.nroAtendimento) {
-                // Remover espaços e formatar como AT-XXXXXX
-                const cleanNumber = contact.nroAtendimento.replace(/\s+/g, "");
-                ticketNumber = `AT-${cleanNumber}`;
-              }
+            // Extrair o ticket number do campo id_atendimento (formatando como AT-XXXXXX)
+            let ticketNumber = "";
+            if (contact.id_atendimento) {
+              ticketNumber = `AT-${contact.id_atendimento}`;
+            }
 
-              // Mapear para o formato de contato do nosso sistema
-              // Usamos phone (número do celular) como identificador único em vez de ID
-              const phone = contact.celular || String(Date.now() + Math.floor(Math.random() * 1000));
-              
-              // Remove caracteres não numéricos do telefone para gerar um ID numérico
-              const phoneNumeric = phone.replace(/\D/g, '');
-              
-              // Gera um ID numérico a partir do telefone, mantendo o máximo de dígitos possível 
-              // dentro do limite de um número inteiro no JavaScript
-              // Number.MAX_SAFE_INTEGER é 9007199254740991 (16 dígitos)
-              // Então usamos no máximo os primeiros 15 dígitos para ficar seguro
-              const numDigits = Math.min(phoneNumeric.length, 15);
-              const phoneId = parseInt(phoneNumeric.substring(0, numDigits));
-              
-              return {
-                id: phoneId, // ID gerado a partir do telefone completo
-                username: phone || contact.title || "Unknown",
-                fullName: contact.title || phone || "Unknown",
-                avatar: contact.image || null,
-                status:
-                  statusMapping[contact.statusAtendimento || "A"] ||
-                  "inProgress",
-                phone,
-                email: null,
-                company: null,
-                location: null,
-                source: contact.origemContato || "WhatsApp",
-                enableAudioTranscription: true,
-                unreadCount: contact.lastCount || 0,
-                lastMessage: lastMessageContent,
-                lastMessageType: messageType,
-                lastMessageTime: contact.lastMessageDate
-                  ? new Date(contact.lastMessageDate)
-                  : new Date(),
-                ticketNumber,
-                metadata: JSON.stringify({
-                  celular: phone,
-                  chatId: contact.chatId,
-                  campanhaGuid: encurtadorURLGUID,
-                  externalSystem: "RuBOT",
-                }),
-              };
-            },
-          );
+            // Mapear para o formato de contato do nosso sistema
+            // Usamos phone (número do celular) como identificador único em vez de ID
+            const phone = contact.numero_contato || contact.numero_mask_contato || String(Date.now() + Math.floor(Math.random() * 1000));
+
+            // Remove caracteres não numéricos do telefone para gerar um ID numérico
+            const phoneNumeric = phone.replace(/\D/g, "");
+
+            // Gera um ID numérico a partir do telefone, mantendo o máximo de dígitos possível
+            // dentro do limite de um número inteiro no JavaScript
+            // Number.MAX_SAFE_INTEGER é 9007199254740991 (16 dígitos)
+            // Então usamos no máximo os primeiros 15 dígitos para ficar seguro
+            const numDigits = Math.min(phoneNumeric.length, 15);
+            const phoneId = parseInt(phoneNumeric.substring(0, numDigits));
+
+            return {
+              id: phoneId, // ID gerado a partir do telefone completo
+              username: phone || contact.alias_contato || "Unknown",
+              fullName: contact.alias_contato || phone || "Unknown",
+              avatar: null, // Nova API não fornece avatar diretamente
+              status: contactStatus,
+              phone,
+              email: contact.email_contato || null,
+              company: null,
+              location: null,
+              source: contact.origem_contato || "WhatsApp",
+              enableAudioTranscription: true,
+              unreadCount: 0, // Nova API não fornece contador de não lidos diretamente
+              lastMessage: lastMessageContent,
+              lastMessageType: messageType,
+              lastMessageTime: contact.horario_ultimamensagem_contato
+                ? new Date(contact.horario_ultimamensagem_contato)
+                : new Date(),
+              ticketNumber,
+              metadata: JSON.stringify({
+                celular: phone,
+                id_contato: contact.id_contato,
+                campanhaGuid: encurtadorURLGUID,
+                externalSystem: "RuBOT",
+                observacao: contact.observacao_contato
+              }),
+            };
+          });
           console.log("Contatos recebidos da API RuBOT:", contacts);
 
           // Armazenar os contatos na sessão do usuário
@@ -446,7 +451,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             (acc: Record<string, User>, contact: User) => {
               if (contact.phone) {
                 // Usar o telefone como chave (sem formatação)
-                const phoneKey = contact.phone.replace(/\D/g, '');
+                const phoneKey = contact.phone.replace(/\D/g, "");
                 acc[phoneKey] = contact;
               } else {
                 // Fallback para ID como string se não tiver telefone
@@ -497,7 +502,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             (acc: Record<string, User>, contact: User) => {
               if (contact.phone) {
                 // Usar o telefone como chave (sem formatação)
-                const phoneKey = contact.phone.replace(/\D/g, '');
+                const phoneKey = contact.phone.replace(/\D/g, "");
                 acc[phoneKey] = contact;
               } else {
                 // Fallback para ID como string se não tiver telefone
@@ -551,7 +556,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           (acc, contact) => {
             if (contact.phone) {
               // Usar o telefone como chave (sem formatação)
-              const phoneKey = contact.phone.replace(/\D/g, '');
+              const phoneKey = contact.phone.replace(/\D/g, "");
               acc[phoneKey] = contact;
             } else {
               // Fallback para ID como string se não tiver telefone
@@ -602,7 +607,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         (acc, contact) => {
           if (contact.phone) {
             // Usar o telefone como chave (sem formatação)
-            const phoneKey = contact.phone.replace(/\D/g, '');
+            const phoneKey = contact.phone.replace(/\D/g, "");
             acc[phoneKey] = contact;
           } else {
             // Fallback para ID como string se não tiver telefone
@@ -639,12 +644,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     // Tenta obter o contato da sessão primeiro
     let contact: User | undefined;
-    
+
     // Buscar o contato pelo ID convertido para string
     const receiverIdStr = String(receiverId);
-    
+
     console.log("buscando na sessão", receiverId, req.session.contacts);
-    
+
     // Primeiro tentamos encontrar o contato diretamente pelo ID como string
     if (req.session.contacts && req.session.contacts[receiverIdStr]) {
       console.log("Usando contato da sessão (ID) para buscar mensagens");
@@ -662,10 +667,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         }
       }
-      
+
       // Se ainda não encontrou, busca do banco de dados
       if (!contact) {
-        console.log("Contato não encontrado na sessão, buscando no banco de dados");
+        console.log(
+          "Contato não encontrado na sessão, buscando no banco de dados",
+        );
         contact = await storage.getUser(receiverId);
       }
     }
@@ -676,8 +683,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Busca as mensagens diretamente da API do RuBOT com suporte a paginação
         const page = parseInt(req.query.page as string) || 1;
         const limit = parseInt(req.query.limit as string) || 20;
-        
-        const messages = await fetchRuBOTMessages(req.user, contact, page, limit);
+
+        const messages = await fetchRuBOTMessages(
+          req.user,
+          contact,
+          page,
+          limit,
+        );
         return res.json(messages);
       } catch (error) {
         console.error("Erro ao buscar mensagens do RuBOT:", error);
@@ -1011,11 +1023,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     user: User,
     contact: User,
     page: number = 1,
-    limit: number = 20
+    limit: number = 20,
   ): Promise<Message[]> {
     // Verifica se o contato tem os metadados necessários
-    let celular = contact.phone;  // Usar o telefone direto do contato
-    let campanhaGuid = '';
+    let celular = contact.phone; // Usar o telefone direto do contato
+    let campanhaGuid = "";
 
     if (contact.metadata) {
       // Parse dos metadados do contato se estiverem disponíveis
@@ -1036,7 +1048,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
 
     if (!celular || !campanhaGuid) {
-      throw new Error("Informações insuficientes para buscar mensagens (telefone ou campanha ausente)");
+      throw new Error(
+        "Informações insuficientes para buscar mensagens (telefone ou campanha ausente)",
+      );
     }
 
     // Obter a URL do serviço RuBOT
@@ -1063,7 +1077,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       EncurtadorURLGUID: campanhaGuid,
       MensagemCelular: celular,
       PageNumber: page,
-      PageSize: limit
+      PageSize: limit,
     };
 
     console.log(
@@ -1578,17 +1592,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const page = parseInt(req.query.page as string) || 1;
       const limit = parseInt(req.query.limit as string) || 10;
-      const search = (req.query.search as string) || '';
-      
+      const search = (req.query.search as string) || "";
+
       // Validar parâmetros
       if (page < 1 || limit < 1 || limit > 100) {
-        return res.status(400).json({ 
-          message: "Invalid pagination parameters. Page must be >= 1 and limit must be between 1 and 100."
+        return res.status(400).json({
+          message:
+            "Invalid pagination parameters. Page must be >= 1 and limit must be between 1 and 100.",
         });
       }
-      
+
       const result = await storage.getDepartamentos(page, limit, search);
-      
+
       // Retornar resultado paginado com metadados
       res.json({
         data: result.data,
@@ -1596,8 +1611,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           total: result.total,
           page,
           limit,
-          totalPages: Math.ceil(result.total / limit)
-        }
+          totalPages: Math.ceil(result.total / limit),
+        },
       });
     } catch (error) {
       console.error("Error fetching departamentos:", error);
@@ -1606,162 +1621,283 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Obter um departamento específico
-  app.get("/api/departamentos/:codigo", ensureAuthenticated, async (req, res) => {
-    try {
-      const codigo = parseInt(req.params.codigo);
-      
-      if (isNaN(codigo)) {
-        return res.status(400).json({ message: "Código de departamento inválido" });
+  app.get(
+    "/api/departamentos/:codigo",
+    ensureAuthenticated,
+    async (req, res) => {
+      try {
+        const codigo = parseInt(req.params.codigo);
+
+        if (isNaN(codigo)) {
+          return res
+            .status(400)
+            .json({ message: "Código de departamento inválido" });
+        }
+
+        const departamento = await storage.getDepartamento(codigo);
+
+        if (!departamento) {
+          return res
+            .status(404)
+            .json({ message: "Departamento não encontrado" });
+        }
+
+        res.json(departamento);
+      } catch (error) {
+        console.error("Error fetching departamento:", error);
+        res.status(500).json({ message: "Erro ao buscar departamento" });
       }
-      
-      const departamento = await storage.getDepartamento(codigo);
-      
-      if (!departamento) {
-        return res.status(404).json({ message: "Departamento não encontrado" });
-      }
-      
-      res.json(departamento);
-    } catch (error) {
-      console.error("Error fetching departamento:", error);
-      res.status(500).json({ message: "Erro ao buscar departamento" });
-    }
-  });
+    },
+  );
 
   // Criar novo departamento
   app.post("/api/departamentos", ensureAuthenticated, async (req, res) => {
     try {
       const departamentoData = insertDepartamentoSchema.parse(req.body);
-      
-      const novoDepartamento = await storage.createDepartamento(departamentoData);
-      
+
+      const novoDepartamento =
+        await storage.createDepartamento(departamentoData);
+
       res.status(201).json(novoDepartamento);
     } catch (error) {
       if (error instanceof z.ZodError) {
-        return res.status(400).json({ 
-          message: "Dados inválidos para o departamento", 
-          errors: error.errors 
+        return res.status(400).json({
+          message: "Dados inválidos para o departamento",
+          errors: error.errors,
         });
       }
-      
+
       console.error("Error creating departamento:", error);
       res.status(500).json({ message: "Erro ao criar departamento" });
     }
   });
 
   // Atualizar departamento existente
-  app.put("/api/departamentos/:codigo", ensureAuthenticated, async (req, res) => {
-    try {
-      const codigo = parseInt(req.params.codigo);
-      
-      if (isNaN(codigo)) {
-        return res.status(400).json({ message: "Código de departamento inválido" });
+  app.put(
+    "/api/departamentos/:codigo",
+    ensureAuthenticated,
+    async (req, res) => {
+      try {
+        const codigo = parseInt(req.params.codigo);
+
+        if (isNaN(codigo)) {
+          return res
+            .status(400)
+            .json({ message: "Código de departamento inválido" });
+        }
+
+        // Verificar se o departamento existe
+        const departamentoExistente = await storage.getDepartamento(codigo);
+
+        if (!departamentoExistente) {
+          return res
+            .status(404)
+            .json({ message: "Departamento não encontrado" });
+        }
+
+        // Validar os dados de atualização usando o schema
+        const dadosAtualizacao = insertDepartamentoSchema.parse(req.body);
+
+        // Atualizar o departamento
+        const departamentoAtualizado = await storage.updateDepartamento(
+          codigo,
+          dadosAtualizacao,
+        );
+
+        res.json(departamentoAtualizado);
+      } catch (error) {
+        if (error instanceof z.ZodError) {
+          return res.status(400).json({
+            message: "Dados inválidos para atualização do departamento",
+            errors: error.errors,
+          });
+        }
+
+        console.error("Error updating departamento:", error);
+        res.status(500).json({ message: "Erro ao atualizar departamento" });
       }
-      
-      // Verificar se o departamento existe
-      const departamentoExistente = await storage.getDepartamento(codigo);
-      
-      if (!departamentoExistente) {
-        return res.status(404).json({ message: "Departamento não encontrado" });
-      }
-      
-      // Validar os dados de atualização usando o schema
-      const dadosAtualizacao = insertDepartamentoSchema.parse(req.body);
-      
-      // Atualizar o departamento
-      const departamentoAtualizado = await storage.updateDepartamento(codigo, dadosAtualizacao);
-      
-      res.json(departamentoAtualizado);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ 
-          message: "Dados inválidos para atualização do departamento", 
-          errors: error.errors 
-        });
-      }
-      
-      console.error("Error updating departamento:", error);
-      res.status(500).json({ message: "Erro ao atualizar departamento" });
-    }
-  });
+    },
+  );
 
   // Excluir departamento
-  app.delete("/api/departamentos/:codigo", ensureAuthenticated, async (req, res) => {
-    try {
-      const codigo = parseInt(req.params.codigo);
-      
-      if (isNaN(codigo)) {
-        return res.status(400).json({ message: "Código de departamento inválido" });
-      }
-      
-      // Verificar se o departamento existe
-      const departamentoExistente = await storage.getDepartamento(codigo);
-      
-      if (!departamentoExistente) {
-        return res.status(404).json({ message: "Departamento não encontrado" });
-      }
-      
-      // Excluir o departamento
-      const sucesso = await storage.deleteDepartamento(codigo);
-      
-      if (sucesso) {
-        res.status(204).send(); // 204 No Content (sucesso sem corpo de resposta)
-      } else {
+  app.delete(
+    "/api/departamentos/:codigo",
+    ensureAuthenticated,
+    async (req, res) => {
+      try {
+        const codigo = parseInt(req.params.codigo);
+
+        if (isNaN(codigo)) {
+          return res
+            .status(400)
+            .json({ message: "Código de departamento inválido" });
+        }
+
+        // Verificar se o departamento existe
+        const departamentoExistente = await storage.getDepartamento(codigo);
+
+        if (!departamentoExistente) {
+          return res
+            .status(404)
+            .json({ message: "Departamento não encontrado" });
+        }
+
+        // Excluir o departamento
+        const sucesso = await storage.deleteDepartamento(codigo);
+
+        if (sucesso) {
+          res.status(204).send(); // 204 No Content (sucesso sem corpo de resposta)
+        } else {
+          res.status(500).json({ message: "Erro ao excluir departamento" });
+        }
+      } catch (error) {
+        console.error("Error deleting departamento:", error);
         res.status(500).json({ message: "Erro ao excluir departamento" });
       }
-    } catch (error) {
-      console.error("Error deleting departamento:", error);
-      res.status(500).json({ message: "Erro ao excluir departamento" });
-    }
-  });
+    },
+  );
 
   // Rotas para envio de feedback com suporte a upload de arquivos
   // Esta rota não exige autenticação para permitir feedback de usuários não autenticados
-  app.post('/api/feedback', upload.single('mediaFile'), submitFeedback);
-  
+  app.post("/api/feedback", upload.single("mediaFile"), submitFeedback);
+
   // Rota para feedback com autenticação do usuário (opcional)
-  app.post('/api/feedback/authenticated', ensureAuthenticated, upload.single('mediaFile'), submitFeedback);
+  app.post(
+    "/api/feedback/authenticated",
+    ensureAuthenticated,
+    upload.single("mediaFile"),
+    submitFeedback,
+  );
 
   // ===== Rotas para a API Boltapi =====
 
   // ----- Rotas para Campanhas -----
-  app.get("/api/boltapi/campanhas", ensureAuthenticated, BoltApiController.listaCampanhas);
-  app.get("/api/boltapi/campanhas/:campanhaGuid", ensureAuthenticated, BoltApiController.listaCampanhasById);
+  app.get(
+    "/api/boltapi/campanhas",
+    ensureAuthenticated,
+    BoltApiController.listaCampanhas,
+  );
+  app.get(
+    "/api/boltapi/campanhas/:campanhaGuid",
+    ensureAuthenticated,
+    BoltApiController.listaCampanhasById,
+  );
 
   // ----- Rotas para Usuários -----
-  app.get("/api/boltapi/usuarios", ensureAuthenticated, BoltApiController.listaUsuarios);
-  app.post("/api/boltapi/usuarios/buscar", ensureAuthenticated, BoltApiController.listaUsuariosWithParams);
-  app.get("/api/boltapi/usuarios/campanha/:campanhaGuid", ensureAuthenticated, BoltApiController.retornaUsuarios);
+  app.get(
+    "/api/boltapi/usuarios",
+    ensureAuthenticated,
+    BoltApiController.listaUsuarios,
+  );
+  app.post(
+    "/api/boltapi/usuarios/buscar",
+    ensureAuthenticated,
+    BoltApiController.listaUsuariosWithParams,
+  );
+  app.get(
+    "/api/boltapi/usuarios/campanha/:campanhaGuid",
+    ensureAuthenticated,
+    BoltApiController.retornaUsuarios,
+  );
 
   // ----- Rotas para Tags -----
-  app.get("/api/boltapi/tags/:campanhaGuid", ensureAuthenticated, BoltApiController.retornaTags);
+  app.get(
+    "/api/boltapi/tags/:campanhaGuid",
+    ensureAuthenticated,
+    BoltApiController.retornaTags,
+  );
 
   // ----- Rotas para Departamentos -----
-  app.get("/api/boltapi/departamentos", ensureAuthenticated, BoltApiController.listaDepartamentos);
+  app.get(
+    "/api/boltapi/departamentos",
+    ensureAuthenticated,
+    BoltApiController.listaDepartamentos,
+  );
 
   // ----- Rotas para Contatos -----
-  app.post("/api/boltapi/contatos/:campanhaGuid", ensureAuthenticated, BoltApiController.listaContatos);
-  app.post("/api/boltapi/contatos/:campanhaGuid/atualizar", ensureAuthenticated, BoltApiController.atualizaContato);
+  app.post(
+    "/api/boltapi/contatos/:campanhaGuid",
+    ensureAuthenticated,
+    BoltApiController.listaContatos,
+  );
+  app.post(
+    "/api/boltapi/contatos/:campanhaGuid/atualizar",
+    ensureAuthenticated,
+    BoltApiController.atualizaContato,
+  );
 
   // ----- Rotas para Atendimentos -----
-  app.post("/api/boltapi/atendimentos/fila/:campanhaGuid", ensureAuthenticated, BoltApiController.assumirFila);
-  app.post("/api/boltapi/atendimentos/assumir", ensureAuthenticated, BoltApiController.assumirAtendimento);
-  app.post("/api/boltapi/atendimentos/encerrar/:campanhaGuid", ensureAuthenticated, BoltApiController.encerrarAtendimento);
-  app.post("/api/boltapi/atendimentos/transferir", ensureAuthenticated, BoltApiController.alterarAtendente);
-  app.post("/api/boltapi/atendimentos/estender/:campanhaGuid", ensureAuthenticated, BoltApiController.estenderHorarioAtendimento);
+  app.post(
+    "/api/boltapi/atendimentos/fila/:campanhaGuid",
+    ensureAuthenticated,
+    BoltApiController.assumirFila,
+  );
+  app.post(
+    "/api/boltapi/atendimentos/assumir",
+    ensureAuthenticated,
+    BoltApiController.assumirAtendimento,
+  );
+  app.post(
+    "/api/boltapi/atendimentos/encerrar/:campanhaGuid",
+    ensureAuthenticated,
+    BoltApiController.encerrarAtendimento,
+  );
+  app.post(
+    "/api/boltapi/atendimentos/transferir",
+    ensureAuthenticated,
+    BoltApiController.alterarAtendente,
+  );
+  app.post(
+    "/api/boltapi/atendimentos/estender/:campanhaGuid",
+    ensureAuthenticated,
+    BoltApiController.estenderHorarioAtendimento,
+  );
 
   // ----- Rotas para Mensagens -----
-  app.get("/api/boltapi/mensagens/modelos/:campanhaGuid", ensureAuthenticated, BoltApiController.modeloMensagens);
-  app.get("/api/boltapi/mensagens/rapidas/:campanhaGuid", ensureAuthenticated, BoltApiController.rapidResponses);
-  app.post("/api/boltapi/mensagens/listar/:campanhaGuid", ensureAuthenticated, BoltApiController.listaMensagens);
-  app.post("/api/boltapi/mensagens/template/:campanhaGuid", ensureAuthenticated, BoltApiController.enviarMensagemTemplate);
-  app.post("/api/boltapi/mensagens/visualizar/:campanhaGuid", ensureAuthenticated, BoltApiController.marcarVisualizado);
+  app.get(
+    "/api/boltapi/mensagens/modelos/:campanhaGuid",
+    ensureAuthenticated,
+    BoltApiController.modeloMensagens,
+  );
+  app.get(
+    "/api/boltapi/mensagens/rapidas/:campanhaGuid",
+    ensureAuthenticated,
+    BoltApiController.rapidResponses,
+  );
+  app.post(
+    "/api/boltapi/mensagens/listar/:campanhaGuid",
+    ensureAuthenticated,
+    BoltApiController.listaMensagens,
+  );
+  app.post(
+    "/api/boltapi/mensagens/template/:campanhaGuid",
+    ensureAuthenticated,
+    BoltApiController.enviarMensagemTemplate,
+  );
+  app.post(
+    "/api/boltapi/mensagens/visualizar/:campanhaGuid",
+    ensureAuthenticated,
+    BoltApiController.marcarVisualizado,
+  );
 
   // ----- Rotas para Ações Especiais -----
-  app.get("/api/boltapi/usuario/campanha/:campanhaGuid", ensureAuthenticated, BoltApiController.atualizaCampanhaUsuarioChat);
-  app.post("/api/boltapi/pesquisa-satisfacao/:campanhaGuid", ensureAuthenticated, BoltApiController.enviarPesquisaDeSatisfacao);
-  
+  app.get(
+    "/api/boltapi/usuario/campanha/:campanhaGuid",
+    ensureAuthenticated,
+    BoltApiController.atualizaCampanhaUsuarioChat,
+  );
+  app.post(
+    "/api/boltapi/pesquisa-satisfacao/:campanhaGuid",
+    ensureAuthenticated,
+    BoltApiController.enviarPesquisaDeSatisfacao,
+  );
+
   // ----- Rotas para Usuário -----
-  app.post("/api/boltapi/usuario/:userId/status", ensureAuthenticated, BoltApiController.updateUserChatStatus);
+  app.post(
+    "/api/boltapi/usuario/:userId/status",
+    ensureAuthenticated,
+    BoltApiController.updateUserChatStatus,
+  );
 
   return httpServer;
 }

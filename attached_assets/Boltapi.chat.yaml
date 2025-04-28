@@ -2,9 +2,9 @@ openapi: 3.0.0
 info:
   title: "chat"
   description: "chat"
-  version: "20250427235216"
+  version: "20250428203258"
 servers:
-  - url: https://localhost/RuBOT_DesenvolvimentoDesenvolvimentoRuBOT/Boltapi/chat
+  - url: https://localhost/RuBOT_DesenvolvimentoDesenvolvimentoRuBOT/Boltapi/chat/v1
 paths:
   /AssumirFila/{&EncurtadorURLGUID}:
     post:
@@ -632,6 +632,35 @@ paths:
         404:
           description: "Not found"
 
+  /User/{&IdCampaign}/{UserId}/UpdateStatus:
+    post:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.UpdateUserChatStatusbyId"
+      summary: "Update user chat status by providing their id."
+      security: 
+        - oAuthGXGAM: []
+      parameters:
+        - name: "UserId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserChatStatusbyIdInput"
+      
+      responses:
+        200:
+          description: "Successful operation"
+        404:
+          description: "Not found"
+
 components:
   securitySchemes:
     oAuthGXGAM:
@@ -650,6 +679,7 @@ components:
           type: "boolean"
         RubotResponse:
           type: "string"
+
 
 
 
@@ -803,6 +833,12 @@ components:
           format: "int64"
 
 
+
+    UpdateUserChatStatusbyIdInput:  
+      properties:
+        UserChatStatus:
+          type: "integer"
+          format: "int32"
   
     SdtListaCampanhas:
       properties:

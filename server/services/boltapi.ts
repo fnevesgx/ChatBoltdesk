@@ -165,7 +165,15 @@ export class BoltApiService {
    * @returns Lista de contatos da campanha
    */
   async listaContatos(campanhaGuid: string, params: any) {
-    return this.request<any[]>('/Boltapi/chat/ListaContatos/{&EncurtadorURLGUID}', 'POST', params, campanhaGuid);
+    // De acordo com a documentação YAML, os parâmetros esperados são:
+    // status_atendimento, fila_atendimento e Pesquisa (opcional)
+    const apiParams = {
+      status_atendimento: params.domStatusAtendimento || '',
+      fila_atendimento: params.AtendimentoFila || '',
+      Pesquisa: params.Pesquisa || ''
+    };
+    
+    return this.request<any[]>('/Boltapi/chat/v1/ListaContatos/{&EncurtadorURLGUID}', 'POST', apiParams, campanhaGuid);
   }
 
   /**
