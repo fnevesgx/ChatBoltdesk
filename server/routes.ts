@@ -26,6 +26,7 @@ import axios from "axios";
 import { getUrlService } from "./auth";
 import session from "express-session";
 import { submitFeedback, upload } from "./controllers/feedback";
+import BoltApiController from './controllers/boltapi';
 
 // Declaração para estender a sessão do Express
 declare module "express-session" {
@@ -1738,6 +1739,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Rota para feedback com autenticação do usuário (opcional)
   app.post('/api/feedback/authenticated', ensureAuthenticated, upload.single('mediaFile'), submitFeedback);
+
+  // ===== Rotas para a API Boltapi =====
+
+  // ----- Rotas para Campanhas -----
+  app.get("/api/boltapi/campanhas", ensureAuthenticated, BoltApiController.listaCampanhas);
+  app.get("/api/boltapi/campanhas/:campanhaGuid", ensureAuthenticated, BoltApiController.listaCampanhasById);
+
+  // ----- Rotas para Usuários -----
+  app.get("/api/boltapi/usuarios", ensureAuthenticated, BoltApiController.listaUsuarios);
+  app.post("/api/boltapi/usuarios/buscar", ensureAuthenticated, BoltApiController.listaUsuariosWithParams);
+  app.get("/api/boltapi/usuarios/campanha/:campanhaGuid", ensureAuthenticated, BoltApiController.retornaUsuarios);
+
+  // ----- Rotas para Tags -----
+  app.get("/api/boltapi/tags/:campanhaGuid", ensureAuthenticated, BoltApiController.retornaTags);
+
+  // ----- Rotas para Departamentos -----
+  app.get("/api/boltapi/departamentos", ensureAuthenticated, BoltApiController.listaDepartamentos);
+
+  // ----- Rotas para Contatos -----
+  app.post("/api/boltapi/contatos/:campanhaGuid", ensureAuthenticated, BoltApiController.listaContatos);
+  app.post("/api/boltapi/contatos/:campanhaGuid/atualizar", ensureAuthenticated, BoltApiController.atualizaContato);
+
+  // ----- Rotas para Atendimentos -----
+  app.post("/api/boltapi/atendimentos/fila/:campanhaGuid", ensureAuthenticated, BoltApiController.assumirFila);
+  app.post("/api/boltapi/atendimentos/assumir", ensureAuthenticated, BoltApiController.assumirAtendimento);
+  app.post("/api/boltapi/atendimentos/encerrar/:campanhaGuid", ensureAuthenticated, BoltApiController.encerrarAtendimento);
+  app.post("/api/boltapi/atendimentos/transferir", ensureAuthenticated, BoltApiController.alterarAtendente);
+  app.post("/api/boltapi/atendimentos/estender/:campanhaGuid", ensureAuthenticated, BoltApiController.estenderHorarioAtendimento);
+
+  // ----- Rotas para Mensagens -----
+  app.get("/api/boltapi/mensagens/modelos/:campanhaGuid", ensureAuthenticated, BoltApiController.modeloMensagens);
+  app.get("/api/boltapi/mensagens/rapidas/:campanhaGuid", ensureAuthenticated, BoltApiController.rapidResponses);
+  app.post("/api/boltapi/mensagens/listar/:campanhaGuid", ensureAuthenticated, BoltApiController.listaMensagens);
+  app.post("/api/boltapi/mensagens/template/:campanhaGuid", ensureAuthenticated, BoltApiController.enviarMensagemTemplate);
+  app.post("/api/boltapi/mensagens/visualizar/:campanhaGuid", ensureAuthenticated, BoltApiController.marcarVisualizado);
+
+  // ----- Rotas para Ações Especiais -----
+  app.get("/api/boltapi/usuario/campanha/:campanhaGuid", ensureAuthenticated, BoltApiController.atualizaCampanhaUsuarioChat);
+  app.post("/api/boltapi/pesquisa-satisfacao/:campanhaGuid", ensureAuthenticated, BoltApiController.enviarPesquisaDeSatisfacao);
 
   return httpServer;
 }

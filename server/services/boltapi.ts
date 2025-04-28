@@ -1,0 +1,284 @@
+import { User } from '@shared/schema';
+import fetch from 'node-fetch';
+import { getUrlService } from '../auth';
+
+/**
+ * Serviço para consumir a API Boltapi.chat
+ * Esta classe encapsula os métodos para interação com a API Boltapi conforme documentação YAML fornecida
+ */
+export class BoltApiService {
+  private baseUrl: string;
+  private headers: Record<string, string>;
+
+  /**
+   * @param url URL base da API (Ex: https://rubot.com.br)
+   * @param token Token de autenticação para a API
+   * @param userGuid GUID do usuário autenticado
+   */
+  constructor(url: string, private token: string, private userGuid: string) {
+    this.baseUrl = `${url}/Boltapi/chat`;
+    this.headers = {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    };
+  }
+
+  /**
+   * Cria uma instância do serviço BoltApi a partir de um usuário autenticado no sistema
+   * @param req Request do Express com hostname para determinar a URL base
+   * @param user Usuário autenticado contendo dados de autenticação do RuBOT
+   * @returns Instância do serviço BoltApiService
+   */
+  static fromUser(req: any, user: User): BoltApiService | null {
+    if (!user.rubotAuth || !user.rubotAuth.token || !user.rubotAuth.userGuid) {
+      console.error("Dados de autenticação RuBOT ausentes no usuário");
+      return null;
+    }
+
+    // Determinar URL base com base no hostname
+    const baseUrl = getUrlService(req.hostname);
+    return new BoltApiService(
+      baseUrl, 
+      user.rubotAuth.token,
+      user.rubotAuth.userGuid
+    );
+  }
+
+  /**
+   * Método genérico para fazer requisições à API
+   * @param endpoint Endpoint da API (Ex: /ListaCampanhas)
+   * @param method Método HTTP (Ex: GET, POST)
+   * @param body Corpo da requisição (para métodos POST, PUT, etc)
+   * @returns Resposta da API já convertida para JSON
+   */
+  private async request<T>(
+    endpoint: string, 
+    method: 'GET' | 'POST' = 'GET', 
+    body?: any,
+    campanhaGuid?: string
+  ): Promise<T> {
+    try {
+      // Se temos um GUID de campanha, adicionar ao endpoint
+      let url = this.baseUrl + endpoint;
+      if (campanhaGuid && endpoint.includes('{&EncurtadorURLGUID}')) {
+        url = url.replace('{&EncurtadorURLGUID}', campanhaGuid);
+      }
+
+      // Fazer a requisição
+      const response = await fetch(url, {
+        method,
+        headers: this.headers,
+        body: body ? JSON.stringify(body) : undefined
+      });
+
+      // Verificar se a resposta foi bem-sucedida
+      if (!response.ok) {
+        throw new Error(`API error: ${response.status} ${response.statusText}`);
+      }
+
+      // Retornar dados já convertidos para JSON
+      return await response.json() as T;
+    } catch (error) {
+      console.error(`Error in BoltApi request to ${endpoint}:`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Busca a lista de campanhas disponíveis
+   * @returns Lista de campanhas
+   */
+  async listaCampanhas() {
+    return this.request<any[]>('/ListaCampanhas');
+  }
+
+  /**
+   * Busca a lista de campanhas por ID
+   * @param campanhaGuid GUID da campanha
+   * @returns Lista de campanhas filtrada pelo ID
+   */
+  async listaCampanhasById(campanhaGuid: string) {
+    return this.request<any[]>('/ListaCampanha/{&EncurtadorURLGUID}', 'GET', undefined, campanhaGuid);
+  }
+
+  /**
+   * Busca a lista de usuários disponíveis
+   * @returns Lista de usuários
+   */
+  async listaUsuarios() {
+    return this.request<any[]>('/ListaUsuarios');
+  }
+  
+  /**
+   * Busca a lista de usuários com parâmetros adicionais
+   * @param params Parâmetros adicionais para a busca
+   * @returns Lista de usuários conforme filtros
+   */
+  async listaUsuariosWithParams(params: any) {
+    return this.request<any[]>('/ListaUsuarios', 'POST', params);
+  }
+
+  /**
+   * Retorna a lista de usuários para uma campanha específica
+   * @param campanhaGuid GUID da campanha
+   * @returns Lista de usuários da campanha
+   */
+  async retornaUsuarios(campanhaGuid: string) {
+    return this.request<any[]>('/RetornaUsuarios/{&EncurtadorURLGUID}', 'GET', undefined, campanhaGuid);
+  }
+
+  /**
+   * Retorna as tags configuradas para uma campanha
+   * @param campanhaGuid GUID da campanha
+   * @returns Tags disponíveis
+   */
+  async retornaTags(campanhaGuid: string) {
+    return this.request<string>('/RetornaTags/{&EncurtadorURLGUID}', 'GET', undefined, campanhaGuid);
+  }
+
+  /**
+   * Lista todos os departamentos disponíveis
+   * @returns Lista de departamentos
+   */
+  async listaDepartamentos() {
+    return this.request<any[]>('/ListaDepartamentos');
+  }
+
+  /**
+   * Lista os contatos para uma campanha específica
+   * @param campanhaGuid GUID da campanha
+   * @param params Parâmetros adicionais para a busca de contatos
+   * @returns Lista de contatos da campanha
+   */
+  async listaContatos(campanhaGuid: string, params: any) {
+    return this.request<any[]>('/ListaContatos/{&EncurtadorURLGUID}', 'POST', params, campanhaGuid);
+  }
+
+  /**
+   * Assume um atendimento na fila
+   * @param campanhaGuid GUID da campanha
+   * @param params Parâmetros para assumir o atendimento
+   * @returns Resultado da operação
+   */
+  async assumirFila(campanhaGuid: string, params: any) {
+    return this.request<any>('/AssumirFila/{&EncurtadorURLGUID}', 'POST', params, campanhaGuid);
+  }
+
+  /**
+   * Atualiza os dados de um contato
+   * @param campanhaGuid GUID da campanha
+   * @param params Dados do contato a serem atualizados
+   * @returns Resultado da operação
+   */
+  async atualizaContato(campanhaGuid: string, params: any) {
+    return this.request<any>('/AtualizaContato/{&EncurtadorURLGUID}', 'POST', params, campanhaGuid);
+  }
+
+  /**
+   * Assume um atendimento específico
+   * @param params Parâmetros para assumir o atendimento
+   * @returns Resultado da operação
+   */
+  async assumirAtendimento(params: any) {
+    return this.request<any>('/AssumirAtendidmento', 'POST', params);
+  }
+
+  /**
+   * Encerra um atendimento
+   * @param campanhaGuid GUID da campanha
+   * @param params Parâmetros para encerrar o atendimento
+   * @returns Resultado da operação
+   */
+  async encerrarAtendimento(campanhaGuid: string, params: any) {
+    return this.request<any>('/EncerrarAtendimento/{&EncurtadorURLGUID}', 'POST', params, campanhaGuid);
+  }
+
+  /**
+   * Altera o atendente responsável por um atendimento
+   * @param params Parâmetros para alterar o atendente
+   * @returns Resultado da operação
+   */
+  async alterarAtendente(params: any) {
+    return this.request<any>('/AlterarAtendente', 'POST', params);
+  }
+
+  /**
+   * Estende o horário de atendimento de um chat
+   * @param campanhaGuid GUID da campanha
+   * @param params Parâmetros para estender o horário
+   * @returns Resultado da operação
+   */
+  async estenderHorarioAtendimento(campanhaGuid: string, params: any) {
+    return this.request<any>('/EstenderHorarioAtendimentoChat/{&EncurtadorURLGUID}', 'POST', params, campanhaGuid);
+  }
+
+  /**
+   * Atualiza a campanha do usuário de chat
+   * @param campanhaGuid GUID da campanha
+   * @returns Resultado da operação
+   */
+  async atualizaCampanhaUsuarioChat(campanhaGuid: string) {
+    return this.request<any>('/AtualizaCampanhaUsuarioChat/{&EncurtadorURLGUID}', 'GET', undefined, campanhaGuid);
+  }
+
+  /**
+   * Recupera as respostas rápidas disponíveis para uma campanha
+   * @param campanhaGuid GUID da campanha
+   * @returns Lista de respostas rápidas
+   */
+  async rapidResponses(campanhaGuid: string) {
+    return this.request<any[]>('/RapidResponses/{&EncurtadorURLGUID}', 'GET', undefined, campanhaGuid);
+  }
+
+  /**
+   * Recupera os modelos de mensagens para uma campanha
+   * @param campanhaGuid GUID da campanha
+   * @returns Lista de modelos de mensagens
+   */
+  async modeloMensagens(campanhaGuid: string) {
+    return this.request<any[]>('/ModeloMensagens/{&EncurtadorURLGUID}', 'GET', undefined, campanhaGuid);
+  }
+
+  /**
+   * Lista as mensagens de uma conversa
+   * @param campanhaGuid GUID da campanha
+   * @param params Parâmetros para listar as mensagens
+   * @returns Mensagens da conversa
+   */
+  async listaMensagens(campanhaGuid: string, params: any) {
+    return this.request<any>('/ListaMensagens/{&EncurtadorURLGUID}', 'POST', params, campanhaGuid);
+  }
+
+  /**
+   * Envia uma pesquisa de satisfação para um contato
+   * @param campanhaGuid GUID da campanha
+   * @param params Parâmetros para enviar a pesquisa
+   * @returns Resultado da operação
+   */
+  async enviarPesquisaDeSatisfacao(campanhaGuid: string, params: any) {
+    return this.request<any>('/EnviarPesquisaDeSatisfacao/{&EncurtadorURLGUID}', 'POST', params, campanhaGuid);
+  }
+
+  /**
+   * Envia uma mensagem usando um template
+   * @param campanhaGuid GUID da campanha
+   * @param params Parâmetros para enviar a mensagem com template
+   * @returns Resultado da operação
+   */
+  async enviarMensagemTemplate(campanhaGuid: string, params: any) {
+    return this.request<any>('/EnviarMensagemTemplate/{&EncurtadorURLGUID}', 'POST', params, campanhaGuid);
+  }
+
+  /**
+   * Marca mensagens como visualizadas
+   * @param campanhaGuid GUID da campanha
+   * @param params Parâmetros para marcar mensagens como visualizadas
+   * @returns Resultado da operação
+   */
+  async marcarVisualizado(campanhaGuid: string, params: any) {
+    return this.request<any>('/MarcarVisualizado/{&EncurtadorURLGUID}', 'POST', params, campanhaGuid);
+  }
+}
+
+// Exporta a classe para uso em outros módulos
+export default BoltApiService;
