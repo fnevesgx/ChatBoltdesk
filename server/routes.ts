@@ -293,8 +293,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // Verifica se o usuário tem autenticação RuBOT
     if (user?.rubotAuth && user.rubotAuth.userGuid && user.rubotAuth.token) {
       try {
-        // Vamos buscar os contatos da API do RuBOT
-        const urlService = getUrlService(req.hostname);
+        // Usar o BoltApiController para acessar o serviço BoltApi
+        const boltApiService = BoltApiService.fromUser(req, user);
+        
+        if (!boltApiService) {
+          console.error("Não foi possível criar o serviço BoltApi");
+          return res.status(401).json({ 
+            error: "Não foi possível acessar a API Boltapi. Verifique a autenticação." 
+          });
+        }
 
         const status = (req.query.status as string) || "A"; // A = Ativos (em atendimento), F = Encerrados, I = Fila
         const fila = status === "I" ? "S" : "N";
@@ -308,51 +315,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
             ? user.rubotAuth.campanhas[0].EncurtadorURLGUID
             : "");
 
-        // Parâmetros para a API do RuBOT conforme o código fornecido
+        // Parâmetros para a API do RuBOT adaptados para o método ListaContatos
         const params = {
-          ClienteCodigo: user.rubotAuth.clienteCodigo, // Isso seria armazenado em algum lugar, mas vamos usar um valor padrão
-          EncurtadorURlGUID: encurtadorURLGUID,
-          EncurtadorURLCelular: "",
-          UsuarioGUID: user.rubotAuth.userGuid,
-          UsuarioGUIDCollection: "", // Não temos esse valor
-          ClienteChatUtilizaNroAtendimento: "S", // Assumindo que sim
-          UsuarioVisTodosContatoChat: "S", // Assumindo que o usuário pode ver todos os contatos
-          MensagemTms: "", // Não estamos implementando paginação por enquanto
-          MensagemTmsScroll: "", // Não estamos implementando scrolling por enquanto
           domStatusAtendimento: aba,
-          AtendimentoFila: fila,
-          ContatoCodigo: "",
-          MensagemCodigo: "",
+          AtendimentoFila: fila
         };
 
-        // Configuração da requisição
-        const config = {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `OAuth ${user.rubotAuth.token}`,
-          },
-        };
-
-        // Log dos parâmetros da requisição
         console.log(
-          `Requisição para API RuBOT - URL: ${urlService}REST/prContactListReact`,
-        );
-        console.log(
-          `Parâmetros da API RuBOT:`,
-          JSON.stringify(params, null, 2),
+          `Solicitando contatos via BoltApi.listaContatos - GUID da campanha: ${encurtadorURLGUID}`,
+          `Status: ${status} (fila: ${fila}, aba: ${aba})`,
+          `Parâmetros:`, JSON.stringify(params, null, 2)
         );
 
-        // Fazer a requisição para a API do RuBOT
-        const response = await axios.post(
-          `${urlService}REST/prContactListReact`,
-          params,
-          config,
-        );
-
+        // Fazer a requisição para a API do BoltApi utilizando o método ListaContatos
+        const response = await boltApiService.listaContatos(encurtadorURLGUID, params);
+        
         // Verificar se a resposta contém os dados esperados
-        if (response.data && response.data.SdtContactListReact) {
-          // Converter os dados para o formato esperado pelo chat
-          const contacts = response.data.SdtContactListReact.map(
+        if (response) {
+          // Converter os dados do formato ListaContatos para o formato esperado pelo chat
+          const contacts = response.map(
             (contact: any) => {
               // Determinar o tipo de mensagem
               let messageType = "text";
