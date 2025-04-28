@@ -21,13 +21,14 @@ export default function SettingsDialogReact19({ open, onOpenChange, user }: Sett
   const { t, language, setLanguage } = useLanguageContext();
   // Opções de idioma disponíveis
   const availableLanguages = [
-    { code: 'pt-BR', name: 'Português' },
-    { code: 'en-US', name: 'English' },
-    { code: 'es-ES', name: 'Español' },
+    { code: 'pt-BR' as const, name: 'Português' },
+    { code: 'en-US' as const, name: 'English' },
+    { code: 'es-ES' as const, name: 'Español' },
   ];
   const { theme, setTheme } = useThemeContext();
   const { toast } = useToast();
-  const [selectedLanguage, setSelectedLanguage] = useState(language);
+  type Language = 'pt-BR' | 'en-US' | 'es-ES';
+  const [selectedLanguage, setSelectedLanguage] = useState<Language>(language as Language);
   const [selectedTheme, setSelectedTheme] = useState(theme);
   const [audioTranscription, setAudioTranscription] = useState(user?.enableAudioTranscription ?? true);
   const [isSaving, setIsSaving] = useState(false);
@@ -37,7 +38,10 @@ export default function SettingsDialogReact19({ open, onOpenChange, user }: Sett
       setIsSaving(true);
       
       // Atualizar idioma e tema
-      setLanguage(selectedLanguage);
+      // Verificar se o idioma selecionado é válido antes de aplicar
+      if (selectedLanguage === 'pt-BR' || selectedLanguage === 'en-US' || selectedLanguage === 'es-ES') {
+        setLanguage(selectedLanguage);
+      }
       setTheme(selectedTheme);
       
       // Salvar preferências de transcrição de áudio
@@ -109,7 +113,7 @@ export default function SettingsDialogReact19({ open, onOpenChange, user }: Sett
             <Label htmlFor="language">{t('interfaceLanguage') || "Idioma da interface"}</Label>
             <Select
               value={selectedLanguage}
-              onValueChange={setSelectedLanguage}
+              onValueChange={(value) => setSelectedLanguage(value as Language)}
             >
               <SelectTrigger id="language">
                 <SelectValue placeholder={t('selectLanguage') || "Selecione um idioma"} />
