@@ -1,6 +1,6 @@
-import { User } from '@shared/schema';
-import fetch from 'node-fetch';
-import { getUrlService } from '../auth';
+import { User } from "@shared/schema";
+import fetch from "node-fetch";
+import { getUrlService } from "../auth";
 
 /**
  * Serviço para consumir a API Boltapi.chat
@@ -15,12 +15,16 @@ export class BoltApiService {
    * @param token Token de autenticação para a API
    * @param userGuid GUID do usuário autenticado
    */
-  constructor(url: string, private token: string, private userGuid: string) {
+  constructor(
+    url: string,
+    private token: string,
+    private userGuid: string,
+  ) {
     // Para o endpoint de status do usuário usamos a URL base
     this.baseUrl = url;
     this.headers = {
-      'Content-Type': 'application/json',
-      'Authorization': `OAuth ${token}`  // Alterado para OAuth em vez de Bearer
+      "Content-Type": "application/json",
+      Authorization: `OAuth ${token}`, // Alterado para OAuth em vez de Bearer
     };
     console.log(`BoltApiService inicializado com URL base: ${this.baseUrl}`);
   }
@@ -40,9 +44,9 @@ export class BoltApiService {
     // Determinar URL base com base no hostname
     const baseUrl = getUrlService(req.hostname);
     return new BoltApiService(
-      baseUrl, 
+      baseUrl,
       user.rubotAuth.token,
-      user.rubotAuth.userGuid
+      user.rubotAuth.userGuid,
     );
   }
 
@@ -54,17 +58,17 @@ export class BoltApiService {
    * @returns Resposta da API já convertida para JSON
    */
   private async request<T>(
-    endpoint: string, 
-    method: 'GET' | 'POST' = 'GET', 
+    endpoint: string,
+    method: "GET" | "POST" = "GET",
     body?: any,
-    campanhaGuid?: string
+    campanhaGuid?: string,
   ): Promise<T> {
     try {
       // Se temos um GUID de campanha, adicionar ao endpoint
       // Ajustamos para a URL base conforme YAML atualizado
       let url = this.baseUrl + endpoint;
-      if (campanhaGuid && endpoint.includes('{&EncurtadorURLGUID}')) {
-        url = url.replace('{&EncurtadorURLGUID}', campanhaGuid);
+      if (campanhaGuid && endpoint.includes("{&EncurtadorURLGUID}")) {
+        url = url.replace("{&EncurtadorURLGUID}", campanhaGuid);
       }
 
       console.log(`[BoltApi] Fazendo requisição: ${method} ${url}`);
@@ -77,21 +81,28 @@ export class BoltApiService {
       const response = await fetch(url, {
         method,
         headers: this.headers,
-        body: body ? JSON.stringify(body) : undefined
+        body: body ? JSON.stringify(body) : undefined,
       });
 
-      console.log(`[BoltApi] Status da resposta: ${response.status} ${response.statusText}`);
-      
+      console.log(
+        `[BoltApi] Status da resposta: ${response.status} ${response.statusText}`,
+      );
+
       // Verificar se a resposta foi bem-sucedida
       if (!response.ok) {
         const responseText = await response.text();
         console.error(`[BoltApi] Erro na resposta: ${responseText}`);
-        throw new Error(`API error: ${response.status} ${response.statusText} - ${responseText}`);
+        throw new Error(
+          `API error: ${response.status} ${response.statusText} - ${responseText}`,
+        );
       }
 
       // Retornar dados já convertidos para JSON
-      const result = await response.json() as T;
-      console.log(`[BoltApi] Resposta (parcial):`, JSON.stringify(result).substring(0, 200) + '...');
+      const result = (await response.json()) as T;
+      console.log(
+        `[BoltApi] Resposta (parcial):`,
+        JSON.stringify(result).substring(0, 200) + "...",
+      );
       return result;
     } catch (error) {
       console.error(`Error in BoltApi request to ${endpoint}:`, error);
@@ -104,7 +115,7 @@ export class BoltApiService {
    * @returns Lista de campanhas
    */
   async listaCampanhas() {
-    return this.request<any[]>('/Boltapi/chat/v1/ListaCampanhas');
+    return this.request<any[]>("/Boltapi/chat/v1/ListaCampanhas");
   }
 
   /**
@@ -113,7 +124,12 @@ export class BoltApiService {
    * @returns Lista de campanhas filtrada pelo ID
    */
   async listaCampanhasById(campanhaGuid: string) {
-    return this.request<any[]>('/Boltapi/chat/v1/ListaCampanha/{&EncurtadorURLGUID}', 'GET', undefined, campanhaGuid);
+    return this.request<any[]>(
+      "/Boltapi/chat/v1/ListaCampanha/{&EncurtadorURLGUID}",
+      "GET",
+      undefined,
+      campanhaGuid,
+    );
   }
 
   /**
@@ -121,16 +137,20 @@ export class BoltApiService {
    * @returns Lista de usuários
    */
   async listaUsuarios() {
-    return this.request<any[]>('/Boltapi/chat/v1/ListaUsuarios');
+    return this.request<any[]>("/Boltapi/chat/v1/ListaUsuarios");
   }
-  
+
   /**
    * Busca a lista de usuários com parâmetros adicionais
    * @param params Parâmetros adicionais para a busca
    * @returns Lista de usuários conforme filtros
    */
   async listaUsuariosWithParams(params: any) {
-    return this.request<any[]>('/Boltapi/chat/v1/ListaUsuarios', 'POST', params);
+    return this.request<any[]>(
+      "/Boltapi/chat/v1/ListaUsuarios",
+      "POST",
+      params,
+    );
   }
 
   /**
@@ -139,7 +159,12 @@ export class BoltApiService {
    * @returns Lista de usuários da campanha
    */
   async retornaUsuarios(campanhaGuid: string) {
-    return this.request<any[]>('/Boltapi/chat/v1/RetornaUsuarios/{&EncurtadorURLGUID}', 'GET', undefined, campanhaGuid);
+    return this.request<any[]>(
+      "/Boltapi/chat/v1/RetornaUsuarios/{&EncurtadorURLGUID}",
+      "GET",
+      undefined,
+      campanhaGuid,
+    );
   }
 
   /**
@@ -148,7 +173,12 @@ export class BoltApiService {
    * @returns Tags disponíveis
    */
   async retornaTags(campanhaGuid: string) {
-    return this.request<string>('/Boltapi/chat/v1/RetornaTags/{&EncurtadorURLGUID}', 'GET', undefined, campanhaGuid);
+    return this.request<string>(
+      "/Boltapi/chat/v1/RetornaTags/{&EncurtadorURLGUID}",
+      "GET",
+      undefined,
+      campanhaGuid,
+    );
   }
 
   /**
@@ -156,7 +186,7 @@ export class BoltApiService {
    * @returns Lista de departamentos
    */
   async listaDepartamentos() {
-    return this.request<any[]>('/Boltapi/chat/v1/ListaDepartamentos');
+    return this.request<any[]>("/Boltapi/chat/v1/ListaDepartamentos");
   }
 
   /**
@@ -169,12 +199,17 @@ export class BoltApiService {
     // De acordo com a documentação YAML, os parâmetros esperados são:
     // domStatusAtendimento, AtendimentoFila e Pesquisa (opcional)
     const apiParams = {
-      domStatusAtendimento: params.domStatusAtendimento || '',
-      AtendimentoFila: params.AtendimentoFila || '',
-      Pesquisa: params.Pesquisa || ''
+      domStatusAtendimento: params.domStatusAtendimento || "",
+      AtendimentoFila: params.AtendimentoFila || "",
+      Pesquisa: params.Pesquisa || "",
     };
-    
-    return this.request<any[]>('/Boltapi/chat/v1/ListaContatos/{&EncurtadorURLGUID}', 'POST', apiParams, campanhaGuid);
+
+    return this.request<any[]>(
+      "/Boltapi/chat/v1/ListaContatos/{&EncurtadorURLGUID}",
+      "POST",
+      apiParams,
+      campanhaGuid,
+    );
   }
 
   /**
@@ -184,7 +219,12 @@ export class BoltApiService {
    * @returns Resultado da operação
    */
   async assumirFila(campanhaGuid: string, params: any) {
-    return this.request<any>('/Boltapi/chat/v1/AssumirFila/{&EncurtadorURLGUID}', 'POST', params, campanhaGuid);
+    return this.request<any>(
+      "/Boltapi/chat/v1/AssumirFila/{&EncurtadorURLGUID}",
+      "POST",
+      params,
+      campanhaGuid,
+    );
   }
 
   /**
@@ -194,7 +234,12 @@ export class BoltApiService {
    * @returns Resultado da operação
    */
   async atualizaContato(campanhaGuid: string, params: any) {
-    return this.request<any>('/Boltapi/chat/v1/AtualizaContato/{&EncurtadorURLGUID}', 'POST', params, campanhaGuid);
+    return this.request<any>(
+      "/Boltapi/chat/v1/AtualizaContato/{&EncurtadorURLGUID}",
+      "POST",
+      params,
+      campanhaGuid,
+    );
   }
 
   /**
@@ -203,7 +248,11 @@ export class BoltApiService {
    * @returns Resultado da operação
    */
   async assumirAtendimento(params: any) {
-    return this.request<any>('/Boltapi/chat/v1/AssumirAtendidmento', 'POST', params);
+    return this.request<any>(
+      "/Boltapi/chat/v1/AssumirAtendidmento",
+      "POST",
+      params,
+    );
   }
 
   /**
@@ -213,7 +262,12 @@ export class BoltApiService {
    * @returns Resultado da operação
    */
   async encerrarAtendimento(campanhaGuid: string, params: any) {
-    return this.request<any>('/Boltapi/chat/v1/EncerrarAtendimento/{&EncurtadorURLGUID}', 'POST', params, campanhaGuid);
+    return this.request<any>(
+      "/Boltapi/chat/v1/EncerrarAtendimento/{&EncurtadorURLGUID}",
+      "POST",
+      params,
+      campanhaGuid,
+    );
   }
 
   /**
@@ -222,7 +276,11 @@ export class BoltApiService {
    * @returns Resultado da operação
    */
   async alterarAtendente(params: any) {
-    return this.request<any>('/Boltapi/chat/v1/AlterarAtendente', 'POST', params);
+    return this.request<any>(
+      "/Boltapi/chat/v1/AlterarAtendente",
+      "POST",
+      params,
+    );
   }
 
   /**
@@ -232,7 +290,12 @@ export class BoltApiService {
    * @returns Resultado da operação
    */
   async estenderHorarioAtendimento(campanhaGuid: string, params: any) {
-    return this.request<any>('/Boltapi/chat/v1/EstenderHorarioAtendimentoChat/{&EncurtadorURLGUID}', 'POST', params, campanhaGuid);
+    return this.request<any>(
+      "/Boltapi/chat/v1/EstenderHorarioAtendimentoChat/{&EncurtadorURLGUID}",
+      "POST",
+      params,
+      campanhaGuid,
+    );
   }
 
   /**
@@ -241,7 +304,12 @@ export class BoltApiService {
    * @returns Resultado da operação
    */
   async atualizaCampanhaUsuarioChat(campanhaGuid: string) {
-    return this.request<any>('/Boltapi/chat/v1/AtualizaCampanhaUsuarioChat/{&EncurtadorURLGUID}', 'GET', undefined, campanhaGuid);
+    return this.request<any>(
+      "/Boltapi/chat/v1/AtualizaCampanhaUsuarioChat/{&EncurtadorURLGUID}",
+      "GET",
+      undefined,
+      campanhaGuid,
+    );
   }
 
   /**
@@ -250,7 +318,12 @@ export class BoltApiService {
    * @returns Lista de respostas rápidas
    */
   async rapidResponses(campanhaGuid: string) {
-    return this.request<any[]>('/Boltapi/chat/v1/RapidResponses/{&EncurtadorURLGUID}', 'GET', undefined, campanhaGuid);
+    return this.request<any[]>(
+      "/Boltapi/chat/v1/RapidResponses/{&EncurtadorURLGUID}",
+      "GET",
+      undefined,
+      campanhaGuid,
+    );
   }
 
   /**
@@ -259,7 +332,12 @@ export class BoltApiService {
    * @returns Lista de modelos de mensagens
    */
   async modeloMensagens(campanhaGuid: string) {
-    return this.request<any[]>('/Boltapi/chat/v1/ModeloMensagens/{&EncurtadorURLGUID}', 'GET', undefined, campanhaGuid);
+    return this.request<any[]>(
+      "/Boltapi/chat/v1/ModeloMensagens/{&EncurtadorURLGUID}",
+      "GET",
+      undefined,
+      campanhaGuid,
+    );
   }
 
   /**
@@ -269,7 +347,12 @@ export class BoltApiService {
    * @returns Mensagens da conversa
    */
   async listaMensagens(campanhaGuid: string, params: any) {
-    return this.request<any>('/Boltapi/chat/v1/ListaMensagens/{&EncurtadorURLGUID}', 'POST', params, campanhaGuid);
+    return this.request<any>(
+      "/Boltapi/chat/v1/ListaMensagens/{&EncurtadorURLGUID}",
+      "POST",
+      params,
+      campanhaGuid,
+    );
   }
 
   /**
@@ -279,7 +362,12 @@ export class BoltApiService {
    * @returns Resultado da operação
    */
   async enviarPesquisaDeSatisfacao(campanhaGuid: string, params: any) {
-    return this.request<any>('/Boltapi/chat/v1/EnviarPesquisaDeSatisfacao/{&EncurtadorURLGUID}', 'POST', params, campanhaGuid);
+    return this.request<any>(
+      "/Boltapi/chat/v1/EnviarPesquisaDeSatisfacao/{&EncurtadorURLGUID}",
+      "POST",
+      params,
+      campanhaGuid,
+    );
   }
 
   /**
@@ -289,7 +377,12 @@ export class BoltApiService {
    * @returns Resultado da operação
    */
   async enviarMensagemTemplate(campanhaGuid: string, params: any) {
-    return this.request<any>('/Boltapi/chat/v1/EnviarMensagemTemplate/{&EncurtadorURLGUID}', 'POST', params, campanhaGuid);
+    return this.request<any>(
+      "/Boltapi/chat/v1/EnviarMensagemTemplate/{&EncurtadorURLGUID}",
+      "POST",
+      params,
+      campanhaGuid,
+    );
   }
 
   /**
@@ -299,7 +392,12 @@ export class BoltApiService {
    * @returns Resultado da operação
    */
   async marcarVisualizado(campanhaGuid: string, params: any) {
-    return this.request<any>('/Boltapi/chat/v1/MarcarVisualizado/{&EncurtadorURLGUID}', 'POST', params, campanhaGuid);
+    return this.request<any>(
+      "/Boltapi/chat/v1/MarcarVisualizado/{&EncurtadorURLGUID}",
+      "POST",
+      params,
+      campanhaGuid,
+    );
   }
 
   /**
@@ -309,12 +407,18 @@ export class BoltApiService {
    * @returns Resultado da operação
    */
   async updateUserChatStatus(userId: string, status: number) {
-    console.log(`BoltApiService.updateUserChatStatus - userId: ${userId}, status: ${status}`);
+    console.log(
+      `BoltApiService.updateUserChatStatus - userId: ${userId}, status: ${status}`,
+    );
     console.log(`Enviando parâmetro: { UserChatStatus: ${status} }`);
-    
+
     try {
       // De acordo com o YAML, usamos o endpoint /Boltapi/chat/v1/UpdateUserStatus
-      const result = await this.request<any>(`/Boltapi/chat/v1/UpdateUserStatus/${userId}`, 'POST', { UserChatStatus: status });
+      const result = await this.request<any>(
+        `/Boltapi/chat/v1/User/${userId}/UpdateStatus`,
+        "POST",
+        { UserChatStatus: status },
+      );
       console.log("Resposta da API:", result);
       return result;
     } catch (error) {
