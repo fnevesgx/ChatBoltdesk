@@ -59,10 +59,12 @@ interface RuBOTUserData {
 
 // Determina a URL base do serviço baseada no ambiente
 export function getUrlService(hostname: string): string {
+  // De acordo com a documentação YAML, a URL base é:
+  // https://localhost/RuBOT_DesenvolvimentoDesenvolvimentoRuBOT/Boltapi/chat/v1
+  // Adaptamos para o ambiente de desenvolvimento ou produção conforme necessário
   return hostname.indexOf("localhost") < 0
-    ? "https://desenvolvimento.rubot.com.br/homologa"
-    //"https://rubot.com.br/backoffice"
-    : "https://desenvolvimento.rubot.com.br/homologa";
+    ? "https://desenvolvimento.rubot.com.br/homologa/RuBOT_DesenvolvimentoDesenvolvimentoRuBOT"
+    : "https://desenvolvimento.rubot.com.br/homologa/RuBOT_DesenvolvimentoDesenvolvimentoRuBOT";
 }
 
 /**
