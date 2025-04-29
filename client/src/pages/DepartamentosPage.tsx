@@ -4,7 +4,6 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Departamento } from "@shared/schema";
 import { useLanguageContext } from "@/lib/LanguageContext";
-import { AppNavigation } from "@/components/AppNavigation";
 import {
   Card,
   CardContent,
@@ -380,7 +379,6 @@ export default function DepartamentosPage() {
     <div className="container mx-auto px-4 py-8">
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-3xl font-bold">{t('departmentsManagement')}</h1>
-        <AppNavigation />
       </div>
       
       <Card>
