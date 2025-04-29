@@ -4,22 +4,8 @@ import multer from 'multer';
 import fs from 'fs';
 import path from 'path';
 
-// Configuração para armazenamento de arquivos temporários
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    const dir = path.join(process.cwd(), 'tmp');
-    // Garantir que o diretório existe
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    cb(null, dir);
-  },
-  filename: function (req, file, cb) {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    const ext = path.extname(file.originalname);
-    cb(null, 'feedback-' + uniqueSuffix + ext);
-  }
-});
+// Configuração para armazenamento de arquivos em memória
+const memStorage = multer.memoryStorage();
 
 // Filtro para verificar se o arquivo é uma imagem ou vídeo
 const fileFilter = (req: Express.Request, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
@@ -32,7 +18,7 @@ const fileFilter = (req: Express.Request, file: Express.Multer.File, cb: multer.
 };
 
 export const upload = multer({
-  storage: storage,
+  storage: memStorage,
   limits: {
     fileSize: 10 * 1024 * 1024, // Limite de 10MB
   },
@@ -44,26 +30,9 @@ const FEEDBACK_RECIPIENT_EMAIL = process.env.FEEDBACK_RECIPIENT_EMAIL || 'alexan
 // Email que aparecerá como remetente (deve ser verificado no SendGrid)
 const FEEDBACK_SENDER_EMAIL = process.env.FEEDBACK_SENDER_EMAIL || 'admin@rubot.com.br';
 
-// Função para converter um arquivo para base64
-function fileToBase64(filePath: string): Promise<string> {
-  return new Promise((resolve, reject) => {
-    fs.readFile(filePath, (err, data) => {
-      if (err) {
-        return reject(err);
-      }
-      
-      const mimeType = path.extname(filePath).toLowerCase() === '.png' 
-        ? 'image/png' 
-        : path.extname(filePath).toLowerCase() === '.gif'
-          ? 'image/gif'
-          : path.extname(filePath).toLowerCase() === '.mp4' || path.extname(filePath).toLowerCase() === '.webm'
-            ? 'video/mp4'
-            : 'image/jpeg';
-      
-      const base64Data = `data:${mimeType};base64,${data.toString('base64')}`;
-      resolve(base64Data);
-    });
-  });
+// Função para converter um buffer para base64
+function bufferToBase64(buffer: Buffer, mimeType: string): string {
+  return `data:${mimeType};base64,${buffer.toString('base64')}`;
 }
 
 export const submitFeedback = async (req: Request, res: Response) => {
@@ -83,20 +52,15 @@ export const submitFeedback = async (req: Request, res: Response) => {
     let mediaFileBase64 = undefined;
     
     // Se um arquivo foi enviado, converte para base64
-    if (req.file && req.file.path) {
+    if (req.file && req.file.buffer) {
       try {
-        console.log("Processando arquivo anexo:", req.file.path);
-        mediaFileBase64 = await fileToBase64(req.file.path);
-        
-        // Limpar o arquivo após converter para base64
-        fs.unlink(req.file.path, (err) => {
-          if (err) console.error('Erro ao remover arquivo temporário:', err);
-        });
+        console.log("Processando arquivo anexo direto da memória");
+        mediaFileBase64 = bufferToBase64(req.file.buffer, req.file.mimetype);
       } catch (error) {
         console.error('Erro ao processar arquivo:', error);
       }
     } else if (req.file) {
-      console.error('Arquivo recebido mas sem caminho definido:', req.file);
+      console.error('Arquivo recebido mas sem buffer:', req.file);
     }
     
     // Obter informações do usuário se estiver logado
