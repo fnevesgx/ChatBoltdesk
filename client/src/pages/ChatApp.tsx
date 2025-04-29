@@ -12,6 +12,16 @@ import useMobileView from '@/hooks/useMobileView';
 import useChat from '@/hooks/useChat';
 import { useAuth } from '@/hooks/use-auth';
 import { useLanguageContext } from '@/lib/LanguageContext';
+import { useTheme } from 'next-themes';
+import { Sun, Moon } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select';
 import { webSocketService } from '@/lib/websocket';
 import { VERSION } from '@/lib/version';
 import { Button } from '@/components/ui/button';
@@ -39,7 +49,8 @@ const defaultUser: User = {
 const ChatApp: React.FC = () => {
   const { toast } = useToast();
   const { isMobile, activeMobilePanel, setActiveMobilePanel } = useMobileView();
-  const { t } = useLanguageContext();
+  const { t, language, setLanguage } = useLanguageContext();
+  const { theme, setTheme } = useTheme();
   const { logoutMutation, user } = useAuth();
   const [_, navigate] = useLocation();
   
@@ -493,6 +504,36 @@ const ChatApp: React.FC = () => {
           </div>
           
           <div className="flex items-center space-x-3">
+            {/* Controles de tema e idioma */}
+            <div className="hidden sm:flex items-center space-x-2">
+              {/* Switch de tema (sol/lua) */}
+              <div className="flex items-center bg-muted rounded-full p-1">
+                <span className={`inline-flex p-1 ${theme === 'light' ? 'text-primary' : 'text-muted-foreground'}`}>
+                  <Sun size={14} />
+                </span>
+                <Switch 
+                  checked={theme === 'dark'}
+                  onCheckedChange={(checked: boolean) => setTheme(checked ? 'dark' : 'light')}
+                  className="mx-1 h-5 w-9"
+                />
+                <span className={`inline-flex p-1 ${theme === 'dark' ? 'text-primary' : 'text-muted-foreground'}`}>
+                  <Moon size={14} />
+                </span>
+              </div>
+              
+              {/* Selector de idioma */}
+              <Select value={language} onValueChange={setLanguage}>
+                <SelectTrigger className="w-[110px] h-8 text-xs">
+                  <SelectValue placeholder={language === 'pt-BR' ? 'Português' : 'English'} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="pt-BR" className="text-xs">Português</SelectItem>
+                  <SelectItem value="en-US" className="text-xs">English</SelectItem>
+                  <SelectItem value="es-ES" className="text-xs">Español</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
             {/* Botões de configuração para mobile */}
             {isMobile && (
               <>

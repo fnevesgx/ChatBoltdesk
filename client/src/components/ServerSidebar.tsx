@@ -147,24 +147,8 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
 
   return (
     <div className="w-16 bg-card border-r h-full flex flex-col items-center pt-4 pb-4 relative">
-      {/* Botão de Configurações (canto superior direito) */}
-      <div className="absolute top-4 right-2">
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button 
-                className="w-8 h-8 rounded-full bg-muted hover:bg-muted/80 flex items-center justify-center text-muted-foreground"
-                onClick={() => setShowSettingsDialog(true)}
-              >
-                <Settings className="w-4 h-4" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="right">
-              <p>{t('settings')}</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      </div>
+      
+
       
       {/* Diálogo de Configurações */}
       <SettingsDialogReact19
