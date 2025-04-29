@@ -2,11 +2,11 @@ openapi: 3.0.0
 info:
   title: "chat"
   description: "chat"
-  version: "20250428203258"
+  version: "20250429173421"
 servers:
   - url: https://localhost/RuBOT_DesenvolvimentoDesenvolvimentoRuBOT/Boltapi/chat/v1
 paths:
-  /AssumirFila/{&EncurtadorURLGUID}:
+  /AssumirFila/{EncurtadorURLGUID}:
     post:
       tags:
         - Boltapi  
@@ -14,6 +14,14 @@ paths:
       summary: "AssumirFila"
       security: 
         - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+
       requestBody:
         required: false
         content:
@@ -27,7 +35,7 @@ paths:
         404:
           description: "Not found"
 
-  /AtualizaContato/{&EncurtadorURLGUID}:
+  /AtualizaContato/{EncurtadorURLGUID}:
     post:
       tags:
         - Boltapi  
@@ -35,6 +43,19 @@ paths:
       summary: "AtualizaContato"
       security: 
         - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+
+
+
+
+
+
       requestBody:
         required: false
         content:
@@ -48,7 +69,7 @@ paths:
         404:
           description: "Not found"
 
-  /ListaCampanha/{&EncurtadorURLGUID}:
+  /ListaCampanha/{EncurtadorURLGUID}:
     get:
       tags:
         - Boltapi  
@@ -56,6 +77,13 @@ paths:
       summary: "ListaCampanhasbyId"
       security: 
         - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
       
       responses:
         200:
@@ -142,7 +170,7 @@ paths:
         404:
           description: "Not found"
 
-  /RetornaUsuarios/{&EncurtadorURLGUID}:
+  /RetornaUsuarios/{EncurtadorURLGUID}:
     get:
       tags:
         - Boltapi  
@@ -150,6 +178,13 @@ paths:
       summary: "RetornaUsuarios"
       security: 
         - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
       
       responses:
         200:
@@ -164,7 +199,7 @@ paths:
         404:
           description: "Not found"
 
-  /RetornaTags/{&EncurtadorURLGUID}:
+  /RetornaTags/{EncurtadorURLGUID}:
     get:
       tags:
         - Boltapi  
@@ -172,6 +207,13 @@ paths:
       summary: "RetornaTags"
       security: 
         - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
       
       responses:
         200:
@@ -207,7 +249,7 @@ paths:
         404:
           description: "Not found"
 
-  /ListaContatos/{&EncurtadorURLGUID}:
+  /ListaContatos/{EncurtadorURLGUID}:
     post:
       tags:
         - Boltapi  
@@ -215,6 +257,16 @@ paths:
       summary: "ListaContatos"
       security: 
         - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+
+
+
       requestBody:
         required: false
         content:
@@ -256,7 +308,7 @@ paths:
         404:
           description: "Not found"
 
-  /EncerrarAtendimento/{&EncurtadorURLGUID}:
+  /EncerrarAtendimento/{EncurtadorURLGUID}:
     post:
       tags:
         - Boltapi  
@@ -264,6 +316,16 @@ paths:
       summary: "EncerrarAtendimento"
       security: 
         - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+
+
+
       requestBody:
         required: false
         content:
@@ -298,7 +360,7 @@ paths:
         404:
           description: "Not found"
 
-  /EstenderHorarioAtendimentoChat/{&EncurtadorURLGUID}:
+  /EstenderHorarioAtendimentoChat/{EncurtadorURLGUID}:
     post:
       tags:
         - Boltapi  
@@ -306,6 +368,14 @@ paths:
       summary: "EstenderHorarioAtendimentoChat"
       security: 
         - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+
       requestBody:
         required: false
         content:
@@ -319,7 +389,7 @@ paths:
         404:
           description: "Not found"
 
-  /AtualizaCampanhaUsuarioChat/{&EncurtadorURLGUID}:
+  /AtualizaCampanhaUsuarioChat/{EncurtadorURLGUID}:
     get:
       tags:
         - Boltapi  
@@ -327,6 +397,13 @@ paths:
       summary: "AtualizaCampanhaUsuarioChat"
       security: 
         - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
       
       responses:
         200:
@@ -334,7 +411,7 @@ paths:
         404:
           description: "Not found"
 
-  /RapidResponses/{&EncurtadorURLGUID}:
+  /RapidResponses/{EncurtadorURLGUID}:
     get:
       tags:
         - Boltapi  
@@ -342,6 +419,13 @@ paths:
       summary: "RapidResponses"
       security: 
         - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
       
       responses:
         200:
@@ -356,7 +440,7 @@ paths:
         404:
           description: "Not found"
 
-  /ModeloMensagens/{&EncurtadorURLGUID}:
+  /ModeloMensagens/{EncurtadorURLGUID}:
     get:
       tags:
         - Boltapi  
@@ -364,6 +448,13 @@ paths:
       summary: "ModeloMensagens"
       security: 
         - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
       
       responses:
         200:
@@ -378,7 +469,7 @@ paths:
         404:
           description: "Not found"
 
-  /ListaMensagens/{&EncurtadorURLGUID}:
+  /ListaMensagens/{EncurtadorURLGUID}:
     post:
       tags:
         - Boltapi  
@@ -386,6 +477,16 @@ paths:
       summary: "ListaMensagens"
       security: 
         - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+
+
+
       requestBody:
         required: false
         content:
@@ -420,7 +521,7 @@ paths:
         404:
           description: "Not found"
 
-  /EnviarMensagemTemplate/{&EncurtadorURLGUID}:
+  /EnviarMensagemTemplate/{EncurtadorURLGUID}:
     post:
       tags:
         - Boltapi  
@@ -428,6 +529,16 @@ paths:
       summary: "EnviarMensagemTemplate"
       security: 
         - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+
+
+
       requestBody:
         required: false
         content:
@@ -445,7 +556,7 @@ paths:
         404:
           description: "Not found"
 
-  /MarcarVisualizado/{&EncurtadorURLGUID}:
+  /MarcarVisualizado/{EncurtadorURLGUID}:
     post:
       tags:
         - Boltapi  
@@ -453,6 +564,15 @@ paths:
       summary: "MarcarVisualizado"
       security: 
         - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+
+
       requestBody:
         required: false
         content:
@@ -475,6 +595,12 @@ paths:
       security: 
         - oAuthGXGAM: []
       parameters:
+        - name: "Encurtadorurlguid"
+          in: "query"
+          required: false
+          schema:
+            type: "string"
+            
         - name: "Vertodos"
           in: "query"
           required: false
@@ -632,7 +758,7 @@ paths:
         404:
           description: "Not found"
 
-  /User/{&IdCampaign}/{UserId}/UpdateStatus:
+  /User/{UserId}/UpdateStatus:
     post:
       tags:
         - Boltapi  
@@ -815,17 +941,23 @@ components:
 
     RetornaConfiguracaoCampanhaChatInput:  
       properties:
+        EncurtadorURLGUID:
+          type: "string"
         numero_telefone:
           type: "string"
 
     EnviaListaOpcoesInput:  
       properties:
+        EncurtadorURLGUID:
+          type: "string"
         sections:
           description: "sections"
           $ref: "#/components/schemas/sections"
 
     EncaminharMensagemInput:  
       properties:
+        EncurtadorURLGUID:
+          type: "string"
         id_contato:
           type: "string"
         id_mensagem:
