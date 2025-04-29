@@ -146,10 +146,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
   };
 
   return (
-    <div className="w-16 bg-card border-r h-full flex flex-col items-center pt-4 pb-4 relative">
-      
-
-      
+    <div className="w-16 min-w-16 bg-card border-r h-full flex flex-col items-center pt-4 pb-4 relative">
       {/* Diálogo de Configurações */}
       <SettingsDialogReact19
         open={showSettingsDialog}
