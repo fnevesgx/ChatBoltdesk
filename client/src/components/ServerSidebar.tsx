@@ -32,6 +32,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from '@/hooks/use-auth';
+import SettingsDialogReact19 from '@/components/SettingsDialogReact19';
 
 interface ServerSidebarProps {
   currentUser: User;
@@ -82,6 +83,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
   const { language, setLanguage, t } = useLanguageContext();
   const { logoutMutation } = useAuth();
   const [userPopoverOpen, setUserPopoverOpen] = useState(false);
+  const [showSettingsDialog, setShowSettingsDialog] = useState(false);
 
   const toggleTheme = () => {
     setTheme(theme === 'dark' ? 'light' : 'dark');
@@ -145,66 +147,31 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
 
   return (
     <div className="w-16 bg-card border-r h-full flex flex-col items-center pt-4 pb-4 relative">
-      {/* Menu de Configurações Dropdown (canto superior direito) */}
+      {/* Botão de Configurações (canto superior direito) */}
       <div className="absolute top-4 right-2">
-        <DropdownMenu>
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <DropdownMenuTrigger asChild>
-                  <button className="w-8 h-8 rounded-full bg-muted hover:bg-muted/80 flex items-center justify-center text-muted-foreground">
-                    <Settings className="w-4 h-4" />
-                  </button>
-                </DropdownMenuTrigger>
-              </TooltipTrigger>
-              <TooltipContent side="right">
-                <p>{t('preferences')}</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-          
-          <DropdownMenuContent side="right" align="end" className="min-w-[180px]">
-            <DropdownMenuLabel>{t('preferences')}</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            
-            {/* Opções de Tema */}
-            <DropdownMenuItem onClick={() => setTheme('light')} className="flex items-center justify-between">
-              <div className="flex items-center">
-                <Sun className="w-4 h-4 mr-2" />
-                <span>{t('lightTheme')}</span>
-              </div>
-              {theme === 'light' && <Check className="w-4 h-4" />}
-            </DropdownMenuItem>
-            
-            <DropdownMenuItem onClick={() => setTheme('dark')} className="flex items-center justify-between">
-              <div className="flex items-center">
-                <Moon className="w-4 h-4 mr-2" />
-                <span>{t('darkTheme')}</span>
-              </div>
-              {theme === 'dark' && <Check className="w-4 h-4" />}
-            </DropdownMenuItem>
-            
-            <DropdownMenuSeparator />
-            
-            {/* Opções de Idioma */}
-            <DropdownMenuItem onClick={() => setLanguage('pt-BR')} className="flex items-center justify-between">
-              <div className="flex items-center">
-                <Globe className="w-4 h-4 mr-2" />
-                <span>Português</span>
-              </div>
-              {language === 'pt-BR' && <Check className="w-4 h-4" />}
-            </DropdownMenuItem>
-            
-            <DropdownMenuItem onClick={() => setLanguage('en-US')} className="flex items-center justify-between">
-              <div className="flex items-center">
-                <Globe className="w-4 h-4 mr-2" />
-                <span>English</span>
-              </div>
-              {language === 'en-US' && <Check className="w-4 h-4" />}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button 
+                className="w-8 h-8 rounded-full bg-muted hover:bg-muted/80 flex items-center justify-center text-muted-foreground"
+                onClick={() => setShowSettingsDialog(true)}
+              >
+                <Settings className="w-4 h-4" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="right">
+              <p>{t('settings')}</p>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       </div>
+      
+      {/* Diálogo de Configurações */}
+      <SettingsDialogReact19
+        open={showSettingsDialog}
+        onOpenChange={setShowSettingsDialog}
+        user={currentUser}
+      />
 
       {/* Logo no topo */}
       <div className="mb-2">
