@@ -19,6 +19,8 @@ const feedbackSchema = z.object({
   }),
   message: z.string().min(10, {
     message: 'A sugestão deve ter pelo menos 10 caracteres.',
+  }).max(1000, {
+    message: 'A sugestão não pode exceder 1000 caracteres.',
   }),
   phone: z.string().optional(),
 });
@@ -288,63 +290,7 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
                     />
                   </FormControl>
                   <div className="absolute bottom-2 right-2 text-gray-500 text-xs">
-                    {messageLength}/255
-                  </div>
-                </div>
-                
-                {/* Barra de formatação */}
-                <div className="flex items-center mt-1 border-t border-gray-200 pt-2">
-                  <button 
-                    type="button" 
-                    className="p-1 text-gray-600 hover:bg-gray-100 rounded" 
-                    onClick={() => applyStyle('bold')}
-                    title="Negrito"
-                  >
-                    <Bold className="h-5 w-5" />
-                  </button>
-                  <button 
-                    type="button" 
-                    className="p-1 text-gray-600 hover:bg-gray-100 rounded" 
-                    onClick={() => applyStyle('italic')}
-                    title="Itálico"
-                  >
-                    <Italic className="h-5 w-5" />
-                  </button>
-                  <button 
-                    type="button" 
-                    className="p-1 text-gray-600 hover:bg-gray-100 rounded" 
-                    onClick={() => applyStyle('underline')}
-                    title="Sublinhado"
-                  >
-                    <Underline className="h-5 w-5" />
-                  </button>
-                  <div className="relative">
-                    <button 
-                      type="button" 
-                      className="p-1 text-gray-600 hover:bg-gray-100 rounded" 
-                      onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-                      title="Inserir emoji"
-                    >
-                      <SmilePlus className="h-5 w-5" />
-                    </button>
-                    
-                    {/* Seletor de emojis simples */}
-                    {showEmojiPicker && (
-                      <div className="absolute top-8 left-0 z-10 bg-white border border-gray-200 rounded-md p-2 shadow-md">
-                        <div className="grid grid-cols-5 gap-1">
-                          {commonEmojis.map((emoji) => (
-                            <button
-                              key={emoji}
-                              type="button"
-                              className="text-lg hover:bg-gray-100 rounded p-1"
-                              onClick={() => insertEmoji(emoji)}
-                            >
-                              {emoji}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
+                    {messageLength}/1000
                   </div>
                 </div>
                 <FormMessage />
