@@ -453,8 +453,8 @@ const ChatApp: React.FC = () => {
 
   return (
     <div className="h-screen flex bg-background text-foreground">
-      {/* Barra lateral estilo Discord */}
-      {!isMobile && <ServerSidebar />}
+      {/* Barra lateral estilo Discord - sempre visível em modo desktop */}
+      {!isMobile && <ServerSidebar currentUser={currentUser} />}
       
       <div className="flex-1 flex flex-col">
         {/* Header - fixed at top on all devices */}
@@ -509,7 +509,8 @@ const ChatApp: React.FC = () => {
               </>
             )}
             
-            <UserProfileMenu2 user={currentUser} />
+            {/* Exibir o UserProfileMenu2 apenas no mobile, no desktop será um popover na barra lateral */}
+            {isMobile && <UserProfileMenu2 user={currentUser} />}
           </div>
         </header>
 
