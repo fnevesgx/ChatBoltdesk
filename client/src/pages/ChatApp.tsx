@@ -5,8 +5,7 @@ import ContactsList from '@/components/ContactsList';
 import ChatPanel from '@/components/ChatPanel';
 import ContactDetails from '@/components/ContactDetails';
 import AppSettings from '@/components/AppSettings';
-import { AppNavigation } from '@/components/AppNavigation';
-import { UserProfileMenu } from '@/components/UserProfileMenu';
+import UserProfileMenu2 from '@/components/UserProfileMenu2';
 import { User, Message, Tag, Campanha } from '@shared/schema';
 import { useToast } from '@/hooks/use-toast';
 import useMobileView from '@/hooks/useMobileView';
@@ -18,6 +17,7 @@ import { VERSION } from '@/lib/version';
 import { Button } from '@/components/ui/button';
 import { LogOut } from 'lucide-react';
 import { CampanhaSelector } from '@/components/CampanhaSelector';
+import { ServerSidebar } from '@/components/ServerSidebar';
 
 const defaultUser: User = {
   id: 1,
@@ -452,143 +452,151 @@ const ChatApp: React.FC = () => {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-background text-foreground">
-      {/* Header - fixed at top on all devices */}
-      <header className="bg-card shadow-sm p-3 flex items-center justify-between z-10">
-        <div className="flex items-center space-x-2">
-          {isMobile && (
-            <button 
-              onClick={() => setActiveMobilePanel('contacts')}
-              className="text-foreground focus:outline-none"
-            >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            </button>
-          )}
-          
-          {/* Logo Boltdesk */}
-          <div className="flex items-center">
-            <img 
-              src="/assets/boltdesk-logo.png" 
-              alt="Boltdesk Logo" 
-              className="h-8 sm:h-10" 
-            />
-          </div>
-        </div>
-        
-        {/* Seletor de Campanhas - centralizado */}
-        <div className="flex-1 flex justify-center">
-          {user?.rubotAuth?.campanhas && (
-            <CampanhaSelector 
-              campanhas={user.rubotAuth.campanhas}
-              selectedCampanha={selectedCampanha}
-              onChange={setSelectedCampanha}
-            />
-          )}
-        </div>
-        
-        <div className="flex items-center space-x-3">
-          <AppSettings />
-          <AppNavigation />
-          
-          {/* Botão para exibir detalhes do perfil em telas móveis */}
-          {isMobile && (
-            <button 
-              onClick={() => setActiveMobilePanel('profile')}
-              className="text-foreground focus:outline-none"
-            >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
-            </button>
-          )}
-        </div>
-      </header>
-
-      {/* Main Container */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Left Column - Contacts List */}
-        <div 
-          className={`${
-            isMobile 
-              ? `w-full absolute h-full z-20 transform transition-transform ${
-                  activeMobilePanel === 'contacts' ? 'translate-x-0' : '-translate-x-full'
-                }`
-              : 'w-72 lg:w-80 relative'
-          } bg-card border-r border-border flex flex-col h-full`}
-        >
-          <ContactsList 
-            contacts={contacts}
-            activeContact={activeContact}
-            onSelectContact={handleSelectContact}
-            currentUser={currentUser}
-            isLoading={contactsLoading}
-            onStatusChange={handleStatusChange}
-            activeTab={activeContactStatus}
-            allContacts={allContacts}
-          />
-        </div>
-
-        {/* Middle Column - Chat Panel */}
-        <div className="flex-1 flex flex-col h-full">
-          {activeContact ? (
-            <ChatPanel 
-              activeContact={activeContactWithTags}
-              messages={messages}
-              onSendMessage={handleSendMessage}
-              onSendImage={handleSendImage}
-              onSendAudio={handleSendAudio}
-              onShowProfile={handleShowProfile}
-              onBackToContacts={handleBackToContacts}
-              replyToMessage={replyToMessage}
-              onReplyToMessage={handleReplyToMessage}
-              onCancelReply={handleCancelReply}
-              currentUser={currentUser}
-              isLoading={messagesLoading}
-              isFetchingMore={isFetchingMore}
-              hasNextPage={hasNextPage}
-              onLoadMore={fetchNextPage}
-              showDetailsPanel={showDetailsPanel}
-            />
-          ) : (
-            <div className="flex flex-col items-center justify-center h-full bg-muted/10 px-4">
-              <div className="bg-card shadow-lg rounded-lg p-8 max-w-md text-center">
-                <h2 className="text-2xl font-semibold mb-2 text-primary">{t('selectContactTitle')}</h2>
-                <p className="text-muted-foreground mb-6">
-                  {t('selectContactDescription')}
-                </p>
-                {isMobile && (
-                  <Button 
-                    onClick={() => setActiveMobilePanel('contacts')}
-                    className="bg-primary hover:bg-primary/90"
-                  >
-                    {t('viewContacts')}
-                  </Button>
-                )}
-              </div>
+    <div className="h-screen flex bg-background text-foreground">
+      {/* Barra lateral estilo Discord */}
+      {!isMobile && <ServerSidebar />}
+      
+      <div className="flex-1 flex flex-col">
+        {/* Header - fixed at top on all devices */}
+        <header className="bg-card shadow-sm p-3 flex items-center justify-between z-10">
+          <div className="flex items-center space-x-2">
+            {isMobile && (
+              <button 
+                onClick={() => setActiveMobilePanel('contacts')}
+                className="text-foreground focus:outline-none"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
+            )}
+            
+            {/* Logo Boltdesk */}
+            <div className="flex items-center">
+              <img 
+                src="/assets/boltdesk-logo.png" 
+                alt="Boltdesk Logo" 
+                className="h-8 sm:h-10" 
+              />
             </div>
-          )}
-        </div>
+          </div>
+          
+          {/* Seletor de Campanhas - centralizado */}
+          <div className="flex-1 flex justify-center">
+            {user?.rubotAuth?.campanhas && (
+              <CampanhaSelector 
+                campanhas={user.rubotAuth.campanhas}
+                selectedCampanha={selectedCampanha}
+                onChange={setSelectedCampanha}
+              />
+            )}
+          </div>
+          
+          <div className="flex items-center space-x-3">
+            {/* Botões de configuração para mobile */}
+            {isMobile && (
+              <>
+                <AppSettings />
+                {/* Botão para exibir detalhes do perfil em telas móveis */}
+                <button 
+                  onClick={() => setActiveMobilePanel('profile')}
+                  className="text-foreground focus:outline-none"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                </button>
+              </>
+            )}
+            
+            <UserProfileMenu2 user={currentUser} />
+          </div>
+        </header>
 
-        {/* Right Column - Contact Details */}
-        {(isMobile || showDetailsPanel) && (
+        {/* Main Container */}
+        <div className="flex-1 flex overflow-hidden">
+          {/* Left Column - Contacts List */}
           <div 
             className={`${
               isMobile 
-                ? `w-full absolute right-0 h-full z-20 transform transition-transform ${
-                    activeMobilePanel === 'profile' ? 'translate-x-0' : 'translate-x-full'
+                ? `w-full absolute h-full z-20 transform transition-transform ${
+                    activeMobilePanel === 'contacts' ? 'translate-x-0' : '-translate-x-full'
                   }`
-                : 'w-80 lg:w-96 relative transform transition-transform duration-300'
-            } bg-card border-l border-border flex flex-col h-full`}
+                : 'w-72 lg:w-80 relative'
+            } bg-card border-r border-border flex flex-col h-full`}
           >
-            <ContactDetails 
-              contact={activeContact}
-              onBack={isMobile ? handleBackFromProfile : () => setShowDetailsPanel(false)}
-              isMobile={isMobile}
+            <ContactsList 
+              contacts={contacts}
+              activeContact={activeContact}
+              onSelectContact={handleSelectContact}
+              currentUser={currentUser}
+              isLoading={contactsLoading}
+              onStatusChange={handleStatusChange}
+              activeTab={activeContactStatus}
+              allContacts={allContacts}
             />
           </div>
-        )}
+
+          {/* Middle Column - Chat Panel */}
+          <div className="flex-1 flex flex-col h-full">
+            {activeContact ? (
+              <ChatPanel 
+                activeContact={activeContactWithTags}
+                messages={messages}
+                onSendMessage={handleSendMessage}
+                onSendImage={handleSendImage}
+                onSendAudio={handleSendAudio}
+                onShowProfile={handleShowProfile}
+                onBackToContacts={handleBackToContacts}
+                replyToMessage={replyToMessage}
+                onReplyToMessage={handleReplyToMessage}
+                onCancelReply={handleCancelReply}
+                currentUser={currentUser}
+                isLoading={messagesLoading}
+                isFetchingMore={isFetchingMore}
+                hasNextPage={hasNextPage}
+                onLoadMore={fetchNextPage}
+                showDetailsPanel={showDetailsPanel}
+              />
+            ) : (
+              <div className="flex flex-col items-center justify-center h-full bg-muted/10 px-4">
+                <div className="bg-card shadow-lg rounded-lg p-8 max-w-md text-center">
+                  <h2 className="text-2xl font-semibold mb-2 text-primary">{t('selectContactTitle')}</h2>
+                  <p className="text-muted-foreground mb-6">
+                    {t('selectContactDescription')}
+                  </p>
+                  {isMobile && (
+                    <Button 
+                      onClick={() => setActiveMobilePanel('contacts')}
+                      className="bg-primary hover:bg-primary/90"
+                    >
+                      {t('viewContacts')}
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Right Column - Contact Details */}
+          {(isMobile || showDetailsPanel) && (
+            <div 
+              className={`${
+                isMobile 
+                  ? `w-full absolute right-0 h-full z-20 transform transition-transform ${
+                      activeMobilePanel === 'profile' ? 'translate-x-0' : 'translate-x-full'
+                    }`
+                  : 'w-80 lg:w-96 relative transform transition-transform duration-300'
+              } bg-card border-l border-border flex flex-col h-full`}
+            >
+              <ContactDetails 
+                contact={activeContact}
+                onBack={isMobile ? handleBackFromProfile : () => setShowDetailsPanel(false)}
+                isMobile={isMobile}
+              />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
