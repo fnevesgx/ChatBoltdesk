@@ -1,6 +1,7 @@
 import { useAuth } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
 import { Redirect, Route } from "wouter";
+import { Layout } from "@/components/Layout";
 
 // Usando tipagem mais explícita com React 19
 export function ProtectedRoute({
@@ -31,9 +32,12 @@ export function ProtectedRoute({
     );
   }
 
+  // Renderiza o componente dentro do Layout que inclui a ServerSidebar
   return (
     <Route path={path}>
-      <Component />
+      <Layout>
+        <Component />
+      </Layout>
     </Route>
   );
 }
