@@ -8,7 +8,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
 import { Label } from './ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { React19Dialog, React19DialogProps } from './ui/react19-dialog';
 import { useLanguageContext } from '@/lib/LanguageContext';
 import { Bold, Italic, Underline, SmilePlus, FileVideo2, X } from 'lucide-react';
@@ -202,7 +201,7 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          {/* Campo de assunto */}
+          {/* Campo de assunto com radio buttons verticais */}
           <FormField
             control={form.control}
             name="subject"
@@ -211,22 +210,57 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
                 <FormLabel className="font-medium">
                   Assunto <span className="text-red-500">*</span>
                 </FormLabel>
-                <Select
-                  onValueChange={field.onChange}
-                  defaultValue={field.value}
-                >
-                  <FormControl>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Selecione..." />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="feature">Sugestão de funcionalidade</SelectItem>
-                    <SelectItem value="improvement">Melhoria em funcionalidade existente</SelectItem>
-                    <SelectItem value="bug">Problema técnico</SelectItem>
-                    <SelectItem value="other">Outro</SelectItem>
-                  </SelectContent>
-                </Select>
+                <FormControl>
+                  <div className="space-y-2">
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="radio"
+                        id="feature"
+                        value="feature"
+                        checked={field.value === "feature"}
+                        onChange={() => field.onChange("feature")}
+                        className="h-4 w-4 text-blue-600 focus:ring-blue-500"
+                      />
+                      <Label htmlFor="feature" className="text-sm">Sugestão de funcionalidade</Label>
+                    </div>
+                    
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="radio"
+                        id="improvement"
+                        value="improvement"
+                        checked={field.value === "improvement"}
+                        onChange={() => field.onChange("improvement")}
+                        className="h-4 w-4 text-blue-600 focus:ring-blue-500"
+                      />
+                      <Label htmlFor="improvement" className="text-sm">Melhoria em funcionalidade existente</Label>
+                    </div>
+                    
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="radio"
+                        id="bug"
+                        value="bug"
+                        checked={field.value === "bug"}
+                        onChange={() => field.onChange("bug")}
+                        className="h-4 w-4 text-blue-600 focus:ring-blue-500"
+                      />
+                      <Label htmlFor="bug" className="text-sm">Problema técnico</Label>
+                    </div>
+                    
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="radio"
+                        id="other"
+                        value="other"
+                        checked={field.value === "other"}
+                        onChange={() => field.onChange("other")}
+                        className="h-4 w-4 text-blue-600 focus:ring-blue-500"
+                      />
+                      <Label htmlFor="other" className="text-sm">Outro</Label>
+                    </div>
+                  </div>
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )}
