@@ -204,8 +204,11 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
       {/* Divisor */}
       <div className="w-8 h-[1px] bg-border my-4"></div>
 
-      {/* Configurações */}
-      <div className="flex flex-col items-center space-y-2">
+      {/* Espaçador flexível */}
+      <div className="flex-grow"></div>
+
+      {/* Configurações - Agora logo acima do User Profile */}
+      <div className="mb-2">
         <SidebarButton 
           icon={<Settings className="w-5 h-5" />}
           isActive={location === '/configuracoes'}
@@ -214,11 +217,8 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
         />
       </div>
 
-      {/* Espaçador flexível */}
-      <div className="flex-grow"></div>
-
       {/* User Profile Popover - Posicionado no bottom */}
-      <div className="mt-2">
+      <div>
         <Popover open={userPopoverOpen} onOpenChange={setUserPopoverOpen}>
           <TooltipProvider>
             <Tooltip>
