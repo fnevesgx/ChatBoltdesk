@@ -28,7 +28,7 @@ import session from "express-session";
 import { submitFeedback, upload } from "./controllers/feedback";
 import BoltApiController from "./controllers/boltapi";
 import BoltApiService from "./services/boltapi";
-import { isAuthenticated, hasRubotAuth } from "./middleware/auth";
+import { isAuthenticated, hasRubotAuth, validateWebhook } from "./middleware/auth";
 
 // Declaração para estender a sessão do Express
 declare module "express-session" {
@@ -1171,7 +1171,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   }
 
   // Webhook para receber mensagens de sistemas externos (RuBOT)
-  app.post("/api/webhook/message", async (req, res) => {
+  // Usa validação especial para webhook em vez de autenticação de usuário
+  app.post("/api/webhook/message", validateWebhook, async (req, res) => {
     try {
       const {
         campanhaGuid,
@@ -1342,7 +1343,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Endpoint para enviar resposta às mensagens do RuBOT
-  app.post("/api/webhook/response", async (req, res) => {
+  // Usa validação especial para webhook em vez de autenticação de usuário
+  app.post("/api/webhook/response", validateWebhook, async (req, res) => {
     try {
       const {
         messageId, // ID da mensagem original que está sendo respondida
@@ -1413,7 +1415,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Endpoint para consultar mapeamento de campanhaGuid
-  app.get("/api/webhook/campaigns", async (req, res) => {
+  // Usa validação especial para webhook em vez de autenticação de usuário
+  app.get("/api/webhook/campaigns", validateWebhook, async (req, res) => {
     try {
       // Aqui retornaríamos a lista de campanhas mapeadas
       // Em um sistema real, isso viria de um banco de dados
@@ -1442,7 +1445,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Rota para atualizar as configurações de transcrição de áudio de um usuário
   // Rota para salvar a preferência de tema do usuário
-  app.patch("/api/users/:userId/theme", async (req, res) => {
+  app.patch("/api/users/:userId/theme", ensureAuthenticated, async (req, res) => {
     try {
       const userId = parseInt(req.params.userId);
       if (isNaN(userId)) {
@@ -1487,7 +1490,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/users/:userId/transcription-settings", async (req, res) => {
+  app.patch("/api/users/:userId/transcription-settings", ensureAuthenticated, async (req, res) => {
     try {
       const userId = parseInt(req.params.userId);
       if (isNaN(userId)) {
