@@ -61,7 +61,7 @@ export class BoltApiService {
   ): Promise<T> {
     try {
       // Se temos um GUID de campanha, adicionar ao endpoint
-      // Ajustamos para a URL base conforme YAML: https://localhost/RuBOT_DesenvolvimentoDesenvolvimentoRuBOT/Boltapi/chat/v1
+      // Ajustamos para a URL base conforme YAML atualizado
       let url = this.baseUrl + endpoint;
       if (campanhaGuid && endpoint.includes('{&EncurtadorURLGUID}')) {
         url = url.replace('{&EncurtadorURLGUID}', campanhaGuid);
