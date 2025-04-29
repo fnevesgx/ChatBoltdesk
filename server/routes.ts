@@ -28,6 +28,7 @@ import session from "express-session";
 import { submitFeedback, upload } from "./controllers/feedback";
 import BoltApiController from "./controllers/boltapi";
 import BoltApiService from "./services/boltapi";
+import { isAuthenticated, hasRubotAuth } from "./middleware/auth";
 
 // Declaração para estender a sessão do Express
 declare module "express-session" {
@@ -259,6 +260,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.status(400).json({ message: "Username parameter is required" });
   });
 
+  // Permitir registro de usuários sem autenticação (usado apenas para login inicial)
   app.post("/api/users", async (req, res) => {
     try {
       const userData = insertUserSchema.parse(req.body);
@@ -941,7 +943,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(tags);
   });
 
-  app.post("/api/users/:userId/tags", async (req, res) => {
+  app.post("/api/users/:userId/tags", isAuthenticated, async (req, res) => {
     try {
       const userId = parseInt(req.params.userId);
       if (isNaN(userId)) {
@@ -966,7 +968,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/contacts/:contactId/tags", async (req, res) => {
+  app.get("/api/contacts/:contactId/tags", isAuthenticated, async (req, res) => {
     const contactId = parseInt(req.params.contactId);
     if (isNaN(contactId)) {
       return res.status(400).json({ message: "Invalid contact ID" });
@@ -976,7 +978,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(tags);
   });
 
-  app.post("/api/contacts/:contactId/tags/:tagId", async (req, res) => {
+  app.post("/api/contacts/:contactId/tags/:tagId", isAuthenticated, async (req, res) => {
     try {
       const contactId = parseInt(req.params.contactId);
       const tagId = parseInt(req.params.tagId);
@@ -998,7 +1000,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/contacts/:contactId/tags/:tagId", async (req, res) => {
+  app.delete("/api/contacts/:contactId/tags/:tagId", isAuthenticated, async (req, res) => {
     const contactId = parseInt(req.params.contactId);
     const tagId = parseInt(req.params.tagId);
 
@@ -1758,9 +1760,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   );
 
   // Rotas para envio de feedback com suporte a upload de arquivos
-  // Esta rota não exige autenticação para permitir feedback de usuários não autenticados
+  // Esta rota agora exige autenticação para garantir a segurança da API
   // Rota de feedback com upload de arquivo
-  app.post("/api/feedback", (req, res) => {
+  app.post("/api/feedback", isAuthenticated, (req, res) => {
     try {
       console.log("Recebendo solicitação de feedback");
       upload.single("mediaFile")(req, res, (err) => {
@@ -1778,13 +1780,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Rota para feedback com autenticação do usuário (opcional)
-  app.post(
-    "/api/feedback/authenticated",
-    ensureAuthenticated,
-    upload.single("mediaFile"),
-    submitFeedback,
-  );
+  // A rota de feedback autenticado foi migrada para a rota principal de feedback
 
   // ===== Rotas para a API Boltapi =====
 
