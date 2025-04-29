@@ -25,17 +25,31 @@ interface EmailParams {
   subject: string;
   text: string;
   html: string;
+  attachments?: {
+    content: string;
+    filename: string;
+    type: string;
+    disposition: string;
+  }[];
 }
 
 export async function sendEmail(params: EmailParams): Promise<boolean> {
   try {
-    await mailService.send({
+    const mailConfig: any = {
       to: params.to,
       from: params.from,
       subject: params.subject,
       text: params.text,
       html: params.html,
-    });
+    };
+    
+    // Adicionar anexos se existirem
+    if (params.attachments && params.attachments.length > 0) {
+      mailConfig.attachments = params.attachments;
+      console.log('Enviando email com anexos:', params.attachments.length);
+    }
+    
+    await mailService.send(mailConfig);
     console.log('Email enviado com sucesso para:', params.to);
     return true;
   } catch (error) {
@@ -107,11 +121,45 @@ export async function sendFeedbackEmail(
     Este e-mail foi enviado automaticamente pelo sistema Boltdesk.
   `;
 
-  return sendEmail({
+  // Configurar os parâmetros do email
+  const emailConfig: EmailParams = {
     to: toEmail,
     from: fromEmail,
     subject: `Feedback Boltdesk: ${params.subject}`,
     html,
     text,
-  });
+  };
+  
+  // Adicionar o anexo se houver um arquivo de mídia
+  if (params.mediaFile) {
+    // Extrair tipo de mídia e conteúdo de base64
+    const mediaType = params.mediaFile.split(';')[0].split(':')[1];
+    const base64Content = params.mediaFile.split(',')[1];
+    
+    // Determinar um nome de arquivo com base no tipo de mídia
+    let filename = '';
+    if (mediaType.includes('image/png')) {
+      filename = 'image.png';
+    } else if (mediaType.includes('image/jpeg')) {
+      filename = 'image.jpg';
+    } else if (mediaType.includes('image/gif')) {
+      filename = 'image.gif';
+    } else if (mediaType.includes('video')) {
+      filename = 'video.mp4';
+    } else {
+      filename = 'attachment.file';
+    }
+    
+    // Configurar o anexo
+    emailConfig.attachments = [{
+      content: base64Content,
+      filename,
+      type: mediaType,
+      disposition: 'attachment'
+    }];
+    
+    console.log(`Anexando arquivo ${filename} do tipo ${mediaType}`);
+  }
+  
+  return sendEmail(emailConfig);
 }
