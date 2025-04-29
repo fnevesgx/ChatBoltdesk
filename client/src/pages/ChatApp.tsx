@@ -464,9 +464,6 @@ const ChatApp: React.FC = () => {
 
   return (
     <div className="h-screen flex bg-background text-foreground">
-      {/* Barra lateral estilo Discord - sempre visível em modo desktop */}
-      {!isMobile && <ServerSidebar currentUser={currentUser} />}
-      
       <div className="flex-1 flex flex-col">
         {/* Header - fixed at top on all devices */}
         <header className="bg-card shadow-sm p-3 flex items-center justify-between z-10">

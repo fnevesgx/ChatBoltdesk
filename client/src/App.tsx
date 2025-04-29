@@ -9,10 +9,12 @@ import { ThemeContextProvider } from "./lib/ThemeContext";
 import { AuthProvider } from "./hooks/use-auth";
 import { ProtectedRoute } from "./lib/protected-route";
 import NotFound from "@/pages/not-found";
+import NotFoundProtected from "@/pages/not-found-protected";
 import ChatApp from "@/pages/ChatApp";
 import AuthPage from "@/pages/auth-page";
 import DepartamentosPage from "@/pages/DepartamentosPage";
 import FeedbackFormPage from "@/pages/standalone/feedback-form";
+
 
 // React 19 recomenda tipos mais explícitos
 
@@ -20,15 +22,23 @@ import FeedbackFormPage from "@/pages/standalone/feedback-form";
 function Router(): React.JSX.Element {
   return (
     <Switch>
+      {/* Rotas protegidas com ServerSidebar */}
       <ProtectedRoute path="/" component={ChatApp} />
       <ProtectedRoute path="/departamentos" component={DepartamentosPage} />
+      <ProtectedRoute path="/estatisticas" component={NotFoundProtected} />
+      <ProtectedRoute path="/configuracoes" component={NotFoundProtected} />
+      
+      {/* Rotas públicas sem ServerSidebar */}
       <Route path="/auth">
         <AuthPage />
       </Route>
+      
       {/* Páginas standalone não precisam de autenticação */}
       <Route path="/standalone/feedback">
         <FeedbackFormPage />
       </Route>
+      
+      {/* Página 404 - versão não autenticada */}
       <Route>
         <NotFound />
       </Route>
