@@ -12,7 +12,9 @@ import {
   LogOut,
   BarChart,
   UserCircle,
-  ChevronRight
+  ChevronRight,
+  PanelRight,
+  Check
 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { User } from '@shared/schema';
@@ -21,6 +23,14 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useAuth } from '@/hooks/use-auth';
 
 interface ServerSidebarProps {
@@ -134,7 +144,68 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
   };
 
   return (
-    <div className="w-16 bg-card border-r h-full flex flex-col items-center pt-4 pb-4">
+    <div className="w-16 bg-card border-r h-full flex flex-col items-center pt-4 pb-4 relative">
+      {/* Menu de Configurações Dropdown (canto superior direito) */}
+      <div className="absolute top-4 right-2">
+        <DropdownMenu>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <DropdownMenuTrigger asChild>
+                  <button className="w-8 h-8 rounded-full bg-muted hover:bg-muted/80 flex items-center justify-center text-muted-foreground">
+                    <Settings className="w-4 h-4" />
+                  </button>
+                </DropdownMenuTrigger>
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                <p>{t('preferences')}</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+          
+          <DropdownMenuContent side="right" align="end" className="min-w-[180px]">
+            <DropdownMenuLabel>{t('preferences')}</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            
+            {/* Opções de Tema */}
+            <DropdownMenuItem onClick={() => setTheme('light')} className="flex items-center justify-between">
+              <div className="flex items-center">
+                <Sun className="w-4 h-4 mr-2" />
+                <span>{t('lightTheme')}</span>
+              </div>
+              {theme === 'light' && <Check className="w-4 h-4" />}
+            </DropdownMenuItem>
+            
+            <DropdownMenuItem onClick={() => setTheme('dark')} className="flex items-center justify-between">
+              <div className="flex items-center">
+                <Moon className="w-4 h-4 mr-2" />
+                <span>{t('darkTheme')}</span>
+              </div>
+              {theme === 'dark' && <Check className="w-4 h-4" />}
+            </DropdownMenuItem>
+            
+            <DropdownMenuSeparator />
+            
+            {/* Opções de Idioma */}
+            <DropdownMenuItem onClick={() => setLanguage('pt-BR')} className="flex items-center justify-between">
+              <div className="flex items-center">
+                <Globe className="w-4 h-4 mr-2" />
+                <span>Português</span>
+              </div>
+              {language === 'pt-BR' && <Check className="w-4 h-4" />}
+            </DropdownMenuItem>
+            
+            <DropdownMenuItem onClick={() => setLanguage('en-US')} className="flex items-center justify-between">
+              <div className="flex items-center">
+                <Globe className="w-4 h-4 mr-2" />
+                <span>English</span>
+              </div>
+              {language === 'en-US' && <Check className="w-4 h-4" />}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+
       {/* Logo no topo */}
       <div className="mb-2">
         <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground">
@@ -293,20 +364,6 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           isActive={location === '/configuracoes'}
           onClick={() => navigate('/configuracoes')}
           tooltipText={t('settings')}
-        />
-        
-        {/* Botão de tema */}
-        <SidebarButton 
-          icon={theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-          onClick={toggleTheme}
-          tooltipText={theme === 'dark' ? t('lightTheme') : t('darkTheme')}
-        />
-        
-        {/* Botão de idioma */}
-        <SidebarButton 
-          icon={<Globe className="w-5 h-5" />}
-          onClick={toggleLanguage}
-          tooltipText={language === 'pt-BR' ? 'English' : 'Português'}
         />
       </div>
 
