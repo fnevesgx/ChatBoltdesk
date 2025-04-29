@@ -174,8 +174,51 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
         </div>
       </div>
 
-      {/* User Profile Popover */}
-      <div className="mb-4">
+      {/* Divisor */}
+      <div className="w-8 h-[1px] bg-border mb-4"></div>
+
+      {/* Links de navegação */}
+      <div className="flex flex-col items-center space-y-2">
+        <SidebarButton 
+          icon={<MessageSquare className="w-5 h-5" />}
+          isActive={location === '/'}
+          onClick={() => navigate('/')}
+          tooltipText={t('chat')}
+        />
+        
+        <SidebarButton 
+          icon={<Building2 className="w-5 h-5" />}
+          isActive={location === '/departamentos'}
+          onClick={() => navigate('/departamentos')}
+          tooltipText={t('departments')}
+        />
+        
+        <SidebarButton 
+          icon={<BarChart className="w-5 h-5" />}
+          isActive={location === '/estatisticas'}
+          onClick={() => navigate('/estatisticas')}
+          tooltipText={t('statistics')}
+        />
+      </div>
+
+      {/* Divisor */}
+      <div className="w-8 h-[1px] bg-border my-4"></div>
+
+      {/* Configurações */}
+      <div className="flex flex-col items-center space-y-2">
+        <SidebarButton 
+          icon={<Settings className="w-5 h-5" />}
+          isActive={location === '/configuracoes'}
+          onClick={() => navigate('/configuracoes')}
+          tooltipText={t('settings')}
+        />
+      </div>
+
+      {/* Espaçador flexível */}
+      <div className="flex-grow"></div>
+
+      {/* User Profile Popover - Posicionado no bottom */}
+      <div className="mt-2">
         <Popover open={userPopoverOpen} onOpenChange={setUserPopoverOpen}>
           <TooltipProvider>
             <Tooltip>
@@ -274,49 +317,6 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           </PopoverContent>
         </Popover>
       </div>
-
-      {/* Divisor */}
-      <div className="w-8 h-[1px] bg-border mb-4"></div>
-
-      {/* Links de navegação */}
-      <div className="flex flex-col items-center space-y-2">
-        <SidebarButton 
-          icon={<MessageSquare className="w-5 h-5" />}
-          isActive={location === '/'}
-          onClick={() => navigate('/')}
-          tooltipText={t('chat')}
-        />
-        
-        <SidebarButton 
-          icon={<Building2 className="w-5 h-5" />}
-          isActive={location === '/departamentos'}
-          onClick={() => navigate('/departamentos')}
-          tooltipText={t('departments')}
-        />
-        
-        <SidebarButton 
-          icon={<BarChart className="w-5 h-5" />}
-          isActive={location === '/estatisticas'}
-          onClick={() => navigate('/estatisticas')}
-          tooltipText={t('statistics')}
-        />
-      </div>
-
-      {/* Divisor */}
-      <div className="w-8 h-[1px] bg-border my-4"></div>
-
-      {/* Configurações */}
-      <div className="flex flex-col items-center space-y-2">
-        <SidebarButton 
-          icon={<Settings className="w-5 h-5" />}
-          isActive={location === '/configuracoes'}
-          onClick={() => navigate('/configuracoes')}
-          tooltipText={t('settings')}
-        />
-      </div>
-
-      {/* Espaçador flexível */}
-      <div className="flex-grow"></div>
     </div>
   );
 }
