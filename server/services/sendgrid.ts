@@ -79,7 +79,12 @@ export async function sendFeedbackEmail(
       ${params.mediaFile ? `
       <div style="margin-top: 20px;">
         <p><strong>Arquivo de mídia anexado:</strong></p>
-        <img src="${params.mediaFile}" alt="Mídia anexada" style="max-width: 100%; max-height: 300px; border: 1px solid #e5e7eb; border-radius: 4px;">
+        ${params.mediaFile.startsWith('data:image') ? 
+          `<img src="${params.mediaFile}" alt="Imagem anexada" style="max-width: 100%; max-height: 300px; border: 1px solid #e5e7eb; border-radius: 4px;">` : 
+          params.mediaFile.startsWith('data:video') ? 
+          `<p>Vídeo anexado (disponível para download)</p>` :
+          `<p>Arquivo anexado (disponível para download)</p>`
+        }
       </div>
       ` : ''}
       

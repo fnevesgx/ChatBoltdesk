@@ -1759,7 +1759,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Rotas para envio de feedback com suporte a upload de arquivos
   // Esta rota não exige autenticação para permitir feedback de usuários não autenticados
-  app.post("/api/feedback", upload.single("mediaFile"), submitFeedback);
+  // Rota de feedback com upload de arquivo
+  app.post("/api/feedback", (req, res) => {
+    try {
+      console.log("Recebendo solicitação de feedback");
+      upload.single("mediaFile")(req, res, (err) => {
+        if (err) {
+          console.error("Erro no upload do arquivo:", err);
+          return res.status(400).json({ success: false, message: err.message });
+        }
+        
+        console.log("Upload de arquivo processado:", req.file ? "Sim" : "Não");
+        submitFeedback(req, res);
+      });
+    } catch (error) {
+      console.error("Erro no processamento de feedback:", error);
+      res.status(500).json({ success: false, message: "Erro interno no servidor" });
+    }
+  });
 
   // Rota para feedback com autenticação do usuário (opcional)
   app.post(

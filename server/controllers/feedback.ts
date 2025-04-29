@@ -83,8 +83,9 @@ export const submitFeedback = async (req: Request, res: Response) => {
     let mediaFileBase64 = undefined;
     
     // Se um arquivo foi enviado, converte para base64
-    if (req.file) {
+    if (req.file && req.file.path) {
       try {
+        console.log("Processando arquivo anexo:", req.file.path);
         mediaFileBase64 = await fileToBase64(req.file.path);
         
         // Limpar o arquivo após converter para base64
@@ -94,6 +95,8 @@ export const submitFeedback = async (req: Request, res: Response) => {
       } catch (error) {
         console.error('Erro ao processar arquivo:', error);
       }
+    } else if (req.file) {
+      console.error('Arquivo recebido mas sem caminho definido:', req.file);
     }
     
     // Obter informações do usuário se estiver logado
