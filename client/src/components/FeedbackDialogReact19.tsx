@@ -3,31 +3,25 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useToast } from '@/hooks/use-toast';
-import { apiRequest } from '@/lib/queryClient';
 import { Button } from './ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from './ui/form';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
-import { RadioGroup, RadioGroupItem } from './ui/radio-group';
 import { Label } from './ui/label';
-import { React19Dialog } from './ui/react19-dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { React19Dialog, React19DialogProps } from './ui/react19-dialog';
 import { useLanguageContext } from '@/lib/LanguageContext';
-import { Bold, Italic, Underline, SmilePlus, Paperclip, RefreshCw } from 'lucide-react';
+import { Bold, Italic, Underline, SmilePlus, FileVideo2, X } from 'lucide-react';
 
 // Esquema de validação
 const feedbackSchema = z.object({
-  title: z.string().min(3, {
-    message: 'O título deve ter pelo menos 3 caracteres.',
+  subject: z.string().min(1, {
+    message: 'Por favor, selecione um assunto.',
   }),
-  type: z.enum(['bug', 'feature', 'improvement', 'other'], {
-    required_error: 'Por favor, selecione um tipo de feedback.',
+  message: z.string().min(10, {
+    message: 'A sugestão deve ter pelo menos 10 caracteres.',
   }),
-  description: z.string().min(10, {
-    message: 'A descrição deve ter pelo menos 10 caracteres.',
-  }),
-  email: z.string().email({
-    message: 'Por favor, forneça um e-mail válido.',
-  }).optional().or(z.literal('')),
+  phone: z.string().optional(),
 });
 
 type FeedbackFormValues = z.infer<typeof feedbackSchema>;
@@ -39,8 +33,7 @@ interface FeedbackDialogProps {
 
 // Lista de emojis comum para uso rápido
 const commonEmojis = [
-  '😀', '😂', '😊', '🙏', '👍', '👎', '❤️', '🎉', '🔥', '⚡', 
-  '⭐', '✅', '❌', '⚠️', '💡', '📝', '🚀', '💪', '👏', '🤔'
+  '😀', '😊', '👍', '👎', '❤️', '🎉', '🔥', '⭐', '✅', '❌'
 ];
 
 export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDialogProps) {
@@ -49,18 +42,25 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [messageLength, setMessageLength] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const form = useForm<FeedbackFormValues>({
     resolver: zodResolver(feedbackSchema),
     defaultValues: {
-      title: '',
-      type: 'improvement',
-      description: '',
-      email: '',
+      subject: '',
+      message: '',
+      phone: '+55 '
     },
   });
+
+  // Monitorar o comprimento da mensagem
+  const handleMessageChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const value = e.target.value;
+    setMessageLength(value.length);
+    form.setValue('message', value, { shouldValidate: true });
+  };
 
   // Função para aplicar estilos de texto ao textarea
   const applyStyle = (style: 'bold' | 'italic' | 'underline') => {
@@ -87,7 +87,8 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
     const newText = textarea.value.substring(0, start) + formattedText + textarea.value.substring(end);
     
     // Atualize o valor no formulário
-    form.setValue('description', newText, { shouldValidate: true });
+    form.setValue('message', newText, { shouldValidate: true });
+    setMessageLength(newText.length);
     
     // Mantenha o foco e restaure a posição do cursor após a atualização
     setTimeout(() => {
@@ -104,7 +105,8 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
     const start = textarea.selectionStart;
     const newText = textarea.value.substring(0, start) + emoji + textarea.value.substring(start);
     
-    form.setValue('description', newText, { shouldValidate: true });
+    form.setValue('message', newText, { shouldValidate: true });
+    setMessageLength(newText.length);
     
     // Mantenha o foco e atualize a posição do cursor após a inserção
     setTimeout(() => {
@@ -135,10 +137,10 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
     try {
       // Usar FormData para enviar dados multipart com arquivo
       const formData = new FormData();
-      formData.append('title', data.title);
-      formData.append('type', data.type);
-      formData.append('description', data.description);
-      if (data.email) formData.append('email', data.email);
+      formData.append('title', data.subject); // Mapeando subject para title esperado pelo backend
+      formData.append('type', 'improvement'); // Valor padrão, já que não temos mais tipo
+      formData.append('description', data.message); // Mapeando message para description
+      if (data.phone && data.phone.trim() !== '+55') formData.append('phone', data.phone);
       if (selectedFile) formData.append('mediaFile', selectedFile);
       
       // Enviar formData em vez de JSON
@@ -152,12 +154,17 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
       }
       
       toast({
-        title: t('feedbackSent') || 'Feedback enviado com sucesso!',
-        description: t('feedbackSentDescription') || 'Obrigado por nos ajudar a melhorar o Boltdesk.',
+        title: 'Feedback enviado com sucesso!',
+        description: 'Obrigado por nos ajudar a melhorar o Boltdesk.',
       });
       
       // Limpar o formulário após o envio bem-sucedido
-      form.reset();
+      form.reset({
+        subject: '',
+        message: '',
+        phone: '+55 '
+      });
+      setMessageLength(0);
       clearSelectedFile();
       
       // Fechar o diálogo
@@ -166,8 +173,8 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
       console.error('Erro ao enviar feedback:', error);
       
       toast({
-        title: t('feedbackError') || 'Erro ao enviar feedback',
-        description: t('feedbackErrorDescription') || 'Ocorreu um erro ao enviar seu feedback. Por favor, tente novamente.',
+        title: 'Erro ao enviar feedback',
+        description: 'Ocorreu um erro ao enviar seu feedback. Por favor, tente novamente.',
         variant: 'destructive',
       });
     } finally {
@@ -179,116 +186,123 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
     <React19Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title={t('sendFeedback') || "Enviar Feedback"}
-      description={t('feedbackDescription') || "Ajude-nos a melhorar o Boltdesk compartilhando suas sugestões, relatando bugs ou solicitando novos recursos."}
+      title="Como podemos melhorar?"
+      description={
+        <div className="text-base text-gray-700">
+          <p>Descreva abaixo as suas sugestões de melhoria.</p>
+          <p className="mt-1">
+            Se precisar resolver um problema específico, acesse a{' '}
+            <a href="#" className="text-blue-600 hover:underline">Central de Ajuda</a>{' '}
+            ou entre em contato com o nosso{' '}
+            <a href="#" className="text-blue-600 hover:underline">Suporte</a>
+          </p>
+        </div>
+      }
       className="max-w-md"
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          {/* Campo de título */}
+          {/* Campo de assunto */}
           <FormField
             control={form.control}
-            name="title"
+            name="subject"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t('title') || 'Título'}</FormLabel>
-                <FormControl>
-                  <Input placeholder={t('feedbackTitlePlaceholder') || "Resumo do seu feedback"} {...field} />
-                </FormControl>
+                <FormLabel className="font-medium">
+                  Assunto <span className="text-red-500">*</span>
+                </FormLabel>
+                <Select
+                  onValueChange={field.onChange}
+                  defaultValue={field.value}
+                >
+                  <FormControl>
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Selecione..." />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="feature">Sugestão de funcionalidade</SelectItem>
+                    <SelectItem value="improvement">Melhoria em funcionalidade existente</SelectItem>
+                    <SelectItem value="bug">Problema técnico</SelectItem>
+                    <SelectItem value="other">Outro</SelectItem>
+                  </SelectContent>
+                </Select>
                 <FormMessage />
               </FormItem>
             )}
           />
 
-          {/* Tipo de feedback */}
+          {/* Campo de sugestão com formatação e contador */}
           <FormField
             control={form.control}
-            name="type"
-            render={({ field }) => (
-              <FormItem className="space-y-3">
-                <FormLabel>{t('feedbackType') || 'Tipo de Feedback'}</FormLabel>
-                <FormControl>
-                  <RadioGroup
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                    className="flex flex-col space-y-1"
-                  >
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="bug" id="bug" />
-                      <Label htmlFor="bug">{t('bug') || 'Bug/Problema'}</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="feature" id="feature" />
-                      <Label htmlFor="feature">{t('newFeature') || 'Nova Funcionalidade'}</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="improvement" id="improvement" />
-                      <Label htmlFor="improvement">{t('improvement') || 'Melhoria'}</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="other" id="other" />
-                      <Label htmlFor="other">{t('other') || 'Outro'}</Label>
-                    </div>
-                  </RadioGroup>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          {/* Descrição detalhada com formatação */}
-          <FormField
-            control={form.control}
-            name="description"
+            name="message"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t('description') || 'Descrição'}</FormLabel>
+                <FormLabel className="font-medium">
+                  Sugestão <span className="text-red-500">*</span>
+                </FormLabel>
+                <div className="relative">
+                  <FormControl>
+                    <Textarea
+                      ref={textareaRef}
+                      placeholder="Nos dê o seu feedback, por favor."
+                      className="resize-none min-h-[160px] pr-16"
+                      name={field.name}
+                      value={field.value}
+                      onBlur={field.onBlur}
+                      onChange={handleMessageChange}
+                    />
+                  </FormControl>
+                  <div className="absolute bottom-2 right-2 text-gray-500 text-xs">
+                    {messageLength}/255
+                  </div>
+                </div>
                 
                 {/* Barra de formatação */}
-                <div className="flex items-center space-x-2 mb-2 border border-input rounded-md p-1.5 bg-background">
+                <div className="flex items-center mt-1 border-t border-gray-200 pt-2">
                   <button 
                     type="button" 
-                    className="p-1 hover:bg-muted rounded" 
+                    className="p-1 text-gray-600 hover:bg-gray-100 rounded" 
                     onClick={() => applyStyle('bold')}
                     title="Negrito"
                   >
-                    <Bold className="h-4 w-4" />
+                    <Bold className="h-5 w-5" />
                   </button>
                   <button 
                     type="button" 
-                    className="p-1 hover:bg-muted rounded" 
+                    className="p-1 text-gray-600 hover:bg-gray-100 rounded" 
                     onClick={() => applyStyle('italic')}
                     title="Itálico"
                   >
-                    <Italic className="h-4 w-4" />
+                    <Italic className="h-5 w-5" />
                   </button>
                   <button 
                     type="button" 
-                    className="p-1 hover:bg-muted rounded" 
+                    className="p-1 text-gray-600 hover:bg-gray-100 rounded" 
                     onClick={() => applyStyle('underline')}
                     title="Sublinhado"
                   >
-                    <Underline className="h-4 w-4" />
+                    <Underline className="h-5 w-5" />
                   </button>
                   <div className="relative">
                     <button 
                       type="button" 
-                      className="p-1 hover:bg-muted rounded" 
+                      className="p-1 text-gray-600 hover:bg-gray-100 rounded" 
                       onClick={() => setShowEmojiPicker(!showEmojiPicker)}
                       title="Inserir emoji"
                     >
-                      <SmilePlus className="h-4 w-4" />
+                      <SmilePlus className="h-5 w-5" />
                     </button>
                     
                     {/* Seletor de emojis simples */}
                     {showEmojiPicker && (
-                      <div className="absolute top-8 left-0 z-10 bg-background border border-input rounded-md p-2 shadow-md">
-                        <div className="grid grid-cols-5 gap-1 max-w-[200px]">
+                      <div className="absolute top-8 left-0 z-10 bg-white border border-gray-200 rounded-md p-2 shadow-md">
+                        <div className="grid grid-cols-5 gap-1">
                           {commonEmojis.map((emoji) => (
                             <button
                               key={emoji}
                               type="button"
-                              className="text-lg hover:bg-muted rounded p-1"
+                              className="text-lg hover:bg-gray-100 rounded p-1"
                               onClick={() => insertEmoji(emoji)}
                             >
                               {emoji}
@@ -298,103 +312,98 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
                       </div>
                     )}
                   </div>
-                  
-                  {/* Separador */}
-                  <div className="h-5 w-px bg-border mx-1"></div>
-                  
-                  {/* Input de arquivo */}
-                  <div className="relative">
-                    <button
-                      type="button"
-                      className="p-1 hover:bg-muted rounded flex items-center"
-                      onClick={() => fileInputRef.current?.click()}
-                      title="Anexar arquivo"
-                    >
-                      <Paperclip className="h-4 w-4" />
-                    </button>
-                    <input
-                      type="file"
-                      ref={fileInputRef}
-                      onChange={handleFileChange}
-                      className="hidden"
-                      accept="image/jpeg,image/png,image/gif,video/mp4,video/webm"
-                    />
-                  </div>
                 </div>
-                
-                {/* Exibir arquivo selecionado */}
-                {selectedFile && (
-                  <div className="text-sm py-1 px-2 mb-2 bg-muted/50 rounded border border-border flex justify-between items-center">
-                    <span className="truncate max-w-[220px]">{selectedFile.name}</span>
-                    <button 
-                      type="button" 
-                      className="text-destructive hover:text-destructive/80 p-1"
-                      onClick={clearSelectedFile}
-                    >
-                      ✕
-                    </button>
-                  </div>
-                )}
-                
-                <FormControl>
-                  <Textarea
-                    ref={textareaRef}
-                    placeholder={t('feedbackDescriptionPlaceholder') || "Descreva detalhadamente seu feedback..."}
-                    className="resize-y min-h-[100px]"
-                    {...field}
-                  />
-                </FormControl>
                 <FormMessage />
-                
-                {/* Ajuda de formatação */}
-                <p className="text-xs text-muted-foreground mt-1">
-                  Use <strong>**texto**</strong> para negrito, <em>*texto*</em> para itálico e <u>__texto__</u> para sublinhado.
-                </p>
               </FormItem>
             )}
           />
 
-          {/* Email para contato (opcional) */}
+          {/* Telefone de contato */}
           <FormField
             control={form.control}
-            name="email"
+            name="phone"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t('optionalEmail') || 'Email (opcional)'}</FormLabel>
-                <FormControl>
-                  <Input
-                    type="email"
-                    placeholder={t('optionalEmailPlaceholder') || "Seu email para contato (opcional)"}
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
+                <FormLabel className="font-medium">Telefone de contato</FormLabel>
+                <div className="flex">
+                  <FormControl>
+                    <div className="relative">
+                      <Input
+                        type="tel"
+                        placeholder="Informe o número de telefone"
+                        className="pl-16"
+                        value={field.value}
+                        onChange={field.onChange}
+                        name={field.name}
+                        onBlur={field.onBlur}
+                      />
+                      <div className="absolute left-0 top-0 bottom-0 flex items-center px-3 border-r border-gray-200">
+                        <span className="flex items-center gap-1">
+                          <img 
+                            src="https://flagcdn.com/w20/br.png" 
+                            alt="Brasil" 
+                            className="h-4 w-6"
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </FormControl>
+                </div>
               </FormItem>
             )}
           />
 
+          {/* Adicionar arquivo */}
+          <div className="mt-4">
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full flex items-center justify-center gap-2 text-blue-600 border-blue-200 hover:bg-blue-50"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <FileVideo2 className="h-5 w-5" />
+              Adicione um vídeo ou uma captura de tela
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileChange}
+                className="hidden"
+                accept="image/jpeg,image/png,image/gif,video/mp4,video/webm"
+              />
+            </Button>
+
+            {/* Exibir arquivo selecionado */}
+            {selectedFile && (
+              <div className="mt-2 text-sm py-1 px-2 bg-gray-50 rounded border flex justify-between items-center">
+                <span className="truncate max-w-[280px]">{selectedFile.name}</span>
+                <button 
+                  type="button" 
+                  className="text-gray-500 hover:text-gray-700 p-1"
+                  onClick={clearSelectedFile}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+          </div>
+
           {/* Botões de ação */}
-          <div className="flex justify-end space-x-2 pt-4">
+          <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200 mt-6">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={isSubmitting}
+              className="rounded-md"
             >
-              {t('cancel') || 'Cancelar'}
+              Cancelar
             </Button>
             <Button
               type="submit"
               disabled={isSubmitting}
+              className="bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-md"
             >
-              {isSubmitting ? (
-                <span className="flex items-center gap-1">
-                  <RefreshCw className="h-4 w-4 animate-spin" />
-                  {t('sending') || 'Enviando...'}
-                </span>
-              ) : (
-                t('send') || 'Enviar'
-              )}
+              {isSubmitting ? 'Enviando...' : 'Enviar comentário'}
             </Button>
           </div>
         </form>

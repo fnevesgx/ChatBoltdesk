@@ -3,11 +3,11 @@ import { X } from 'lucide-react';
 import { Button } from './button';
 import { cn } from '@/lib/utils';
 
-interface React19DialogProps {
+export interface React19DialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  description?: string;
+  description?: string | React.ReactNode;
   children: ReactNode;
   className?: string;
   closeOnClickOutside?: boolean;
@@ -148,9 +148,13 @@ export function React19Dialog({
             {title}
           </h2>
           {description && (
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              {description}
-            </p>
+            typeof description === 'string' ? (
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                {description}
+              </p>
+            ) : (
+              description
+            )
           )}
         </div>
         
