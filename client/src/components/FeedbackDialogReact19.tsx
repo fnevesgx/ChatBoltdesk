@@ -13,14 +13,14 @@ import { useLanguageContext } from '@/lib/LanguageContext';
 import { Bold, Italic, Underline, SmilePlus, FileVideo2, X } from 'lucide-react';
 
 // Esquema de validação
-const feedbackSchema = z.object({
+const feedbackSchema = (t: any) => z.object({
   subject: z.string().min(1, {
-    message: 'Por favor, selecione um assunto.',
+    message: t('subjectRequired'),
   }),
   message: z.string().min(10, {
-    message: 'A sugestão deve ter pelo menos 10 caracteres.',
+    message: t('feedbackMinLength'),
   }).max(1000, {
-    message: 'A sugestão não pode exceder 1000 caracteres.',
+    message: t('feedbackMaxLength'),
   }),
   phone: z.string().optional(),
 });
@@ -48,7 +48,7 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const form = useForm<FeedbackFormValues>({
-    resolver: zodResolver(feedbackSchema),
+    resolver: zodResolver(feedbackSchema(t)),
     defaultValues: {
       subject: '',
       message: '',
@@ -155,8 +155,8 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
       }
       
       toast({
-        title: 'Feedback enviado com sucesso!',
-        description: 'Obrigado por nos ajudar a melhorar o Boltdesk.',
+        title: t('feedbackSent'),
+        description: t('feedbackSentDesc'),
       });
       
       // Limpar o formulário após o envio bem-sucedido
@@ -174,8 +174,8 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
       console.error('Erro ao enviar feedback:', error);
       
       toast({
-        title: 'Erro ao enviar feedback',
-        description: 'Ocorreu um erro ao enviar seu feedback. Por favor, tente novamente.',
+        title: t('feedbackError'),
+        description: t('feedbackErrorDesc'),
         variant: 'destructive',
       });
     } finally {

@@ -35,6 +35,13 @@ export type TranslationKey =
   | 'passwordNeedsNumber'
   | 'confirmPasswordRequired'
   | 'passwordsDoNotMatch'
+  | 'feedbackSent'
+  | 'feedbackSentDesc'
+  | 'feedbackError'
+  | 'feedbackErrorDesc'
+  | 'subjectRequired'
+  | 'feedbackMinLength'
+  | 'feedbackMaxLength'
   | 'confirm'
   | 'selectAttendant'
   | 'noAttendantsAvailable'
@@ -284,6 +291,13 @@ export const translations: Translations = {
     statusUpdateError: 'Erro ao atualizar status',
     statusUpdateErrorDesc: 'Ocorreu um erro ao tentar atualizar seu status',
     feedback: 'Feedback',
+    feedbackSent: 'Feedback enviado com sucesso!',
+    feedbackSentDesc: 'Obrigado por nos ajudar a melhorar o Boltdesk.',
+    feedbackError: 'Erro ao enviar feedback',
+    feedbackErrorDesc: 'Ocorreu um erro ao enviar seu feedback. Por favor, tente novamente.',
+    subjectRequired: 'Por favor, selecione um assunto.',
+    feedbackMinLength: 'A sugestão deve ter pelo menos 10 caracteres.',
+    feedbackMaxLength: 'A sugestão não pode exceder 1000 caracteres.',
     
     // Diálogo de feedback
     howToImprove: 'Como podemos melhorar?',
@@ -508,6 +522,13 @@ export const translations: Translations = {
     statusUpdateError: 'Status update error',
     statusUpdateErrorDesc: 'An error occurred while updating your status',
     feedback: 'Feedback',
+    feedbackSent: 'Feedback sent successfully!',
+    feedbackSentDesc: 'Thank you for helping us improve Boltdesk.',
+    feedbackError: 'Error sending feedback',
+    feedbackErrorDesc: 'An error occurred while sending your feedback. Please try again.',
+    subjectRequired: 'Please select a subject.',
+    feedbackMinLength: 'Feedback must be at least 10 characters long.',
+    feedbackMaxLength: 'Feedback must not exceed 1000 characters.',
     
     // Feedback dialog
     howToImprove: 'How can we improve?',
@@ -732,6 +753,13 @@ export const translations: Translations = {
     statusUpdateError: 'Error al actualizar el estado',
     statusUpdateErrorDesc: 'Se produjo un error al intentar actualizar su estado',
     feedback: 'Comentarios',
+    feedbackSent: 'Comentarios enviados con éxito',
+    feedbackSentDesc: 'Gracias por ayudarnos a mejorar Boltdesk.',
+    feedbackError: 'Error al enviar comentarios',
+    feedbackErrorDesc: 'Se produjo un error al enviar sus comentarios. Por favor, inténtelo de nuevo.',
+    subjectRequired: 'Por favor, seleccione un asunto.',
+    feedbackMinLength: 'Los comentarios deben tener al menos 10 caracteres.',
+    feedbackMaxLength: 'Los comentarios no pueden exceder los 1000 caracteres.',
     
     // Diálogo de feedback
     howToImprove: '¿Cómo podemos mejorar?',
