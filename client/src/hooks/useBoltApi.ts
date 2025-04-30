@@ -523,5 +523,6 @@ export function useBoltApi() {
     useEnviarMensagemTemplate,
     useMarcarVisualizado,
     useUpdateUserStatus,
+    useLogoffApi,
   };
 }

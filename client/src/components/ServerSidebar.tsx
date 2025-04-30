@@ -45,6 +45,7 @@ import SettingsDialogReact19 from '@/components/SettingsDialogReact19';
 import ChangePasswordDialogReact19 from '@/components/ChangePasswordDialogReact19';
 import EditProfileDialogReact19 from '@/components/EditProfileDialogReact19';
 import FeedbackDialogReact19 from '@/components/FeedbackDialogReact19';
+import LogoutConfirmationDialog from '@/components/LogoutConfirmationDialog';
 
 interface ServerSidebarProps {
   currentUser: User;
