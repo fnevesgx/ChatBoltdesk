@@ -14,7 +14,11 @@ import {
   UserCircle,
   ChevronRight,
   PanelRight,
-  Check
+  Check,
+  Users,
+  HeadphonesIcon,
+  SendIcon,
+  LayoutGridIcon
 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { User } from '@shared/schema';
@@ -179,6 +183,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
 
       {/* Links de navegação */}
       <div className="flex flex-col items-center space-y-2">
+        {/* Chat */}
         <SidebarButton 
           icon={<MessageSquare className="w-5 h-5" />}
           isActive={location === '/'}
@@ -186,6 +191,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           tooltipText={t('chat')}
         />
         
+        {/* Departamentos */}
         <SidebarButton 
           icon={<Building2 className="w-5 h-5" />}
           isActive={location === '/departamentos'}
@@ -193,11 +199,50 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           tooltipText={t('departments')}
         />
         
+        {/* Indicadores (antigo Statistics) */}
         <SidebarButton 
           icon={<BarChart className="w-5 h-5" />}
-          isActive={location === '/estatisticas'}
-          onClick={() => navigate('/estatisticas')}
-          tooltipText={t('statistics')}
+          isActive={location === '/indicadores'}
+          onClick={() => navigate('/indicadores')}
+          tooltipText="Indicadores"
+        />
+        
+        {/* Contatos */}
+        <SidebarButton 
+          icon={<Users className="w-5 h-5" />}
+          isActive={location === '/contatos'}
+          onClick={() => navigate('/contatos')}
+          tooltipText="Contatos"
+        />
+        
+        {/* Atendimento */}
+        <SidebarButton 
+          icon={<HeadphonesIcon className="w-5 h-5" />}
+          isActive={location === '/atendimento'}
+          onClick={() => navigate('/atendimento')}
+          tooltipText="Atendimento"
+        />
+      </div>
+
+      {/* Divisor */}
+      <div className="w-8 h-[1px] bg-border my-4"></div>
+      
+      {/* Seção adicional - Disparos e Campanhas */}
+      <div className="flex flex-col items-center space-y-2">
+        {/* Disparos */}
+        <SidebarButton 
+          icon={<SendIcon className="w-5 h-5" />}
+          isActive={location === '/disparos'}
+          onClick={() => navigate('/disparos')}
+          tooltipText="Disparos"
+        />
+        
+        {/* Campanhas */}
+        <SidebarButton 
+          icon={<LayoutGridIcon className="w-5 h-5" />}
+          isActive={location === '/campanhas'}
+          onClick={() => navigate('/campanhas')}
+          tooltipText="Campanhas"
         />
       </div>
 
