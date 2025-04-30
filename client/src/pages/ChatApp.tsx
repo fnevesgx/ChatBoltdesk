@@ -5,7 +5,6 @@ import ContactsList from '@/components/ContactsList';
 import ChatPanel from '@/components/ChatPanel';
 import ContactDetails from '@/components/ContactDetails';
 import AppSettings from '@/components/AppSettings';
-import UserProfileMenu2 from '@/components/UserProfileMenu2';
 import { User, Message, Tag, Campanha } from '@shared/schema';
 import { useToast } from '@/hooks/use-toast';
 import useMobileView from '@/hooks/useMobileView';
