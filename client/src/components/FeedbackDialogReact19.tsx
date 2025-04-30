@@ -187,15 +187,15 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
     <React19Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Como podemos melhorar?"
+      title={t('howToImprove')}
       description={
         <div className="text-base text-gray-700">
-          <p>Descreva abaixo as suas sugestões de melhoria.</p>
+          <p>{t('feedbackDescription')}</p>
           <p className="mt-1">
-            Se precisar resolver um problema específico, acesse a{' '}
-            <a href="#" className="text-blue-600 hover:underline">Central de Ajuda</a>{' '}
-            ou entre em contato com o nosso{' '}
-            <a href="#" className="text-blue-600 hover:underline">Suporte</a>
+            {t('forSpecificProblems')}{' '}
+            <a href="#" className="text-blue-600 hover:underline">{t('helpCenter')}</a>{' '}
+            {t('orContact')}{' '}
+            <a href="#" className="text-blue-600 hover:underline">{t('support')}</a>
           </p>
         </div>
       }
@@ -210,7 +210,7 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="font-medium">
-                  Assunto <span className="text-red-500">*</span>
+                  {t('subject')} <span className="text-red-500">*</span>
                 </FormLabel>
                 <FormControl>
                   <div className="space-y-2">
@@ -223,7 +223,7 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
                         onChange={() => field.onChange("feature")}
                         className="h-4 w-4 text-blue-600 focus:ring-blue-500"
                       />
-                      <Label htmlFor="feature" className="text-sm">Sugestão de funcionalidade</Label>
+                      <Label htmlFor="feature" className="text-sm">{t('suggestion')}</Label>
                     </div>
                     
                     <div className="flex items-center space-x-2">
@@ -235,7 +235,7 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
                         onChange={() => field.onChange("improvement")}
                         className="h-4 w-4 text-blue-600 focus:ring-blue-500"
                       />
-                      <Label htmlFor="improvement" className="text-sm">Melhoria em funcionalidade existente</Label>
+                      <Label htmlFor="improvement" className="text-sm">{t('suggestion')}</Label>
                     </div>
                     
                     <div className="flex items-center space-x-2">
@@ -247,7 +247,7 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
                         onChange={() => field.onChange("bug")}
                         className="h-4 w-4 text-blue-600 focus:ring-blue-500"
                       />
-                      <Label htmlFor="bug" className="text-sm">Problema técnico</Label>
+                      <Label htmlFor="bug" className="text-sm">{t('bug')}</Label>
                     </div>
                     
                     <div className="flex items-center space-x-2">
@@ -259,7 +259,7 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
                         onChange={() => field.onChange("other")}
                         className="h-4 w-4 text-blue-600 focus:ring-blue-500"
                       />
-                      <Label htmlFor="other" className="text-sm">Outro</Label>
+                      <Label htmlFor="other" className="text-sm">{t('other')}</Label>
                     </div>
                   </div>
                 </FormControl>
@@ -275,13 +275,13 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="font-medium">
-                  Sugestão <span className="text-red-500">*</span>
+                  {t('feedback')} <span className="text-red-500">*</span>
                 </FormLabel>
                 <div className="relative">
                   <FormControl>
                     <Textarea
                       ref={textareaRef}
-                      placeholder="Nos dê o seu feedback, por favor."
+                      placeholder={t('feedbackPlaceholder')}
                       className="resize-none min-h-[160px] pr-16"
                       name={field.name}
                       value={field.value}
@@ -304,13 +304,13 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
             name="phone"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="font-medium">Telefone de contato</FormLabel>
+                <FormLabel className="font-medium">{t('contactPhone')}</FormLabel>
                 <div className="flex">
                   <FormControl>
                     <div className="relative">
                       <Input
                         type="tel"
-                        placeholder="Informe o número de telefone"
+                        placeholder={t('contactPhonePlaceholder')}
                         className="pl-16"
                         value={field.value}
                         onChange={field.onChange}
@@ -342,7 +342,7 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
               onClick={() => fileInputRef.current?.click()}
             >
               <FileVideo2 className="h-5 w-5" />
-              Adicione um vídeo ou uma captura de tela
+              {t('addMediaFile')}
               <input
                 type="file"
                 ref={fileInputRef}
@@ -376,14 +376,14 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
               disabled={isSubmitting}
               className="rounded-md"
             >
-              Cancelar
+              {t('cancel')}
             </Button>
             <Button
               type="submit"
               disabled={isSubmitting}
               className="bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-md"
             >
-              {isSubmitting ? 'Enviando...' : 'Enviar comentário'}
+              {isSubmitting ? t('saving') : t('sendComment')}
             </Button>
           </div>
         </form>
