@@ -48,8 +48,8 @@ export function LogoutConfirmationDialog({ open, onOpenChange }: LogoutConfirmat
     <React19Dialog 
       open={open} 
       onOpenChange={onOpenChange}
-      title="Deseja fechar sua sessão?"
-      description="Antes de fechar sua sessão, verifique se você não possui atendimentos em andamento."
+      title={t('logoutConfirmTitle')}
+      description={t('logoutConfirmDescription')}
       maxWidth="450px"
     >
       <div className="flex justify-end space-x-3 mt-4">
@@ -57,14 +57,14 @@ export function LogoutConfirmationDialog({ open, onOpenChange }: LogoutConfirmat
           variant="outline" 
           onClick={() => onOpenChange(false)}
         >
-          Cancelar
+          {t('cancel')}
         </Button>
         <Button 
           variant="destructive" 
           onClick={handleLogout}
           disabled={logoutMutation.isPending || logoffApiMutation.isPending}
         >
-          {(logoutMutation.isPending || logoffApiMutation.isPending) ? 'Saindo...' : 'Sair'}
+          {(logoutMutation.isPending || logoffApiMutation.isPending) ? t('saving') : t('logout')}
         </Button>
       </div>
     </React19Dialog>
