@@ -19,7 +19,9 @@ import {
   Headphones,
   Megaphone,
   LayoutGrid,
-  Send
+  Send,
+  Edit,
+  KeyRound
 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { User } from '@shared/schema';
@@ -40,6 +42,9 @@ import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { useBoltApi } from '@/hooks/useBoltApi';
 import SettingsDialogReact19 from '@/components/SettingsDialogReact19';
+import ChangePasswordDialogReact19 from '@/components/ChangePasswordDialogReact19';
+import EditProfileDialogReact19 from '@/components/EditProfileDialogReact19';
+import FeedbackDialogReact19 from '@/components/FeedbackDialogReact19';
 
 interface ServerSidebarProps {
   currentUser: User;
@@ -92,6 +97,9 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
   const { toast } = useToast();
   const [userPopoverOpen, setUserPopoverOpen] = useState(false);
   const [showSettingsDialog, setShowSettingsDialog] = useState(false);
+  const [showEditProfileDialog, setShowEditProfileDialog] = useState(false);
+  const [showChangePasswordDialog, setShowChangePasswordDialog] = useState(false);
+  const [showFeedbackDialog, setShowFeedbackDialog] = useState(false);
   const [userStatus, setUserStatus] = useState<number>(1); // 1 = Online, 2 = Ocupado
   
   // API Boltapi para atualizar status
@@ -225,11 +233,24 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
 
   return (
     <div className="w-16 min-w-16 bg-card border-r h-full flex flex-col items-center pt-4 pb-4 relative">
-      {/* Diálogo de Configurações */}
+      {/* Diálogos */}
       <SettingsDialogReact19
         open={showSettingsDialog}
         onOpenChange={setShowSettingsDialog}
         user={currentUser}
+      />
+      <EditProfileDialogReact19 
+        open={showEditProfileDialog}
+        onOpenChange={setShowEditProfileDialog}
+        user={currentUser}
+      />
+      <ChangePasswordDialogReact19
+        open={showChangePasswordDialog}
+        onOpenChange={setShowChangePasswordDialog}
+      />
+      <FeedbackDialogReact19
+        open={showFeedbackDialog}
+        onOpenChange={setShowFeedbackDialog}
       />
 
       {/* Logo no topo */}
@@ -329,7 +350,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
                 <PopoverTrigger asChild>
                   <div className="relative group">
                     {/* Botão do perfil com avatar */}
-                    <button className="relative w-12 h-12 rounded-full transition-all duration-200 group-hover:rounded-2xl overflow-hidden">
+                    <div className="relative w-12 h-12 rounded-full transition-all duration-200 group-hover:rounded-2xl overflow-hidden">
                       {currentUser.avatar ? (
                         <img 
                           src={currentUser.avatar} 
@@ -342,39 +363,128 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
                         </div>
                       )}
                       <div className={`absolute bottom-0 right-0 w-3 h-3 rounded-full ${getStatusColor()} border-2 border-white`}></div>
-                    </button>
+                    </div>
                     
-                    {/* Informações e botão de configurações - Visível apenas no hover */}
-                    <div className="absolute left-[55px] top-1/2 -translate-y-1/2 bg-background rounded-md p-2 shadow-md border border-border flex items-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 w-40 z-50">
-                      <div className="flex flex-col mr-2 flex-1 min-w-0">
-                        <span className="text-sm font-medium truncate">{currentUser.username}</span>
-                        <div 
-                          className="flex items-center cursor-pointer hover:text-primary transition-colors"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            // Toggle entre Available/Busy (1/2) como no UserProfileMenu2
-                            const newStatus = userStatus === 1 ? 2 : 1;
-                            handleUpdateStatus(newStatus);
-                          }}
-                        >
-                          <span className={`inline-block w-2 h-2 rounded-full ${getStatusColor()} mr-1 flex-shrink-0`}></span>
-                          <span className="text-xs text-muted-foreground truncate group-hover:text-primary">{getStatusText()}</span>
+                    {/* Menu completo ao passar o mouse - Visível apenas no hover */}
+                    <div className="absolute left-[55px] top-0 bg-background rounded-md shadow-md border border-border opacity-0 group-hover:opacity-100 transition-opacity duration-200 w-56 z-50 overflow-hidden">
+                      {/* Header com avatar e nome */}
+                      <div className="p-3 bg-primary/10 flex items-center space-x-3">
+                        <div className="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
+                          {currentUser.avatar ? (
+                            <img 
+                              src={currentUser.avatar} 
+                              alt={currentUser.fullName || currentUser.username} 
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
+                              {(currentUser.fullName || currentUser.username).charAt(0).toUpperCase()}
+                            </div>
+                          )}
+                          <div className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ${getStatusColor()} border-2 border-white`}></div>
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="font-medium text-sm truncate">{currentUser.fullName || currentUser.username}</h3>
+                          <div className="flex items-center">
+                            <p className="text-xs text-muted-foreground truncate flex items-center">
+                              <span className={`inline-block w-2 h-2 rounded-full ${getStatusColor()} mr-1`}></span>
+                              {getStatusText()}
+                            </p>
+                          </div>
                         </div>
                       </div>
-                      <Settings 
-                        size={18} 
-                        className="text-muted-foreground hover:text-primary cursor-pointer transition-colors flex-shrink-0" 
+                      
+                      {/* Status options */}
+                      <div 
+                        className={`px-3 py-2 flex items-center gap-2 hover:bg-muted cursor-pointer ${userStatus === 1 ? 'bg-orange-100' : ''}`}
                         onClick={(e) => {
                           e.stopPropagation();
-                          setShowSettingsDialog(true);
+                          handleUpdateStatus(1);
                         }}
-                      />
+                      >
+                        <div className="w-3 h-3 rounded-full bg-green-500" />
+                        <span className="text-sm">{t('online')}</span>
+                      </div>
+                      <div 
+                        className={`px-3 py-2 flex items-center gap-2 hover:bg-muted cursor-pointer ${userStatus === 2 ? 'bg-orange-100' : ''}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleUpdateStatus(2);
+                        }}
+                      >
+                        <div className="w-3 h-3 rounded-full bg-red-500" />
+                        <span className="text-sm">{t('busy')}</span>
+                      </div>
+                      
+                      <div className="border-t border-border"></div>
+                      
+                      {/* Menu options */}
+                      <div 
+                        className="px-3 py-2 flex items-center gap-2 hover:bg-muted cursor-pointer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setShowFeedbackDialog(true);
+                        }}
+                      >
+                        <MessageSquare className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm">{t('feedback') || 'Feedback'}</span>
+                      </div>
+                      
+                      <div 
+                        className="px-3 py-2 flex items-center gap-2 hover:bg-muted cursor-pointer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setShowEditProfileDialog(true);
+                        }}
+                      >
+                        <Edit className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm">{t('editProfile') || 'Editar Perfil'}</span>
+                      </div>
+                      
+                      <div 
+                        className="px-3 py-2 flex items-center gap-2 hover:bg-muted cursor-pointer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setShowChangePasswordDialog(true);
+                        }}
+                      >
+                        <KeyRound className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm">{t('changePassword') || 'Alterar Senha'}</span>
+                      </div>
+                      
+                      <div 
+                        className="px-3 py-2 flex items-center gap-2 hover:bg-muted cursor-pointer text-destructive"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleLogout();
+                        }}
+                      >
+                        <LogOut className="h-4 w-4" />
+                        <span className="text-sm">{t('logout')}</span>
+                      </div>
+                      
+                      {/* ID do usuário */}
+                      {currentUser?.id && (
+                        <>
+                          <div className="border-t border-border"></div>
+                          <div className="p-2 text-xs text-muted-foreground">
+                            <div>Id: <span className="font-medium">{currentUser.id}</span></div>
+                          </div>
+                        </>
+                      )}
+                      
+                      {/* Versão */}
+                      <div className="p-2 flex justify-end">
+                        <div className="px-2 py-1 text-xs text-gray-500 font-medium bg-gray-100 rounded-md">
+                          v1.0
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </PopoverTrigger>
               </TooltipTrigger>
               <TooltipContent side="right">
-                <p>{t('profile')}</p>
+                <p></p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
