@@ -546,8 +546,7 @@ const ChatApp: React.FC = () => {
               </>
             )}
             
-            {/* Exibir o UserProfileMenu2 apenas no mobile, no desktop será um popover na barra lateral */}
-            {isMobile && <UserProfileMenu2 user={currentUser} />}
+            {/* Removido UserProfileMenu2 conforme solicitado */}
           </div>
         </header>
 
