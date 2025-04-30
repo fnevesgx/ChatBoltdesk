@@ -344,8 +344,8 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
 
       {/* User Profile Popover - Posicionado no bottom - Agora com configurações integradas */}
       <div className="relative group">
-        {/* Botão do perfil com avatar */}
-        <div className="relative w-12 h-12 rounded-full transition-all duration-200 group-hover:rounded-2xl overflow-hidden cursor-pointer">
+        {/* Botão do perfil com avatar - Sempre mantém-se redondo */}
+        <div className="relative w-12 h-12 rounded-full overflow-hidden cursor-pointer group-hover:ring-2 group-hover:ring-primary">
           {currentUser.avatar ? (
             <img 
               src={currentUser.avatar} 
@@ -357,7 +357,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
               {(currentUser.fullName || currentUser.username).charAt(0).toUpperCase()}
             </div>
           )}
-          <div className={`absolute bottom-0 right-0 w-3 h-3 rounded-full ${getStatusColor()} border-2 border-white`}></div>
+          <div className={`absolute bottom-0 right-0 w-4 h-4 rounded-full ${getStatusColor()} border-2 border-white shadow-sm`}></div>
         </div>
         
         {/* Menu flutuante completo - Visível apenas no hover */}
@@ -376,7 +376,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
                   {(currentUser.fullName || currentUser.username).charAt(0).toUpperCase()}
                 </div>
               )}
-              <div className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ${userStatus === 1 ? 'bg-green-500' : 'bg-red-500'} border-2 border-white`}></div>
+              <div className={`absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full ${userStatus === 1 ? 'bg-green-500' : 'bg-red-500'} border-2 border-white shadow-sm`}></div>
             </div>
             <div className="flex flex-col">
               <span className="text-base font-medium truncate">{currentUser.fullName || currentUser.username}</span>
