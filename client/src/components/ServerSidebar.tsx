@@ -16,9 +16,10 @@ import {
   PanelRight,
   Check,
   Users,
-  HeadphonesIcon,
-  SendIcon,
-  LayoutGridIcon
+  Headphones,
+  Megaphone,
+  LayoutGrid,
+  Send
 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { User } from '@shared/schema';
@@ -181,7 +182,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
       {/* Divisor */}
       <div className="w-8 h-[1px] bg-border mb-4"></div>
 
-      {/* Links de navegação */}
+      {/* Links de navegação - Ordem: Chat, Campanhas, Contatos, Atendimentos, Disparo em massa, Indicadores */}
       <div className="flex flex-col items-center space-y-2">
         {/* Chat */}
         <SidebarButton 
@@ -191,20 +192,12 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           tooltipText={t('chat')}
         />
         
-        {/* Departamentos */}
+        {/* Campanhas */}
         <SidebarButton 
-          icon={<Building2 className="w-5 h-5" />}
-          isActive={location === '/departamentos'}
-          onClick={() => navigate('/departamentos')}
-          tooltipText={t('departments')}
-        />
-        
-        {/* Indicadores (antigo Statistics) */}
-        <SidebarButton 
-          icon={<BarChart className="w-5 h-5" />}
-          isActive={location === '/indicadores'}
-          onClick={() => navigate('/indicadores')}
-          tooltipText="Indicadores"
+          icon={<LayoutGrid className="w-5 h-5" />}
+          isActive={location === '/campanhas'}
+          onClick={() => navigate('/campanhas')}
+          tooltipText="Campanhas"
         />
         
         {/* Contatos */}
@@ -215,34 +208,36 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           tooltipText="Contatos"
         />
         
-        {/* Atendimento */}
+        {/* Atendimentos */}
         <SidebarButton 
-          icon={<HeadphonesIcon className="w-5 h-5" />}
+          icon={<Headphones className="w-5 h-5" />}
           isActive={location === '/atendimento'}
           onClick={() => navigate('/atendimento')}
-          tooltipText="Atendimento"
-        />
-      </div>
-
-      {/* Divisor */}
-      <div className="w-8 h-[1px] bg-border my-4"></div>
-      
-      {/* Seção adicional - Disparos e Campanhas */}
-      <div className="flex flex-col items-center space-y-2">
-        {/* Disparos */}
-        <SidebarButton 
-          icon={<SendIcon className="w-5 h-5" />}
-          isActive={location === '/disparos'}
-          onClick={() => navigate('/disparos')}
-          tooltipText="Disparos"
+          tooltipText="Atendimentos"
         />
         
-        {/* Campanhas */}
+        {/* Disparo em massa - Novo ícone */}
         <SidebarButton 
-          icon={<LayoutGridIcon className="w-5 h-5" />}
-          isActive={location === '/campanhas'}
-          onClick={() => navigate('/campanhas')}
-          tooltipText="Campanhas"
+          icon={<Megaphone className="w-5 h-5" />}
+          isActive={location === '/disparos'}
+          onClick={() => navigate('/disparos')}
+          tooltipText="Disparo em massa"
+        />
+        
+        {/* Indicadores */}
+        <SidebarButton 
+          icon={<BarChart className="w-5 h-5" />}
+          isActive={location === '/indicadores'}
+          onClick={() => navigate('/indicadores')}
+          tooltipText="Indicadores"
+        />
+        
+        {/* Departamentos */}
+        <SidebarButton 
+          icon={<Building2 className="w-5 h-5" />}
+          isActive={location === '/departamentos'}
+          onClick={() => navigate('/departamentos')}
+          tooltipText={t('departments')}
         />
       </div>
 
@@ -269,7 +264,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
             <Tooltip>
               <TooltipTrigger asChild>
                 <PopoverTrigger asChild>
-                  <button className="relative w-12 h-12 rounded-full bg-muted hover:bg-muted/80 transition-all duration-200 hover:rounded-2xl overflow-hidden">
+                  <button className="relative w-12 h-12 rounded-full transition-all duration-200 hover:rounded-2xl overflow-hidden">
                     {currentUser.avatar ? (
                       <img 
                         src={currentUser.avatar} 
@@ -277,9 +272,11 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <UserCircle className="w-full h-full p-2 text-muted-foreground" />
+                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
+                        {(currentUser.fullName || currentUser.username).charAt(0).toUpperCase()}
+                      </div>
                     )}
-                    <div className={`absolute bottom-0 right-0 w-3 h-3 rounded-full ${getStatusColor()} border-2 border-card`}></div>
+                    <div className={`absolute bottom-0 right-0 w-3 h-3 rounded-full ${getStatusColor()} border-2 border-white`}></div>
                   </button>
                 </PopoverTrigger>
               </TooltipTrigger>
@@ -292,7 +289,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
             <div className="flex flex-col">
               {/* Header com avatar e nome */}
               <div className="p-4 bg-primary/10 flex items-center space-x-3">
-                <div className="relative w-14 h-14 rounded-full overflow-hidden bg-muted">
+                <div className="relative w-14 h-14 rounded-full overflow-hidden">
                   {currentUser.avatar ? (
                     <img 
                       src={currentUser.avatar} 
@@ -300,9 +297,11 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <UserCircle className="w-full h-full p-2 text-muted-foreground" />
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
+                      {(currentUser.fullName || currentUser.username).charAt(0).toUpperCase()}
+                    </div>
                   )}
-                  <div className={`absolute bottom-0 right-0 w-3 h-3 rounded-full ${getStatusColor()} border-2 border-card`}></div>
+                  <div className={`absolute bottom-0 right-0 w-3 h-3 rounded-full ${getStatusColor()} border-2 border-white`}></div>
                 </div>
                 <div>
                   <h3 className="font-semibold text-lg">{currentUser.fullName || currentUser.username}</h3>
