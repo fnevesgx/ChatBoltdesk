@@ -363,7 +363,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
         {/* Menu flutuante completo - Visível apenas no hover */}
         <div className="absolute left-[55px] bottom-0 bg-white rounded-md shadow-md border border-border opacity-0 group-hover:opacity-100 transition-opacity duration-200 w-64 z-50 overflow-hidden">
           {/* Header com avatar e nome */}
-          <div className="p-4 flex items-center gap-3 border-b">
+          <div className="px-3 py-2 flex items-center gap-3 border-b">
             <div className="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
               {currentUser.avatar ? (
                 <img 
@@ -379,107 +379,104 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
               <div className={`absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full ${userStatus === 1 ? 'bg-green-500' : 'bg-red-500'} border-2 border-white shadow-sm`}></div>
             </div>
             <div className="flex flex-col">
-              <span className="text-base font-medium truncate">{currentUser.fullName || currentUser.username}</span>
-              <div className="flex items-center gap-1">
-                <div className={`w-2 h-2 rounded-full ${userStatus === 1 ? 'bg-green-500' : 'bg-red-500'}`} />
-                <span className="text-xs text-gray-500">{userStatus === 1 ? t('online') : t('busy')}</span>
-              </div>
+              <span className="text-base font-medium truncate">{currentUser.username}</span>
             </div>
           </div>
           
           {/* Status options */}
           <div 
-            className={`px-4 py-2 flex items-center gap-2 hover:bg-muted cursor-pointer ${userStatus === 1 ? 'bg-orange-100' : ''}`}
+            className={`px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer ${userStatus === 1 ? 'bg-orange-50' : ''}`}
             onClick={(e) => {
               e.stopPropagation();
               handleUpdateStatus(1);
             }}
           >
             <div className="w-3 h-3 rounded-full bg-green-500" />
-            <span className="text-sm">{t('online')}</span>
+            <span className="text-sm">Online</span>
           </div>
           <div 
-            className={`px-4 py-2 flex items-center gap-2 hover:bg-muted cursor-pointer ${userStatus === 2 ? 'bg-orange-100' : ''}`}
+            className={`px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer ${userStatus === 2 ? 'bg-orange-50' : ''}`}
             onClick={(e) => {
               e.stopPropagation();
               handleUpdateStatus(2);
             }}
           >
             <div className="w-3 h-3 rounded-full bg-red-500" />
-            <span className="text-sm">{t('busy')}</span>
+            <span className="text-sm">Ocupado</span>
           </div>
           
-          <div className="border-t border-gray-200 my-1"></div>
+          <div className="border-t border-gray-200"></div>
           
           {/* Menu options */}
           <div 
-            className="px-4 py-2 flex items-center gap-2 hover:bg-muted cursor-pointer"
+            className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer"
             onClick={(e) => {
               e.stopPropagation();
               setShowFeedbackDialog(true);
             }}
           >
-            <MessageSquare className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm">{t('feedback') || 'Feedback'}</span>
+            <MessageSquare className="h-4 w-4 text-gray-600" />
+            <span className="text-sm">Feedback</span>
           </div>
           
           <div 
-            className="px-4 py-2 flex items-center gap-2 hover:bg-muted cursor-pointer"
+            className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer"
             onClick={(e) => {
               e.stopPropagation();
               setShowEditProfileDialog(true);
             }}
           >
-            <Edit className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm">{t('editProfile') || 'Editar Perfil'}</span>
+            <Edit className="h-4 w-4 text-gray-600" />
+            <span className="text-sm">Editar Perfil</span>
           </div>
           
           <div 
-            className="px-4 py-2 flex items-center gap-2 hover:bg-muted cursor-pointer"
+            className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer"
             onClick={(e) => {
               e.stopPropagation();
               setShowChangePasswordDialog(true);
             }}
           >
-            <KeyRound className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm">{t('changePassword') || 'Alterar Senha'}</span>
+            <KeyRound className="h-4 w-4 text-gray-600" />
+            <span className="text-sm">Alterar senha</span>
           </div>
           
           <div 
-            className="px-4 py-2 flex items-center gap-2 hover:bg-muted cursor-pointer"
+            className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer"
             onClick={(e) => {
               e.stopPropagation();
               setShowSettingsDialog(true);
             }}
           >
-            <Settings className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm">{t('settings') || 'Configurações'}</span>
+            <Settings className="h-4 w-4 text-gray-600" />
+            <span className="text-sm">Configurações</span>
           </div>
           
           <div 
-            className="px-4 py-2 flex items-center gap-2 hover:bg-muted cursor-pointer text-destructive"
+            className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer text-red-500"
             onClick={(e) => {
               e.stopPropagation();
               handleLogout();
             }}
           >
             <LogOut className="h-4 w-4" />
-            <span className="text-sm">{t('logout')}</span>
+            <span className="text-sm">Sair</span>
           </div>
           
           {/* ID do usuário */}
           {currentUser?.id && (
             <>
-              <div className="border-t border-gray-200 mt-1"></div>
-              <div className="p-2 text-xs text-muted-foreground">
-                <div>Id: <span className="font-medium">{currentUser.id}</span></div>
+              <div className="border-t border-gray-200"></div>
+              <div className="px-3 py-2 text-sm text-gray-500">
+                Id: {currentUser.id}
               </div>
             </>
           )}
           
           {/* Versão */}
-          <div className="p-2 flex justify-end">
-            <div className="px-2 py-1 text-xs text-gray-500 font-medium bg-gray-100 rounded-md">
+          <div className="border-t border-gray-200"></div>
+          <div className="px-3 py-2 flex justify-end">
+            <div className="px-3 py-1 text-xs text-gray-500 font-medium bg-gray-100 rounded-full">
               v1.0
             </div>
           </div>
