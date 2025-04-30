@@ -18,6 +18,23 @@ export type TranslationKey =
   | 'changePassword'
   | 'transferChat'
   | 'cancel'
+  | 'settings'
+  | 'logout'
+  | 'editProfile'
+  | 'feedback'
+  | 'busy'
+  | 'youAreOnline'
+  | 'youAreBusy'
+  | 'statusUpdated'
+  | 'statusUpdateError'
+  | 'statusUpdateErrorDesc'
+  | 'currentPasswordRequired'
+  | 'passwordTooShort'
+  | 'passwordNeedsUppercase'
+  | 'passwordNeedsLowercase'
+  | 'passwordNeedsNumber'
+  | 'confirmPasswordRequired'
+  | 'passwordsDoNotMatch'
   | 'confirm'
   | 'selectAttendant'
   | 'noAttendantsAvailable'
@@ -257,6 +274,16 @@ export const translations: Translations = {
     passwordChangeError: 'Erro ao alterar senha',
     passwordChangeErrorDesc: 'Não foi possível alterar sua senha',
     savePassword: 'Salvar Senha',
+    passwordNeedsUppercase: 'A senha deve conter pelo menos uma letra maiúscula',
+    passwordNeedsLowercase: 'A senha deve conter pelo menos uma letra minúscula',
+    passwordNeedsNumber: 'A senha deve conter pelo menos um número',
+    busy: 'Ocupado',
+    youAreOnline: 'Você está Online',
+    youAreBusy: 'Você está Ocupado',
+    statusUpdated: 'Status atualizado',
+    statusUpdateError: 'Erro ao atualizar status',
+    statusUpdateErrorDesc: 'Ocorreu um erro ao tentar atualizar seu status',
+    feedback: 'Feedback',
     
     // Diálogo de feedback
     howToImprove: 'Como podemos melhorar?',
@@ -471,6 +498,16 @@ export const translations: Translations = {
     passwordChangeError: 'Error changing password',
     passwordChangeErrorDesc: 'Could not change your password',
     savePassword: 'Save Password',
+    passwordNeedsUppercase: 'Password must contain at least one uppercase letter',
+    passwordNeedsLowercase: 'Password must contain at least one lowercase letter',
+    passwordNeedsNumber: 'Password must contain at least one number',
+    busy: 'Busy',
+    youAreOnline: 'You are Online',
+    youAreBusy: 'You are Busy',
+    statusUpdated: 'Status updated',
+    statusUpdateError: 'Status update error',
+    statusUpdateErrorDesc: 'An error occurred while updating your status',
+    feedback: 'Feedback',
     
     // Feedback dialog
     howToImprove: 'How can we improve?',
@@ -685,6 +722,16 @@ export const translations: Translations = {
     passwordChangeError: 'Error al cambiar la contraseña',
     passwordChangeErrorDesc: 'No se pudo cambiar su contraseña',
     savePassword: 'Guardar Contraseña',
+    passwordNeedsUppercase: 'La contraseña debe contener al menos una letra mayúscula',
+    passwordNeedsLowercase: 'La contraseña debe contener al menos una letra minúscula',
+    passwordNeedsNumber: 'La contraseña debe contener al menos un número',
+    busy: 'Ocupado',
+    youAreOnline: 'Estás en línea',
+    youAreBusy: 'Estás ocupado',
+    statusUpdated: 'Estado actualizado',
+    statusUpdateError: 'Error al actualizar el estado',
+    statusUpdateErrorDesc: 'Se produjo un error al intentar actualizar su estado',
+    feedback: 'Comentarios',
     
     // Diálogo de feedback
     howToImprove: '¿Cómo podemos mejorar?',

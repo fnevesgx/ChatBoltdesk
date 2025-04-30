@@ -428,7 +428,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
             onClick={handleMenuAction(() => setShowFeedbackDialog(true))}
           >
             <MessageSquare className="h-4 w-4 text-gray-600" />
-            <span className="text-sm">Feedback</span>
+            <span className="text-sm">{t('feedback')}</span>
           </div>
           
           <div 
@@ -436,7 +436,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
             onClick={handleMenuAction(() => setShowEditProfileDialog(true))}
           >
             <Edit className="h-4 w-4 text-gray-600" />
-            <span className="text-sm">Editar Perfil</span>
+            <span className="text-sm">{t('editProfile')}</span>
           </div>
           
           <div 
@@ -444,7 +444,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
             onClick={handleMenuAction(() => setShowChangePasswordDialog(true))}
           >
             <KeyRound className="h-4 w-4 text-gray-600" />
-            <span className="text-sm">Alterar senha</span>
+            <span className="text-sm">{t('changePassword')}</span>
           </div>
           
           <div 
@@ -452,7 +452,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
             onClick={handleMenuAction(() => setShowSettingsDialog(true))}
           >
             <Settings className="h-4 w-4 text-gray-600" />
-            <span className="text-sm">Configurações</span>
+            <span className="text-sm">{t('settings')}</span>
           </div>
           
           <div 
@@ -460,7 +460,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
             onClick={handleMenuAction(showLogoutPrompt)}
           >
             <LogOut className="h-4 w-4" />
-            <span className="text-sm">Sair</span>
+            <span className="text-sm">{t('logout')}</span>
           </div>
           
           {/* ID do usuário */}
