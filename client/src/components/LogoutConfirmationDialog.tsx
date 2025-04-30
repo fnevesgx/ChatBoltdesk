@@ -46,8 +46,8 @@ export function LogoutConfirmationDialog({ open, onOpenChange }: LogoutConfirmat
     <React19Dialog 
       open={open} 
       onOpenChange={onOpenChange}
-      title="Confirmar Logout"
-      description="Tem certeza que deseja sair da aplicação? Todos os atendimentos pendentes serão transferidos para outros atendentes disponíveis."
+      title="Deseja fechar sua sessão?"
+      description="Antes de fechar sua sessão, verifique se você não possui atendimentos em andamento."
       maxWidth="450px"
     >
       <div className="flex justify-end space-x-3 mt-4">
