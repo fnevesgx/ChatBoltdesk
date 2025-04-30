@@ -178,14 +178,14 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
       
       // Feedback visual sobre o novo status
       toast({
-        title: "Status atualizado",
-        description: status === 1 ? "Você está Online" : "Você está Ocupado",
+        title: t('statusUpdated'),
+        description: status === 1 ? t('youAreOnline') : t('youAreBusy'),
       });
     } catch (error: any) {
       console.error("Erro ao atualizar status:", error);
       toast({
-        title: "Erro ao atualizar status",
-        description: error.message || "Ocorreu um erro ao tentar atualizar seu status.",
+        title: t('statusUpdateError'),
+        description: error.message || t('statusUpdateErrorDesc'),
         variant: "destructive"
       });
     }
@@ -410,14 +410,14 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
             onClick={handleMenuAction(() => handleUpdateStatus(1))}
           >
             <div className="w-3 h-3 rounded-full bg-green-500" />
-            <span className="text-sm">Online</span>
+            <span className="text-sm">{t('online')}</span>
           </div>
           <div 
             className={`px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer ${userStatus === 2 ? 'bg-orange-50' : ''}`}
             onClick={handleMenuAction(() => handleUpdateStatus(2))}
           >
             <div className="w-3 h-3 rounded-full bg-red-500" />
-            <span className="text-sm">Ocupado</span>
+            <span className="text-sm">{t('busy')}</span>
           </div>
           
           <div className="border-t border-gray-200"></div>
