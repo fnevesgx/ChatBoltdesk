@@ -101,6 +101,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
   const [showEditProfileDialog, setShowEditProfileDialog] = useState(false);
   const [showChangePasswordDialog, setShowChangePasswordDialog] = useState(false);
   const [showFeedbackDialog, setShowFeedbackDialog] = useState(false);
+  const [showLogoutConfirmation, setShowLogoutConfirmation] = useState(false);
   const [userStatus, setUserStatus] = useState<number>(1); // 1 = Online, 2 = Ocupado
   const [menuVisible, setMenuVisible] = useState(false); // Estado para controlar a visibilidade do menu
   
@@ -190,13 +191,10 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
     }
   };
 
-  const handleLogout = async () => {
-    try {
-      await logoutMutation.mutateAsync();
-      navigate('/auth');
-    } catch (error) {
-      console.error('Erro ao fazer logout:', error);
-    }
+  // Abre o diálogo de confirmação de logout
+  const showLogoutPrompt = () => {
+    setShowLogoutConfirmation(true);
+    setMenuVisible(false); // Fecha o menu ao mostrar a confirmação
   };
 
   // Status do usuário (cores e texto)
@@ -263,6 +261,11 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
       <FeedbackDialogReact19
         open={showFeedbackDialog}
         onOpenChange={setShowFeedbackDialog}
+      />
+      
+      <LogoutConfirmationDialog
+        open={showLogoutConfirmation}
+        onOpenChange={setShowLogoutConfirmation}
       />
 
       {/* Logo no topo */}
@@ -454,7 +457,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           
           <div 
             className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer text-red-500"
-            onClick={handleMenuAction(handleLogout)}
+            onClick={handleMenuAction(showLogoutPrompt)}
           >
             <LogOut className="h-4 w-4" />
             <span className="text-sm">Sair</span>
