@@ -277,7 +277,7 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
         user={user}
       />
 
-      <div className="p-4 border-t border-gray-200 bg-gray-50 relative">
+      <div className="p-4 relative">
         <div className="flex items-center w-full justify-between">
           {/* Lado esquerdo com avatar e informações do usuário */}
           <div className="flex items-center">
