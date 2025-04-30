@@ -129,6 +129,15 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
     setLanguage(language === 'pt-BR' ? 'en-US' : 'pt-BR');
   };
   
+  // Função para lidar com o clique em opções do menu e fechar o menu
+  const handleMenuAction = (action: () => void | Promise<void>) => {
+    return async (e: React.MouseEvent) => {
+      e.stopPropagation();
+      await action();
+      setMenuVisible(false);
+    };
+  };
+
   // Função para atualizar o status do usuário
   const handleUpdateStatus = async (status: number) => {
     try {
@@ -349,7 +358,6 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
         <div 
           className="relative w-12 h-12 rounded-full overflow-hidden cursor-pointer hover:ring-2 hover:ring-primary"
           onMouseEnter={() => setMenuVisible(true)}
-          onMouseLeave={() => setTimeout(() => setMenuVisible(false), 300)}
         >
           {currentUser.avatar ? (
             <img 
@@ -395,22 +403,14 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           {/* Status options */}
           <div 
             className={`px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer ${userStatus === 1 ? 'bg-orange-50' : ''}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              handleUpdateStatus(1);
-              setMenuVisible(false);
-            }}
+            onClick={handleMenuAction(() => handleUpdateStatus(1))}
           >
             <div className="w-3 h-3 rounded-full bg-green-500" />
             <span className="text-sm">Online</span>
           </div>
           <div 
             className={`px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer ${userStatus === 2 ? 'bg-orange-50' : ''}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              handleUpdateStatus(2);
-              setMenuVisible(false);
-            }}
+            onClick={handleMenuAction(() => handleUpdateStatus(2))}
           >
             <div className="w-3 h-3 rounded-full bg-red-500" />
             <span className="text-sm">Ocupado</span>
@@ -421,11 +421,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           {/* Menu options */}
           <div 
             className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer"
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowFeedbackDialog(true);
-              setMenuVisible(false);
-            }}
+            onClick={handleMenuAction(() => setShowFeedbackDialog(true))}
           >
             <MessageSquare className="h-4 w-4 text-gray-600" />
             <span className="text-sm">Feedback</span>
@@ -433,11 +429,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           
           <div 
             className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer"
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowEditProfileDialog(true);
-              setMenuVisible(false);
-            }}
+            onClick={handleMenuAction(() => setShowEditProfileDialog(true))}
           >
             <Edit className="h-4 w-4 text-gray-600" />
             <span className="text-sm">Editar Perfil</span>
@@ -445,11 +437,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           
           <div 
             className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer"
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowChangePasswordDialog(true);
-              setMenuVisible(false);
-            }}
+            onClick={handleMenuAction(() => setShowChangePasswordDialog(true))}
           >
             <KeyRound className="h-4 w-4 text-gray-600" />
             <span className="text-sm">Alterar senha</span>
@@ -457,11 +445,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           
           <div 
             className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer"
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowSettingsDialog(true);
-              setMenuVisible(false);
-            }}
+            onClick={handleMenuAction(() => setShowSettingsDialog(true))}
           >
             <Settings className="h-4 w-4 text-gray-600" />
             <span className="text-sm">Configurações</span>
@@ -469,11 +453,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           
           <div 
             className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer text-red-500"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleLogout();
-              setMenuVisible(false);
-            }}
+            onClick={handleMenuAction(handleLogout)}
           >
             <LogOut className="h-4 w-4" />
             <span className="text-sm">Sair</span>
