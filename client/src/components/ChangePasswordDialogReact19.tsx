@@ -69,8 +69,8 @@ export default function ChangePasswordDialogReact19({ open, onOpenChange, user }
       });
       
       toast({
-        title: t('passwordChanged') || 'Senha alterada',
-        description: t('passwordChangedDescription') || 'Sua senha foi alterada com sucesso.',
+        title: t('passwordChanged'),
+        description: t('passwordChangedDescription'),
       });
       
       onOpenChange(false);
@@ -78,8 +78,8 @@ export default function ChangePasswordDialogReact19({ open, onOpenChange, user }
       console.error('Erro ao alterar senha:', error);
       
       toast({
-        title: t('passwordChangeError') || 'Erro ao alterar senha',
-        description: t('passwordChangeErrorDescription') || 'Ocorreu um erro ao alterar sua senha. Verifique se a senha atual está correta.',
+        title: t('passwordChangeError'),
+        description: t('passwordChangeErrorDesc'),
         variant: 'destructive',
       });
     } finally {
@@ -91,8 +91,8 @@ export default function ChangePasswordDialogReact19({ open, onOpenChange, user }
     <React19Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title={t('changePassword') || "Alterar Senha"}
-      description={t('changePasswordDescription') || "Altere sua senha para proteger sua conta."}
+      title={t('changePassword')}
+      description={t('changePasswordDescription')}
       className="max-w-md"
     >
       <Form {...form}>
@@ -103,7 +103,7 @@ export default function ChangePasswordDialogReact19({ open, onOpenChange, user }
             name="currentPassword"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t('currentPassword') || 'Senha Atual'}</FormLabel>
+                <FormLabel>{t('currentPassword')}</FormLabel>
                 <div className="relative">
                   <FormControl>
                     <Input
@@ -138,7 +138,7 @@ export default function ChangePasswordDialogReact19({ open, onOpenChange, user }
             name="newPassword"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t('newPassword') || 'Nova Senha'}</FormLabel>
+                <FormLabel>{t('newPassword')}</FormLabel>
                 <div className="relative">
                   <FormControl>
                     <Input

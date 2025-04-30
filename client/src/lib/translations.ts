@@ -131,6 +131,11 @@ export type TranslationKey =
   | 'passwordChangeError'
   | 'passwordChangeErrorDesc'
   | 'savePassword'
+  | 'change'
+  | 'changing'
+  | 'passwordChangedDescription'
+  | 'changePasswordDescription'
+  | 'confirmPasswordRequired'
   // Feedback dialog
   | 'howToImprove'
   | 'feedbackDescription'
@@ -281,6 +286,11 @@ export const translations: Translations = {
     passwordChangeError: 'Erro ao alterar senha',
     passwordChangeErrorDesc: 'Não foi possível alterar sua senha',
     savePassword: 'Salvar Senha',
+    change: 'Alterar',
+    changing: 'Alterando...',
+    passwordChangedDescription: 'Sua senha foi alterada com sucesso',
+    changePasswordDescription: 'Altere sua senha para proteger sua conta',
+    confirmPasswordRequired: 'A confirmação de senha é obrigatória',
     passwordNeedsUppercase: 'A senha deve conter pelo menos uma letra maiúscula',
     passwordNeedsLowercase: 'A senha deve conter pelo menos uma letra minúscula',
     passwordNeedsNumber: 'A senha deve conter pelo menos um número',
@@ -512,6 +522,11 @@ export const translations: Translations = {
     passwordChangeError: 'Error changing password',
     passwordChangeErrorDesc: 'Could not change your password',
     savePassword: 'Save Password',
+    change: 'Change',
+    changing: 'Changing...',
+    passwordChangedDescription: 'Your password has been successfully changed',
+    changePasswordDescription: 'Change your password to protect your account',
+    confirmPasswordRequired: 'Password confirmation is required',
     passwordNeedsUppercase: 'Password must contain at least one uppercase letter',
     passwordNeedsLowercase: 'Password must contain at least one lowercase letter',
     passwordNeedsNumber: 'Password must contain at least one number',
@@ -743,6 +758,11 @@ export const translations: Translations = {
     passwordChangeError: 'Error al cambiar la contraseña',
     passwordChangeErrorDesc: 'No se pudo cambiar su contraseña',
     savePassword: 'Guardar Contraseña',
+    change: 'Cambiar',
+    changing: 'Cambiando...',
+    passwordChangedDescription: 'Su contraseña ha sido cambiada con éxito',
+    changePasswordDescription: 'Cambie su contraseña para proteger su cuenta',
+    confirmPasswordRequired: 'La confirmación de contraseña es obligatoria',
     passwordNeedsUppercase: 'La contraseña debe contener al menos una letra mayúscula',
     passwordNeedsLowercase: 'La contraseña debe contener al menos una letra minúscula',
     passwordNeedsNumber: 'La contraseña debe contener al menos un número',
