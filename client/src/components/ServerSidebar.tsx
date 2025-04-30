@@ -247,6 +247,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
       <ChangePasswordDialogReact19
         open={showChangePasswordDialog}
         onOpenChange={setShowChangePasswordDialog}
+        user={currentUser}
       />
       <FeedbackDialogReact19
         open={showFeedbackDialog}
@@ -342,227 +343,101 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
       <div className="flex-grow"></div>
 
       {/* User Profile Popover - Posicionado no bottom - Agora com configurações integradas */}
-      <div>
-        <Popover open={userPopoverOpen} onOpenChange={setUserPopoverOpen}>
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <PopoverTrigger asChild>
-                  <div className="relative group">
-                    {/* Botão do perfil com avatar */}
-                    <div className="relative w-12 h-12 rounded-full transition-all duration-200 group-hover:rounded-2xl overflow-hidden">
-                      {currentUser.avatar ? (
-                        <img 
-                          src={currentUser.avatar} 
-                          alt={currentUser.fullName || currentUser.username} 
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
-                          {(currentUser.fullName || currentUser.username).charAt(0).toUpperCase()}
-                        </div>
-                      )}
-                      <div className={`absolute bottom-0 right-0 w-3 h-3 rounded-full ${getStatusColor()} border-2 border-white`}></div>
-                    </div>
-                    
-                    {/* Menu completo ao passar o mouse - Visível apenas no hover */}
-                    <div className="absolute left-[55px] top-0 bg-background rounded-md shadow-md border border-border opacity-0 group-hover:opacity-100 transition-opacity duration-200 w-56 z-50 overflow-hidden">
-                      {/* Header com avatar e nome */}
-                      <div className="p-3 bg-primary/10 flex items-center space-x-3">
-                        <div className="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
-                          {currentUser.avatar ? (
-                            <img 
-                              src={currentUser.avatar} 
-                              alt={currentUser.fullName || currentUser.username} 
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
-                              {(currentUser.fullName || currentUser.username).charAt(0).toUpperCase()}
-                            </div>
-                          )}
-                          <div className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ${getStatusColor()} border-2 border-white`}></div>
-                        </div>
-                        <div className="min-w-0">
-                          <h3 className="font-medium text-sm truncate">{currentUser.fullName || currentUser.username}</h3>
-                          <div className="flex items-center">
-                            <p className="text-xs text-muted-foreground truncate flex items-center">
-                              <span className={`inline-block w-2 h-2 rounded-full ${getStatusColor()} mr-1`}></span>
-                              {getStatusText()}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      
-                      {/* Status options */}
-                      <div 
-                        className={`px-3 py-2 flex items-center gap-2 hover:bg-muted cursor-pointer ${userStatus === 1 ? 'bg-orange-100' : ''}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleUpdateStatus(1);
-                        }}
-                      >
-                        <div className="w-3 h-3 rounded-full bg-green-500" />
-                        <span className="text-sm">{t('online')}</span>
-                      </div>
-                      <div 
-                        className={`px-3 py-2 flex items-center gap-2 hover:bg-muted cursor-pointer ${userStatus === 2 ? 'bg-orange-100' : ''}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleUpdateStatus(2);
-                        }}
-                      >
-                        <div className="w-3 h-3 rounded-full bg-red-500" />
-                        <span className="text-sm">{t('busy')}</span>
-                      </div>
-                      
-                      <div className="border-t border-border"></div>
-                      
-                      {/* Menu options */}
-                      <div 
-                        className="px-3 py-2 flex items-center gap-2 hover:bg-muted cursor-pointer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setShowFeedbackDialog(true);
-                        }}
-                      >
-                        <MessageSquare className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm">{t('feedback') || 'Feedback'}</span>
-                      </div>
-                      
-                      <div 
-                        className="px-3 py-2 flex items-center gap-2 hover:bg-muted cursor-pointer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setShowEditProfileDialog(true);
-                        }}
-                      >
-                        <Edit className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm">{t('editProfile') || 'Editar Perfil'}</span>
-                      </div>
-                      
-                      <div 
-                        className="px-3 py-2 flex items-center gap-2 hover:bg-muted cursor-pointer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setShowChangePasswordDialog(true);
-                        }}
-                      >
-                        <KeyRound className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm">{t('changePassword') || 'Alterar Senha'}</span>
-                      </div>
-                      
-                      <div 
-                        className="px-3 py-2 flex items-center gap-2 hover:bg-muted cursor-pointer text-destructive"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleLogout();
-                        }}
-                      >
-                        <LogOut className="h-4 w-4" />
-                        <span className="text-sm">{t('logout')}</span>
-                      </div>
-                      
-                      {/* ID do usuário */}
-                      {currentUser?.id && (
-                        <>
-                          <div className="border-t border-border"></div>
-                          <div className="p-2 text-xs text-muted-foreground">
-                            <div>Id: <span className="font-medium">{currentUser.id}</span></div>
-                          </div>
-                        </>
-                      )}
-                      
-                      {/* Versão */}
-                      <div className="p-2 flex justify-end">
-                        <div className="px-2 py-1 text-xs text-gray-500 font-medium bg-gray-100 rounded-md">
-                          v1.0
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </PopoverTrigger>
-              </TooltipTrigger>
-              <TooltipContent side="right">
-                <p></p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-          <PopoverContent side="right" className="w-80 p-0 mr-1">
-            <div className="flex flex-col">
-              {/* Header com avatar e nome */}
-              <div className="p-4 bg-primary/10 flex items-center space-x-3">
-                <div className="relative w-14 h-14 rounded-full overflow-hidden">
-                  {currentUser.avatar ? (
-                    <img 
-                      src={currentUser.avatar} 
-                      alt={currentUser.fullName || currentUser.username} 
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
-                      {(currentUser.fullName || currentUser.username).charAt(0).toUpperCase()}
-                    </div>
-                  )}
-                  <div className={`absolute bottom-0 right-0 w-3 h-3 rounded-full ${getStatusColor()} border-2 border-white`}></div>
+      <div className="relative group">
+        {/* Botão do perfil com avatar */}
+        <div className="relative w-12 h-12 rounded-full transition-all duration-200 group-hover:rounded-2xl overflow-hidden cursor-pointer">
+          {currentUser.avatar ? (
+            <img 
+              src={currentUser.avatar} 
+              alt={currentUser.fullName || currentUser.username} 
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
+              {(currentUser.fullName || currentUser.username).charAt(0).toUpperCase()}
+            </div>
+          )}
+          <div className={`absolute bottom-0 right-0 w-3 h-3 rounded-full ${getStatusColor()} border-2 border-white`}></div>
+        </div>
+        
+        {/* Menu flutuante simplificado - Visível apenas no hover */}
+        <div className="absolute left-[55px] bottom-0 bg-orange-50 rounded-md shadow-md border border-border opacity-0 group-hover:opacity-100 transition-opacity duration-200 w-[280px] z-50 overflow-hidden">
+          {/* Header com avatar e nome */}
+          <div className="p-3 border-b flex items-center space-x-3">
+            <div className="relative w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
+              {currentUser.avatar ? (
+                <img 
+                  src={currentUser.avatar} 
+                  alt={currentUser.fullName || currentUser.username} 
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
+                  {(currentUser.fullName || currentUser.username).charAt(0).toUpperCase()}
                 </div>
-                <div>
-                  <h3 className="font-semibold text-lg">{currentUser.fullName || currentUser.username}</h3>
-                  <div className="flex items-center text-sm text-muted-foreground">
-                    <span className={`inline-block w-2 h-2 rounded-full ${getStatusColor()} mr-2`}></span>
-                    {getStatusText()}
-                  </div>
-                </div>
-              </div>
-              
-              {/* Dados do usuário */}
-              <div className="p-4 space-y-3">
-                {currentUser.email && (
-                  <div className="flex items-center text-sm">
-                    <span className="text-muted-foreground w-24">{t('email')}:</span>
-                    <span className="font-medium">{currentUser.email}</span>
-                  </div>
-                )}
-                {currentUser.phone && (
-                  <div className="flex items-center text-sm">
-                    <span className="text-muted-foreground w-24">{t('phone')}:</span>
-                    <span className="font-medium">{currentUser.phone}</span>
-                  </div>
-                )}
-                {currentUser.company && (
-                  <div className="flex items-center text-sm">
-                    <span className="text-muted-foreground w-24">{t('company')}:</span>
-                    <span className="font-medium">{currentUser.company}</span>
-                  </div>
-                )}
-                {currentUser.location && (
-                  <div className="flex items-center text-sm">
-                    <span className="text-muted-foreground w-24">{t('location')}:</span>
-                    <span className="font-medium">{currentUser.location}</span>
-                  </div>
-                )}
-              </div>
-              
-              {/* Botões de ação */}
-              <div className="p-3 border-t flex justify-between">
-                <button 
-                  onClick={handleLogout}
-                  className="flex items-center justify-center space-x-1 text-sm text-destructive px-3 py-1 rounded-md hover:bg-destructive/10 transition-colors"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>{t('logout')}</span>
-                </button>
-                
-                <button 
-                  onClick={() => setUserPopoverOpen(false)}
-                  className="px-3 py-1 text-sm text-muted-foreground hover:bg-muted rounded-md transition-colors"
-                >
-                  {t('close')}
-                </button>
+              )}
+            </div>
+            <div className="min-w-0 flex-grow">
+              <h3 className="font-medium text-base truncate">{currentUser.username}</h3>
+              <div className="flex items-center">
+                <span className={`inline-block w-2 h-2 rounded-full ${userStatus === 1 ? 'bg-green-500' : 'bg-red-500'} mr-1`}></span>
+                <span className="text-xs text-gray-500">{userStatus === 1 ? t('online') : t('busy')}</span>
               </div>
             </div>
-          </PopoverContent>
-        </Popover>
+          </div>
+          
+          {/* Botões de ação */}
+          <div className="flex justify-between p-2 border-t">
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                handleLogout();
+              }}
+              className="flex items-center text-red-500 px-4 py-2 rounded"
+            >
+              <svg 
+                width="20" 
+                height="20" 
+                viewBox="0 0 24 24" 
+                fill="none" 
+                xmlns="http://www.w3.org/2000/svg"
+                className="mr-1"
+              >
+                <path 
+                  d="M9 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V5C3 4.46957 3.21071 3.96086 3.58579 3.58579C3.96086 3.21071 4.46957 3 5 3H9" 
+                  stroke="currentColor" 
+                  strokeWidth="2" 
+                  strokeLinecap="round" 
+                  strokeLinejoin="round"
+                />
+                <path 
+                  d="M16 17L21 12L16 7" 
+                  stroke="currentColor" 
+                  strokeWidth="2" 
+                  strokeLinecap="round" 
+                  strokeLinejoin="round"
+                />
+                <path 
+                  d="M21 12H9" 
+                  stroke="currentColor" 
+                  strokeWidth="2" 
+                  strokeLinecap="round" 
+                  strokeLinejoin="round"
+                />
+              </svg>
+              Sair
+            </button>
+            
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+              }}
+              className="px-3 py-1 text-sm text-gray-500 hover:bg-gray-100 rounded"
+            >
+              Fechar
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );
