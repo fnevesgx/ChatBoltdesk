@@ -101,6 +101,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
   const [showChangePasswordDialog, setShowChangePasswordDialog] = useState(false);
   const [showFeedbackDialog, setShowFeedbackDialog] = useState(false);
   const [userStatus, setUserStatus] = useState<number>(1); // 1 = Online, 2 = Ocupado
+  const [menuVisible, setMenuVisible] = useState(false); // Estado para controlar a visibilidade do menu
   
   // API Boltapi para atualizar status
   const { useUpdateUserStatus } = useBoltApi();
@@ -343,9 +344,13 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
       <div className="flex-grow"></div>
 
       {/* User Profile Popover - Posicionado no bottom - Agora com configurações integradas */}
-      <div className="relative group">
+      <div className="relative">
         {/* Botão do perfil com avatar - Sempre mantém-se redondo */}
-        <div className="relative w-12 h-12 rounded-full overflow-hidden cursor-pointer group-hover:ring-2 group-hover:ring-primary">
+        <div 
+          className="relative w-12 h-12 rounded-full overflow-hidden cursor-pointer hover:ring-2 hover:ring-primary"
+          onMouseEnter={() => setMenuVisible(true)}
+          onMouseLeave={() => setTimeout(() => setMenuVisible(false), 300)}
+        >
           {currentUser.avatar ? (
             <img 
               src={currentUser.avatar} 
@@ -357,11 +362,15 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
               {(currentUser.fullName || currentUser.username).charAt(0).toUpperCase()}
             </div>
           )}
-          <div className={`absolute bottom-0 right-0 w-4 h-4 rounded-full ${getStatusColor()} border-2 border-white shadow-sm`}></div>
+          <div className={`absolute bottom-0 right-0 w-4 h-4 rounded-full ${userStatus === 1 ? 'bg-green-500' : 'bg-red-500'} border-2 border-white shadow-sm`}></div>
         </div>
         
-        {/* Menu flutuante completo - Visível apenas no hover */}
-        <div className="absolute left-[55px] bottom-0 bg-white rounded-md shadow-md border border-border opacity-0 group-hover:opacity-100 transition-opacity duration-200 w-64 z-50 overflow-hidden">
+        {/* Menu flutuante completo */}
+        <div 
+          className={`absolute left-[55px] bottom-0 bg-white rounded-md shadow-md border border-border transition-opacity duration-200 w-64 z-50 overflow-hidden ${menuVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          onMouseEnter={() => setMenuVisible(true)}
+          onMouseLeave={() => setMenuVisible(false)}
+        >
           {/* Header com avatar e nome */}
           <div className="px-3 py-2 flex items-center gap-3 border-b">
             <div className="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
@@ -389,6 +398,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
             onClick={(e) => {
               e.stopPropagation();
               handleUpdateStatus(1);
+              setMenuVisible(false);
             }}
           >
             <div className="w-3 h-3 rounded-full bg-green-500" />
@@ -399,6 +409,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
             onClick={(e) => {
               e.stopPropagation();
               handleUpdateStatus(2);
+              setMenuVisible(false);
             }}
           >
             <div className="w-3 h-3 rounded-full bg-red-500" />
@@ -413,6 +424,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
             onClick={(e) => {
               e.stopPropagation();
               setShowFeedbackDialog(true);
+              setMenuVisible(false);
             }}
           >
             <MessageSquare className="h-4 w-4 text-gray-600" />
@@ -424,6 +436,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
             onClick={(e) => {
               e.stopPropagation();
               setShowEditProfileDialog(true);
+              setMenuVisible(false);
             }}
           >
             <Edit className="h-4 w-4 text-gray-600" />
@@ -435,6 +448,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
             onClick={(e) => {
               e.stopPropagation();
               setShowChangePasswordDialog(true);
+              setMenuVisible(false);
             }}
           >
             <KeyRound className="h-4 w-4 text-gray-600" />
@@ -446,6 +460,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
             onClick={(e) => {
               e.stopPropagation();
               setShowSettingsDialog(true);
+              setMenuVisible(false);
             }}
           >
             <Settings className="h-4 w-4 text-gray-600" />
@@ -457,6 +472,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
             onClick={(e) => {
               e.stopPropagation();
               handleLogout();
+              setMenuVisible(false);
             }}
           >
             <LogOut className="h-4 w-4" />
