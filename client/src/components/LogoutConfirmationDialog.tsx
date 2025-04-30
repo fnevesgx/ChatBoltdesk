@@ -3,6 +3,7 @@ import { React19Dialog } from './ui/react19-dialog';
 import { Button } from './ui/button';
 import { useBoltApi } from '@/hooks/useBoltApi';
 import { useAuth } from '@/hooks/use-auth';
+import { useLanguageContext } from '@/lib/LanguageContext';
 
 interface LogoutConfirmationDialogProps {
   open: boolean;
@@ -13,6 +14,7 @@ export function LogoutConfirmationDialog({ open, onOpenChange }: LogoutConfirmat
   const { logoutMutation } = useAuth();
   const { useLogoffApi } = useBoltApi();
   const logoffApiMutation = useLogoffApi();
+  const { t } = useLanguageContext();
 
   const handleLogout = async () => {
     try {
