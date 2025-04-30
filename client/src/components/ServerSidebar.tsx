@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLocation, Link } from 'wouter';
 import { useTheme } from 'next-themes';
 import { useLanguageContext } from '@/lib/LanguageContext';
@@ -37,6 +37,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from '@/hooks/use-auth';
+import { useToast } from '@/hooks/use-toast';
+import { useBoltApi } from '@/hooks/useBoltApi';
 import SettingsDialogReact19 from '@/components/SettingsDialogReact19';
 
 interface ServerSidebarProps {
@@ -87,8 +89,28 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
   const { theme, setTheme } = useTheme();
   const { language, setLanguage, t } = useLanguageContext();
   const { logoutMutation } = useAuth();
+  const { toast } = useToast();
   const [userPopoverOpen, setUserPopoverOpen] = useState(false);
   const [showSettingsDialog, setShowSettingsDialog] = useState(false);
+  const [userStatus, setUserStatus] = useState<number>(1); // 1 = Online, 2 = Ocupado
+  
+  // API Boltapi para atualizar status
+  const { useUpdateUserStatus } = useBoltApi();
+  const updateUserStatusMutation = useUpdateUserStatus();
+  
+  // Efeito para verificar e configurar o status inicial
+  useEffect(() => {
+    // Se o usuário tiver um status armazenado, usar este status
+    if (currentUser?.clientSettings && typeof currentUser.clientSettings === 'object' && 'userChatStatus' in currentUser.clientSettings) {
+      setUserStatus(currentUser.clientSettings.userChatStatus as number);
+    } else {
+      // Tenta recuperar do localStorage se existir
+      const savedStatus = localStorage.getItem('boltdesk_user_status');
+      if (savedStatus) {
+        setUserStatus(parseInt(savedStatus));
+      }
+    }
+  }, [currentUser]);
 
   const toggleTheme = () => {
     setTheme(theme === 'dark' ? 'light' : 'dark');
@@ -96,6 +118,57 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
 
   const toggleLanguage = () => {
     setLanguage(language === 'pt-BR' ? 'en-US' : 'pt-BR');
+  };
+  
+  // Função para atualizar o status do usuário
+  const handleUpdateStatus = async (status: number) => {
+    try {
+      if (!currentUser.rubotAuth?.userGuid) {
+        toast({
+          title: "Erro",
+          description: "Não foi possível atualizar o status. Usuário não autenticado.",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      setUserStatus(status);
+      localStorage.setItem('boltdesk_user_status', status.toString());
+      
+      // Chamar a API para atualizar o status
+      await updateUserStatusMutation.mutateAsync({
+        userId: currentUser.rubotAuth.userGuid,
+        status: status
+      });
+      
+      // Atualizar as configurações do usuário (type-safe)
+      if (!currentUser.clientSettings || typeof currentUser.clientSettings !== 'object') {
+        currentUser.clientSettings = {};
+      }
+      
+      // Criar uma cópia segura das configurações do usuário
+      const updatedSettings = 
+        (typeof currentUser.clientSettings === 'object' ? { ...currentUser.clientSettings as object } : {});
+      
+      // Atualizar o status nas configurações
+      (updatedSettings as any).userChatStatus = status;
+      
+      // Atribuir de volta ao usuário
+      currentUser.clientSettings = updatedSettings;
+      
+      // Feedback visual sobre o novo status
+      toast({
+        title: "Status atualizado",
+        description: status === 1 ? "Você está Online" : "Você está Ocupado",
+      });
+    } catch (error: any) {
+      console.error("Erro ao atualizar status:", error);
+      toast({
+        title: "Erro ao atualizar status",
+        description: error.message || "Ocorreu um erro ao tentar atualizar seu status.",
+        variant: "destructive"
+      });
+    }
   };
 
   const handleLogout = async () => {
@@ -247,37 +320,57 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
       {/* Espaçador flexível */}
       <div className="flex-grow"></div>
 
-      {/* Configurações - Agora logo acima do User Profile */}
-      <div className="mb-2">
-        <SidebarButton 
-          icon={<Settings className="w-5 h-5" />}
-          isActive={location === '/configuracoes'}
-          onClick={() => navigate('/configuracoes')}
-          tooltipText={t('settings')}
-        />
-      </div>
-
-      {/* User Profile Popover - Posicionado no bottom */}
+      {/* User Profile Popover - Posicionado no bottom - Agora com configurações integradas */}
       <div>
         <Popover open={userPopoverOpen} onOpenChange={setUserPopoverOpen}>
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
                 <PopoverTrigger asChild>
-                  <button className="relative w-12 h-12 rounded-full transition-all duration-200 hover:rounded-2xl overflow-hidden">
-                    {currentUser.avatar ? (
-                      <img 
-                        src={currentUser.avatar} 
-                        alt={currentUser.fullName || currentUser.username} 
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
-                        {(currentUser.fullName || currentUser.username).charAt(0).toUpperCase()}
+                  <div className="relative group">
+                    {/* Botão do perfil com avatar */}
+                    <button className="relative w-12 h-12 rounded-full transition-all duration-200 group-hover:rounded-2xl overflow-hidden">
+                      {currentUser.avatar ? (
+                        <img 
+                          src={currentUser.avatar} 
+                          alt={currentUser.fullName || currentUser.username} 
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-r from-indigo-500 to-purple-500 text-white font-bold">
+                          {(currentUser.fullName || currentUser.username).charAt(0).toUpperCase()}
+                        </div>
+                      )}
+                      <div className={`absolute bottom-0 right-0 w-3 h-3 rounded-full ${getStatusColor()} border-2 border-white`}></div>
+                    </button>
+                    
+                    {/* Informações e botão de configurações - Visível apenas no hover */}
+                    <div className="absolute left-[55px] top-1/2 -translate-y-1/2 bg-background rounded-md p-2 shadow-md border border-border flex items-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 w-40 z-50">
+                      <div className="flex flex-col mr-2 flex-1 min-w-0">
+                        <span className="text-sm font-medium truncate">{currentUser.username}</span>
+                        <div 
+                          className="flex items-center cursor-pointer hover:text-primary transition-colors"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            // Toggle entre Available/Busy (1/2) como no UserProfileMenu2
+                            const newStatus = userStatus === 1 ? 2 : 1;
+                            handleUpdateStatus(newStatus);
+                          }}
+                        >
+                          <span className={`inline-block w-2 h-2 rounded-full ${getStatusColor()} mr-1 flex-shrink-0`}></span>
+                          <span className="text-xs text-muted-foreground truncate group-hover:text-primary">{getStatusText()}</span>
+                        </div>
                       </div>
-                    )}
-                    <div className={`absolute bottom-0 right-0 w-3 h-3 rounded-full ${getStatusColor()} border-2 border-white`}></div>
-                  </button>
+                      <Settings 
+                        size={18} 
+                        className="text-muted-foreground hover:text-primary cursor-pointer transition-colors flex-shrink-0" 
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setShowSettingsDialog(true);
+                        }}
+                      />
+                    </div>
+                  </div>
                 </PopoverTrigger>
               </TooltipTrigger>
               <TooltipContent side="right">
