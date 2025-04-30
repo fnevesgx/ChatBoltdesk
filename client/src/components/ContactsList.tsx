@@ -21,7 +21,6 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { webSocketService } from '@/lib/websocket';
 import { useLanguageContext } from '../lib/LanguageContext';
-import UserProfileMenu2 from '@/components/UserProfileMenu2';
 
 interface ContactsListProps {
   contacts: User[];
@@ -544,8 +543,7 @@ const ContactsList: React.FC<ContactsListProps> = ({
         </Tabs>
       </div>
       
-      {/* Footer with user info - usando o novo componente para garantir que as alterações sejam aplicadas */}
-      <UserProfileMenu2 user={currentUser} />
+      {/* Removido o componente UserProfileMenu2 conforme solicitado */}
     </div>
   );
 };
