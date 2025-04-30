@@ -457,6 +457,48 @@ export function useBoltApi() {
     });
   };
 
+  /**
+   * Executa o logoff na API RuBOT
+   */
+  const useLogoffApi = () => {
+    return useMutation({
+      mutationFn: async () => {
+        if (!isReady()) throw new Error("Não está pronto para usar a API");
+        
+        console.log(`useBoltApi - Executando logoff RuBOT API`);
+        
+        try {
+          const res = await apiRequest("GET", `/api/boltapi/logoff`);
+          
+          if (!res.ok) {
+            const errorData = await res.text();
+            console.error('Erro na resposta da API de logoff:', {
+              status: res.status,
+              statusText: res.statusText,
+              body: errorData
+            });
+            throw new Error(`Falha no logoff RuBOT (${res.status}): ${errorData || res.statusText}`);
+          }
+          
+          const data = await res.json();
+          console.log('Resposta da API de logoff:', data);
+          return data;
+        } catch (error) {
+          console.error('Exceção ao executar logoff:', error);
+          throw error;
+        }
+      },
+      onError: (error: Error) => {
+        console.error('Erro na mutation de logoff:', error);
+        toast({
+          title: "Aviso",
+          description: "Não foi possível realizar o logoff completo na API RuBOT, mas o logout local foi realizado",
+          variant: "default",
+        });
+      }
+    });
+  };
+
   // Retorna todos os hooks disponíveis para uso na aplicação
   return {
     useCampanhas,

@@ -483,6 +483,25 @@ export class BoltApiController {
       res.status(500).json({ error: "Erro ao atualizar status do usuário" });
     }
   }
+
+  /**
+   * Controlador para executar logoff do usuário na API RuBOT
+   */
+  static async logoff(req: Request, res: Response) {
+    try {
+      console.log("Executando logoff na API RuBOT");
+      
+      const service = BoltApiController.getService(req);
+      if (!BoltApiController.validateService(service, res)) return;
+
+      const resultado = await service.logoff();
+      console.log("Resultado do logoff na API RuBOT:", resultado);
+      res.json({ success: true, message: "Logoff realizado com sucesso na API RuBOT" });
+    } catch (error) {
+      console.error("Erro ao executar logoff na API RuBOT:", error);
+      res.status(500).json({ error: "Erro ao executar logoff na API RuBOT" });
+    }
+  }
 }
 
 export default BoltApiController;

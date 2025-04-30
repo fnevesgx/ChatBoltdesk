@@ -1915,5 +1915,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     BoltApiController.updateUserChatStatus,
   );
 
+  // ----- Rota para Logoff -----
+  app.get(
+    "/api/boltapi/logoff",
+    ensureAuthenticated,
+    BoltApiController.logoff,
+  );
+
   return httpServer;
 }
