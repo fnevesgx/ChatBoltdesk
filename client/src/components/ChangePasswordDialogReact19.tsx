@@ -13,19 +13,23 @@ import { React19Dialog } from './ui/react19-dialog';
 import { EyeIcon, EyeOffIcon } from 'lucide-react';
 
 // Esquema de validação para alteração de senha
-const changePasswordSchema = z.object({
-  currentPassword: z.string().min(1, { message: 'A senha atual é obrigatória.' }),
-  newPassword: z.string().min(8, { message: 'A nova senha deve ter pelo menos 8 caracteres.' })
-    .regex(/[A-Z]/, { message: 'A senha deve conter pelo menos uma letra maiúscula.' })
-    .regex(/[a-z]/, { message: 'A senha deve conter pelo menos uma letra minúscula.' })
-    .regex(/[0-9]/, { message: 'A senha deve conter pelo menos um número.' }),
-  confirmPassword: z.string().min(1, { message: 'A confirmação de senha é obrigatória.' }),
+const createPasswordSchema = (t: (key: string) => string) => z.object({
+  currentPassword: z.string().min(1, { message: t('currentPasswordRequired') || 'A senha atual é obrigatória.' }),
+  newPassword: z.string().min(8, { message: t('passwordTooShort') || 'A nova senha deve ter pelo menos 8 caracteres.' })
+    .regex(/[A-Z]/, { message: t('passwordNeedsUppercase') || 'A senha deve conter pelo menos uma letra maiúscula.' })
+    .regex(/[a-z]/, { message: t('passwordNeedsLowercase') || 'A senha deve conter pelo menos uma letra minúscula.' })
+    .regex(/[0-9]/, { message: t('passwordNeedsNumber') || 'A senha deve conter pelo menos um número.' }),
+  confirmPassword: z.string().min(1, { message: t('confirmPasswordRequired') || 'A confirmação de senha é obrigatória.' }),
 }).refine((data) => data.newPassword === data.confirmPassword, {
-  message: 'As senhas não coincidem.',
+  message: t('passwordsDoNotMatch') || 'As senhas não coincidem.',
   path: ['confirmPassword'],
 });
 
-type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;
+type ChangePasswordFormValues = {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+};
 
 interface ChangePasswordDialogProps {
   open: boolean;
@@ -40,6 +44,9 @@ export default function ChangePasswordDialogReact19({ open, onOpenChange, user }
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  // Criando o schema de validação
+  const changePasswordSchema = createPasswordSchema(t);
 
   // Inicialização do formulário
   const form = useForm<ChangePasswordFormValues>({

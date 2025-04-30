@@ -13,16 +13,23 @@ import { useLanguageContext } from '@/lib/LanguageContext';
 import { React19Dialog } from './ui/react19-dialog';
 
 // Esquema de validação para edição de perfil
-const editProfileSchema = z.object({
-  fullName: z.string().min(3, { message: 'O nome completo deve ter pelo menos 3 caracteres.' }),
-  email: z.string().email({ message: 'Forneça um email válido.' }).optional().nullable(),
+const createProfileSchema = (t: (key: string) => string) => z.object({
+  fullName: z.string().min(3, { message: t('fullNameRequired') || 'O nome completo deve ter pelo menos 3 caracteres.' }),
+  email: z.string().email({ message: t('invalidEmail') || 'Forneça um email válido.' }).optional().nullable(),
   phone: z.string().optional().nullable(),
   company: z.string().optional().nullable(),
   location: z.string().optional().nullable(),
   avatar: z.string().optional().nullable(),
 });
 
-type EditProfileFormValues = z.infer<typeof editProfileSchema>;
+type EditProfileFormValues = {
+  fullName: string;
+  email: string | null;
+  phone: string | null;
+  company: string | null;
+  location: string | null;
+  avatar: string | null;
+};
 
 interface EditProfileDialogProps {
   open: boolean;
@@ -35,6 +42,9 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(user.avatar || null);
+
+  // Criando o schema de validação
+  const editProfileSchema = createProfileSchema(t);
 
   // Inicialização do formulário com dados do usuário
   const form = useForm<EditProfileFormValues>({
