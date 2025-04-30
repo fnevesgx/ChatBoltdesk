@@ -426,6 +426,27 @@ export class BoltApiService {
       throw error;
     }
   }
+  
+  /**
+   * Executa o logoff do usuário no sistema RuBOT
+   * @returns Resultado da operação
+   */
+  async logoff() {
+    console.log(`BoltApiService.logoff - Executando logoff do usuário ${this.userGuid}`);
+    
+    try {
+      // De acordo com o YAML, usamos o endpoint /Boltapi/chat/v1/logoff
+      const result = await this.request<any>(
+        "/Boltapi/chat/v1/logoff", 
+        "GET"
+      );
+      console.log("Resposta da API de logoff:", result);
+      return result;
+    } catch (error) {
+      console.error("Erro na chamada à API de logoff:", error);
+      throw error;
+    }
+  }
 }
 
 // Exporta a classe para uso em outros módulos
