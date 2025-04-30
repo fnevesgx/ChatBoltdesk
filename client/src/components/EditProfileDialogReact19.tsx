@@ -181,7 +181,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
             name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t('email') || 'Email'}</FormLabel>
+                <FormLabel>{t('email')}</FormLabel>
                 <FormControl>
                   <Input type="email" {...field} value={field.value || ''} />
                 </FormControl>
@@ -196,7 +196,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
             name="phone"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t('phone') || 'Telefone'}</FormLabel>
+                <FormLabel>{t('phone')}</FormLabel>
                 <FormControl>
                   <Input {...field} value={field.value || ''} />
                 </FormControl>
@@ -211,7 +211,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
             name="company"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t('company') || 'Empresa'}</FormLabel>
+                <FormLabel>{t('company')}</FormLabel>
                 <FormControl>
                   <Input {...field} value={field.value || ''} />
                 </FormControl>
@@ -226,7 +226,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
             name="location"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t('location') || 'Localização'}</FormLabel>
+                <FormLabel>{t('location')}</FormLabel>
                 <FormControl>
                   <Input {...field} value={field.value || ''} />
                 </FormControl>
@@ -243,7 +243,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
               onClick={() => onOpenChange(false)}
               disabled={isSubmitting}
             >
-              {t('cancel') || 'Cancelar'}
+              {t('cancel')}
             </Button>
             <Button
               type="submit"
