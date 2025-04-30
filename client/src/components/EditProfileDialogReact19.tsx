@@ -14,8 +14,8 @@ import { React19Dialog } from './ui/react19-dialog';
 
 // Esquema de validação para edição de perfil
 const createProfileSchema = (t: (key: string) => string) => z.object({
-  fullName: z.string().min(3, { message: t('fullNameRequired') || 'O nome completo deve ter pelo menos 3 caracteres.' }),
-  email: z.string().email({ message: t('invalidEmail') || 'Forneça um email válido.' }).optional().nullable(),
+  fullName: z.string().min(3, { message: t('fullNameRequired') }),
+  email: z.string().email({ message: t('invalidEmail') }).optional().nullable(),
   phone: z.string().optional().nullable(),
   company: z.string().optional().nullable(),
   location: z.string().optional().nullable(),
@@ -132,7 +132,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
     <React19Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title={t('editProfile') || "Editar Perfil"}
+      title={t('editProfile')}
       className="max-w-md"
     >
       <Form {...form}>
@@ -166,7 +166,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
             name="fullName"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t('fullName') || 'Nome Completo'}</FormLabel>
+                <FormLabel>{t('fullName')}</FormLabel>
                 <FormControl>
                   <Input {...field} />
                 </FormControl>

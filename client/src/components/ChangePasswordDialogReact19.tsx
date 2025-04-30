@@ -164,7 +164,7 @@ export default function ChangePasswordDialogReact19({ open, onOpenChange, user }
                 </div>
                 <FormMessage />
                 <p className="text-xs text-muted-foreground mt-1">
-                  {t('passwordRequirements') || 'A senha deve ter pelo menos 8 caracteres, incluindo letras maiúsculas, minúsculas e números.'}
+                  {t('passwordRequirements')}
                 </p>
               </FormItem>
             )}
@@ -176,7 +176,7 @@ export default function ChangePasswordDialogReact19({ open, onOpenChange, user }
             name="confirmPassword"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t('confirmPassword') || 'Confirmar Nova Senha'}</FormLabel>
+                <FormLabel>{t('confirmPassword')}</FormLabel>
                 <div className="relative">
                   <FormControl>
                     <Input
@@ -213,13 +213,13 @@ export default function ChangePasswordDialogReact19({ open, onOpenChange, user }
               onClick={() => onOpenChange(false)}
               disabled={isSubmitting}
             >
-              {t('cancel') || 'Cancelar'}
+              {t('cancel')}
             </Button>
             <Button
               type="submit"
               disabled={isSubmitting}
             >
-              {isSubmitting ? (t('changing') || 'Alterando...') : (t('change') || 'Alterar')}
+              {isSubmitting ? t('changing') : t('change')}
             </Button>
           </div>
         </form>
