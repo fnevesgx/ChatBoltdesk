@@ -11,7 +11,7 @@ import { Label } from './ui/label';
 import { React19Dialog, React19DialogProps } from './ui/react19-dialog';
 import { useLanguageContext } from '@/lib/LanguageContext';
 import { Bold, Italic, Underline, SmilePlus, FileVideo2, X } from 'lucide-react';
-import CountrySelect from './CountrySelect';
+import SimpleCountrySelect from './SimpleCountrySelect';
 
 // Esquema de validação
 const feedbackSchema = (t: any) => z.object({
@@ -326,7 +326,7 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
                 <FormLabel className="font-medium">{t('contactPhone')}</FormLabel>
                 <div className="flex">
                   <div className="w-[120px] mr-2">
-                    <CountrySelect 
+                    <SimpleCountrySelect 
                       value={countryCode} 
                       onChange={handleCountryCodeChange} 
                     />
