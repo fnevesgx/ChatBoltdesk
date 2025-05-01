@@ -347,6 +347,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             let messageType = "text";
             let lastMessageContent = contact.ultima_mensagem_contato || "";
 
+            // Definir o idioma para mensagens (usando pt-BR como padrão)
+            const language = "pt-BR"; // Padrão fixo para mensagens
+            
             // Mapear tipo de mensagem baseado no campo midia_ultimamensgagem_contato
             // Utiliza campo midia_ultimamensgagem_contato para determinar o tipo de mídia
             switch (contact.midia_ultimamensgagem_contato || "texto") {
@@ -423,19 +426,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const numDigits = Math.min(phoneNumeric.length, 15);
             const phoneId = parseInt(phoneNumeric.substring(0, numDigits));
 
+            // Mapeamento da situação de atendimento para status na interface
+            let situacaoStatus = contactStatus;
+            if (contact.situacao_atendimento) {
+              if (contact.situacao_atendimento === "aberto") {
+                situacaoStatus = "inProgress";
+              } else if (contact.situacao_atendimento === "fechado") {
+                situacaoStatus = "closed";
+              } else if (contact.situacao_atendimento === "fila") {
+                situacaoStatus = "queue";
+              }
+            }
+
+            // Determinar a tag a partir do campo tag_contato (se existir)
+            const tagInfo = contact.tag_contato ? { tagName: contact.tag_contato } : null;
+
             return {
               id: phoneId, // ID gerado a partir do telefone completo
               username: phone || contact.alias_contato || "Unknown",
+              password: "", // Campo necessário pela interface User, não utilizado para contatos
               fullName: contact.alias_contato || phone || "Unknown",
               avatar: null, // Nova API não fornece avatar diretamente
-              status: contactStatus,
+              status: situacaoStatus, // Usar status da situação do atendimento se disponível
               phone,
               email: contact.email_contato || null,
               company: null,
               location: null,
-              source: contact.origem_contato || "WhatsApp",
+              source: contact.origem_contato || "whatsapp", // nome do canal: whatsapp, facebook, telegram, etc.
               enableAudioTranscription: true,
-              unreadCount: 0, // Nova API não fornece contador de não lidos diretamente
+              clientSettings: {}, // Campo necessário pela interface User
+              unreadCount: parseInt(contact.qtd_mensagens_atendimento) || 0, // Usar campo qtd_mensagens_atendimento
               lastMessage: lastMessageContent,
               lastMessageType: messageType,
               lastMessageTime: contact.horario_ultimamensagem_contato
@@ -447,9 +467,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 id_contato: contact.id_contato,
                 campanhaGuid: encurtadorURLGUID,
                 externalSystem: "RuBOT",
-                observacao: contact.observacao_contato
+                observacao: contact.observacao_contato,
+                departamento: contact.departamento_atendimento || "",
+                tipoAtendimento: contact.tipo_atendimento || "",
+                integracao: contact.integracao_contato || "",
+                dataAtendimento: contact.data_atendimento || "",
+                falarAtendente: contact.falar_atendente_contato || "N",
+                tempoAtendimento: contact.tempo_atendimento || "",
+                tagContato: contact.tag_contato || "",
+                idAtendente: contact.id_ultimoatendente?.trim() || "",
+                nomeAtendente: contact.nome_ultimoatendente?.trim() || "",
               }),
-            };
+            } as User;
           });
           console.log("Contatos recebidos da API RuBOT:", contacts);
 
