@@ -3,6 +3,7 @@ import { ServerSidebar } from '@/components/ServerSidebar';
 import { useAuth } from '@/hooks/use-auth';
 import { Header } from '@/components/Header';
 import { useLanguageContext } from '@/lib/LanguageContext';
+import { Button } from '@/components/ui/button';
 import {
   Tabs,
   TabsContent,
@@ -18,7 +19,13 @@ import {
   Bell, 
   PersonStanding,
   Users,
-  LayoutDashboard
+  LayoutDashboard,
+  Plus,
+  Sun,
+  Moon,
+  Globe,
+  Pencil,
+  Trash2
 } from 'lucide-react';
 
 export default function SettingsPage() {
