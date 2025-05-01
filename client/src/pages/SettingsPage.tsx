@@ -32,21 +32,28 @@ export default function SettingsPage() {
   const { user } = useAuth();
   const { t } = useLanguageContext();
   const [selectedTab, setSelectedTab] = useState("general");
+  const [showSidebar, setShowSidebar] = useState(false);
   
   if (!user) return null;
 
   return (
     <div className="flex h-screen bg-background">
-      {/* Mantem a barra lateral do servidor */}
-      <ServerSidebar currentUser={user} />
+      {/* Barra lateral do servidor - visível apenas quando showSidebar for true */}
+      {showSidebar && <ServerSidebar currentUser={user} />}
       
       {/* Conteúdo principal */}
       <div className="flex flex-1 overflow-hidden">
         {/* Barra lateral de opções de configuração (similar à lista de contatos) */}
         <div className="w-72 border-r border-border bg-card flex flex-col overflow-hidden">
-          {/* Cabeçalho com título */}
-          <div className="p-4 border-b">
+          {/* Cabeçalho com título e botão de menu */}
+          <div className="p-4 border-b flex items-center justify-between">
             <h2 className="text-lg font-semibold">{t('settings')}</h2>
+            <button 
+              onClick={() => setShowSidebar(!showSidebar)}
+              className="p-1 rounded-md hover:bg-secondary"
+            >
+              <PanelLeftOpen className={`h-5 w-5 transition-transform ${showSidebar ? 'rotate-180' : ''}`} />
+            </button>
           </div>
 
           {/* Navegação de configurações (no lugar da pesquisa de contatos) */}
