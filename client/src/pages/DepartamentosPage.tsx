@@ -392,10 +392,9 @@ export default function DepartamentosPage() {
       
       {/* Conteúdo principal */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Header com logo */}
+        {/* Header com logo - sem opção de toggle */}
         <Header 
-          isMobile={true}
-          onMobileMenuToggle={toggleSidebar}
+          isMobile={false}
         />
         
         <div className="flex-1 overflow-auto px-4 py-6">
