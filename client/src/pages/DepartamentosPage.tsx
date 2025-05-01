@@ -4,6 +4,8 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Departamento } from "@shared/schema";
 import { useLanguageContext } from "@/lib/LanguageContext";
+import { Header } from "@/components/Header";
+import { ServerSidebar } from "@/components/ServerSidebar";
 import {
   Card,
   CardContent,
