@@ -3,6 +3,19 @@
  * 
  * Ele não faz requisições reais, apenas mostra como seria o formato dos comandos curl
  * para diferentes endpoints da API Boltapi.chat
+ * 
+ * Para executar este script:
+ * 1. Tenha o Node.js instalado
+ * 2. Execute o comando: node boltapi-curl-examples.js
+ * 3. Veja os exemplos de comandos curl no terminal
+ * 
+ * Para usar com dados reais:
+ * 1. Substitua as variáveis no início do script (baseUrl, token, userGuid, campanhaGuid)
+ * 2. Execute o script para gerar comandos curl com seus próprios dados
+ * 3. Copie e cole os comandos em um terminal para fazer requisições reais
+ * 
+ * ⚠️ ATENÇÃO: Este script é apenas informativo e não faz requisições reais.
+ * Para fazer requisições reais, use os comandos curl gerados em um terminal.
  */
 
 // Função auxiliar para gerar comandos curl
@@ -108,7 +121,25 @@ console.log(
   )
 );
 
-// 5. Exemplo: Listar mensagens
+/* 
+ * LISTAR MENSAGENS
+ * 
+ * Este endpoint retorna as mensagens trocadas com um contato específico.
+ * 
+ * Parâmetros:
+ * - campanhaGuid: GUID da campanha
+ * - AtendimentoId: ID do atendimento atual
+ * - ContatoId: ID do contato do qual se deseja obter as mensagens
+ * 
+ * A resposta inclui todas as mensagens da conversa, ordenadas cronologicamente,
+ * com informações detalhadas como:
+ * - ID da mensagem
+ * - Texto da mensagem (pode estar em base64, verifique o campo IsBase64)
+ * - Timestamp
+ * - Autor da mensagem (se foi enviada pelo atendente ou pelo contato)
+ * - Tipo de mensagem (texto, imagem, áudio, etc.)
+ * - Status da mensagem (enviada, entregue, visualizada)
+ */
 console.log("\n=== Listar Mensagens ===");
 console.log(
   generateCurlCommand(
@@ -122,7 +153,24 @@ console.log(
   )
 );
 
-// 6. Exemplo: Enviar mensagem com template
+/* 
+ * ENVIAR MENSAGEM COM TEMPLATE
+ * 
+ * Este endpoint é usado para enviar mensagens para um contato usando um template predefinido.
+ * 
+ * Parâmetros:
+ * - campanhaGuid: GUID da campanha
+ * - AtendimentoId: ID do atendimento atual
+ * - ContatoId: ID do contato que receberá a mensagem
+ * - MensagemId: ID do template de mensagem (pode ser obtido via endpoint ModeloMensagens)
+ * - Mensagem: Texto da mensagem, que pode usar variáveis do template
+ * 
+ * Templates de mensagem contêm variáveis que são substituídas com dados do contato
+ * ou valores personalizados fornecidos nesta chamada.
+ * 
+ * A mensagem enviada é automaticamente registrada no histórico de conversas e
+ * pode ser recuperada posteriormente com o endpoint ListaMensagens.
+ */
 console.log("\n=== Enviar Mensagem com Template ===");
 console.log(
   generateCurlCommand(
@@ -164,7 +212,20 @@ console.log(
   )
 );
 
-// 8. Exemplo: Logoff
+/* 
+ * LOGOFF DO SISTEMA
+ * 
+ * Este endpoint é usado para encerrar a sessão do usuário na plataforma RuBOT.
+ * É essencial chamar este endpoint quando o usuário faz logout da aplicação para:
+ * 
+ * 1. Liberar recursos no servidor
+ * 2. Atualizar o status do usuário para offline na plataforma RuBOT
+ * 3. Encerrar adequadamente a sessão e evitar problemas de autenticação futuros
+ * 4. Parar de receber notificações e mensagens push para esse usuário
+ * 
+ * Após chamar este endpoint, o token de autenticação será invalidado e será
+ * necessário fazer login novamente para obter um novo token.
+ */
 console.log("\n=== Logoff ===");
 console.log(
   generateCurlCommand(
@@ -263,3 +324,34 @@ console.log(
     standardHeaders
   )
 );
+
+// Informação sobre como este script se relaciona com o BoltDesk
+console.log(`
+=============================
+INFORMAÇÕES SOBRE O BOLTDESK
+=============================
+
+Este script documenta as chamadas de API usadas pelo aplicativo BoltDesk para se comunicar
+com o backend do RuBOT. Todos os endpoints documentados aqui são utilizados em 
+diferentes partes do aplicativo:
+
+1. Autenticação: Realizada no login do usuário
+2. Listagem de campanhas: Exibido no seletor de campanhas no cabeçalho
+3. Listar contatos: Utilizados para popular a lista de contatos
+4. Listar mensagens: Carregado quando um contato é selecionado
+5. Enviar mensagens: Usado quando o usuário envia uma mensagem pelo chat
+6. Atualizar status: Chamado quando o usuário altera seu status
+7. Logoff: Executado durante o processo de logout
+8. Assumir atendimento: Usado quando um atendente assume um novo atendimento
+9. Atualizar contatos: Chamado quando tags ou informações são atualizadas
+10. Marcar como visualizado: Executado automaticamente ao ler novas mensagens
+11. Encerrar atendimento: Usado quando um atendimento é finalizado
+
+Para debugar problemas de comunicação com a API, você pode:
+1. Verificar os logs do aplicativo
+2. Usar as ferramentas de desenvolvedor do navegador para inspecionar chamadas de rede
+3. Testar chamadas específicas usando curl como mostrado neste arquivo
+4. Validar credenciais e tokens de autenticação
+
+O arquivo server/services/boltapi.ts contém a implementação do cliente que consome estes endpoints.
+`);

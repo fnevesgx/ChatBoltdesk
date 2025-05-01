@@ -1,56 +1,91 @@
-openapi: 3.0.0
-info:
-  title: "v1"
-  description: "v1"
-  version: "20250428002240"
-servers:
-  - url: https://localhost/RuBOTHomologacaoRuBOT/Boltapi/v1
-paths:
-  /User/{UserId}/UpdateStatus:
-    post:
-      tags:
-        - Boltapi  
-      operationId: "Boltapi.v1.UpdateUserChatStatusrbyId"
-      summary: "Update user chat status by providing their id."
-      security: 
-        - oAuthGXGAM: []
-      parameters:
-        - name: "UserId"
-          in: "path"
-          required: true
-          schema:
-            type: "string"
-            
+# Documentação do BoltAPI
 
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/UpdateUserChatStatusrbyIdInput"
-      
-      responses:
-        200:
-          description: "Successful operation"
-        404:
-          description: "Not found"
+Este arquivo contém informações sobre a API BoltAPI e a integração com a plataforma RuBOT.
 
-components:
-  securitySchemes:
-    oAuthGXGAM:
-      type: oauth2
-      description: GAM OAuth 2
-      flows:
-        password:          
-          tokenUrl: https://localhost/RuBOTHomologacaoRuBOT/oauth/gam/v2.0/access_token
-          scopes: 
-            fullcontrol: Full access
+## Sobre o BoltAPI
 
-  schemas:
-    UpdateUserChatStatusrbyIdInput:  
-      properties:
-        UserChatStatus:
-          type: "integer"
-          format: "int32"
-  
- 
+O BoltAPI é a interface de programação utilizada para integrar o aplicativo BoltDesk com a plataforma RuBOT. Esta API permite realizar diversas operações, incluindo:
+
+- Autenticação de usuários
+- Gerenciamento de campanhas
+- Listagem e gestão de contatos
+- Envio e recebimento de mensagens
+- Gerenciamento de status de usuários e atendimentos
+- Manipulação de tags e modelos de mensagens
+
+## Autenticação
+
+A autenticação na plataforma RuBOT é realizada através do endpoint `/gxgam/login`. Este endpoint recebe um payload JSON com as credenciais do usuário e retorna um token de autenticação e um GUID de usuário, que serão utilizados nas requisições subsequentes.
+
+A senha do usuário deve ser codificada em base64 antes de ser enviada ao servidor. Para isso, utilize:
+
+```js
+const senha = "minhasenha123";
+const senhaCodeificada = btoa(unescape(encodeURIComponent(senha)));
+```
+
+## Endpoints Principais
+
+Os endpoints da API seguem o padrão `{baseUrl}/Boltapi/chat/v1/{operacao}` e utilizam principalmente os métodos HTTP GET e POST. A maioria das operações requer um header de autorização no formato:
+
+```
+Authorization: OAuth {token}
+```
+
+Onde `{token}` é o token obtido na autenticação.
+
+### Campanhas
+
+- `GET /Boltapi/chat/v1/ListaCampanhas` - Lista todas as campanhas disponíveis
+- `GET /Boltapi/chat/v1/ListaCampanha/{campanhaGuid}` - Retorna uma campanha específica
+
+### Usuários
+
+- `GET /Boltapi/chat/v1/ListaUsuarios` - Lista todos os usuários
+- `POST /Boltapi/chat/v1/User/{userGuid}/UpdateStatus` - Atualiza o status do usuário (Online/Ocupado)
+- `GET /Boltapi/chat/v1/logoff` - Encerra a sessão do usuário
+
+### Contatos e Atendimentos
+
+- `POST /Boltapi/chat/v1/ListaContatos/{campanhaGuid}` - Lista contatos de uma campanha
+- `POST /Boltapi/chat/v1/AssumirFila/{campanhaGuid}` - Assume um atendimento na fila
+- `POST /Boltapi/chat/v1/AtualizaContato/{campanhaGuid}` - Atualiza informações de um contato
+- `POST /Boltapi/chat/v1/EncerrarAtendimento/{campanhaGuid}` - Encerra um atendimento
+
+### Mensagens
+
+- `POST /Boltapi/chat/v1/ListaMensagens/{campanhaGuid}` - Lista mensagens de uma conversa
+- `POST /Boltapi/chat/v1/EnviarMensagemTemplate/{campanhaGuid}` - Envia mensagem usando template
+- `POST /Boltapi/chat/v1/MarcarVisualizado/{campanhaGuid}` - Marca mensagens como visualizadas
+
+### Configurações
+
+- `GET /Boltapi/chat/v1/RetornaTags/{campanhaGuid}` - Retorna tags disponíveis
+- `GET /Boltapi/chat/v1/RapidResponses/{campanhaGuid}` - Retorna respostas rápidas
+- `GET /Boltapi/chat/v1/ModeloMensagens/{campanhaGuid}` - Retorna modelos de mensagens
+
+## Uso no BoltDesk
+
+No aplicativo BoltDesk, a integração com a API BoltAPI é gerenciada pelos seguintes componentes:
+
+1. `server/services/boltapi.ts` - Implementa a classe BoltApiService que encapsula os métodos de acesso à API
+2. `server/controllers/boltapi.ts` - Implementa os controllers que gerenciam as requisições da aplicação para a API
+3. `client/src/hooks/useBoltApi.ts` - Hook React que facilita o acesso à API no frontend
+
+## Curl Examples
+
+Para facilitar a depuração e testes, este repositório inclui um script Node.js `boltapi-curl-examples.js` que gera exemplos de comandos curl para todos os endpoints principais. Para usá-lo:
+
+```bash
+node boltapi-curl-examples.js
+```
+
+Este script mostra como formatar as requisições para cada endpoint, incluindo os headers e bodies necessários.
+
+## Notas Importantes
+
+1. As chamadas à API exigem autenticação válida
+2. O token expira após um período de inatividade
+3. Sempre utilize o endpoint de logoff ao encerrar a aplicação
+4. Lembre-se de atualizar o status do usuário para manter a disponibilidade corrreta
+5. As mensagens recebidas podem estar codificadas em base64 (verificar o campo IsBase64)
