@@ -3,6 +3,7 @@ import { ServerSidebar } from '@/components/ServerSidebar';
 import { useAuth } from '@/hooks/use-auth';
 import { Header } from '@/components/Header';
 import { useLanguageContext } from '@/lib/LanguageContext';
+import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import {
   Tabs,
