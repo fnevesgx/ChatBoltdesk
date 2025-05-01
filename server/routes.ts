@@ -347,38 +347,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
             let messageType = "text";
             let lastMessageContent = contact.ultima_mensagem_contato || "";
 
-            // Mapear tipo de mensagem baseado no campo tipo_ultimamensagem_contato
-            switch (contact.tipo_ultimamensagem_contato || "T") {
-              case "A":
+            // Mapear tipo de mensagem baseado no campo midia_ultimamensgagem_contato
+            // Utiliza campo midia_ultimamensgagem_contato para determinar o tipo de mídia
+            switch (contact.midia_ultimamensgagem_contato || "texto") {
+              case "audio":
+              case "áudio":
                 messageType = "audio";
-                lastMessageContent = "Áudio";
+                lastMessageContent = "🔊 " + (language === "pt-BR" ? "Áudio" : "Audio");
                 break;
-              case "I":
+              case "imagem":
+              case "image":
                 messageType = "image";
-                lastMessageContent = "Foto";
+                lastMessageContent = "📷 " + (language === "pt-BR" ? "Foto" : "Photo");
                 break;
-              case "V":
+              case "video":
+              case "vídeo":
                 messageType = "video";
-                lastMessageContent = "Vídeo";
+                lastMessageContent = "🎥 " + (language === "pt-BR" ? "Vídeo" : "Video");
                 break;
-              case "O":
-              case "F":
+              case "documento":
+              case "document":
+              case "file":
+              case "arquivo":
                 messageType = "file";
-                lastMessageContent = "Arquivo";
+                lastMessageContent = "📄 " + (language === "pt-BR" ? "Arquivo" : "File");
                 break;
-              case "C":
+              case "contato":
+              case "contact":
                 messageType = "contact";
-                lastMessageContent = "Contato";
+                lastMessageContent = "👤 " + (language === "pt-BR" ? "Contato" : "Contact");
                 break;
-              case "L":
+              case "localização":
+              case "location":
                 messageType = "location";
-                lastMessageContent = "Localização";
+                lastMessageContent = "📍 " + (language === "pt-BR" ? "Localização" : "Location");
                 break;
-              case "S":
+              case "sticker":
+              case "figurinha":
                 messageType = "sticker";
-                lastMessageContent = "Figurinha";
+                lastMessageContent = "🎭 " + (language === "pt-BR" ? "Figurinha" : "Sticker");
                 break;
-              case "T":
+              case "texto":
+              case "text":
               default:
                 messageType = "text";
                 lastMessageContent = contact.ultima_mensagem_contato || "";
