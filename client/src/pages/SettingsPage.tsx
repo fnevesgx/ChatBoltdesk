@@ -43,8 +43,8 @@ export default function SettingsPage() {
       
       {/* Conteúdo principal */}
       <div className="flex flex-col flex-1 overflow-hidden">
-        {/* Header com seletor de tema e idioma, sem seletor de campanha */}
-        <Header hideCampaignSelector={true} />
+        {/* Header com seletor de campanha, tema e idioma */}
+        <Header />
         
         {/* Conteúdo principal com a barra lateral de configurações */}
         <div className="flex flex-1 overflow-hidden">
