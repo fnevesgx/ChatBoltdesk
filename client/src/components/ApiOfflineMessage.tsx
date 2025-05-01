@@ -1,10 +1,9 @@
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
-import { useContext } from 'react';
-import { LanguageContext } from '@/lib/LanguageContext';
+import { useLanguageContext } from '@/lib/LanguageContext';
 
 const ApiOfflineMessage = () => {
-  const { t } = useContext(LanguageContext);
+  const { t } = useLanguageContext();
 
   return (
     <div className="flex flex-col items-center justify-center h-[calc(100vh-64px)] bg-background">

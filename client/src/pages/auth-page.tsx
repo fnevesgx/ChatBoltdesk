@@ -157,6 +157,7 @@ const AuthPage = () => {
   const { setTheme } = useThemeContext();
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [isApiOffline, setIsApiOffline] = useState(false);
   
   // Seleciona um banner aleatório quando o componente é montado
   const [selectedBanner, setSelectedBanner] = useState(() => {
@@ -203,10 +204,26 @@ const AuthPage = () => {
       return;
     }
     
+    setIsApiOffline(false); // Reset API offline state on new attempt
     loginMutation.mutate(values, {
       onSuccess: () => {
         navigate("/");
       },
+      onError: (error) => {
+        // Verificar se o erro sugere que a API do RuBOT está offline
+        const errorMsg = error.message?.toLowerCase() || '';
+        if (
+          errorMsg.includes('serviço indisponível') || 
+          errorMsg.includes('service unavailable') ||
+          errorMsg.includes('falha na autenticação rubot') ||
+          errorMsg.includes('401 unauthorized') ||
+          errorMsg.includes('refused') ||
+          errorMsg.includes('timeout') ||
+          errorMsg.includes('network error')
+        ) {
+          setIsApiOffline(true);
+        }
+      }
     });
   };
 
@@ -352,6 +369,11 @@ const AuthPage = () => {
   // Selecionar o idioma atual
   const txt = translations[language as keyof typeof translations] || translations["en-US"];
 
+  // Se a API estiver offline, mostrar a mensagem amigável
+  if (isApiOffline) {
+    return <ApiOfflineMessage />;
+  }
+
   return (
     <div className="flex min-h-screen bg-background">
       {/* Formulário de autenticação */}
@@ -375,7 +397,7 @@ const AuthPage = () => {
             </CardHeader>
             <CardContent>
               {/* Mensagem de erro de autenticação */}
-              {loginMutation.isError && (
+              {loginMutation.isError && !isApiOffline && (
                 <Alert variant="destructive" className="mb-4">
                   <AlertCircle className="h-4 w-4" />
                   <AlertTitle>{txt.authError}</AlertTitle>
