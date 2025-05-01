@@ -79,18 +79,18 @@ export class BoltApiService {
 
       // Gerar comando curl equivalente
       let curlCommand = `curl -X ${method} "${url}"`;
-      
+
       // Adicionar headers
       Object.entries(this.headers).forEach(([key, value]) => {
         curlCommand += ` \\\n  -H "${key}: ${value}"`;
       });
-      
+
       // Adicionar body se existir
       if (body && method !== "GET") {
         const bodyJson = JSON.stringify(body);
         curlCommand += ` \\\n  -d '${bodyJson}'`;
       }
-      
+
       console.log(`\n[BoltApi] Comando curl equivalente:\n${curlCommand}\n`);
 
       // Fazer a requisição
@@ -215,9 +215,9 @@ export class BoltApiService {
     // De acordo com a documentação YAML, os parâmetros esperados são:
     // domStatusAtendimento, AtendimentoFila e Pesquisa (opcional)
     const apiParams = {
-      domStatusAtendimento: params.domStatusAtendimento || "",
-      AtendimentoFila: params.AtendimentoFila || "",
-      Pesquisa: params.Pesquisa || "",
+      status_atendimento: params.domStatusAtendimento || "",
+      fila_atendimento: params.AtendimentoFila || "",
+      pesquisa: params.Pesquisa || "",
     };
 
     return this.request<any[]>(
@@ -442,20 +442,19 @@ export class BoltApiService {
       throw error;
     }
   }
-  
+
   /**
    * Executa o logoff do usuário no sistema RuBOT
    * @returns Resultado da operação
    */
   async logoff() {
-    console.log(`BoltApiService.logoff - Executando logoff do usuário ${this.userGuid}`);
-    
+    console.log(
+      `BoltApiService.logoff - Executando logoff do usuário ${this.userGuid}`,
+    );
+
     try {
       // De acordo com o YAML, usamos o endpoint /Boltapi/chat/v1/logoff
-      const result = await this.request<any>(
-        "/Boltapi/chat/v1/logoff", 
-        "GET"
-      );
+      const result = await this.request<any>("/Boltapi/chat/v1/logoff", "GET");
       console.log("Resposta da API de logoff:", result);
       return result;
     } catch (error) {
