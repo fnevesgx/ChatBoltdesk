@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Sun, Moon } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useLanguageContext } from '@/lib/LanguageContext';
 import { useAuth } from '@/hooks/use-auth';
+import { useQueryClient } from '@tanstack/react-query';
 import { Switch } from '@/components/ui/switch';
 import { 
   Select,
@@ -11,7 +12,9 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
 import { CampanhaSelector } from '@/components/CampanhaSelector';
+import { Campanha } from '@shared/schema';
 
 interface HeaderProps {
   isMobile?: boolean;
@@ -21,8 +24,59 @@ interface HeaderProps {
 
 export function Header({ isMobile = false, onMobileMenuToggle, onMobileProfileToggle }: HeaderProps) {
   const { theme, setTheme } = useTheme();
-  const { language, setLanguage } = useLanguageContext();
+  const { language, setLanguage, t } = useLanguageContext();
   const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const [selectedCampanha, _setSelectedCampanha] = useState<Campanha | null>(
+    user?.rubotAuth?.campanhaAtual || null
+  );
+  
+  // Função para gerenciar a mudança de campanha
+  const handleCampanhaChange = async (campanha: Campanha | null) => {
+    try {
+      // Atualizar o estado com a nova campanha
+      _setSelectedCampanha(campanha);
+      
+      // Especificar o GUID da campanha como parâmetro para a API
+      const campanhaGuid = campanha?.EncurtadorURLGUID || null;
+      
+      // Atualizar a sessão via API (opcional, depende do backend)
+      try {
+        await fetch('/api/user/campanha', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ campanhaGuid }),
+        });
+        
+        // Invalidar todas as queries para forçar a recarga dos dados
+        if (user) {
+          queryClient.invalidateQueries({ 
+            queryKey: [`/api/users/${user.id}/contacts`] 
+          });
+          
+          // Força a recarga dos contatos
+          queryClient.refetchQueries({ 
+            queryKey: [`/api/users/${user.id}/contacts`]
+          });
+        }
+      } catch (error) {
+        console.error('Erro ao atualizar campanha na sessão:', error);
+      }
+      
+      return true;
+    } catch (error) {
+      console.error('Erro ao mudar de campanha:', error);
+      toast({
+        title: t('connectionError'),
+        description: t('errorLoadingContacts'),
+        variant: "destructive",
+      });
+      return false;
+    }
+  };
 
   return (
     <header className="bg-card shadow-sm p-3 flex items-center justify-between z-10">
@@ -58,7 +112,8 @@ export function Header({ isMobile = false, onMobileMenuToggle, onMobileProfileTo
         {user?.rubotAuth?.campanhas && (
           <CampanhaSelector 
             campanhas={user.rubotAuth.campanhas}
-            selectedCampanha={user.rubotAuth.campanhaAtual || null}
+            selectedCampanha={selectedCampanha}
+            onChange={handleCampanhaChange}
           />
         )}
       </div>
