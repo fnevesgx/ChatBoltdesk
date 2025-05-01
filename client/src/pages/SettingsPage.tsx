@@ -51,9 +51,16 @@ export default function SettingsPage() {
         <div className="flex flex-1 overflow-hidden">
           {/* Barra lateral de opções de configuração (similar à lista de contatos) */}
           <div className="w-72 border-r border-border bg-card flex flex-col overflow-hidden">
-            {/* Cabeçalho com título */}
-            <div className="p-4 border-b">
+            {/* Cabeçalho com título e botão de toggle */}
+            <div className="p-4 border-b flex items-center justify-between">
               <h2 className="text-lg font-semibold">{t('settings')}</h2>
+              <button 
+                onClick={() => setShowSidebar(!showSidebar)} 
+                className="p-1 rounded-md hover:bg-secondary"
+                title={showSidebar ? t('closeSidebar') : t('openSidebar')}
+              >
+                <PanelLeftOpen className={`h-5 w-5 transition-transform ${showSidebar ? '' : 'rotate-180'}`} />
+              </button>
             </div>
 
             {/* Navegação de configurações (no lugar da pesquisa de contatos) */}
