@@ -44,7 +44,7 @@ export default function SettingsPage() {
       {/* Conteúdo principal */}
       <div className="flex flex-col flex-1 overflow-hidden">
         {/* Header com seletor de campanha, tema e idioma */}
-        <Header />
+        <Header isMobile={false} onMobileMenuToggle={() => setShowSidebar(!showSidebar)} />
         
         {/* Conteúdo principal com a barra lateral de configurações */}
         <div className="flex flex-1 overflow-hidden">
