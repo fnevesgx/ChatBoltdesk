@@ -77,6 +77,22 @@ export class BoltApiService {
       }
       console.log(`[BoltApi] Headers:`, JSON.stringify(this.headers, null, 2));
 
+      // Gerar comando curl equivalente
+      let curlCommand = `curl -X ${method} "${url}"`;
+      
+      // Adicionar headers
+      Object.entries(this.headers).forEach(([key, value]) => {
+        curlCommand += ` \\\n  -H "${key}: ${value}"`;
+      });
+      
+      // Adicionar body se existir
+      if (body && method !== "GET") {
+        const bodyJson = JSON.stringify(body);
+        curlCommand += ` \\\n  -d '${bodyJson}'`;
+      }
+      
+      console.log(`\n[BoltApi] Comando curl equivalente:\n${curlCommand}\n`);
+
       // Fazer a requisição
       const response = await fetch(url, {
         method,
