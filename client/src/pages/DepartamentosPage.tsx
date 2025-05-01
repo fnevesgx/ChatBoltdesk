@@ -377,11 +377,31 @@ export default function DepartamentosPage() {
     return links;
   };
 
+  // Estado para controlar a exibição da barra lateral
+  const [showSidebar, setShowSidebar] = useState(false);
+  
+  // Toggle da barra lateral
+  const toggleSidebar = () => {
+    setShowSidebar(!showSidebar);
+  };
+  
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="flex justify-between items-center mb-4">
-        <h1 className="text-3xl font-bold">{t('departmentsManagement')}</h1>
-      </div>
+    <div className="flex h-screen bg-background">
+      {/* Barra lateral */}
+      {/* ServerSidebar - barra será implementada posteriormente */}
+      
+      {/* Conteúdo principal */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Header com logo */}
+        <Header 
+          isMobile={true}
+          onMobileMenuToggle={toggleSidebar}
+        />
+        
+        <div className="flex-1 overflow-auto px-4 py-6">
+          <div className="flex justify-between items-center mb-4">
+            <h1 className="text-3xl font-bold">{t('departmentsManagement')}</h1>
+          </div>
       
       <Card>
         <CardHeader>
@@ -840,6 +860,8 @@ export default function DepartamentosPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+        </div>
+      </div>
     </div>
   );
 }
