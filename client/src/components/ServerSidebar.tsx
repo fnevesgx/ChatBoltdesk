@@ -348,6 +348,14 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           onClick={() => navigate('/departamentos')}
           tooltipText={t('departments')}
         />
+        
+        {/* Configurações - novo botão */}
+        <SidebarButton 
+          icon={<Settings className="w-5 h-5" />}
+          isActive={location === '/configuracoes'}
+          onClick={() => navigate('/configuracoes')}
+          tooltipText={t('settings')}
+        />
       </div>
 
       {/* Divisor */}

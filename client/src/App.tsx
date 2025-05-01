@@ -13,6 +13,7 @@ import NotFoundProtected from "@/pages/not-found-protected";
 import ChatApp from "@/pages/ChatApp";
 import AuthPage from "@/pages/auth-page";
 import DepartamentosPage from "@/pages/DepartamentosPage";
+import SettingsPage from "@/pages/SettingsPage";
 import FeedbackFormPage from "@/pages/standalone/feedback-form";
 
 
@@ -26,7 +27,7 @@ function Router(): React.JSX.Element {
       <ProtectedRoute path="/" component={ChatApp} />
       <ProtectedRoute path="/departamentos" component={DepartamentosPage} />
       <ProtectedRoute path="/estatisticas" component={NotFoundProtected} />
-      <ProtectedRoute path="/configuracoes" component={NotFoundProtected} />
+      <ProtectedRoute path="/configuracoes" component={SettingsPage} />
       
       {/* Rotas públicas sem ServerSidebar */}
       <Route path="/auth">
