@@ -8,6 +8,7 @@ import { useLanguageContext } from '@/lib/LanguageContext';
 import { useThemeContext } from '@/lib/ThemeContext';
 import { VERSION } from '@/lib/version';
 import LanguageSelector from '@/components/LanguageSelector';
+import ApiOfflineMessage from '@/components/ApiOfflineMessage';
 
 // Definição dos banners rotativos com suporte a internacionalização
 const BANNERS = [

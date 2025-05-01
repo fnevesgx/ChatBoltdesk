@@ -288,8 +288,23 @@ export function setupAuth(app: Express) {
     try {
       const { username, password } = req.body;
 
+      // Verificar se é um usuário local primeiro
+      const user = await storage.getUserByUsername(username);
+      if (user && await comparePasswords(password, user.password)) {
+        req.login(user, (err) => {
+          if (err) {
+            console.error("Erro ao criar sessão local:", err);
+            return res.status(500).json({
+              message: "Erro ao criar sessão de usuário",
+            });
+          }
+          return res.status(200).json(user);
+        });
+        return;
+      }
+
       try {
-        // Primeiro, tenta autenticar com o RuBOT
+        // Se não for usuário local, tenta autenticar com o RuBOT
         const rubotUser = await authenticateWithRuBOT(
           username,
           password,
