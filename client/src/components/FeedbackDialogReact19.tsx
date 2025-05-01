@@ -11,6 +11,7 @@ import { Label } from './ui/label';
 import { React19Dialog, React19DialogProps } from './ui/react19-dialog';
 import { useLanguageContext } from '@/lib/LanguageContext';
 import { Bold, Italic, Underline, SmilePlus, FileVideo2, X } from 'lucide-react';
+import CountrySelect from './CountrySelect';
 
 // Esquema de validação
 const feedbackSchema = (t: any) => z.object({
@@ -44,6 +45,7 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [messageLength, setMessageLength] = useState(0);
+  const [countryCode, setCountryCode] = useState('+55');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -131,6 +133,13 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
+  };
+  
+  // Função para atualizar o código do país e o número de telefone
+  const handleCountryCodeChange = (value: string) => {
+    setCountryCode(value);
+    const phoneWithoutCode = form.getValues('phone').replace(/^\+\d+\s?/, '');
+    form.setValue('phone', `${value} ${phoneWithoutCode}`, { shouldValidate: true });
   };
 
   const onSubmit = async (data: FeedbackFormValues) => {
@@ -306,27 +315,24 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
               <FormItem>
                 <FormLabel className="font-medium">{t('contactPhone')}</FormLabel>
                 <div className="flex">
+                  <div className="w-[120px] mr-2">
+                    <CountrySelect 
+                      value={countryCode} 
+                      onChange={handleCountryCodeChange} 
+                    />
+                  </div>
                   <FormControl>
-                    <div className="relative">
-                      <Input
-                        type="tel"
-                        placeholder={t('contactPhonePlaceholder')}
-                        className="pl-16"
-                        value={field.value}
-                        onChange={field.onChange}
-                        name={field.name}
-                        onBlur={field.onBlur}
-                      />
-                      <div className="absolute left-0 top-0 bottom-0 flex items-center px-3 border-r border-gray-200">
-                        <span className="flex items-center gap-1">
-                          <img 
-                            src="https://flagcdn.com/w20/br.png" 
-                            alt="Brasil" 
-                            className="h-4 w-6"
-                          />
-                        </span>
-                      </div>
-                    </div>
+                    <Input
+                      type="tel"
+                      placeholder={t('contactPhonePlaceholder')}
+                      value={field.value.replace(/^\+\d+\s?/, '')} // Remove o código do país do valor exibido
+                      onChange={(e) => {
+                        const phoneNumber = e.target.value;
+                        field.onChange(`${countryCode} ${phoneNumber}`);
+                      }}
+                      name={field.name}
+                      onBlur={field.onBlur}
+                    />
                   </FormControl>
                 </div>
               </FormItem>
