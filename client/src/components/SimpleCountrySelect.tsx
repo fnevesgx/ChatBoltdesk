@@ -79,7 +79,6 @@ export function SimpleCountrySelect({ value, onChange, className = '' }: SimpleC
             >
               <span className="mr-2 text-lg">{country.flag}</span>
               <span className="mr-2">{country.dial}</span>
-              <span className="text-sm text-gray-600">{country.name}</span>
             </div>
           ))}
         </div>
