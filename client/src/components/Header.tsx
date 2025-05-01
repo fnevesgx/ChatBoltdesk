@@ -11,8 +11,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { CampaignSelector } from '@/components/CampaignSelector';
-// Importar o logo como uma imagem
-import BoltdeskLogo from '@/assets/boltdesk-logo.svg';
 
 interface HeaderProps {
   hideCampaignSelector?: boolean;
@@ -38,7 +36,15 @@ export function Header({ hideCampaignSelector = false, showSettings = true }: He
       {/* Logo e nome da aplicação */}
       <div className="flex items-center">
         <div className="flex items-center">
-          <img src={BoltdeskLogo} alt="Boltdesk" className="h-8 mr-2" />
+          {/* Logo SVG embutido diretamente */}
+          <svg width="36" height="36" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" className="h-9 w-9 mr-2">
+            {/* Raio estilizado */}
+            <path d="M15 8C15 8 9 14 9 20C9 26 15 38 15 38L30 18L18 20L27 4C27 4 21 8 15 8Z" fill="#FFB627" stroke="#FFB627" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M11 20C11 16 15 10 15 10C15 10 19 12 21 20C23 28 15 36 15 36C15 36 11 24 11 20Z" fill="#FFCB5B" stroke="#FFCB5B" strokeWidth="0.5" strokeLinecap="round" strokeLinejoin="round"/>
+            
+            {/* Letra B estilizada */}
+            <path d="M35 12H41C42.1046 12 43 12.8954 43 14V20C43 21.1046 42.1046 22 41 22H37C35.8954 22 35 22.8954 35 24V34C35 35.1046 35.8954 36 37 36H41C42.1046 36 43 35.1046 43 34V28C43 26.8954 42.1046 26 41 26H37" fill="none" stroke="#000039" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
           <span className="text-xl font-bold text-primary">Boltdesk</span>
         </div>
       </div>
