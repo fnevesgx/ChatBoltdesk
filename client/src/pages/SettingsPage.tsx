@@ -50,15 +50,9 @@ export default function SettingsPage() {
         <div className="flex flex-1 overflow-hidden">
           {/* Barra lateral de opções de configuração (similar à lista de contatos) */}
           <div className="w-72 border-r border-border bg-card flex flex-col overflow-hidden">
-            {/* Cabeçalho com título e botão de menu */}
-            <div className="p-4 border-b flex items-center justify-between">
+            {/* Cabeçalho com título */}
+            <div className="p-4 border-b">
               <h2 className="text-lg font-semibold">{t('settings')}</h2>
-              <button 
-                onClick={() => setShowSidebar(!showSidebar)}
-                className="p-1 rounded-md hover:bg-secondary"
-              >
-                <PanelLeftOpen className={`h-5 w-5 transition-transform ${showSidebar ? 'rotate-180' : ''}`} />
-              </button>
             </div>
 
             {/* Navegação de configurações (no lugar da pesquisa de contatos) */}
@@ -120,15 +114,13 @@ export default function SettingsPage() {
                   {t('management')}
                 </h3>
                 <div className="space-y-1 mt-1">
-                  <button
-                    onClick={() => setSelectedTab("departments")}
-                    className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
-                      selectedTab === "departments" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
-                    }`}
+                  <Link
+                    href="/departamentos"
+                    className="w-full flex items-center px-3 py-2 text-sm rounded-md hover:bg-secondary"
                   >
                     <Building2 className="mr-2 h-4 w-4" />
                     {t('departments')}
-                  </button>
+                  </Link>
                   <button
                     onClick={() => setSelectedTab("users")}
                     className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
