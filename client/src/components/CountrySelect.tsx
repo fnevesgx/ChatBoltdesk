@@ -10,7 +10,7 @@ import {
 // Lista de países com bandeiras e códigos DDI
 export const countries = [
   { code: 'BR', name: 'Brasil', flag: '🇧🇷', dial: '+55' },
-  { code: 'US', name: 'Estados Unidos', flag: '🇺🇸', dial: '+1' },
+  { code: 'US', name: 'Estados Unidos', flag: '🇺🇸', dial: '+1_US' }, // Adicionamos o sufixo do país para distinguir EUA e Canadá
   { code: 'PT', name: 'Portugal', flag: '🇵🇹', dial: '+351' },
   { code: 'ES', name: 'Espanha', flag: '🇪🇸', dial: '+34' },
   { code: 'AR', name: 'Argentina', flag: '🇦🇷', dial: '+54' },
@@ -24,7 +24,7 @@ export const countries = [
   { code: 'JP', name: 'Japão', flag: '🇯🇵', dial: '+81' },
   { code: 'CN', name: 'China', flag: '🇨🇳', dial: '+86' },
   { code: 'AU', name: 'Austrália', flag: '🇦🇺', dial: '+61' },
-  { code: 'CA', name: 'Canadá', flag: '🇨🇦', dial: '+1' },
+  { code: 'CA', name: 'Canadá', flag: '🇨🇦', dial: '+1_CA' }, // Adicionamos o sufixo do país para distinguir Canadá e EUA
   { code: 'IN', name: 'Índia', flag: '🇮🇳', dial: '+91' },
   { code: 'RU', name: 'Rússia', flag: '🇷🇺', dial: '+7' },
   { code: 'ZA', name: 'África do Sul', flag: '🇿🇦', dial: '+27' },
@@ -38,7 +38,13 @@ interface CountrySelectProps {
 }
 
 export function CountrySelect({ value, onChange, className = '' }: CountrySelectProps) {
+  // Encontrar o país pelo código, ou usar o primeiro país (Brasil) como padrão
   const selectedCountry = countries.find(country => country.dial === value) || countries[0];
+
+  // Função para formatar o código de exibição (remover sufixos internos)
+  const formatDialCode = (dialCode: string) => {
+    return dialCode.split('_')[0]; // Remove sufixos como _US, _CA
+  };
   
   return (
     <Select 
@@ -49,7 +55,7 @@ export function CountrySelect({ value, onChange, className = '' }: CountrySelect
         <SelectValue>
           <div className="flex items-center">
             <span className="mr-2 text-lg">{selectedCountry.flag}</span>
-            <span>{selectedCountry.dial}</span>
+            <span>{formatDialCode(selectedCountry.dial)}</span>
           </div>
         </SelectValue>
       </SelectTrigger>
@@ -62,7 +68,7 @@ export function CountrySelect({ value, onChange, className = '' }: CountrySelect
           >
             <div className="flex items-center">
               <span className="mr-2 text-lg">{country.flag}</span>
-              <span className="mr-2">{country.dial}</span>
+              <span className="mr-2">{formatDialCode(country.dial)}</span>
               <span className="text-sm text-muted-foreground">{country.name}</span>
             </div>
           </SelectItem>

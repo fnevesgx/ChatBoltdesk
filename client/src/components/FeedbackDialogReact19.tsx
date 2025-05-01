@@ -138,8 +138,18 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
   // Função para atualizar o código do país e o número de telefone
   const handleCountryCodeChange = (value: string) => {
     setCountryCode(value);
-    const phoneWithoutCode = form.getValues('phone').replace(/^\+\d+\s?/, '');
-    form.setValue('phone', `${value} ${phoneWithoutCode}`, { shouldValidate: true });
+    try {
+      // Remove código de país existente do número (qualquer coisa que comece com + seguido por números)
+      const phoneWithoutCode = form.getValues('phone')?.replace(/^\+\d+[_A-Z]*\s?/, '') || '';
+      
+      // Formatar código para exibição (removendo sufixos internos como _US, _CA)
+      const formattedCode = value.split('_')[0];
+      
+      // Atualizar o valor do telefone completo
+      form.setValue('phone', `${formattedCode} ${phoneWithoutCode}`, { shouldValidate: true });
+    } catch (error) {
+      console.error('Erro ao atualizar código do país:', error);
+    }
   };
 
   const onSubmit = async (data: FeedbackFormValues) => {
@@ -325,10 +335,15 @@ export default function FeedbackDialogReact19({ open, onOpenChange }: FeedbackDi
                     <Input
                       type="tel"
                       placeholder={t('contactPhonePlaceholder')}
-                      value={field.value.replace(/^\+\d+\s?/, '')} // Remove o código do país do valor exibido
+                      value={field.value ? field.value.replace(/^\+\d+[_A-Z]*\s?/, '') : ''} // Remove o código do país do valor exibido
                       onChange={(e) => {
-                        const phoneNumber = e.target.value;
-                        field.onChange(`${countryCode} ${phoneNumber}`);
+                        try {
+                          const phoneNumber = e.target.value;
+                          const formattedCode = countryCode.split('_')[0]; // Remover sufixos internos
+                          field.onChange(`${formattedCode} ${phoneNumber}`);
+                        } catch (error) {
+                          console.error('Erro ao atualizar número de telefone:', error);
+                        }
                       }}
                       name={field.name}
                       onBlur={field.onBlur}
