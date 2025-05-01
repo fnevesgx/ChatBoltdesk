@@ -10,6 +10,10 @@ export type TranslationKey =
   | 'typing'
   | 'online'
   | 'offline'
+  | 'apiOffline.title'
+  | 'apiOffline.description'
+  | 'apiOffline.retry'
+  | 'apiOffline.contact'
   | 'lastSeen'
   | 'selectContactTitle'
   | 'selectContactDescription'
@@ -249,6 +253,12 @@ type Translations = {
 
 export const translations: Translations = {
   'pt-BR': {
+    // Mensagem de API offline
+    'apiOffline.title': 'Serviço Indisponível',
+    'apiOffline.description': 'Não foi possível conectar ao serviço RuBOT. Verifique sua conexão de internet ou tente novamente mais tarde.',
+    'apiOffline.retry': 'Tentar Novamente',
+    'apiOffline.contact': 'Contatar Suporte',
+    
     // Editar perfil e alterar senha
     editProfile: 'Editar Perfil',
     editProfileDesc: 'Atualize suas informações pessoais.',
@@ -485,6 +495,12 @@ export const translations: Translations = {
     of: 'de'
   },
   'en-US': {
+    // API offline message
+    'apiOffline.title': 'Service Unavailable',
+    'apiOffline.description': 'Unable to connect to RuBOT service. Please check your internet connection or try again later.',
+    'apiOffline.retry': 'Try Again',
+    'apiOffline.contact': 'Contact Support',
+    
     // Edit profile and change password
     editProfile: 'Edit Profile',
     editProfileDesc: 'Update your personal information.',
@@ -721,6 +737,12 @@ export const translations: Translations = {
     of: 'of'
   },
   'es-ES': {
+    // API offline message
+    'apiOffline.title': 'Servicio No Disponible',
+    'apiOffline.description': 'No se pudo conectar al servicio RuBOT. Verifique su conexión a Internet o inténtelo más tarde.',
+    'apiOffline.retry': 'Intentar de Nuevo',
+    'apiOffline.contact': 'Contactar Soporte',
+    
     // Editar perfil y cambiar contraseña
     editProfile: 'Editar Perfil',
     editProfileDesc: 'Actualice su información personal.',

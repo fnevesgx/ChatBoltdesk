@@ -1,11 +1,11 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { Language } from '../components/AppSettings';
-import { useTranslation } from './translations';
+import { useTranslation, TranslationKey } from './translations';
 
 type LanguageContextType = {
   language: Language;
   setLanguage: (language: Language) => void;
-  t: (key: any) => string;
+  t: (key: TranslationKey) => string;
 };
 
 const defaultLanguage: Language = 'pt-BR';

@@ -14,10 +14,10 @@ const ApiOfflineMessage = () => {
           </div>
         </div>
         
-        <h2 className="text-2xl font-bold mb-2">{t('apiOffline.title', 'Serviço Indisponível')}</h2>
+        <h2 className="text-2xl font-bold mb-2">{t('apiOffline.title')}</h2>
         
         <p className="text-muted-foreground mb-4">
-          {t('apiOffline.description', 'Não foi possível conectar ao serviço RuBOT. Verifique sua conexão de internet ou tente novamente mais tarde.')}
+          {t('apiOffline.description')}
         </p>
         
         <div className="flex flex-col space-y-3">
@@ -25,7 +25,7 @@ const ApiOfflineMessage = () => {
             onClick={() => window.location.reload()} 
             className="px-4 py-2 bg-primary text-primary-foreground hover:bg-primary/90 rounded-md transition-colors"
           >
-            {t('apiOffline.retry', 'Tentar Novamente')}
+            {t('apiOffline.retry')}
           </button>
           
           <a 
@@ -34,7 +34,7 @@ const ApiOfflineMessage = () => {
             rel="noopener noreferrer"
             className="px-4 py-2 bg-secondary text-secondary-foreground hover:bg-secondary/90 rounded-md transition-colors"
           >
-            {t('apiOffline.contact', 'Contatar Suporte')}
+            {t('apiOffline.contact')}
           </a>
         </div>
       </div>
