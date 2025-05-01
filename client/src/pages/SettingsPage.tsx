@@ -42,512 +42,504 @@ export default function SettingsPage() {
       {showSidebar && <ServerSidebar currentUser={user} />}
       
       {/* Conteúdo principal */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* Barra lateral de opções de configuração (similar à lista de contatos) */}
-        <div className="w-72 border-r border-border bg-card flex flex-col overflow-hidden">
-          {/* Cabeçalho com título e botão de menu */}
-          <div className="p-4 border-b flex items-center justify-between">
-            <h2 className="text-lg font-semibold">{t('settings')}</h2>
-            <button 
-              onClick={() => setShowSidebar(!showSidebar)}
-              className="p-1 rounded-md hover:bg-secondary"
-            >
-              <PanelLeftOpen className={`h-5 w-5 transition-transform ${showSidebar ? 'rotate-180' : ''}`} />
-            </button>
-          </div>
-
-          {/* Navegação de configurações (no lugar da pesquisa de contatos) */}
-          <div className="flex-1 overflow-auto">
-            <div className="p-2">
-              <h3 className="px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                {t('account')}
-              </h3>
-              <div className="space-y-1 mt-1">
-                <button
-                  onClick={() => setSelectedTab("profile")}
-                  className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
-                    selectedTab === "profile" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
-                  }`}
-                >
-                  <PersonStanding className="mr-2 h-4 w-4" />
-                  {t('profile')}
-                </button>
-                <button
-                  onClick={() => setSelectedTab("security")}
-                  className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
-                    selectedTab === "security" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
-                  }`}
-                >
-                  <ShieldCheck className="mr-2 h-4 w-4" />
-                  {t('security')}
-                </button>
-              </div>
-            </div>
-
-            <div className="p-2">
-              <h3 className="px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                {t('preferences')}
-              </h3>
-              <div className="space-y-1 mt-1">
-                <button
-                  onClick={() => setSelectedTab("general")}
-                  className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
-                    selectedTab === "general" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
-                  }`}
-                >
-                  <LayoutDashboard className="mr-2 h-4 w-4" />
-                  {t('general')}
-                </button>
-                <button
-                  onClick={() => setSelectedTab("notifications")}
-                  className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
-                    selectedTab === "notifications" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
-                  }`}
-                >
-                  <Bell className="mr-2 h-4 w-4" />
-                  {t('notifications')}
-                </button>
-              </div>
-            </div>
-
-            <div className="p-2">
-              <h3 className="px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                {t('management')}
-              </h3>
-              <div className="space-y-1 mt-1">
-                <button
-                  onClick={() => setSelectedTab("departments")}
-                  className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
-                    selectedTab === "departments" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
-                  }`}
-                >
-                  <Building2 className="mr-2 h-4 w-4" />
-                  {t('departments')}
-                </button>
-                <button
-                  onClick={() => setSelectedTab("users")}
-                  className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
-                    selectedTab === "users" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
-                  }`}
-                >
-                  <Users className="mr-2 h-4 w-4" />
-                  {t('users')}
-                </button>
-              </div>
-            </div>
-
-            <div className="p-2">
-              <h3 className="px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                {t('integration')}
-              </h3>
-              <div className="space-y-1 mt-1">
-                <button
-                  onClick={() => setSelectedTab("apis")}
-                  className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
-                    selectedTab === "apis" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
-                  }`}
-                >
-                  <AtSign className="mr-2 h-4 w-4" />
-                  API
-                </button>
-                <button
-                  onClick={() => setSelectedTab("webhooks")}
-                  className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
-                    selectedTab === "webhooks" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
-                  }`}
-                >
-                  <PanelLeftOpen className="mr-2 h-4 w-4" />
-                  Webhooks
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div className="flex flex-col flex-1 overflow-hidden">
+        {/* Header com seletor de tema e idioma, sem seletor de campanha */}
+        <Header hideCampaignSelector={true} />
         
-        {/* Área de conteúdo principal (similar à área de chat) */}
-        <div className="flex-1 flex flex-col overflow-hidden">
-          {/* Cabeçalho com opções de idioma e tema */}
-          <Header hideCampaignSelector={true} />
+        {/* Conteúdo principal com a barra lateral de configurações */}
+        <div className="flex flex-1 overflow-hidden">
+          {/* Barra lateral de opções de configuração (similar à lista de contatos) */}
+          <div className="w-72 border-r border-border bg-card flex flex-col overflow-hidden">
+            {/* Cabeçalho com título e botão de menu */}
+            <div className="p-4 border-b flex items-center justify-between">
+              <h2 className="text-lg font-semibold">{t('settings')}</h2>
+              <button 
+                onClick={() => setShowSidebar(!showSidebar)}
+                className="p-1 rounded-md hover:bg-secondary"
+              >
+                <PanelLeftOpen className={`h-5 w-5 transition-transform ${showSidebar ? 'rotate-180' : ''}`} />
+              </button>
+            </div>
+
+            {/* Navegação de configurações (no lugar da pesquisa de contatos) */}
+            <div className="flex-1 overflow-auto">
+              <div className="p-2">
+                <h3 className="px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  {t('account')}
+                </h3>
+                <div className="space-y-1 mt-1">
+                  <button
+                    onClick={() => setSelectedTab("profile")}
+                    className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
+                      selectedTab === "profile" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
+                    }`}
+                  >
+                    <PersonStanding className="mr-2 h-4 w-4" />
+                    {t('profile')}
+                  </button>
+                  <button
+                    onClick={() => setSelectedTab("security")}
+                    className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
+                      selectedTab === "security" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
+                    }`}
+                  >
+                    <ShieldCheck className="mr-2 h-4 w-4" />
+                    {t('security')}
+                  </button>
+                </div>
+              </div>
+
+              <div className="p-2">
+                <h3 className="px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  {t('preferences')}
+                </h3>
+                <div className="space-y-1 mt-1">
+                  <button
+                    onClick={() => setSelectedTab("general")}
+                    className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
+                      selectedTab === "general" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
+                    }`}
+                  >
+                    <LayoutDashboard className="mr-2 h-4 w-4" />
+                    {t('general')}
+                  </button>
+                  <button
+                    onClick={() => setSelectedTab("notifications")}
+                    className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
+                      selectedTab === "notifications" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
+                    }`}
+                  >
+                    <Bell className="mr-2 h-4 w-4" />
+                    {t('notifications')}
+                  </button>
+                </div>
+              </div>
+
+              <div className="p-2">
+                <h3 className="px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  {t('management')}
+                </h3>
+                <div className="space-y-1 mt-1">
+                  <button
+                    onClick={() => setSelectedTab("departments")}
+                    className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
+                      selectedTab === "departments" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
+                    }`}
+                  >
+                    <Building2 className="mr-2 h-4 w-4" />
+                    {t('departments')}
+                  </button>
+                  <button
+                    onClick={() => setSelectedTab("users")}
+                    className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
+                      selectedTab === "users" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
+                    }`}
+                  >
+                    <Users className="mr-2 h-4 w-4" />
+                    {t('users')}
+                  </button>
+                </div>
+              </div>
+
+              <div className="p-2">
+                <h3 className="px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  {t('integration')}
+                </h3>
+                <div className="space-y-1 mt-1">
+                  <button
+                    onClick={() => setSelectedTab("apis")}
+                    className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
+                      selectedTab === "apis" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
+                    }`}
+                  >
+                    <AtSign className="mr-2 h-4 w-4" />
+                    API
+                  </button>
+                  <button
+                    onClick={() => setSelectedTab("webhooks")}
+                    className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
+                      selectedTab === "webhooks" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
+                    }`}
+                  >
+                    <PanelLeftOpen className="mr-2 h-4 w-4" />
+                    Webhooks
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
           
-          {/* Conteúdo da configuração selecionada */}
-          <div className="flex-1 overflow-auto p-6">
-            <div className="max-w-3xl">
-              {selectedTab === "general" && (
-                <div className="space-y-6">
-                  <div>
-                    <h1 className="text-2xl font-bold mb-2">{t('generalSettings')}</h1>
-                    <p className="text-muted-foreground">{t('generalSettingsDescription')}</p>
-                  </div>
-                  
-                  <div className="bg-card border rounded-lg p-4 space-y-4">
-                    <h2 className="text-lg font-medium">{t('appearance')}</h2>
-                    <div className="grid gap-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <label className="font-medium">{t('theme')}</label>
-                          <p className="text-sm text-muted-foreground">{t('themeDescription')}</p>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <Button variant="outline" size="sm">
-                            <Sun className="h-4 w-4 mr-2" />
-                            {t('light')}
-                          </Button>
-                          <Button variant="outline" size="sm">
-                            <Moon className="h-4 w-4 mr-2" />
-                            {t('dark')}
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div className="bg-card border rounded-lg p-4 space-y-4">
-                    <h2 className="text-lg font-medium">{t('language')}</h2>
-                    <div className="grid gap-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <label className="font-medium">{t('appLanguage')}</label>
-                          <p className="text-sm text-muted-foreground">{t('appLanguageDescription')}</p>
-                        </div>
-                        <div>
-                          <Button variant="outline" size="sm">
-                            <Globe className="h-4 w-4 mr-2" />
-                            {t('selectLanguage')}
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-              
-              {selectedTab === "profile" && (
-                <div className="space-y-6">
-                  <div>
-                    <h1 className="text-2xl font-bold mb-2">{t('profileSettings')}</h1>
-                    <p className="text-muted-foreground">{t('profileSettingsDescription')}</p>
-                  </div>
-                  
-                  <div className="bg-card border rounded-lg p-4 space-y-4">
-                    <h2 className="text-lg font-medium">{t('personalInfo')}</h2>
-                    <div className="grid gap-4">
-                      <div className="grid grid-cols-1 gap-4">
-                        <div>
-                          <label className="text-sm font-medium">{t('fullName')}</label>
-                          <input 
-                            type="text" 
-                            className="w-full mt-1 px-3 py-2 border rounded-md" 
-                            defaultValue={user.fullName || ''}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium">{t('email')}</label>
-                          <input 
-                            type="email" 
-                            className="w-full mt-1 px-3 py-2 border rounded-md" 
-                            defaultValue={user.email || ''}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-sm font-medium">{t('phone')}</label>
-                          <input 
-                            type="tel" 
-                            className="w-full mt-1 px-3 py-2 border rounded-md" 
-                            defaultValue={user.phone || ''}
-                          />
-                        </div>
-                      </div>
-                      <Button className="w-full sm:w-auto">{t('saveChanges')}</Button>
-                    </div>
-                  </div>
-                </div>
-              )}
-              
-              {selectedTab === "departments" && (
-                <div className="space-y-6">
-                  <div>
-                    <h1 className="text-2xl font-bold mb-2">{t('departmentsConfiguration')}</h1>
-                    <p className="text-muted-foreground mb-6">{t('departmentsConfigurationDescription')}</p>
-                  </div>
-                  
-                  {/* Aqui colocaríamos o componente DepartamentosContent */}
-                  <div className="bg-card border rounded-lg p-4">
-                    <div className="flex justify-between items-center mb-4">
-                      <h2 className="text-lg font-medium">{t('departments')}</h2>
-                      <Button size="sm">
-                        <Plus className="h-4 w-4 mr-2" />
-                        {t('addDepartment')}
-                      </Button>
+          {/* Área de conteúdo principal (similar à área de chat) */}
+          <div className="flex-1 flex flex-col overflow-hidden">
+            {/* Conteúdo da configuração selecionada */}
+            <div className="flex-1 overflow-auto p-6">
+              <div className="max-w-3xl">
+                {selectedTab === "general" && (
+                  <div className="space-y-6">
+                    <div>
+                      <h1 className="text-2xl font-bold mb-2">{t('generalSettings')}</h1>
+                      <p className="text-muted-foreground">{t('generalSettingsDescription')}</p>
                     </div>
                     
-                    <div className="border rounded-md overflow-hidden">
-                      <table className="w-full">
-                        <thead className="bg-muted">
-                          <tr>
-                            <th className="py-2 px-4 text-left">{t('code')}</th>
-                            <th className="py-2 px-4 text-left">{t('name')}</th>
-                            <th className="py-2 px-4 text-right">{t('actions')}</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr className="border-t">
-                            <td className="py-2 px-4">1</td>
-                            <td className="py-2 px-4">Suporte Técnico</td>
-                            <td className="py-2 px-4 text-right">
-                              <button className="text-primary hover:text-primary/80 mr-2">
-                                <Pencil className="h-4 w-4" />
-                              </button>
-                              <button className="text-destructive hover:text-destructive/80">
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            </td>
-                          </tr>
-                          <tr className="border-t">
-                            <td className="py-2 px-4">2</td>
-                            <td className="py-2 px-4">Vendas</td>
-                            <td className="py-2 px-4 text-right">
-                              <button className="text-primary hover:text-primary/80 mr-2">
-                                <Pencil className="h-4 w-4" />
-                              </button>
-                              <button className="text-destructive hover:text-destructive/80">
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-              )}
-              
-              {selectedTab === "notifications" && (
-                <div className="space-y-6">
-                  <div>
-                    <h1 className="text-2xl font-bold mb-2">{t('notificationSettings')}</h1>
-                    <p className="text-muted-foreground">{t('notificationSettingsDescription')}</p>
-                  </div>
-                  
-                  <div className="bg-card border rounded-lg p-4 space-y-4">
-                    <h2 className="text-lg font-medium">{t('notificationPreferences')}</h2>
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <label className="font-medium">{t('newMessages')}</label>
-                          <p className="text-sm text-muted-foreground">{t('newMessagesDescription')}</p>
-                        </div>
-                        <div className="flex items-center h-5">
-                          <input
-                            type="checkbox"
-                            className="h-4 w-4"
-                            defaultChecked
-                          />
+                    <div className="bg-card border rounded-lg p-4 space-y-4">
+                      <h2 className="text-lg font-medium">{t('appearance')}</h2>
+                      <div className="grid gap-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <label className="font-medium">{t('theme')}</label>
+                            <p className="text-sm text-muted-foreground">{t('themeDescription')}</p>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <Button variant="outline" size="sm">
+                              <Sun className="h-4 w-4 mr-2" />
+                              {t('light')}
+                            </Button>
+                            <Button variant="outline" size="sm">
+                              <Moon className="h-4 w-4 mr-2" />
+                              {t('dark')}
+                            </Button>
+                          </div>
                         </div>
                       </div>
-                      
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <label className="font-medium">{t('newTickets')}</label>
-                          <p className="text-sm text-muted-foreground">{t('newTicketsDescription')}</p>
-                        </div>
-                        <div className="flex items-center h-5">
-                          <input
-                            type="checkbox"
-                            className="h-4 w-4"
-                            defaultChecked
-                          />
-                        </div>
-                      </div>
-                      
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <label className="font-medium">{t('sound')}</label>
-                          <p className="text-sm text-muted-foreground">{t('soundDescription')}</p>
-                        </div>
-                        <div className="flex items-center h-5">
-                          <input
-                            type="checkbox"
-                            className="h-4 w-4"
-                            defaultChecked
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-              
-              {selectedTab === "security" && (
-                <div className="space-y-6">
-                  <div>
-                    <h1 className="text-2xl font-bold mb-2">{t('securitySettings')}</h1>
-                    <p className="text-muted-foreground">{t('securitySettingsDescription')}</p>
-                  </div>
-                  
-                  <div className="bg-card border rounded-lg p-4 space-y-4">
-                    <h2 className="text-lg font-medium">{t('changePassword')}</h2>
-                    <div className="grid gap-4">
-                      <div>
-                        <label className="text-sm font-medium">{t('currentPassword')}</label>
-                        <input 
-                          type="password" 
-                          className="w-full mt-1 px-3 py-2 border rounded-md" 
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium">{t('newPassword')}</label>
-                        <input 
-                          type="password" 
-                          className="w-full mt-1 px-3 py-2 border rounded-md" 
-                        />
-                      </div>
-                      <div>
-                        <label className="text-sm font-medium">{t('confirmPassword')}</label>
-                        <input 
-                          type="password" 
-                          className="w-full mt-1 px-3 py-2 border rounded-md" 
-                        />
-                      </div>
-                      <Button className="w-full sm:w-auto">{t('updatePassword')}</Button>
-                    </div>
-                  </div>
-                </div>
-              )}
-              
-              {selectedTab === "users" && (
-                <div className="space-y-6">
-                  <div>
-                    <h1 className="text-2xl font-bold mb-2">{t('userManagement')}</h1>
-                    <p className="text-muted-foreground">{t('userManagementDescription')}</p>
-                  </div>
-                  
-                  <div className="bg-card border rounded-lg p-4">
-                    <div className="flex justify-between items-center mb-4">
-                      <h2 className="text-lg font-medium">{t('users')}</h2>
-                      <Button size="sm">
-                        <Plus className="h-4 w-4 mr-2" />
-                        {t('addUser')}
-                      </Button>
                     </div>
                     
-                    <div className="border rounded-md overflow-hidden">
-                      <table className="w-full">
-                        <thead className="bg-muted">
-                          <tr>
-                            <th className="py-2 px-4 text-left">{t('name')}</th>
-                            <th className="py-2 px-4 text-left">{t('email')}</th>
-                            <th className="py-2 px-4 text-left">{t('role')}</th>
-                            <th className="py-2 px-4 text-right">{t('actions')}</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr className="border-t">
-                            <td className="py-2 px-4">Admin User</td>
-                            <td className="py-2 px-4">admin@example.com</td>
-                            <td className="py-2 px-4">Admin</td>
-                            <td className="py-2 px-4 text-right">
-                              <button className="text-primary hover:text-primary/80 mr-2">
-                                <Pencil className="h-4 w-4" />
-                              </button>
-                              <button className="text-destructive hover:text-destructive/80">
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            </td>
-                          </tr>
-                          <tr className="border-t">
-                            <td className="py-2 px-4">Support Agent</td>
-                            <td className="py-2 px-4">agent@example.com</td>
-                            <td className="py-2 px-4">Agent</td>
-                            <td className="py-2 px-4 text-right">
-                              <button className="text-primary hover:text-primary/80 mr-2">
-                                <Pencil className="h-4 w-4" />
-                              </button>
-                              <button className="text-destructive hover:text-destructive/80">
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
+                    <div className="bg-card border rounded-lg p-4 space-y-4">
+                      <h2 className="text-lg font-medium">{t('language')}</h2>
+                      <div className="grid gap-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <label className="font-medium">{t('appLanguage')}</label>
+                            <p className="text-sm text-muted-foreground">{t('appLanguageDescription')}</p>
+                          </div>
+                          <div>
+                            <Button variant="outline" size="sm">
+                              <Globe className="h-4 w-4 mr-2" />
+                              {t('selectLanguage')}
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
-              
-              {selectedTab === "apis" && (
-                <div className="space-y-6">
-                  <div>
-                    <h1 className="text-2xl font-bold mb-2">API {t('settings')}</h1>
-                    <p className="text-muted-foreground">{t('apiSettingsDescription')}</p>
-                  </div>
-                  
-                  <div className="bg-card border rounded-lg p-4 space-y-4">
-                    <h2 className="text-lg font-medium">API Keys</h2>
-                    <div className="grid gap-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <span className="font-medium">************XXXX</span>
-                          <p className="text-sm text-muted-foreground">{t('createdAt')} 01/05/2025</p>
+                )}
+                
+                {selectedTab === "profile" && (
+                  <div className="space-y-6">
+                    <div>
+                      <h1 className="text-2xl font-bold mb-2">{t('profileSettings')}</h1>
+                      <p className="text-muted-foreground">{t('profileSettingsDescription')}</p>
+                    </div>
+                    
+                    <div className="bg-card border rounded-lg p-4 space-y-4">
+                      <h2 className="text-lg font-medium">{t('personalInfo')}</h2>
+                      <div className="grid gap-4">
+                        <div className="grid grid-cols-1 gap-4">
+                          <div>
+                            <label className="text-sm font-medium">{t('fullName')}</label>
+                            <input 
+                              type="text" 
+                              className="w-full mt-1 px-3 py-2 border rounded-md" 
+                              defaultValue={user.fullName || ''}
+                            />
+                          </div>
+                          <div>
+                            <label className="text-sm font-medium">{t('email')}</label>
+                            <input 
+                              type="email" 
+                              className="w-full mt-1 px-3 py-2 border rounded-md" 
+                              defaultValue={user.email || ''}
+                            />
+                          </div>
+                          <div>
+                            <label className="text-sm font-medium">{t('phone')}</label>
+                            <input 
+                              type="tel" 
+                              className="w-full mt-1 px-3 py-2 border rounded-md" 
+                              defaultValue={user.phone || ''}
+                            />
+                          </div>
                         </div>
-                        <Button variant="outline" size="sm">
-                          {t('regenerate')}
+                        <Button className="w-full sm:w-auto">{t('saveChanges')}</Button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                
+                {selectedTab === "departments" && (
+                  <div className="space-y-6">
+                    <div>
+                      <h1 className="text-2xl font-bold mb-2">{t('departmentsConfiguration')}</h1>
+                      <p className="text-muted-foreground mb-6">{t('departmentsConfigurationDescription')}</p>
+                    </div>
+                    
+                    {/* Aqui colocaríamos o componente DepartamentosContent */}
+                    <div className="bg-card border rounded-lg p-4">
+                      <div className="flex justify-between items-center mb-4">
+                        <h2 className="text-lg font-medium">{t('departments')}</h2>
+                        <Button size="sm">
+                          <Plus className="h-4 w-4 mr-2" />
+                          {t('addDepartment')}
                         </Button>
                       </div>
+                      
+                      <div className="border rounded-md overflow-hidden">
+                        <table className="w-full">
+                          <thead className="bg-muted">
+                            <tr>
+                              <th className="py-2 px-4 text-left">{t('code')}</th>
+                              <th className="py-2 px-4 text-left">{t('name')}</th>
+                              <th className="py-2 px-4 text-right">{t('actions')}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr className="border-t">
+                              <td className="py-2 px-4">1</td>
+                              <td className="py-2 px-4">Suporte Técnico</td>
+                              <td className="py-2 px-4 text-right">
+                                <button className="text-primary hover:text-primary/80 mr-2">
+                                  <Pencil className="h-4 w-4" />
+                                </button>
+                                <button className="text-destructive hover:text-destructive/80">
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
+                              </td>
+                            </tr>
+                            <tr className="border-t">
+                              <td className="py-2 px-4">2</td>
+                              <td className="py-2 px-4">Vendas</td>
+                              <td className="py-2 px-4 text-right">
+                                <button className="text-primary hover:text-primary/80 mr-2">
+                                  <Pencil className="h-4 w-4" />
+                                </button>
+                                <button className="text-destructive hover:text-destructive/80">
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
-              
-              {selectedTab === "webhooks" && (
-                <div className="space-y-6">
-                  <div>
-                    <h1 className="text-2xl font-bold mb-2">Webhook {t('settings')}</h1>
-                    <p className="text-muted-foreground">{t('webhookSettingsDescription')}</p>
-                  </div>
-                  
-                  <div className="bg-card border rounded-lg p-4">
-                    <div className="flex justify-between items-center mb-4">
-                      <h2 className="text-lg font-medium">Webhooks</h2>
-                      <Button size="sm">
-                        <Plus className="h-4 w-4 mr-2" />
-                        {t('addWebhook')}
-                      </Button>
+                )}
+                
+                {selectedTab === "notifications" && (
+                  <div className="space-y-6">
+                    <div>
+                      <h1 className="text-2xl font-bold mb-2">{t('notificationSettings')}</h1>
+                      <p className="text-muted-foreground">{t('notificationSettingsDescription')}</p>
                     </div>
                     
-                    <div className="border rounded-md overflow-hidden">
-                      <table className="w-full">
-                        <thead className="bg-muted">
-                          <tr>
-                            <th className="py-2 px-4 text-left">URL</th>
-                            <th className="py-2 px-4 text-left">{t('events')}</th>
-                            <th className="py-2 px-4 text-left">{t('status')}</th>
-                            <th className="py-2 px-4 text-right">{t('actions')}</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr className="border-t">
-                            <td className="py-2 px-4">https://api.example.com/webhooks/messages</td>
-                            <td className="py-2 px-4">{t('newMessage')}</td>
-                            <td className="py-2 px-4">
-                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                {t('active')}
-                              </span>
-                            </td>
-                            <td className="py-2 px-4 text-right">
-                              <button className="text-primary hover:text-primary/80 mr-2">
-                                <Pencil className="h-4 w-4" />
-                              </button>
-                              <button className="text-destructive hover:text-destructive/80">
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
+                    <div className="bg-card border rounded-lg p-4 space-y-4">
+                      <h2 className="text-lg font-medium">{t('notificationPreferences')}</h2>
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <label className="font-medium">{t('newMessages')}</label>
+                            <p className="text-sm text-muted-foreground">{t('newMessagesDescription')}</p>
+                          </div>
+                          <div className="flex items-center h-5">
+                            <input
+                              type="checkbox"
+                              className="h-4 w-4"
+                              defaultChecked
+                            />
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <label className="font-medium">{t('newTickets')}</label>
+                            <p className="text-sm text-muted-foreground">{t('newTicketsDescription')}</p>
+                          </div>
+                          <div className="flex items-center h-5">
+                            <input
+                              type="checkbox"
+                              className="h-4 w-4"
+                              defaultChecked
+                            />
+                          </div>
+                        </div>
+                        
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <label className="font-medium">{t('sound')}</label>
+                            <p className="text-sm text-muted-foreground">{t('soundDescription')}</p>
+                          </div>
+                          <div className="flex items-center h-5">
+                            <input
+                              type="checkbox"
+                              className="h-4 w-4"
+                              defaultChecked
+                            />
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
+                )}
+                
+                {selectedTab === "security" && (
+                  <div className="space-y-6">
+                    <div>
+                      <h1 className="text-2xl font-bold mb-2">{t('securitySettings')}</h1>
+                      <p className="text-muted-foreground">{t('securitySettingsDescription')}</p>
+                    </div>
+                    
+                    <div className="bg-card border rounded-lg p-4 space-y-4">
+                      <h2 className="text-lg font-medium">{t('changePassword')}</h2>
+                      <div className="grid gap-4">
+                        <div>
+                          <label className="text-sm font-medium">{t('currentPassword')}</label>
+                          <input 
+                            type="password" 
+                            className="w-full mt-1 px-3 py-2 border rounded-md" 
+                          />
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium">{t('newPassword')}</label>
+                          <input 
+                            type="password" 
+                            className="w-full mt-1 px-3 py-2 border rounded-md" 
+                          />
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium">{t('confirmPassword')}</label>
+                          <input 
+                            type="password" 
+                            className="w-full mt-1 px-3 py-2 border rounded-md" 
+                          />
+                        </div>
+                        <Button className="w-full sm:w-auto">{t('updatePassword')}</Button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                
+                {selectedTab === "users" && (
+                  <div className="space-y-6">
+                    <div>
+                      <h1 className="text-2xl font-bold mb-2">{t('userManagement')}</h1>
+                      <p className="text-muted-foreground">{t('userManagementDescription')}</p>
+                    </div>
+                    
+                    <div className="bg-card border rounded-lg p-4">
+                      <div className="flex justify-between items-center mb-4">
+                        <h2 className="text-lg font-medium">{t('users')}</h2>
+                        <Button size="sm">
+                          <Plus className="h-4 w-4 mr-2" />
+                          {t('addUser')}
+                        </Button>
+                      </div>
+                      
+                      <div className="border rounded-md overflow-hidden">
+                        <table className="w-full">
+                          <thead className="bg-muted">
+                            <tr>
+                              <th className="py-2 px-4 text-left">{t('username')}</th>
+                              <th className="py-2 px-4 text-left">{t('name')}</th>
+                              <th className="py-2 px-4 text-left">{t('role')}</th>
+                              <th className="py-2 px-4 text-right">{t('actions')}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr className="border-t">
+                              <td className="py-2 px-4">admin</td>
+                              <td className="py-2 px-4">Administrador</td>
+                              <td className="py-2 px-4">Admin</td>
+                              <td className="py-2 px-4 text-right">
+                                <button className="text-primary hover:text-primary/80 mr-2">
+                                  <Pencil className="h-4 w-4" />
+                                </button>
+                                <button className="text-destructive hover:text-destructive/80">
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                
+                {selectedTab === "apis" && (
+                  <div className="space-y-6">
+                    <div>
+                      <h1 className="text-2xl font-bold mb-2">{t('apiSettings')}</h1>
+                      <p className="text-muted-foreground">{t('apiSettingsDescription')}</p>
+                    </div>
+                    
+                    <div className="bg-card border rounded-lg p-4 space-y-4">
+                      <h2 className="text-lg font-medium">{t('apiKeys')}</h2>
+                      <div className="grid gap-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <label className="font-medium">{t('apiKey')}</label>
+                            <p className="text-sm text-muted-foreground">{t('apiKeyDescription')}</p>
+                          </div>
+                          <div>
+                            <Button variant="outline" size="sm">
+                              {t('generateKey')}
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                
+                {selectedTab === "webhooks" && (
+                  <div className="space-y-6">
+                    <div>
+                      <h1 className="text-2xl font-bold mb-2">{t('webhookSettings')}</h1>
+                      <p className="text-muted-foreground">{t('webhookSettingsDescription')}</p>
+                    </div>
+                    
+                    <div className="bg-card border rounded-lg p-4">
+                      <div className="flex justify-between items-center mb-4">
+                        <h2 className="text-lg font-medium">{t('webhooks')}</h2>
+                        <Button size="sm">
+                          <Plus className="h-4 w-4 mr-2" />
+                          {t('addWebhook')}
+                        </Button>
+                      </div>
+                      
+                      <div className="border rounded-md overflow-hidden">
+                        <table className="w-full">
+                          <thead className="bg-muted">
+                            <tr>
+                              <th className="py-2 px-4 text-left">{t('endpoint')}</th>
+                              <th className="py-2 px-4 text-left">{t('event')}</th>
+                              <th className="py-2 px-4 text-left">{t('status')}</th>
+                              <th className="py-2 px-4 text-right">{t('actions')}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr className="border-t">
+                              <td className="py-2 px-4">https://api.example.com/webhooks/messages</td>
+                              <td className="py-2 px-4">{t('newMessage')}</td>
+                              <td className="py-2 px-4">
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                  {t('active')}
+                                </span>
+                              </td>
+                              <td className="py-2 px-4 text-right">
+                                <button className="text-primary hover:text-primary/80 mr-2">
+                                  <Pencil className="h-4 w-4" />
+                                </button>
+                                <button className="text-destructive hover:text-destructive/80">
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
