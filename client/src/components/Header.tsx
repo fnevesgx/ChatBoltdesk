@@ -11,6 +11,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { CampaignSelector } from '@/components/CampaignSelector';
+// Importar o logo como uma imagem
+import BoltdeskLogo from '@/assets/boltdesk-logo.svg';
 
 interface HeaderProps {
   hideCampaignSelector?: boolean;
@@ -36,7 +38,7 @@ export function Header({ hideCampaignSelector = false, showSettings = true }: He
       {/* Logo e nome da aplicação */}
       <div className="flex items-center">
         <div className="flex items-center">
-          <img src="/boltdesk-logo.svg" alt="Boltdesk" className="h-8 mr-2" />
+          <img src={BoltdeskLogo} alt="Boltdesk" className="h-8 mr-2" />
           <span className="text-xl font-bold text-primary">Boltdesk</span>
         </div>
       </div>
