@@ -58,7 +58,7 @@ export default function SettingsPage() {
               {showOptionsMenu && <h2 className="text-lg font-semibold">{t('settings')}</h2>}
               <button 
                 onClick={() => setShowOptionsMenu(!showOptionsMenu)} 
-                className={`p-1 rounded-md hover:bg-secondary ${!showOptionsMenu ? 'mx-auto' : ''}`}
+                className={`p-1.5 rounded-md bg-card hover:bg-primary/10 hover:text-primary transition-colors ${!showOptionsMenu ? 'mx-auto' : ''}`}
                 title={showOptionsMenu ? "Colapsar menu" : "Expandir menu"}
               >
                 {showOptionsMenu ? 
@@ -178,49 +178,49 @@ export default function SettingsPage() {
                 <div className="flex flex-col items-center pt-4 space-y-4">
                   <button
                     onClick={() => setSelectedTab("profile")}
-                    className={`p-2 rounded-md ${selectedTab === "profile" ? "bg-primary/10 text-primary" : "hover:bg-secondary"}`}
+                    className={`p-2 rounded-md transition-colors ${selectedTab === "profile" ? "bg-primary/10 text-primary" : "hover:bg-primary/5 hover:text-primary"}`}
                     title={t('profile')}
                   >
                     <PersonStanding className="h-5 w-5" />
                   </button>
                   <button
                     onClick={() => setSelectedTab("security")}
-                    className={`p-2 rounded-md ${selectedTab === "security" ? "bg-primary/10 text-primary" : "hover:bg-secondary"}`}
+                    className={`p-2 rounded-md transition-colors ${selectedTab === "security" ? "bg-primary/10 text-primary" : "hover:bg-primary/5 hover:text-primary"}`}
                     title={t('security')}
                   >
                     <ShieldCheck className="h-5 w-5" />
                   </button>
                   <button
                     onClick={() => setSelectedTab("general")}
-                    className={`p-2 rounded-md ${selectedTab === "general" ? "bg-primary/10 text-primary" : "hover:bg-secondary"}`}
+                    className={`p-2 rounded-md transition-colors ${selectedTab === "general" ? "bg-primary/10 text-primary" : "hover:bg-primary/5 hover:text-primary"}`}
                     title={t('general')}
                   >
                     <LayoutDashboard className="h-5 w-5" />
                   </button>
                   <button
                     onClick={() => setSelectedTab("notifications")}
-                    className={`p-2 rounded-md ${selectedTab === "notifications" ? "bg-primary/10 text-primary" : "hover:bg-secondary"}`}
+                    className={`p-2 rounded-md transition-colors ${selectedTab === "notifications" ? "bg-primary/10 text-primary" : "hover:bg-primary/5 hover:text-primary"}`}
                     title={t('notifications')}
                   >
                     <Bell className="h-5 w-5" />
                   </button>
                   <Link
                     href="/departamentos"
-                    className={`p-2 rounded-md hover:bg-secondary`}
+                    className="p-2 rounded-md hover:bg-primary/5 hover:text-primary transition-colors"
                     title={t('departments')}
                   >
                     <Building2 className="h-5 w-5" />
                   </Link>
                   <button
                     onClick={() => setSelectedTab("users")}
-                    className={`p-2 rounded-md ${selectedTab === "users" ? "bg-primary/10 text-primary" : "hover:bg-secondary"}`}
+                    className={`p-2 rounded-md transition-colors ${selectedTab === "users" ? "bg-primary/10 text-primary" : "hover:bg-primary/5 hover:text-primary"}`}
                     title={t('users')}
                   >
                     <Users className="h-5 w-5" />
                   </button>
                   <button
                     onClick={() => setSelectedTab("apis")}
-                    className={`p-2 rounded-md ${selectedTab === "apis" ? "bg-primary/10 text-primary" : "hover:bg-secondary"}`}
+                    className={`p-2 rounded-md transition-colors ${selectedTab === "apis" ? "bg-primary/10 text-primary" : "hover:bg-primary/5 hover:text-primary"}`}
                     title="API"
                   >
                     <AtSign className="h-5 w-5" />
