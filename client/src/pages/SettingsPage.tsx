@@ -12,7 +12,8 @@ import {
   TabsTrigger,
 } from '@/components/ui/tabs';
 import { 
-  PanelLeftOpen, 
+  ChevronLeft,
+  ChevronRight,
   AtSign, 
   ShieldCheck, 
   BookOpen, 
@@ -34,6 +35,7 @@ export default function SettingsPage() {
   const { t } = useLanguageContext();
   const [selectedTab, setSelectedTab] = useState("general");
   const [showSidebar, setShowSidebar] = useState(false);
+  const [showOptionsMenu, setShowOptionsMenu] = useState(true);
   
   if (!user) return null;
 
@@ -50,122 +52,181 @@ export default function SettingsPage() {
         {/* Conteúdo principal com a barra lateral de configurações */}
         <div className="flex flex-1 overflow-hidden">
           {/* Barra lateral de opções de configuração (similar à lista de contatos) */}
-          <div className="w-72 border-r border-border bg-card flex flex-col overflow-hidden">
+          <div className={`${showOptionsMenu ? 'w-72' : 'w-16'} border-r border-border bg-card flex flex-col overflow-hidden transition-all duration-300`}>
             {/* Cabeçalho com título e botão de toggle */}
             <div className="p-4 border-b flex items-center justify-between">
-              <h2 className="text-lg font-semibold">{t('settings')}</h2>
+              {showOptionsMenu && <h2 className="text-lg font-semibold">{t('settings')}</h2>}
               <button 
-                onClick={() => setShowSidebar(!showSidebar)} 
-                className="p-1 rounded-md hover:bg-secondary"
-                title={showSidebar ? t('closeSidebar') : t('openSidebar')}
+                onClick={() => setShowOptionsMenu(!showOptionsMenu)} 
+                className={`p-1 rounded-md hover:bg-secondary ${!showOptionsMenu ? 'mx-auto' : ''}`}
+                title={showOptionsMenu ? "Colapsar menu" : "Expandir menu"}
               >
-                <PanelLeftOpen className={`h-5 w-5 transition-transform ${showSidebar ? '' : 'rotate-180'}`} />
+                {showOptionsMenu ? 
+                  <ChevronLeft className="h-5 w-5" /> : 
+                  <ChevronRight className="h-5 w-5" />
+                }
               </button>
             </div>
 
-            {/* Navegação de configurações (no lugar da pesquisa de contatos) */}
+            {/* Navegação de configurações */}
             <div className="flex-1 overflow-auto">
-              <div className="p-2">
-                <h3 className="px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  {t('account')}
-                </h3>
-                <div className="space-y-1 mt-1">
+              {showOptionsMenu ? (
+                <>
+                  <div className="p-2">
+                    <h3 className="px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                      {t('account')}
+                    </h3>
+                    <div className="space-y-1 mt-1">
+                      <button
+                        onClick={() => setSelectedTab("profile")}
+                        className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
+                          selectedTab === "profile" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
+                        }`}
+                      >
+                        <PersonStanding className="mr-2 h-4 w-4" />
+                        {t('profile')}
+                      </button>
+                      <button
+                        onClick={() => setSelectedTab("security")}
+                        className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
+                          selectedTab === "security" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
+                        }`}
+                      >
+                        <ShieldCheck className="mr-2 h-4 w-4" />
+                        {t('security')}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="p-2">
+                    <h3 className="px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                      {t('preferences')}
+                    </h3>
+                    <div className="space-y-1 mt-1">
+                      <button
+                        onClick={() => setSelectedTab("general")}
+                        className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
+                          selectedTab === "general" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
+                        }`}
+                      >
+                        <LayoutDashboard className="mr-2 h-4 w-4" />
+                        {t('general')}
+                      </button>
+                      <button
+                        onClick={() => setSelectedTab("notifications")}
+                        className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
+                          selectedTab === "notifications" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
+                        }`}
+                      >
+                        <Bell className="mr-2 h-4 w-4" />
+                        {t('notifications')}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="p-2">
+                    <h3 className="px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                      {t('management')}
+                    </h3>
+                    <div className="space-y-1 mt-1">
+                      <Link
+                        href="/departamentos"
+                        className="w-full flex items-center px-3 py-2 text-sm rounded-md hover:bg-secondary"
+                      >
+                        <Building2 className="mr-2 h-4 w-4" />
+                        {t('departments')}
+                      </Link>
+                      <button
+                        onClick={() => setSelectedTab("users")}
+                        className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
+                          selectedTab === "users" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
+                        }`}
+                      >
+                        <Users className="mr-2 h-4 w-4" />
+                        {t('users')}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="p-2">
+                    <h3 className="px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                      {t('integration')}
+                    </h3>
+                    <div className="space-y-1 mt-1">
+                      <button
+                        onClick={() => setSelectedTab("apis")}
+                        className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
+                          selectedTab === "apis" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
+                        }`}
+                      >
+                        <AtSign className="mr-2 h-4 w-4" />
+                        API
+                      </button>
+                      <button
+                        onClick={() => setSelectedTab("webhooks")}
+                        className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
+                          selectedTab === "webhooks" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
+                        }`}
+                      >
+                        <ChevronLeft className="mr-2 h-4 w-4" />
+                        Webhooks
+                      </button>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="flex flex-col items-center pt-4 space-y-4">
                   <button
                     onClick={() => setSelectedTab("profile")}
-                    className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
-                      selectedTab === "profile" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
-                    }`}
+                    className={`p-2 rounded-md ${selectedTab === "profile" ? "bg-primary/10 text-primary" : "hover:bg-secondary"}`}
+                    title={t('profile')}
                   >
-                    <PersonStanding className="mr-2 h-4 w-4" />
-                    {t('profile')}
+                    <PersonStanding className="h-5 w-5" />
                   </button>
                   <button
                     onClick={() => setSelectedTab("security")}
-                    className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
-                      selectedTab === "security" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
-                    }`}
+                    className={`p-2 rounded-md ${selectedTab === "security" ? "bg-primary/10 text-primary" : "hover:bg-secondary"}`}
+                    title={t('security')}
                   >
-                    <ShieldCheck className="mr-2 h-4 w-4" />
-                    {t('security')}
+                    <ShieldCheck className="h-5 w-5" />
                   </button>
-                </div>
-              </div>
-
-              <div className="p-2">
-                <h3 className="px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  {t('preferences')}
-                </h3>
-                <div className="space-y-1 mt-1">
                   <button
                     onClick={() => setSelectedTab("general")}
-                    className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
-                      selectedTab === "general" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
-                    }`}
+                    className={`p-2 rounded-md ${selectedTab === "general" ? "bg-primary/10 text-primary" : "hover:bg-secondary"}`}
+                    title={t('general')}
                   >
-                    <LayoutDashboard className="mr-2 h-4 w-4" />
-                    {t('general')}
+                    <LayoutDashboard className="h-5 w-5" />
                   </button>
                   <button
                     onClick={() => setSelectedTab("notifications")}
-                    className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
-                      selectedTab === "notifications" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
-                    }`}
+                    className={`p-2 rounded-md ${selectedTab === "notifications" ? "bg-primary/10 text-primary" : "hover:bg-secondary"}`}
+                    title={t('notifications')}
                   >
-                    <Bell className="mr-2 h-4 w-4" />
-                    {t('notifications')}
+                    <Bell className="h-5 w-5" />
                   </button>
-                </div>
-              </div>
-
-              <div className="p-2">
-                <h3 className="px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  {t('management')}
-                </h3>
-                <div className="space-y-1 mt-1">
                   <Link
                     href="/departamentos"
-                    className="w-full flex items-center px-3 py-2 text-sm rounded-md hover:bg-secondary"
+                    className={`p-2 rounded-md hover:bg-secondary`}
+                    title={t('departments')}
                   >
-                    <Building2 className="mr-2 h-4 w-4" />
-                    {t('departments')}
+                    <Building2 className="h-5 w-5" />
                   </Link>
                   <button
                     onClick={() => setSelectedTab("users")}
-                    className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
-                      selectedTab === "users" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
-                    }`}
+                    className={`p-2 rounded-md ${selectedTab === "users" ? "bg-primary/10 text-primary" : "hover:bg-secondary"}`}
+                    title={t('users')}
                   >
-                    <Users className="mr-2 h-4 w-4" />
-                    {t('users')}
+                    <Users className="h-5 w-5" />
                   </button>
-                </div>
-              </div>
-
-              <div className="p-2">
-                <h3 className="px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  {t('integration')}
-                </h3>
-                <div className="space-y-1 mt-1">
                   <button
                     onClick={() => setSelectedTab("apis")}
-                    className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
-                      selectedTab === "apis" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
-                    }`}
+                    className={`p-2 rounded-md ${selectedTab === "apis" ? "bg-primary/10 text-primary" : "hover:bg-secondary"}`}
+                    title="API"
                   >
-                    <AtSign className="mr-2 h-4 w-4" />
-                    API
-                  </button>
-                  <button
-                    onClick={() => setSelectedTab("webhooks")}
-                    className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
-                      selectedTab === "webhooks" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
-                    }`}
-                  >
-                    <PanelLeftOpen className="mr-2 h-4 w-4" />
-                    Webhooks
+                    <AtSign className="h-5 w-5" />
                   </button>
                 </div>
-              </div>
+              )}
             </div>
           </div>
           
