@@ -336,54 +336,8 @@ export default function SettingsPage() {
                       <p className="text-muted-foreground mb-6">{t('departmentsConfigurationDescription')}</p>
                     </div>
                     
-                    {/* Aqui colocaríamos o componente DepartamentosContent */}
-                    <div className="bg-card border rounded-lg p-4">
-                      <div className="flex justify-between items-center mb-4">
-                        <h2 className="text-lg font-medium">{t('departments')}</h2>
-                        <Button size="sm">
-                          <Plus className="h-4 w-4 mr-2" />
-                          {t('addDepartment')}
-                        </Button>
-                      </div>
-                      
-                      <div className="border rounded-md overflow-hidden">
-                        <table className="w-full">
-                          <thead className="bg-muted">
-                            <tr>
-                              <th className="py-2 px-4 text-left">{t('code')}</th>
-                              <th className="py-2 px-4 text-left">{t('name')}</th>
-                              <th className="py-2 px-4 text-right">{t('actions')}</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            <tr className="border-t">
-                              <td className="py-2 px-4">1</td>
-                              <td className="py-2 px-4">Suporte Técnico</td>
-                              <td className="py-2 px-4 text-right">
-                                <button className="text-primary hover:text-primary/80 mr-2">
-                                  <Pencil className="h-4 w-4" />
-                                </button>
-                                <button className="text-destructive hover:text-destructive/80">
-                                  <Trash2 className="h-4 w-4" />
-                                </button>
-                              </td>
-                            </tr>
-                            <tr className="border-t">
-                              <td className="py-2 px-4">2</td>
-                              <td className="py-2 px-4">Vendas</td>
-                              <td className="py-2 px-4 text-right">
-                                <button className="text-primary hover:text-primary/80 mr-2">
-                                  <Pencil className="h-4 w-4" />
-                                </button>
-                                <button className="text-destructive hover:text-destructive/80">
-                                  <Trash2 className="h-4 w-4" />
-                                </button>
-                              </td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
+                    {/* Integração do componente DepartamentosContent */}
+                    <DepartamentosContent fullPage={false} />
                   </div>
                 )}
                 
