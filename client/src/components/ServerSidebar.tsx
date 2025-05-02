@@ -341,14 +341,6 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           tooltipText="Indicadores"
         />
         
-        {/* Departamentos */}
-        <SidebarButton 
-          icon={<Building2 className="w-5 h-5" />}
-          isActive={location === '/departamentos'}
-          onClick={() => navigate('/departamentos')}
-          tooltipText={t('departments')}
-        />
-        
         {/* Configurações - novo botão */}
         <SidebarButton 
           icon={<Settings className="w-5 h-5" />}

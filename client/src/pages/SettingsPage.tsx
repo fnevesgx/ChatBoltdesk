@@ -5,6 +5,7 @@ import { Header } from '@/components/Header';
 import { useLanguageContext } from '@/lib/LanguageContext';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
+import { DepartamentosContent } from '@/components/DepartamentosContent';
 import {
   Tabs,
   TabsContent,
@@ -129,13 +130,15 @@ export default function SettingsPage() {
                       {t('management')}
                     </h3>
                     <div className="space-y-1 mt-1">
-                      <Link
-                        href="/departamentos"
-                        className="w-full flex items-center px-3 py-2 text-sm rounded-md hover:bg-secondary"
+                      <button
+                        onClick={() => setSelectedTab("departments")}
+                        className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
+                          selectedTab === "departments" ? "bg-primary/10 text-primary font-medium" : "hover:bg-secondary"
+                        }`}
                       >
                         <Building2 className="mr-2 h-4 w-4" />
                         {t('departments')}
-                      </Link>
+                      </button>
                       <button
                         onClick={() => setSelectedTab("users")}
                         className={`w-full flex items-center px-3 py-2 text-sm rounded-md ${
@@ -204,13 +207,13 @@ export default function SettingsPage() {
                   >
                     <Bell className="h-5 w-5" />
                   </button>
-                  <Link
-                    href="/departamentos"
-                    className="p-2 rounded-md hover:bg-primary/5 hover:text-primary transition-colors"
+                  <button
+                    onClick={() => setSelectedTab("departments")}
+                    className={`p-2 rounded-md transition-colors ${selectedTab === "departments" ? "bg-primary/10 text-primary" : "hover:bg-primary/5 hover:text-primary"}`}
                     title={t('departments')}
                   >
                     <Building2 className="h-5 w-5" />
-                  </Link>
+                  </button>
                   <button
                     onClick={() => setSelectedTab("users")}
                     className={`p-2 rounded-md transition-colors ${selectedTab === "users" ? "bg-primary/10 text-primary" : "hover:bg-primary/5 hover:text-primary"}`}
