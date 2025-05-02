@@ -1,7 +1,6 @@
 // WebSocket service para comunicação em tempo real
 
 import { log } from "./utils";
-import { WebSocketService } from '@/types/chat';
 
 // Tipos de eventos que podem ser recebidos pelo WebSocket
 export type WebSocketEventType = 
@@ -22,21 +21,21 @@ export interface WebSocketMessage {
 // Interface para handlers de eventos
 export type WebSocketEventHandler = (data: any) => void;
 
-class WebSocketServiceImpl implements WebSocketService {
-  private ws: WebSocket | null = null;
+class WebSocketService {
+  private socket: WebSocket | null = null;
   private userId: number | null = null;
-  private connected = false;
+  private isConnected = false;
   private reconnectInterval: NodeJS.Timeout | null = null;
   private eventListeners: Map<WebSocketEventType, WebSocketEventHandler[]> = new Map();
   
   // Inicializa a conexão WebSocket
-  public init(userId: number | string, token: string): void {
-    if (this.ws) {
-      this.ws.close();
+  public init(userId: number, sessionId?: string): void {
+    if (this.socket) {
+      this.socket.close();
     }
     
-    this.userId = userId as number;
-    this.connect(token);
+    this.userId = userId;
+    this.connect(sessionId);
     
     // Configurar reconexão automática
     if (this.reconnectInterval) {
@@ -44,62 +43,70 @@ class WebSocketServiceImpl implements WebSocketService {
     }
     
     this.reconnectInterval = setInterval(() => {
-      if (!this.connected && this.userId) {
+      if (!this.isConnected && this.userId) {
         log('[ChatApp] Tentando reconectar WebSocket...');
-        this.connect(token);
+        this.connect(sessionId);
       }
     }, 5000); // Tentar reconectar a cada 5 segundos
   }
   
   // Estabelece conexão WebSocket
-  private connect(token: string): void {
+  private connect(sessionId?: string): void {
     if (!this.userId) {
       return;
     }
     
+    // Determinar o protocolo (ws ou wss) baseado no protocolo atual (http ou https)
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${protocol}//${window.location.host}/ws`;
+    
     try {
-      const wsUrl = `${process.env.NEXT_PUBLIC_WS_URL}/ws?userId=${this.userId}&token=${token}`;
-      this.ws = new WebSocket(wsUrl);
+      this.socket = new WebSocket(wsUrl);
       
-      this.ws.onopen = () => {
+      this.socket.onopen = () => {
         log('[ChatApp] Conexão WebSocket estabelecida');
-        this.connected = true;
+        this.isConnected = true;
+        
+        // Enviar autenticação com sessionId e authToken para segurança
+        // Usamos uma chave fixa para autenticação segura que corresponde com servidor
+        this.send({
+          type: 'auth',
+          userId: this.userId,
+          sessionId: sessionId || Date.now().toString(),
+          authToken: 'boltdesk-secret-key' // Deve corresponder ao token no servidor
+        });
       };
       
-      this.ws.onmessage = (event) => {
+      this.socket.onmessage = (event) => {
         try {
-          const data = JSON.parse(event.data);
-          log(`[ChatApp] Mensagem WebSocket recebida: ${data.type}`, data);
+          const message = JSON.parse(event.data) as WebSocketMessage;
+          log(`[ChatApp] Mensagem WebSocket recebida: ${message.type}`, message);
           
           // Processar a mensagem
-          this.handleMessage(data);
+          this.handleMessage(message);
         } catch (error) {
           log('[ChatApp] Erro ao processar mensagem WebSocket:', error);
         }
       };
       
-      this.ws.onclose = () => {
+      this.socket.onclose = () => {
         log('[ChatApp] Conexão WebSocket fechada');
-        this.connected = false;
-        this.ws = null;
+        this.isConnected = false;
       };
       
-      this.ws.onerror = (error) => {
+      this.socket.onerror = (error) => {
         log('[ChatApp] Erro na conexão WebSocket:', error);
-        this.connected = false;
-        this.ws = null;
+        this.isConnected = false;
       };
     } catch (error) {
       log('[ChatApp] Erro ao inicializar WebSocket:', error);
-      this.connected = false;
-      this.ws = null;
     }
   }
   
   // Envia uma mensagem para o servidor
   public send(data: any): void {
-    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-      this.ws.send(JSON.stringify(data));
+    if (this.socket && this.socket.readyState === WebSocket.OPEN) {
+      this.socket.send(JSON.stringify(data));
     } else {
       log('[ChatApp] Não foi possível enviar mensagem: WebSocket não está conectado');
     }
@@ -120,12 +127,12 @@ class WebSocketServiceImpl implements WebSocketService {
       }
       
       // Desconectar completamente o WebSocket
-      if (this.ws) {
-        this.ws.close();
-        this.ws = null;
+      if (this.socket) {
+        this.socket.close();
+        this.socket = null;
       }
       
-      this.connected = false;
+      this.isConnected = false;
       this.userId = null;
     }
     
@@ -171,9 +178,9 @@ class WebSocketServiceImpl implements WebSocketService {
   
   // Encerra a conexão WebSocket
   public disconnect(): void {
-    if (this.ws) {
-      this.ws.close();
-      this.ws = null;
+    if (this.socket) {
+      this.socket.close();
+      this.socket = null;
     }
     
     if (this.reconnectInterval) {
@@ -181,19 +188,14 @@ class WebSocketServiceImpl implements WebSocketService {
       this.reconnectInterval = null;
     }
     
-    this.connected = false;
+    this.isConnected = false;
     this.userId = null;
     this.clearEventListeners();
-  }
-
-  isConnected(): boolean {
-    return this.connected && this.ws !== null && this.ws.readyState === WebSocket.OPEN;
   }
 }
 
 // Singleton para ser usado em toda a aplicação
-const webSocketService = new WebSocketServiceImpl();
-export default webSocketService;
+export const webSocketService = new WebSocketService();
 
 // Função utilitária para desconectar sem importar diretamente o serviço
 // Útil para evitar dependências circulares entre módulos
