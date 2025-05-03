@@ -227,7 +227,7 @@ export function useContactsBoltApi(campanhaGuid: string) {
       id: phoneId, // ID gerado a partir do telefone completo
       username: phone || contact.title || "Unknown",
       fullName: contact.title || phone || "Unknown",
-      avatar: contact.image || null,
+      avatar: contact.avatar || contact.image || null,
       status: statusMapping[contact.statusAtendimento || "A"] || "inProgress",
       phone,
       email: null,
