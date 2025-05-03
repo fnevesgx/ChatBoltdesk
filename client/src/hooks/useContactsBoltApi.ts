@@ -321,11 +321,8 @@ export function useContactsBoltApi(campanhaGuid: string) {
    */
   const encerrarAtendimento = useCallback(async (contactId: string | number, motivo: string = '') => {
     if (!user || !campanhaGuid) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível encerrar o atendimento. Verifique a conexão.",
-        variant: "destructive",
-      });
+      const error = new Error("Não foi possível encerrar o atendimento. Verifique a conexão.");
+      handleApiError(error, "Erro");
       return false;
     }
 

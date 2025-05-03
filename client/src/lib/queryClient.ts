@@ -3,10 +3,48 @@ import { QueryClient, QueryFunction } from "@tanstack/react-query";
 // Função para checar se um erro é de sessão expirada do RuBOT
 export function isRubotSessionExpiredError(error: unknown): boolean {
   if (error instanceof Error) {
-    // Verifica se a mensagem de erro contém a mensagem específica de sessão expirada do RuBOT
-    return error.message.includes('A sessão do usuário foi finalizada, faça login novamente') ||
-           // Também verifica o caso em que a mensagem pode vir em outro formato
-           error.message.includes('401: {"error":{"code":"21","message":"A sessão do usuário foi finalizada, faça login novamente"}}');
+    const errorMessage = error.message.toLowerCase();
+    
+    // Palavras-chave que indicam expiração de sessão em português
+    const sessionExpiredKeywordsPT = [
+      'sessão do usuário foi finalizada',
+      'sessão expirada',
+      'sessão inválida',
+      'token expirado',
+      'token inválido',
+      'faça login novamente',
+    ];
+    
+    // Palavras-chave que indicam expiração de sessão em inglês
+    const sessionExpiredKeywordsEN = [
+      'session expired',
+      'invalid session',
+      'token expired',
+      'invalid token',
+      'login again',
+      'user session terminated',
+    ];
+    
+    // Códigos de erro comuns para sessão expirada
+    const isErrorCode = 
+      errorMessage.includes('401:') || 
+      errorMessage.includes('403:') || 
+      errorMessage.includes('code":"21"') ||
+      errorMessage.includes('code":"401"') ||
+      errorMessage.includes('code":"403"');
+    
+    // Verifica se alguma das palavras-chave está presente
+    const hasPTKeyword = sessionExpiredKeywordsPT.some(keyword => 
+      errorMessage.includes(keyword)
+    );
+    
+    const hasENKeyword = sessionExpiredKeywordsEN.some(keyword => 
+      errorMessage.includes(keyword)
+    );
+    
+    // Se tiver código de erro E uma das palavras-chave, ou se tiver mensagens específicas conhecidas
+    return (isErrorCode && (hasPTKeyword || hasENKeyword)) || 
+           errorMessage.includes('401: {"error":{"code":"21","message":"a sessão do usuário foi finalizada, faça login novamente"}}');
   }
   return false;
 }
