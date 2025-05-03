@@ -290,7 +290,7 @@ export function setupAuth(app: Express) {
 
       // Verificar se é um usuário local primeiro
       const user = await storage.getUserByUsername(username);
-      if (user && await comparePasswords(password, user.password)) {
+      if (user && (await comparePasswords(password, user.password))) {
         req.login(user, (err) => {
           if (err) {
             console.error("Erro ao criar sessão local:", err);
@@ -365,7 +365,7 @@ export function setupAuth(app: Express) {
           console.error("Erro ao buscar dados do cliente RuBOT:", error);
           // Continuamos com o login mesmo em caso de erro na obtenção dos dados do cliente
         }
-
+        console.log(`rubotUser: ${rubotUser}`);
         // Associa informações do RuBOT com o usuário
         // Primeiro, atualiza o usuário no armazenamento para garantir que as informações sejam persistidas
         await storage.updateUser(user.id, {
