@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useBoltApi } from './useBoltApi';
 import { useToast } from './use-toast';
 import { useAuth } from './use-auth';
+import { useSessionExpiration } from '@/lib/SessionExpirationContext';
 
 /**
  * Estados de filtragem para contatos
@@ -54,6 +55,35 @@ export function useContactsBoltApi(campanhaGuid: string) {
   const encerrarAtendimentoMutation = useEncerrarAtendimento();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { handleSessionExpired } = useSessionExpiration();
+  
+  /**
+   * Handler genérico para erros da API
+   * Verifica se o erro é de sessão expirada e redireciona para a página apropriada
+   */
+  const handleApiError = (error: Error, customTitle?: string) => {
+    const errorMessage = error?.message || "Erro desconhecido";
+    
+    // Verificar se é erro de sessão expirada
+    if (
+      errorMessage.includes("sessão expirada") || 
+      errorMessage.includes("session expired") || 
+      errorMessage.includes("token inválido") ||
+      errorMessage.includes("unauthorized") ||
+      errorMessage.includes("401")
+    ) {
+      console.warn("Erro de sessão expirada detectado:", errorMessage);
+      handleSessionExpired();
+      return;
+    }
+    
+    // Se não for erro de sessão, exibir toast com mensagem personalizada
+    toast({
+      title: customTitle || "Erro",
+      description: errorMessage,
+      variant: "destructive",
+    });
+  };
 
   /**
    * Busca os contatos baseado no filtro atual
@@ -111,15 +141,11 @@ export function useContactsBoltApi(campanhaGuid: string) {
       }
     } catch (error) {
       console.error("Erro ao buscar contatos:", error);
-      toast({
-        title: "Erro ao carregar contatos",
-        description: "Não foi possível obter a lista de contatos.",
-        variant: "destructive",
-      });
+      handleApiError(error as Error, "Erro ao carregar contatos");
     } finally {
       setIsLoading(false);
     }
-  }, [user, campanhaGuid, filter, contactosMutation, toast]);
+  }, [user, campanhaGuid, filter, contactosMutation, handleApiError]);
 
   /**
    * Atualiza os contadores de contatos
@@ -256,11 +282,8 @@ export function useContactsBoltApi(campanhaGuid: string) {
    */
   const assumirFila = useCallback(async (contactId: string | number) => {
     if (!user || !campanhaGuid) {
-      toast({
-        title: "Erro",
-        description: "Não foi possível assumir o atendimento. Verifique a conexão.",
-        variant: "destructive",
-      });
+      const error = new Error("Não foi possível assumir o atendimento. Verifique a conexão.");
+      handleApiError(error, "Erro");
       return false;
     }
 
@@ -286,16 +309,12 @@ export function useContactsBoltApi(campanhaGuid: string) {
       return true;
     } catch (error) {
       console.error("Erro ao assumir atendimento:", error);
-      toast({
-        title: "Erro",
-        description: "Não foi possível assumir o atendimento.",
-        variant: "destructive",
-      });
+      handleApiError(error as Error, "Erro ao assumir atendimento");
       return false;
     } finally {
       setIsLoading(false);
     }
-  }, [user, campanhaGuid, assumirFilaMutation, fetchContacts, toast]);
+  }, [user, campanhaGuid, assumirFilaMutation, fetchContacts, handleApiError, toast]);
 
   /**
    * Encerra um atendimento
@@ -338,16 +357,12 @@ export function useContactsBoltApi(campanhaGuid: string) {
       return true;
     } catch (error) {
       console.error("Erro ao encerrar atendimento:", error);
-      toast({
-        title: "Erro",
-        description: "Não foi possível encerrar o atendimento.",
-        variant: "destructive",
-      });
+      handleApiError(error as Error, "Erro ao encerrar atendimento");
       return false;
     } finally {
       setIsLoading(false);
     }
-  }, [user, campanhaGuid, encerrarAtendimentoMutation, fetchContacts, queryClient, toast]);
+  }, [user, campanhaGuid, encerrarAtendimentoMutation, fetchContacts, queryClient, handleApiError, toast]);
 
   /**
    * Altera o filtro atual e busca contatos de acordo
