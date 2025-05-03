@@ -463,6 +463,8 @@ export function useBoltApi() {
       },
       onError: (error: Error) => {
         console.error('Erro na mutation de logoff:', error);
+        // Para o logoff, não queremos redirecionar para a página de sessão expirada
+        // apenas exibir um aviso
         toast({
           title: "Aviso",
           description: "Não foi possível realizar o logoff completo na API RuBOT, mas o logout local foi realizado",

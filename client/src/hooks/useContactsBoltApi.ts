@@ -23,6 +23,7 @@ export interface FormattedContact {
   company: string | null;
   location: string | null;
   source: string;
+  enableAudioTranscription?: boolean;
   unreadCount: number;
   lastMessage: string;
   lastMessageType: string;
