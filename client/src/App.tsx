@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { LanguageProvider } from "./lib/LanguageContext";
 import { ThemeContextProvider } from "./lib/ThemeContext";
 import { AuthProvider } from "./hooks/use-auth";
+import { SessionExpirationProvider } from "./lib/SessionExpirationContext";
 import { ProtectedRoute } from "./lib/protected-route";
 import NotFound from "@/pages/not-found";
 import NotFoundProtected from "@/pages/not-found-protected";
@@ -59,12 +60,14 @@ function App(): React.JSX.Element {
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
         <ThemeContextProvider>
-          <AuthProvider>
-            <TooltipProvider>
-              <Toaster />
-              <Router />
-            </TooltipProvider>
-          </AuthProvider>
+          <SessionExpirationProvider>
+            <AuthProvider>
+              <TooltipProvider>
+                <Toaster />
+                <Router />
+              </TooltipProvider>
+            </AuthProvider>
+          </SessionExpirationProvider>
         </ThemeContextProvider>
       </LanguageProvider>
     </QueryClientProvider>

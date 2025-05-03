@@ -1,7 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from './use-auth';
-import { apiRequest } from '@/lib/queryClient';
+import { apiRequest, isRubotSessionExpiredError } from '@/lib/queryClient';
 import { useToast } from './use-toast';
+import { useSessionExpiration } from '@/lib/SessionExpirationContext';
 
 /**
  * Hook para interação com a API Boltapi
@@ -11,6 +12,7 @@ export function useBoltApi() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { handleSessionExpired } = useSessionExpiration();
 
   /**
    * Verifica se o usuário está autenticado e tem campanha selecionada
@@ -27,6 +29,24 @@ export function useBoltApi() {
     }
 
     return true;
+  };
+  
+  /**
+   * Handler genérico para erros da API
+   * Verifica se o erro é de sessão expirada e redireciona para a página apropriada
+   */
+  const handleApiError = (error: Error, customTitle?: string) => {
+    if (isRubotSessionExpiredError(error)) {
+      // Se for erro de sessão expirada, redirecionar para a página de sessão expirada
+      handleSessionExpired();
+    } else {
+      // Para outros erros, mostrar toast normalmente
+      toast({
+        title: customTitle || "Erro na operação",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
   };
 
   /**
@@ -70,11 +90,7 @@ export function useBoltApi() {
         return await res.json();
       },
       onError: (error: Error) => {
-        toast({
-          title: "Erro ao buscar usuários",
-          description: error.message,
-          variant: "destructive",
-        });
+        handleApiError(error, "Erro ao buscar usuários");
       }
     });
   };
