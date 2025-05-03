@@ -15,6 +15,7 @@ import AuthPage from "@/pages/auth-page";
 import DepartamentosPage from "@/pages/DepartamentosPage";
 import SettingsPage from "@/pages/SettingsPage";
 import FeedbackFormPage from "@/pages/standalone/feedback-form";
+import SessionExpiredPage from "@/pages/SessionExpiredPage";
 
 
 // React 19 recomenda tipos mais explícitos
@@ -32,6 +33,11 @@ function Router(): React.JSX.Element {
       {/* Rotas públicas sem ServerSidebar */}
       <Route path="/auth">
         <AuthPage />
+      </Route>
+      
+      {/* Página de sessão expirada */}
+      <Route path="/session-expired">
+        <SessionExpiredPage />
       </Route>
       
       {/* Páginas standalone não precisam de autenticação */}
