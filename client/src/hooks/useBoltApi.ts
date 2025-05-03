@@ -136,11 +136,7 @@ export function useBoltApi() {
         return await res.json();
       },
       onError: (error: Error) => {
-        toast({
-          title: "Erro ao listar contatos",
-          description: error.message,
-          variant: "destructive",
-        });
+        handleApiError(error, "Erro ao listar contatos");
       }
     });
   };
@@ -162,11 +158,7 @@ export function useBoltApi() {
         });
       },
       onError: (error: Error) => {
-        toast({
-          title: "Erro ao atualizar contato",
-          description: error.message,
-          variant: "destructive",
-        });
+        handleApiError(error, "Erro ao atualizar contato");
       }
     });
   };
@@ -190,11 +182,7 @@ export function useBoltApi() {
         queryClient.invalidateQueries({ queryKey: ['/api/users', user?.id, 'contacts'] });
       },
       onError: (error: Error) => {
-        toast({
-          title: "Erro ao assumir fila",
-          description: error.message,
-          variant: "destructive",
-        });
+        handleApiError(error, "Erro ao assumir fila");
       }
     });
   };
@@ -218,11 +206,7 @@ export function useBoltApi() {
         queryClient.invalidateQueries({ queryKey: ['/api/users', user?.id, 'contacts'] });
       },
       onError: (error: Error) => {
-        toast({
-          title: "Erro ao assumir atendimento",
-          description: error.message,
-          variant: "destructive",
-        });
+        handleApiError(error, "Erro ao assumir atendimento");
       }
     });
   };
@@ -246,11 +230,7 @@ export function useBoltApi() {
         queryClient.invalidateQueries({ queryKey: ['/api/users', user?.id, 'contacts'] });
       },
       onError: (error: Error) => {
-        toast({
-          title: "Erro ao encerrar atendimento",
-          description: error.message,
-          variant: "destructive",
-        });
+        handleApiError(error, "Erro ao encerrar atendimento");
       }
     });
   };
@@ -274,11 +254,7 @@ export function useBoltApi() {
         queryClient.invalidateQueries({ queryKey: ['/api/users', user?.id, 'contacts'] });
       },
       onError: (error: Error) => {
-        toast({
-          title: "Erro ao transferir atendimento",
-          description: error.message,
-          variant: "destructive",
-        });
+        handleApiError(error, "Erro ao transferir atendimento");
       }
     });
   };
@@ -300,11 +276,7 @@ export function useBoltApi() {
         });
       },
       onError: (error: Error) => {
-        toast({
-          title: "Erro ao estender horário",
-          description: error.message,
-          variant: "destructive",
-        });
+        handleApiError(error, "Erro ao estender horário");
       }
     });
   };
@@ -350,11 +322,7 @@ export function useBoltApi() {
         return await res.json();
       },
       onError: (error: Error) => {
-        toast({
-          title: "Erro ao listar mensagens",
-          description: error.message,
-          variant: "destructive",
-        });
+        handleApiError(error, "Erro ao listar mensagens");
       }
     });
   };
@@ -376,11 +344,7 @@ export function useBoltApi() {
         });
       },
       onError: (error: Error) => {
-        toast({
-          title: "Erro ao enviar pesquisa",
-          description: error.message,
-          variant: "destructive",
-        });
+        handleApiError(error, "Erro ao enviar pesquisa");
       }
     });
   };
@@ -402,11 +366,7 @@ export function useBoltApi() {
         });
       },
       onError: (error: Error) => {
-        toast({
-          title: "Erro ao enviar mensagem",
-          description: error.message,
-          variant: "destructive",
-        });
+        handleApiError(error, "Erro ao enviar mensagem");
       }
     });
   };
@@ -422,11 +382,7 @@ export function useBoltApi() {
         return await res.json();
       },
       onError: (error: Error) => {
-        toast({
-          title: "Erro ao marcar como visualizado",
-          description: error.message,
-          variant: "destructive",
-        });
+        handleApiError(error, "Erro ao marcar como visualizado");
       }
     });
   };
@@ -468,7 +424,8 @@ export function useBoltApi() {
       },
       onError: (error: Error) => {
         console.error('Erro na mutation de status:', error);
-        // Removido toast aqui pois já mostramos uma mensagem no componente
+        // Verificar se é erro de sessão expirada mesmo que não mostre toast
+        handleApiError(error);
       }
     });
   };

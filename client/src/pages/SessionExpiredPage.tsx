@@ -1,35 +1,54 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Link } from "wouter";
-import { ClockIcon, LogOutIcon } from "lucide-react";
+import React from 'react';
+import { useLocation } from 'wouter';
+import { Button } from '@/components/ui/button';
+import { LogIn } from 'lucide-react';
+import { useSessionExpiration } from '@/lib/SessionExpirationContext';
+import boltdeskLogo from '../assets/boltdesk-logo.svg';
+import { useThemeContext } from '@/lib/ThemeContext';
 
 export default function SessionExpiredPage() {
+  const [, setLocation] = useLocation();
+  const { resetSessionExpired } = useSessionExpiration();
+  const { theme } = useThemeContext();
+
+  const handleReturnToLogin = () => {
+    // Resetar o estado de sessão expirada
+    resetSessionExpired();
+    // Redirecionar para a página de login
+    setLocation('/auth');
+  };
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md mx-auto shadow-lg">
-        <CardHeader className="space-y-1 flex flex-col items-center text-center">
-          <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-2">
-            <ClockIcon className="h-6 w-6 text-primary" />
-          </div>
-          <CardTitle className="text-2xl">Sessão Expirada</CardTitle>
-          <CardDescription>
-            Sua sessão no RuBOT expirou por inatividade ou foi finalizada.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="text-center">
-          <p className="mb-4">
-            Para continuar usando o Boltdesk, é necessário realizar o login novamente.
+    <div className="flex flex-col items-center justify-center min-h-screen bg-background p-4">
+      <div className="max-w-md w-full bg-card rounded-lg shadow-lg p-8 text-center animate-fade-in">
+        <div className="flex justify-center mb-6">
+          <img 
+            src={boltdeskLogo} 
+            alt="Boltdesk Logo" 
+            className="h-12 mx-auto" 
+          />
+        </div>
+        
+        <h1 className="text-2xl font-bold mb-4 text-primary">Sessão Expirada</h1>
+        
+        <div className="bg-amber-100 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 rounded-md p-4 mb-6">
+          <p className="text-amber-800 dark:text-amber-300 text-sm">
+            Sua sessão no sistema RuBOT expirou. Por favor, faça login novamente para continuar.
           </p>
-        </CardContent>
-        <CardFooter className="flex justify-center">
-          <Link href="/auth">
-            <Button className="w-full">
-              <LogOutIcon className="mr-2 h-4 w-4" />
-              Ir para o Login
-            </Button>
-          </Link>
-        </CardFooter>
-      </Card>
+        </div>
+        
+        <p className="text-muted-foreground mb-6">
+          Por motivos de segurança, sua sessão foi encerrada após um período de inatividade ou expiração do token de acesso.
+        </p>
+        
+        <Button 
+          onClick={handleReturnToLogin}
+          className="w-full"
+        >
+          <LogIn className="mr-2 h-4 w-4" />
+          Voltar para o Login
+        </Button>
+      </div>
     </div>
   );
 }
