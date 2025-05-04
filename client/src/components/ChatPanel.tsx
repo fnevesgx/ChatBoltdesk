@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { User, Message, Tag } from '@shared/schema';
+import { RefreshCw } from 'lucide-react';
 
 // Estendendo o tipo User para incluir tags
 interface UserWithTags extends User {

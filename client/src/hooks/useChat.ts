@@ -235,10 +235,14 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
     transcribeAudioMutation.mutate({ messageId, audioBlob });
   };
 
+  // Determinar se temos um erro de API - quando há erro na consulta de mensagens e não temos mensagens carregadas
+  const apiError = isError && (!data || data.pages.length === 0) && messages.length === 0;
+
   return {
     messages,
     isLoading,
     isError,
+    apiError,
     isFetchingMore: isFetchingNextPage,
     hasNextPage,
     fetchNextPage,

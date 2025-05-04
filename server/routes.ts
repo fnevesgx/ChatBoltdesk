@@ -1181,14 +1181,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     };
 
     // Parâmetros da requisição
-    const params = {
-      ClienteCodigo: user.rubotAuth.clienteCodigo || "0",
-      MensagemTms: "",
-      EncurtadorURLGUID: campanhaGuid,
-      MensagemCelular: celular,
-      PageNumber: page,
-      PageSize: limit,
-    };
+    // const params = {
+    //   ClienteCodigo: user.rubotAuth.clienteCodigo || "0",
+    //   MensagemTms: "",
+    //   EncurtadorURLGUID: campanhaGuid,
+    //   MensagemCelular: celular,
+    //   PageNumber: page,
+    //   PageSize: limit,
+    // };
 
     console.log(
       `Buscando mensagens do RuBOT para celular=${celular}, campanhaGuid=${campanhaGuid}`,
