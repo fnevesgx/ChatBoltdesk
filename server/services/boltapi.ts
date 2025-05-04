@@ -111,6 +111,25 @@ export class BoltApiService {
         
         // Verificar explicitamente se é um erro de autenticação 401
         if (response.status === 401) {
+          console.error(`[BoltApi] Erro de autenticação 401 detectado`);
+          const authError = new Error(`SESSION_EXPIRED: ${response.status} ${response.statusText} - ${responseText}`);
+          authError.name = 'AuthenticationError';
+          throw authError;
+        }
+        
+        // Verificar se a resposta contém mensagens comuns de erro de autenticação
+        const responseTextLower = responseText.toLowerCase();
+        if (
+          responseTextLower.includes('sessão expirada') || 
+          responseTextLower.includes('session expired') ||
+          responseTextLower.includes('token inválido') ||
+          responseTextLower.includes('invalid token') ||
+          responseTextLower.includes('unauthorized') ||
+          responseTextLower.includes('não autorizado') ||
+          responseTextLower.includes('autenticação necessária') ||
+          responseTextLower.includes('authentication required')
+        ) {
+          console.error(`[BoltApi] Erro de autenticação detectado na mensagem: "${responseText}"`);
           const authError = new Error(`SESSION_EXPIRED: ${response.status} ${response.statusText} - ${responseText}`);
           authError.name = 'AuthenticationError';
           throw authError;

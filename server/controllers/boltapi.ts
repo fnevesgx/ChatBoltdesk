@@ -2,6 +2,11 @@ import { Request, Response } from 'express';
 import BoltApiService from '../services/boltapi';
 import { User } from '@shared/schema';
 
+// Interface para erros de autenticação
+interface AuthError extends Error {
+  name: string;
+}
+
 /**
  * Controlador para operações da API Boltapi
  * Facilita o acesso aos métodos da BoltApiService a partir de rotas Express
@@ -32,11 +37,57 @@ export class BoltApiController {
   private static validateService(service: BoltApiService | null, res: Response): service is BoltApiService {
     if (!service) {
       res.status(401).json({ 
-        error: "Não foi possível acessar a API Boltapi. Verifique a autenticação." 
+        error: "UNAUTHORIZED",
+        message: "Não foi possível acessar a API Boltapi. Verifique a autenticação." 
       });
       return false;
     }
     return true;
+  }
+  
+  /**
+   * Método helper para tratar erros de API uniformemente
+   * Identifica e trata erros de autenticação/sessão expirada
+   */
+  private static handleApiError(error: unknown, res: Response): void {
+    // Verificar se é um erro de autenticação
+    if (error instanceof Error) {
+      console.error("Tratando erro da API Boltapi:", error.name, error.message);
+      
+      // Verificar nome de erro específico
+      if (error.name === 'AuthenticationError') {
+        console.warn("Erro de autenticação explícito detectado na API Boltapi");
+        res.status(401).json({
+          error: "SESSION_EXPIRED",
+          message: "A sessão na API expirou. Faça login novamente."
+        });
+        return;
+      }
+      
+      // Verificar por mensagens de erro relacionadas à autenticação
+      const errorMessage = error.message.toLowerCase();
+      if (
+        errorMessage.includes('session_expired') || 
+        errorMessage.includes('sessão expirada') ||
+        errorMessage.includes('token inválido') ||
+        errorMessage.includes('unauthorized') ||
+        errorMessage.includes('401')
+      ) {
+        console.warn("Erro de autenticação detectado na mensagem da API Boltapi:", errorMessage);
+        res.status(401).json({
+          error: "SESSION_EXPIRED",
+          message: "Sessão inválida ou expirada. Faça login novamente."
+        });
+        return;
+      }
+    }
+    
+    // Se não for um erro de autenticação reconhecido, tratar como erro genérico
+    console.error("Erro genérico da API Boltapi:", error);
+    res.status(500).json({ 
+      error: "INTERNAL_SERVER_ERROR",
+      message: error instanceof Error ? error.message : "Erro desconhecido ao acessar a API"
+    });
   }
 
   /**
@@ -51,7 +102,7 @@ export class BoltApiController {
       res.json(campanhas);
     } catch (error) {
       console.error("Erro ao listar campanhas:", error);
-      res.status(500).json({ error: "Erro ao buscar campanhas" });
+      BoltApiController.handleApiError(error, res);
     }
   }
 
@@ -184,7 +235,7 @@ export class BoltApiController {
       res.json(contatos);
     } catch (error) {
       console.error("Erro ao listar contatos:", error);
-      res.status(500).json({ error: "Erro ao buscar contatos" });
+      BoltApiController.handleApiError(error, res);
     }
   }
 
