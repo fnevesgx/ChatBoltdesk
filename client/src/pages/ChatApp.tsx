@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import ContactsList from "@/components/ContactsList";
@@ -14,6 +14,7 @@ import { useLanguageContext } from "@/lib/LanguageContext";
 import { useTheme } from "next-themes";
 import { Sun, Moon } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { useSessionExpiration } from "@/lib/SessionExpirationContext";
 import {
   Select,
   SelectContent,
@@ -52,6 +53,7 @@ const ChatApp: React.FC = () => {
   const { t, language, setLanguage } = useLanguageContext();
   const { theme, setTheme } = useTheme();
   const { logoutMutation, user } = useAuth();
+  const { handleSessionExpired } = useSessionExpiration();
   const [_, navigate] = useLocation();
 
   // Importar tipo ContactStatus do componente ContactsList
@@ -96,26 +98,63 @@ const ChatApp: React.FC = () => {
   };
 
   // Fetch contacts for current user based on status
-  const { data: contacts = [], isLoading: contactsLoading } = useQuery<User[]>({
+  const { data: contacts = [], isLoading: contactsLoading, error: contactsError } = useQuery<User[]>({
     queryKey: [
       `/api/users/${currentUser.id}/contacts`,
       { status: mapStatusToApiStatus(activeContactStatus) },
     ],
-    enabled: !!currentUser.id,
+    enabled: !!currentUser.id
   });
+  
+  // Verificar se houve erro 401 na requisição de contatos
+  useEffect(() => {
+    if (contactsError) {
+      console.error("Erro ao carregar contatos:", contactsError);
+      // Verificar se é um erro de autenticação
+      if (contactsError.message?.includes('UNAUTHORIZED') || 
+          contactsError.message?.includes('401')) {
+        console.log("Erro 401 detectado, redirecionando para tela de sessão expirada");
+        handleSessionExpired();
+      }
+    }
+  }, [contactsError, handleSessionExpired]);
   console.log("Contacts fetched:", contacts);
 
   // Fetch all contacts for counting
-  const { data: allContacts = [] } = useQuery<User[]>({
+  const { data: allContacts = [], error: allContactsError } = useQuery<User[]>({
     queryKey: [`/api/users/${currentUser.id}/contacts`],
-    enabled: !!currentUser.id,
+    enabled: !!currentUser.id
   });
 
+  // Verificar se houve erro 401 na requisição de todos os contatos
+  React.useEffect(() => {
+    if (allContactsError) {
+      console.error("Erro ao carregar todos os contatos:", allContactsError);
+      if (allContactsError.message?.includes('UNAUTHORIZED') || 
+          allContactsError.message?.includes('401')) {
+        console.log("Erro 401 detectado, redirecionando para tela de sessão expirada");
+        handleSessionExpired();
+      }
+    }
+  }, [allContactsError, handleSessionExpired]);
+
   // Fetch tags for active contact
-  const { data: contactTags = [] } = useQuery<Tag[]>({
+  const { data: contactTags = [], error: contactTagsError } = useQuery<Tag[]>({
     queryKey: [`/api/contacts/${activeContact?.id}/tags`],
-    enabled: !!activeContact?.id,
+    enabled: !!activeContact?.id
   });
+  
+  // Verificar se houve erro 401 na requisição de tags
+  React.useEffect(() => {
+    if (contactTagsError) {
+      console.error("Erro ao carregar tags:", contactTagsError);
+      if (contactTagsError.message?.includes('UNAUTHORIZED') || 
+          contactTagsError.message?.includes('401')) {
+        console.log("Erro 401 detectado, redirecionando para tela de sessão expirada");
+        handleSessionExpired();
+      }
+    }
+  }, [contactTagsError, handleSessionExpired]);
 
   // Add tags to active contact object
   const activeContactWithTags = useMemo(() => {
