@@ -86,7 +86,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
             <div className="mb-2 border-l-4 border-primary pl-2 py-1 text-sm text-gray-500 bg-white/50 rounded">
               <p 
                 className="truncate" 
-                dangerouslySetInnerHTML={{ __html: convertMarkdownToHtml(replyToMessage.content) }}
+                dangerouslySetInnerHTML={{ __html: convertMarkdownToHtml(replyToMessage.content || '') }}
               />
             </div>
           )}
@@ -101,7 +101,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
               </div>
               <p 
                 className="text-gray-800 markdown-content" 
-                dangerouslySetInnerHTML={{ __html: convertMarkdownToHtml(message.content) }}
+                dangerouslySetInnerHTML={{ __html: convertMarkdownToHtml(message.content || '') }}
               />
             </>
           )}
@@ -278,7 +278,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                       </svg>
                       <p 
                         className="flex-1" 
-                        dangerouslySetInnerHTML={{ __html: convertMarkdownToHtml(message.transcription) }}
+                        dangerouslySetInnerHTML={{ __html: convertMarkdownToHtml(message.transcription || '') }}
                       />
                     </div>
                   </div>

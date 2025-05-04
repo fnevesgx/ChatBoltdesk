@@ -8,21 +8,31 @@ export function convertMarkdownToHtml(text: string): string {
   // Escape caracteres HTML para evitar XSS
   let html = escapeHtml(text);
   
+  // Cuidado para não dar match em caso de asteríscos dentro de URLs, etc.
   // Negrito com **texto** ou __texto__
-  html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-  html = html.replace(/__(.*?)__/g, '<strong>$1</strong>');
+  html = html.replace(/(\*\*|__)(.*?)(\*\*|__)/g, '<strong>$2</strong>');
   
-  // Itálico com *texto* ou _texto_
-  html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
-  html = html.replace(/_(.*?)_/g, '<em>$1</em>');
+  // Itálico com *texto* ou _texto_ - mas apenas se não estiver já dentro de um negrito
+  html = html.replace(/(?<!\*)\*(?!\*)(.*?)(?<!\*)\*(?!\*)/g, '<em>$1</em>');
+  html = html.replace(/(?<!_)_(?!_)(.*?)(?<!_)_(?!_)/g, '<em>$1</em>');
   
-  // Lista não ordenada com - item
-  html = html.replace(/- (.*?)(?:\n|$)/g, '<li>$1</li>');
-  if (html.includes('<li>')) {
-    html = '<ul>' + html + '</ul>';
-    // Corrigir para não ter <ul> dentro de <li>
-    html = html.replace(/<\/li><ul>/g, '');
-    html = html.replace(/<\/ul><li>/g, '');
+  // Código inline com `texto`
+  html = html.replace(/`(.*?)`/g, '<code>$1</code>');
+  
+  // Lista não ordenada com - item ou * item
+  let hasListItems = false;
+  html = html.replace(/^(?:- |\* )(.*?)$/gm, (match, content) => {
+    hasListItems = true;
+    return `<li>${content}</li>`;
+  });
+  
+  if (hasListItems) {
+    // Agrupar itens de lista em um <ul>
+    html = html.replace(/(<li>.*?<\/li>)(?:\s*<li>)/g, '$1\n<li>');
+    html = html.replace(/(<li>.*?<\/li>)(?!\n<li>)/g, '<ul>$1</ul>');
+    
+    // Juntar <ul>s adjacentes
+    html = html.replace(/<\/ul>\s*<ul>/g, '');
   }
   
   // Links com [texto](url)

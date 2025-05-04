@@ -77,5 +77,34 @@
   .message-received {
     @apply rounded-tl-none border-l-4 border-gray-200 dark:border-[#1e2c35]; /* Borda cinza suave */
   }
+  
+  /* Estilos para conteúdo Markdown */
+  .markdown-content {
+    @apply break-words;
+  }
+  
+  .markdown-content strong {
+    @apply font-semibold;
+  }
+  
+  .markdown-content em {
+    @apply italic;
+  }
+  
+  .markdown-content ul {
+    @apply list-disc ml-5 my-2;
+  }
+  
+  .markdown-content li {
+    @apply mb-1;
+  }
+  
+  .markdown-content a {
+    @apply text-blue-500 underline;
+  }
+  
+  .markdown-content a:hover {
+    @apply no-underline;
+  }
 }
 
