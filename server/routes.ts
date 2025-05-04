@@ -1194,7 +1194,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       `Buscando mensagens do RuBOT para celular=${celular}, campanhaGuid=${campanhaGuid}`,
     );
     console.log(
-      `Parâmetros para API PrChatMessageReact:`,
+      `Parâmetros para API ListaMensagens:`,
       JSON.stringify(params, null, 2),
     );
 

@@ -350,7 +350,6 @@ export const translations: Translations = {
     selectContactDescription: 'Selecione um contato da lista para iniciar uma conversa.',
     viewContacts: 'Ver contatos',
     // Status do usuário
-    away: 'Ausente',
     changePassword: 'Alterar senha',
     // Geral
     contacts: 'Contatos',
@@ -596,7 +595,6 @@ export const translations: Translations = {
     selectContactDescription: 'Select a contact from the list to start a conversation.',
     viewContacts: 'View contacts',
     // User status
-    away: 'Away',
     changePassword: 'Change password',
     // General
     contacts: 'Contacts',
@@ -754,6 +752,11 @@ export const translations: Translations = {
     'apiOffline.retry': 'Intentar de Nuevo',
     'apiOffline.contact': 'Contactar Soporte',
     
+    // Estado del usuario
+    available: 'Disponible',
+    busy: 'Ocupado',
+    away: 'Ausente',
+    
     // Editar perfil y cambiar contraseña
     editProfile: 'Editar Perfil',
     editProfileDesc: 'Actualice su información personal.',
@@ -799,7 +802,6 @@ export const translations: Translations = {
     passwordNeedsUppercase: 'La contraseña debe contener al menos una letra mayúscula',
     passwordNeedsLowercase: 'La contraseña debe contener al menos una letra minúscula',
     passwordNeedsNumber: 'La contraseña debe contener al menos un número',
-    busy: 'Ocupado',
     youAreOnline: 'Estás en línea',
     youAreBusy: 'Estás ocupado',
     statusUpdated: 'Estado actualizado',
@@ -838,7 +840,6 @@ export const translations: Translations = {
     selectContactDescription: 'Seleccione un contacto de la lista para iniciar una conversación.',
     viewContacts: 'Ver contactos',
     // Estado del usuario
-    away: 'Ausente',
     changePassword: 'Cambiar contraseña',
     // General
     contacts: 'Contactos',
