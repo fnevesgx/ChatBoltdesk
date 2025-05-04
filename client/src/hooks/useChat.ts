@@ -84,7 +84,12 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
     enabled: !!currentUserId && !!contactId,
     queryFn: async ({ pageParam = 1 }) => {
       const res = await fetch(`/api/messages?senderId=${currentUserId}&receiverId=${contactId}&page=${pageParam}&limit=${messagesPerPage}`);
-      if (!res.ok) throw new Error('Failed to fetch messages');
+      if (!res.ok) {
+        if (res.status === 401) {
+          throw new Error('UNAUTHORIZED');
+        }
+        throw new Error('Failed to fetch messages');
+      }
       const data = await res.json();
       return {
         messages: data,
@@ -111,6 +116,9 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
       });
       
       if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('UNAUTHORIZED');
+        }
         throw new Error('Failed to send message');
       }
       
