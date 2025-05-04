@@ -35,6 +35,10 @@ export type TranslationKey =
   | 'statusUpdated'
   | 'statusUpdateError'
   | 'statusUpdateErrorDesc'
+  | 'sessionExpired.title'
+  | 'sessionExpired.description'
+  | 'sessionExpired.securityNote'
+  | 'sessionExpired.backToLogin'
   | 'currentPasswordRequired'
   | 'passwordTooShort'
   | 'passwordNeedsUppercase'
@@ -258,9 +262,15 @@ export const translations: Translations = {
   'pt-BR': {
     // Mensagem de API offline
     'apiOffline.title': 'Serviço Indisponível',
-    'apiOffline.description': 'Não foi possível conectar ao serviço RuBOT. Verifique sua conexão de internet ou tente novamente mais tarde.',
+    'apiOffline.description': 'Não foi possível conectar ao serviço BoltDesk. Verifique sua conexão de internet ou tente novamente mais tarde.',
     'apiOffline.retry': 'Tentar Novamente',
     'apiOffline.contact': 'Contatar Suporte',
+    
+    // Sessão Expirada
+    'sessionExpired.title': 'Sessão Expirada',
+    'sessionExpired.description': 'Sua sessão no BoltDesk expirou. Por favor, faça login novamente para continuar.',
+    'sessionExpired.securityNote': 'Por motivos de segurança, sua sessão foi encerrada após um período de inatividade ou expiração do token de acesso.',
+    'sessionExpired.backToLogin': 'Voltar para o Login',
     
     // Status do usuário
     available: 'Disponível',
@@ -503,9 +513,15 @@ export const translations: Translations = {
   'en-US': {
     // API offline message
     'apiOffline.title': 'Service Unavailable',
-    'apiOffline.description': 'Unable to connect to RuBOT service. Please check your internet connection or try again later.',
+    'apiOffline.description': 'Unable to connect to BoltDesk service. Please check your internet connection or try again later.',
     'apiOffline.retry': 'Try Again',
     'apiOffline.contact': 'Contact Support',
+    
+    // Session Expired
+    'sessionExpired.title': 'Session Expired',
+    'sessionExpired.description': 'Your BoltDesk session has expired. Please log in again to continue.',
+    'sessionExpired.securityNote': 'For security reasons, your session has been terminated after a period of inactivity or token expiration.',
+    'sessionExpired.backToLogin': 'Back to Login',
     
     // User status
     available: 'Available',
@@ -748,9 +764,15 @@ export const translations: Translations = {
   'es-ES': {
     // API offline message
     'apiOffline.title': 'Servicio No Disponible',
-    'apiOffline.description': 'No se pudo conectar al servicio RuBOT. Verifique su conexión a Internet o inténtelo más tarde.',
+    'apiOffline.description': 'No se pudo conectar al servicio BoltDesk. Verifique su conexión a Internet o inténtelo más tarde.',
     'apiOffline.retry': 'Intentar de Nuevo',
     'apiOffline.contact': 'Contactar Soporte',
+    
+    // Sesión expirada
+    'sessionExpired.title': 'Sesión Expirada',
+    'sessionExpired.description': 'Su sesión en BoltDesk ha expirado. Por favor, inicie sesión nuevamente para continuar.',
+    'sessionExpired.securityNote': 'Por razones de seguridad, su sesión se ha cerrado después de un período de inactividad o vencimiento del token de acceso.',
+    'sessionExpired.backToLogin': 'Volver al Inicio de Sesión',
     
     // Estado del usuario
     available: 'Disponible',
