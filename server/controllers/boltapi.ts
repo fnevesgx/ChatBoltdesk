@@ -435,7 +435,7 @@ export class BoltApiController {
       res.json(mensagens);
     } catch (error) {
       console.error("Erro ao listar mensagens:", error);
-      res.status(500).json({ error: "Erro ao listar mensagens" });
+      BoltApiController.handleApiError(error, res);
     }
   }
 
@@ -477,7 +477,7 @@ export class BoltApiController {
       res.json(resultado);
     } catch (error) {
       console.error("Erro ao enviar mensagem com template:", error);
-      res.status(500).json({ error: "Erro ao enviar mensagem com template" });
+      BoltApiController.handleApiError(error, res);
     }
   }
 
@@ -498,7 +498,7 @@ export class BoltApiController {
       res.json(resultado);
     } catch (error) {
       console.error("Erro ao marcar como visualizado:", error);
-      res.status(500).json({ error: "Erro ao marcar mensagens como visualizadas" });
+      BoltApiController.handleApiError(error, res);
     }
   }
 
@@ -531,7 +531,7 @@ export class BoltApiController {
       res.json(resultado);
     } catch (error) {
       console.error("Erro ao atualizar status do usuário:", error);
-      res.status(500).json({ error: "Erro ao atualizar status do usuário" });
+      BoltApiController.handleApiError(error, res);
     }
   }
 
@@ -550,7 +550,7 @@ export class BoltApiController {
       res.json({ success: true, message: "Logoff realizado com sucesso na API RuBOT" });
     } catch (error) {
       console.error("Erro ao executar logoff na API RuBOT:", error);
-      res.status(500).json({ error: "Erro ao executar logoff na API RuBOT" });
+      BoltApiController.handleApiError(error, res);
     }
   }
 }

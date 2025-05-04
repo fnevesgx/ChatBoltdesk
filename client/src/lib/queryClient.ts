@@ -5,6 +5,15 @@ export function isRubotSessionExpiredError(error: unknown): boolean {
   if (error instanceof Error) {
     const errorMessage = error.message.toLowerCase();
     
+    // Verificar pelo novo formato de erro padronizado do backend
+    if (
+      errorMessage.includes('"error":"session_expired"') ||
+      errorMessage.includes('"error":"unauthorized"') ||
+      errorMessage.includes('"error":"authentication failed"')
+    ) {
+      return true;
+    }
+    
     // Palavras-chave que indicam expiração de sessão em português
     const sessionExpiredKeywordsPT = [
       'sessão do usuário foi finalizada',
@@ -13,6 +22,8 @@ export function isRubotSessionExpiredError(error: unknown): boolean {
       'token expirado',
       'token inválido',
       'faça login novamente',
+      'não autorizado',
+      'autenticação necessária'
     ];
     
     // Palavras-chave que indicam expiração de sessão em inglês
@@ -23,6 +34,8 @@ export function isRubotSessionExpiredError(error: unknown): boolean {
       'invalid token',
       'login again',
       'user session terminated',
+      'unauthorized',
+      'authentication required'
     ];
     
     // Códigos de erro comuns para sessão expirada
@@ -44,6 +57,7 @@ export function isRubotSessionExpiredError(error: unknown): boolean {
     
     // Se tiver código de erro E uma das palavras-chave, ou se tiver mensagens específicas conhecidas
     return (isErrorCode && (hasPTKeyword || hasENKeyword)) || 
+           errorMessage.includes('401: {"error":') ||
            errorMessage.includes('401: {"error":{"code":"21","message":"a sessão do usuário foi finalizada, faça login novamente"}}');
   }
   return false;
