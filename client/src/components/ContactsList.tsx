@@ -306,17 +306,11 @@ const ContactsList: React.FC<ContactsListProps> = ({
                   onClick={() => onSelectContact(contact)}
                 >
                   <div className="relative">
-                    {contact.avatar ? (
-                      <img 
-                        src={contact.avatar} 
-                        alt={contact.fullName || contact.username} 
-                        className="w-12 h-12 rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-r from-blue-400 to-violet-500 flex items-center justify-center text-white font-bold text-lg">
-                        {(contact.fullName || contact.username).charAt(0).toUpperCase()}
-                      </div>
-                    )}
+                    <ContactAvatar 
+                      avatar={contact.avatar}
+                      name={contact.fullName || contact.username}
+                      size="medium"
+                    />
                     <div className="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white"
                       style={{
                         backgroundColor: 
@@ -408,25 +402,14 @@ const ContactsList: React.FC<ContactsListProps> = ({
                   onClick={() => onSelectContact(contact)}
                 >
                   <div className="relative">
-                    {contact.avatar ? (
-                      <img 
-                        src={contact.avatar} 
-                        alt={contact.fullName || contact.username} 
-                        className="w-12 h-12 rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-r from-blue-400 to-violet-500 flex items-center justify-center text-white font-bold text-lg">
-                        {(contact.fullName || contact.username).charAt(0).toUpperCase()}
-                      </div>
-                    )}
+                    <ContactAvatar 
+                      avatar={contact.avatar}
+                      name={contact.fullName || contact.username}
+                      size="medium"
+                    />
                     <div className="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white"
                       style={{
-                        backgroundColor: 
-                          contact.status === 'Online' || contact.status === 'Available' 
-                            ? '#10b981' // verde
-                            : contact.status === 'Pending' || contact.status === 'Waiting' 
-                              ? '#f59e0b' // amarelo
-                              : '#9ca3af' // cinza
+                        backgroundColor: '#9ca3af' // always gray for closed
                       }}
                     ></div>
                     {contact.source && (
@@ -441,6 +424,7 @@ const ContactsList: React.FC<ContactsListProps> = ({
                         {contact.fullName || contact.username}
                       </h3>
                       <span className="text-xs text-gray-500">
+                        {/* Closed date would be shown here */}
                         {contact.lastMessageTime 
                           ? formatMessageDate(contact.lastMessageTime, language) 
                           : ''}
@@ -450,26 +434,46 @@ const ContactsList: React.FC<ContactsListProps> = ({
                       <span className="text-xs font-medium text-primary bg-primary/10 px-1.5 py-0.5 rounded-sm">
                         {contact.ticketNumber || 'AT-' + String(100000 + contact.id).padStart(6, '0')}
                       </span>
+                      
+                      {/* Display tags if available */}
+                      {contactTags[contact.id]?.length > 0 && (
+                        <div className="flex flex-wrap gap-1 ml-2">
+                          {contactTags[contact.id].map((tag, index) => (
+                            <Badge 
+                              key={tag.id}
+                              className="text-[10px] py-0 h-4 px-1.5"
+                              style={{ backgroundColor: tag.color, color: '#fff' }}
+                            >
+                              {tag.name}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                    <p className="text-sm text-gray-500 truncate">
-                      {/* In a real app, you'd show the last message content */}
-                      {(contact as any).lastMessage || 'No messages yet'}
-                    </p>
+                    <div className="flex justify-between items-center">
+                      <p className="text-sm text-gray-500 truncate flex-1">
+                        {/* Closed reason would be shown here */}
+                        {(contact as any).lastMessage || 'No messages'}
+                      </p>
+                    </div>
                   </div>
+                  {activeContact?.id === contact.id && (
+                    <div className="absolute top-0 right-0 bottom-0 w-1 bg-primary rounded-l"></div>
+                  )}
                 </div>
               ))
             ) : (
               <div className="px-3 py-6 text-center text-gray-500">
-                {language === 'pt-BR' ? 'Nenhum contato encontrado' : 
-                language === 'en-US' ? 'No contacts found' : 
-                'No se encontraron contactos'}
+                {language === 'pt-BR' ? 'Nenhum contato fechado' : 
+                language === 'en-US' ? 'No closed contacts' : 
+                'No hay contactos cerrados'}
               </div>
             )}
           </TabsContent>
           
           <TabsContent value="queue" className="flex-1 overflow-auto custom-scrollbar m-0 p-0">
             <div className="p-3">
-              <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{t('recentChats')}</h2>
+              <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{t('waitingQueue')}</h2>
             </div>
             
             {/* Same contacts list structure for queue */}
@@ -483,27 +487,12 @@ const ContactsList: React.FC<ContactsListProps> = ({
                   onClick={() => onSelectContact(contact)}
                 >
                   <div className="relative">
-                    {contact.avatar ? (
-                      <img 
-                        src={contact.avatar} 
-                        alt={contact.fullName || contact.username} 
-                        className="w-12 h-12 rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-r from-blue-400 to-violet-500 flex items-center justify-center text-white font-bold text-lg">
-                        {(contact.fullName || contact.username).charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                    <div className="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white"
-                      style={{
-                        backgroundColor: 
-                          contact.status === 'Online' || contact.status === 'Available' 
-                            ? '#10b981' // verde
-                            : contact.status === 'Pending' || contact.status === 'Waiting' 
-                              ? '#f59e0b' // amarelo
-                              : '#9ca3af' // cinza
-                      }}
-                    ></div>
+                    <ContactAvatar 
+                      avatar={contact.avatar}
+                      name={contact.fullName || contact.username}
+                      size="medium"
+                    />
+                    <div className="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white bg-yellow-500"></div>
                     {contact.source && (
                       <div className="absolute -bottom-1 -left-1 text-lg">
                         {getSourceIcon(contact.source)}
@@ -516,6 +505,7 @@ const ContactsList: React.FC<ContactsListProps> = ({
                         {contact.fullName || contact.username}
                       </h3>
                       <span className="text-xs text-gray-500">
+                        {/* Queue entry time would be shown here */}
                         {contact.lastMessageTime 
                           ? formatMessageDate(contact.lastMessageTime, language) 
                           : ''}
@@ -525,26 +515,49 @@ const ContactsList: React.FC<ContactsListProps> = ({
                       <span className="text-xs font-medium text-primary bg-primary/10 px-1.5 py-0.5 rounded-sm">
                         {contact.ticketNumber || 'AT-' + String(100000 + contact.id).padStart(6, '0')}
                       </span>
+                      
+                      {/* Queue status/position would be shown here */}
+                      <span className="ml-2 text-xs bg-yellow-100 text-yellow-800 px-1.5 py-0.5 rounded-sm">
+                        #{Math.floor(Math.random() * 10) + 1}
+                      </span>
+                      
+                      {/* Display tags if available */}
+                      {contactTags[contact.id]?.length > 0 && (
+                        <div className="flex flex-wrap gap-1 ml-2">
+                          {contactTags[contact.id].map((tag, index) => (
+                            <Badge 
+                              key={tag.id}
+                              className="text-[10px] py-0 h-4 px-1.5"
+                              style={{ backgroundColor: tag.color, color: '#fff' }}
+                            >
+                              {tag.name}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                    <p className="text-sm text-gray-500 truncate">
-                      {/* In a real app, you'd show the last message content */}
-                      {(contact as any).lastMessage || 'No messages yet'}
-                    </p>
+                    <div className="flex justify-between items-center">
+                      <p className="text-sm text-yellow-600 truncate flex-1">
+                        {/* Wait time or message would be shown here */}
+                        Waiting for agent...
+                      </p>
+                    </div>
                   </div>
+                  {activeContact?.id === contact.id && (
+                    <div className="absolute top-0 right-0 bottom-0 w-1 bg-primary rounded-l"></div>
+                  )}
                 </div>
               ))
             ) : (
               <div className="px-3 py-6 text-center text-gray-500">
-                {language === 'pt-BR' ? 'Nenhum contato encontrado' : 
-                language === 'en-US' ? 'No contacts found' : 
-                'No se encontraron contactos'}
+                {language === 'pt-BR' ? 'Nenhum contato na fila' : 
+                language === 'en-US' ? 'No contacts in queue' : 
+                'No hay contactos en cola'}
               </div>
             )}
           </TabsContent>
         </Tabs>
       </div>
-      
-      {/* Removido o componente UserProfileMenu2 conforme solicitado */}
     </div>
   );
 };
