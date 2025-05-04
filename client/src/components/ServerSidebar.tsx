@@ -41,6 +41,7 @@ import {
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { useBoltApi } from '@/hooks/useBoltApi';
+import { useSessionExpiration } from '@/lib/SessionExpirationContext';
 import SettingsDialogReact19 from '@/components/SettingsDialogReact19';
 import ChangePasswordDialogReact19 from '@/components/ChangePasswordDialogReact19';
 import EditProfileDialogReact19 from '@/components/EditProfileDialogReact19';

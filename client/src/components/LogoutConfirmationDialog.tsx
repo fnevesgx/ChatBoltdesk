@@ -4,6 +4,8 @@ import { Button } from './ui/button';
 import { useBoltApi } from '@/hooks/useBoltApi';
 import { useAuth } from '@/hooks/use-auth';
 import { useLanguageContext } from '@/lib/LanguageContext';
+import { useSessionExpiration } from '@/lib/SessionExpirationContext';
+import { isRubotSessionExpiredError } from '@/lib/queryClient';
 
 interface LogoutConfirmationDialogProps {
   open: boolean;
@@ -15,6 +17,7 @@ export function LogoutConfirmationDialog({ open, onOpenChange }: LogoutConfirmat
   const { useLogoffApi } = useBoltApi();
   const logoffApiMutation = useLogoffApi();
   const { t } = useLanguageContext();
+  const { handleSessionExpired } = useSessionExpiration();
 
   const handleLogout = async () => {
     try {
@@ -25,9 +28,18 @@ export function LogoutConfirmationDialog({ open, onOpenChange }: LogoutConfirmat
         console.log('Tentando fazer logoff da API RuBOT');
         await logoffApiMutation.mutateAsync();
         console.log('Logoff da API RuBOT realizado com sucesso');
-      } catch (error) {
+      } catch (error: any) {
         console.error('Erro ao fazer logoff da API RuBOT:', error);
-        // Continuamos com o logout local mesmo se o logoff da API falhar
+        
+        // Verificar se é um erro de sessão expirada
+        if (error.name === 'AuthenticationError' || isRubotSessionExpiredError(error)) {
+          console.warn('Detectado erro de sessão expirada durante logoff da API RuBOT:', error);
+          handleSessionExpired();
+          onOpenChange(false);
+          return; // Interrompe o fluxo
+        }
+        
+        // Continuamos com o logout local mesmo se o logoff da API falhar por outros motivos
       }
       
       // Em seguida, executa o logout local
@@ -37,8 +49,15 @@ export function LogoutConfirmationDialog({ open, onOpenChange }: LogoutConfirmat
       
       // Fecha o diálogo
       onOpenChange(false);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Erro durante o processo de logout:', error);
+      
+      // Verificar se é um erro de sessão expirada
+      if (error.name === 'AuthenticationError' || isRubotSessionExpiredError(error)) {
+        console.warn('Detectado erro de sessão expirada durante processo de logout:', error);
+        handleSessionExpired();
+      }
+      
       // Fecha o diálogo mesmo em caso de erro
       onOpenChange(false);
     }
