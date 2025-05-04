@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { User, Message, Tag } from '@shared/schema';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, WifiOff, Loader2, MessageSquare, X, Send, Mic, 
+         Image, File, Video, Smile, ImagePlus } from 'lucide-react';
+import ApiErrorDisplay from './ApiErrorDisplay';
 
 // Estendendo o tipo User para incluir tags
 interface UserWithTags extends User {
