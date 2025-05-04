@@ -1,7 +1,7 @@
 import React from 'react';
 import { useThemeContext } from '@/lib/ThemeContext';
-import boltContactLightImg from '@/assets/icons/BoltContactLight.png';
-import boltContactDarkImg from '@/assets/icons/BoltContactDark.png';
+import boltContactLightImg from '../assets/icons/BoltContactLight.png';
+import boltContactDarkImg from '../assets/icons/BoltContactDark.png';
 
 interface ContactAvatarProps {
   avatar?: string | null;
@@ -45,8 +45,8 @@ const ContactAvatar: React.FC<ContactAvatarProps> = ({
   // Classes base
   const baseClasses = `${dimensions[size]} rounded-full object-cover ${border} ${className}`;
   
-  // Verificar se o avatar termina com imgUser.png
-  const isDefaultAvatar = avatar?.endsWith('imgUser.png');
+  // Verificar se o avatar termina com imgUser.png ou imguser.png (case insensitive)
+  const isDefaultAvatar = avatar?.toLowerCase().endsWith('imguser.png');
   
   // Escolher a imagem com base no tema atual
   const defaultAvatarSrc = theme === 'dark' ? boltContactDarkImg : boltContactLightImg;
