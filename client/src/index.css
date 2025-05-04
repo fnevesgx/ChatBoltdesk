@@ -58,5 +58,24 @@
   body {
     @apply font-sans antialiased bg-background text-foreground;
   }
+  
+  /* Cores das bolhas de mensagens, estilo WhatsApp */
+  .bg-message-sent {
+    @apply bg-[#dcf8c6] dark:bg-[#025c4c]; /* Verde claro para mensagens enviadas pelo atendente */
+  }
+  
+  .bg-message-received {
+    @apply bg-white dark:bg-[#111b21]; /* Branco para mensagens recebidas do cliente */
+    @apply shadow-sm dark:shadow-md;
+  }
+  
+  /* Adicionando bordas sutis para destacar ainda mais */
+  .message-sent {
+    @apply rounded-tr-none border-r-4 border-[#c5e9b0] dark:border-[#01453b]; /* Borda verde mais escura */
+  }
+  
+  .message-received {
+    @apply rounded-tl-none border-l-4 border-gray-200 dark:border-[#1e2c35]; /* Borda cinza suave */
+  }
 }
 
