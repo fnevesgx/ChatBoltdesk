@@ -174,16 +174,15 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                                 
                                 <div className="flex flex-col space-y-2">
                                   {section.rows.map((row, rowIndex) => (
-                                    <button
+                                    <div
                                       key={row.rowId || `option-${rowIndex}`}
-                                      className="bg-white dark:bg-gray-700 rounded-lg p-3 border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 text-left transition-colors shadow-sm"
-                                      onClick={() => handleOptionSelected(row.title)}
+                                      className="bg-white dark:bg-gray-700 rounded-lg p-3 border border-gray-200 dark:border-gray-600 text-left shadow-sm"
                                     >
                                       <div className="font-medium text-gray-800 dark:text-gray-200">{row.title}</div>
                                       {row.description && (
                                         <div className="text-sm text-gray-500 dark:text-gray-400 mt-1">{row.description}</div>
                                       )}
-                                    </button>
+                                    </div>
                                   ))}
                                 </div>
                               </div>
