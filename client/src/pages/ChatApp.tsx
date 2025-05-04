@@ -78,6 +78,7 @@ const ChatApp: React.FC = () => {
     isFetchingMore,
     hasNextPage,
     fetchNextPage,
+    apiError,
   } = useChat(currentUser.id, activeContact?.id);
 
   // Mapeia nossos status internos para os status da API

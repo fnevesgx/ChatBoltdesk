@@ -1179,16 +1179,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         Accept: "application/json, text/plain, */*",
       },
     };
-
     // Parâmetros da requisição
-    // const params = {
-    //   ClienteCodigo: user.rubotAuth.clienteCodigo || "0",
-    //   MensagemTms: "",
-    //   EncurtadorURLGUID: campanhaGuid,
-    //   MensagemCelular: celular,
-    //   PageNumber: page,
-    //   PageSize: limit,
-    // };
+    const params = {
+    };
 
     console.log(
       `Buscando mensagens do RuBOT para celular=${celular}, campanhaGuid=${campanhaGuid}`,
