@@ -3,6 +3,7 @@ import { User, Message, Tag } from '@shared/schema';
 import { RefreshCw, WifiOff, Loader2, MessageSquare, X, Send, Mic, 
          Image, File, Video, Smile, ImagePlus } from 'lucide-react';
 import ApiErrorDisplay from './ApiErrorDisplay';
+import ContactAvatar from './ContactAvatar';
 
 // Função para formatar números de telefone
 const formatPhoneNumber = (phone: string) => {
@@ -302,16 +303,11 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
             </button>
             <div className="flex items-center">
               <div className="relative">
-                <div className="w-10 h-10 rounded-full overflow-hidden border border-gray-200">
-                  <img 
-                    src={activeContact.avatar || 'https://via.placeholder.com/40'} 
-                    alt={activeContact.fullName || activeContact.username || 'Contact'} 
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = 'https://via.placeholder.com/40';
-                    }}
-                  />
-                </div>
+                <ContactAvatar 
+                  avatar={activeContact.avatar}
+                  name={activeContact.fullName || activeContact.username}
+                  size="small"
+                />
                 <span 
                   className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white bg-gray-400`}
                 ></span>
@@ -382,17 +378,11 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
             </svg>
           </button>
           <div className="relative">
-            {activeContact.avatar ? (
-              <img 
-                src={activeContact.avatar} 
-                alt={activeContact.fullName || activeContact.username} 
-                className="w-10 h-10 rounded-full object-cover"
-              />
-            ) : (
-              <div className="w-10 h-10 rounded-full bg-gradient-to-r from-blue-400 to-violet-500 flex items-center justify-center text-white font-bold">
-                {(activeContact.fullName || activeContact.username).charAt(0).toUpperCase()}
-              </div>
-            )}
+            <ContactAvatar 
+              avatar={activeContact.avatar}
+              name={activeContact.fullName || activeContact.username}
+              size="small"
+            />
             <div className={`absolute bottom-0 right-0 w-2.5 h-2.5 ${
               activeContact.status === 'Online' || activeContact.status === 'Available' 
                 ? 'bg-green-500' 

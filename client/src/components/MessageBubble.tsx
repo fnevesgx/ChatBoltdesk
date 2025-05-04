@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import { Message } from '@shared/schema';
 import { formatDistanceToNow } from 'date-fns';
 import { convertMarkdownToHtml } from '../utils/markdownConverter';
+import ContactAvatar from './ContactAvatar';
 
 // Interface para mensagens interativas com botões
 interface InteractiveMessage {
