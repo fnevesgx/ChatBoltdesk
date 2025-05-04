@@ -1,7 +1,7 @@
 import React from 'react';
 import { useThemeContext } from '@/lib/ThemeContext';
-import boltContactLightImg from '../assets/icons/BoltContactLight.png';
-import boltContactDarkImg from '../assets/icons/BoltContactDark.png';
+import boltContactLightImg from '@assets/BoltContactLight.png';
+import boltContactDarkImg from '@assets/BoltContactDark.png';
 
 interface ContactAvatarProps {
   avatar?: string | null;
