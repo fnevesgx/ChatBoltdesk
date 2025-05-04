@@ -127,7 +127,7 @@ const ChatApp: React.FC = () => {
   });
 
   // Verificar se houve erro 401 na requisição de todos os contatos
-  React.useEffect(() => {
+  useEffect(() => {
     if (allContactsError) {
       console.error("Erro ao carregar todos os contatos:", allContactsError);
       if (allContactsError.message?.includes('UNAUTHORIZED') || 
@@ -145,7 +145,7 @@ const ChatApp: React.FC = () => {
   });
   
   // Verificar se houve erro 401 na requisição de tags
-  React.useEffect(() => {
+  useEffect(() => {
     if (contactTagsError) {
       console.error("Erro ao carregar tags:", contactTagsError);
       if (contactTagsError.message?.includes('UNAUTHORIZED') || 

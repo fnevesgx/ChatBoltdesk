@@ -4,6 +4,7 @@ import { Message } from '@shared/schema';
 // Removendo importação problemática do apiRequest
 import { webSocketService, WebSocketEventType } from '@/lib/websocket';
 import { log } from '@/lib/utils';
+import { useSessionExpiration } from '@/lib/SessionExpirationContext';
 
 interface SendMessageOptions {
   content?: string;
@@ -14,6 +15,7 @@ interface SendMessageOptions {
 
 const useChat = (currentUserId: number, contactId?: number | null) => {
   const queryClient = useQueryClient();
+  const { handleSessionExpired } = useSessionExpiration();
   
   // Inicializar conexão WebSocket quando o componente for montado
   useEffect(() => {
@@ -78,7 +80,8 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
     isError,
     isFetchingNextPage,
     hasNextPage,
-    fetchNextPage
+    fetchNextPage,
+    error
   } = useInfiniteQuery({
     queryKey: ['messages', currentUserId, contactId],
     enabled: !!currentUserId && !!contactId,
@@ -100,6 +103,17 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
     getNextPageParam: (lastPage) => lastPage.nextPage,
     staleTime: 10000 // 10 segundos para considerar os dados obsoletos
   });
+  
+  // Observar erros 401 e redirecionar para sessão expirada
+  useEffect(() => {
+    if (error) {
+      console.error("Erro ao carregar mensagens:", error);
+      if (error.message?.includes('UNAUTHORIZED')) {
+        console.log("Erro 401 detectado na carga de mensagens, redirecionando para tela de sessão expirada");
+        handleSessionExpired();
+      }
+    }
+  }, [error, handleSessionExpired]);
   
   // Unir as mensagens de todas as páginas em um único array
   const messages = data?.pages.flatMap(page => page.messages) || [];
@@ -126,6 +140,13 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['messages', currentUserId, contactId] });
+    },
+    onError: (error: any) => {
+      console.error("Erro ao enviar mensagem:", error);
+      if (error.message?.includes('UNAUTHORIZED')) {
+        console.log("Erro 401 detectado no envio de mensagem, redirecionando para tela de sessão expirada");
+        handleSessionExpired();
+      }
     }
   });
 
@@ -141,6 +162,9 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
       });
       
       if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('UNAUTHORIZED');
+        }
         throw new Error('Failed to mark message as read');
       }
       
@@ -148,6 +172,13 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['messages', currentUserId, contactId] });
+    },
+    onError: (error: any) => {
+      console.error("Erro ao marcar mensagem como lida:", error);
+      if (error.message?.includes('UNAUTHORIZED')) {
+        console.log("Erro 401 detectado ao marcar mensagem como lida, redirecionando para tela de sessão expirada");
+        handleSessionExpired();
+      }
     }
   });
   
@@ -172,6 +203,9 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
             return { transcriptionEnabled: false, message: errorData.message };
           }
         }
+        if (response.status === 401) {
+          throw new Error('UNAUTHORIZED');
+        }
         throw new Error('Failed to transcribe audio');
       }
       
@@ -183,6 +217,13 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
         log('Audio transcription is disabled for this client', 'info');
       }
       queryClient.invalidateQueries({ queryKey: ['messages', currentUserId, contactId] });
+    },
+    onError: (error: any) => {
+      console.error("Erro ao transcrever áudio:", error);
+      if (error.message?.includes('UNAUTHORIZED')) {
+        console.log("Erro 401 detectado ao transcrever áudio, redirecionando para tela de sessão expirada");
+        handleSessionExpired();
+      }
     }
   });
 
