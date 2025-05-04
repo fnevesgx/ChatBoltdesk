@@ -262,6 +262,11 @@ export const translations: Translations = {
     'apiOffline.retry': 'Tentar Novamente',
     'apiOffline.contact': 'Contatar Suporte',
     
+    // Status do usuário
+    available: 'Disponível',
+    busy: 'Ocupado',
+    away: 'Ausente',
+    
     // Editar perfil e alterar senha
     editProfile: 'Editar Perfil',
     editProfileDesc: 'Atualize suas informações pessoais.',
@@ -307,7 +312,6 @@ export const translations: Translations = {
     passwordNeedsUppercase: 'A senha deve conter pelo menos uma letra maiúscula',
     passwordNeedsLowercase: 'A senha deve conter pelo menos uma letra minúscula',
     passwordNeedsNumber: 'A senha deve conter pelo menos um número',
-    busy: 'Ocupado',
     youAreOnline: 'Você está Online',
     youAreBusy: 'Você está Ocupado',
     statusUpdated: 'Status atualizado',
@@ -504,6 +508,11 @@ export const translations: Translations = {
     'apiOffline.retry': 'Try Again',
     'apiOffline.contact': 'Contact Support',
     
+    // User status
+    available: 'Available',
+    busy: 'Busy',
+    away: 'Away',
+    
     // Edit profile and change password
     editProfile: 'Edit Profile',
     editProfileDesc: 'Update your personal information.',
@@ -549,7 +558,6 @@ export const translations: Translations = {
     passwordNeedsUppercase: 'Password must contain at least one uppercase letter',
     passwordNeedsLowercase: 'Password must contain at least one lowercase letter',
     passwordNeedsNumber: 'Password must contain at least one number',
-    busy: 'Busy',
     youAreOnline: 'You are Online',
     youAreBusy: 'You are Busy',
     statusUpdated: 'Status updated',

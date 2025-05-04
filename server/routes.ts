@@ -1198,23 +1198,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       JSON.stringify(params, null, 2),
     );
 
-    // Fazer a requisição para a API do RuBOT
+    // Fazer a requisição para a API do RuBOT usando ListaMensagens
     const response = await axios.post(
-      `${urlService}REST/PrChatMessageReact`,
+      `${urlService}Boltapi/chat/v1/ListaMensagens/${campanhaGuid}`,
       params,
       config,
     );
 
     console.log(
-      `Resposta da API de mensagens recebida. Total de mensagens: ${response.data?.SdtChatMessageReact?.length || 0}`,
+      `Resposta da API de mensagens recebida. Total de mensagens: ${response.data?.length || 0}`,
     );
 
     // Mapear as mensagens da API para o formato da nossa aplicação
     const messages: Message[] = [];
 
-    if (response.data && response.data.SdtChatMessageReact) {
+    if (response.data && Array.isArray(response.data)) {
       // Converter e retornar as mensagens
-      response.data.SdtChatMessageReact.forEach((msg: any) => {
+      response.data.forEach((msg: any) => {
         const isFromClient = msg.corner === "P"; // P = cliente, A = atendente
 
         // Determinar o tipo de mensagem
