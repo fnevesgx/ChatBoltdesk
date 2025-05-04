@@ -4,6 +4,34 @@ import { RefreshCw, WifiOff, Loader2, MessageSquare, X, Send, Mic,
          Image, File, Video, Smile, ImagePlus } from 'lucide-react';
 import ApiErrorDisplay from './ApiErrorDisplay';
 
+// Função para formatar números de telefone
+const formatPhoneNumber = (phone: string) => {
+  if (!phone) return '';
+  
+  // Remove caracteres não numéricos
+  const cleaned = phone.replace(/\D/g, '');
+  
+  // Verifica se é um número internacional (começando com 55)
+  if (cleaned.startsWith('55') && cleaned.length >= 12) {
+    const country = cleaned.substring(0, 2);
+    const area = cleaned.substring(2, 4);
+    const prefix = cleaned.substring(4, 9);
+    const suffix = cleaned.substring(9);
+    return `+${country} (${area}) ${prefix}-${suffix}`;
+  }
+  
+  // Formatação padrão para outros números
+  if (cleaned.length === 11) {
+    const area = cleaned.substring(0, 2);
+    const prefix = cleaned.substring(2, 7);
+    const suffix = cleaned.substring(7);
+    return `(${area}) ${prefix}-${suffix}`;
+  }
+  
+  // Se não seguir um padrão conhecido, retorna como está
+  return phone;
+};
+
 // Estendendo o tipo User para incluir tags
 interface UserWithTags extends User {
   tags?: Tag[];
@@ -260,50 +288,50 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
 
   if (apiError) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center bg-gray-50 p-8 space-y-6">
-        <div className="text-center">
-          <div className="bg-red-50 p-6 rounded-lg border border-red-200 max-w-lg mx-auto">
-            <svg 
-              className="mx-auto h-16 w-16 text-red-400 mb-4" 
-              fill="none" 
-              stroke="currentColor" 
-              viewBox="0 0 24 24" 
-              xmlns="http://www.w3.org/2000/svg"
+      <div className="flex flex-col h-full">
+        {/* Mantenha o cabeçalho mesmo quando houver erro de API */}
+        <header className="py-3 px-4 border-b border-gray-200 flex items-center justify-between bg-white shadow-sm">
+          <div className="flex items-center">
+            <button 
+              onClick={onBackToContacts}
+              className="p-2 rounded-full hover:bg-gray-100 focus:outline-none text-gray-500 mr-2"
             >
-              <path 
-                strokeLinecap="round" 
-                strokeLinejoin="round" 
-                strokeWidth={1.5} 
-                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" 
-              />
-            </svg>
-            
-            <h3 className="text-xl font-bold text-red-700 mb-2">
-              API Indisponível
-            </h3>
-            
-            <p className="text-red-600 mb-4">
-              Não foi possível conectar ao serviço RuBOT neste momento. 
-              Isso pode ser causado por uma falha temporária ou manutenção do servidor.
-            </p>
-            
-            <div className="bg-white rounded-lg p-4 border border-red-100 text-sm text-gray-600">
-              <p>• Verifique sua conexão com a internet</p>
-              <p>• Certifique-se que o serviço RuBOT está acessível</p>
-              <p>• Tente novamente em alguns minutos</p>
-              <p>• Entre em contato com o suporte caso o problema persista</p>
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <div className="flex items-center">
+              <div className="relative">
+                <div className="w-10 h-10 rounded-full overflow-hidden border border-gray-200">
+                  <img 
+                    src={activeContact.avatar || 'https://via.placeholder.com/40'} 
+                    alt={activeContact.fullName || activeContact.username || 'Contact'} 
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = 'https://via.placeholder.com/40';
+                    }}
+                  />
+                </div>
+                <span 
+                  className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white bg-gray-400`}
+                ></span>
+              </div>
+              <div className="ml-3">
+                <h3 className="font-medium text-gray-900">{activeContact.fullName || activeContact.username}</h3>
+                <p className="text-xs text-gray-500">
+                  {activeContact.phone ? formatPhoneNumber(activeContact.phone) : ''}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
+        </header>
         
-        <Button 
-          variant="outline" 
-          className="mt-4"
-          onClick={() => window.location.reload()}
-        >
-          <RefreshCw className="w-4 h-4 mr-2" />
-          Tentar Novamente
-        </Button>
+        {/* Conteúdo do ApiErrorDisplay para a área principal */}
+        <div className="flex-1 flex">
+          <ApiErrorDisplay 
+            onRetry={() => window.location.reload()}
+          />
+        </div>
       </div>
     );
   }

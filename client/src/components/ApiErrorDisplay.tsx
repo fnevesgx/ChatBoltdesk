@@ -53,7 +53,7 @@ const ApiErrorDisplay: React.FC<ApiErrorDisplayProps> = ({ onRetry }) => {
         className="bg-primary/10 hover:bg-primary/20 border-primary/20"
       >
         <RefreshCw className="h-4 w-4 mr-2" />
-        {t('tryAgain') || 'Tentar novamente'}
+        {t('apiOffline.retry') || 'Tentar novamente'}
       </Button>
     </div>
   );
