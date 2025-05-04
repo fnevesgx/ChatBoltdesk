@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useLanguageContext } from '@/lib/LanguageContext';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import ContactAvatar from './ContactAvatar';
 
 interface ContactDetailsProps {
   contact: User | null;
@@ -130,17 +131,12 @@ const ContactDetails: React.FC<ContactDetailsProps> = ({ contact, onBack, isMobi
         {/* Profile header */}
         <div className="flex flex-col items-center mb-6">
           <div className="relative mb-3">
-            {contact.avatar ? (
-              <img 
-                src={contact.avatar} 
-                alt={contact.fullName || contact.username} 
-                className="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md"
-              />
-            ) : (
-              <div className="w-24 h-24 rounded-full bg-gradient-to-r from-blue-400 to-violet-500 flex items-center justify-center text-white font-bold text-2xl border-4 border-white shadow-md">
-                {(contact.fullName || contact.username).charAt(0).toUpperCase()}
-              </div>
-            )}
+            <ContactAvatar 
+              avatar={contact.avatar}
+              name={contact.fullName || contact.username}
+              size="large"
+              showBorder={true}
+            />
             <button className="absolute bottom-0 right-0 bg-primary rounded-full p-1.5 text-white shadow-sm hover:bg-primary/90 focus:outline-none">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
