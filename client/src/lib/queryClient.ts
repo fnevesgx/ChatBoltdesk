@@ -66,6 +66,22 @@ export function isRubotSessionExpiredError(error: unknown): boolean {
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
     const text = (await res.text()) || res.statusText;
+    
+    // Verificar se é um erro de autenticação (401)
+    if (res.status === 401) {
+      try {
+        // Tentar parsear como JSON para verificar se é o novo formato padronizado
+        const errorData = JSON.parse(text);
+        if (errorData.error === 'SESSION_EXPIRED' || errorData.error === 'UNAUTHORIZED') {
+          const authError = new Error(`${res.status}: ${text}`);
+          authError.name = 'AuthenticationError';
+          throw authError;
+        }
+      } catch (e) {
+        // Se não for um JSON válido, continuar normalmente
+      }
+    }
+    
     throw new Error(`${res.status}: ${text}`);
   }
 }
@@ -121,6 +137,27 @@ export async function apiRequest(
     const res = await fetch(url, options);
     console.log(`API Response: ${res.status} ${res.statusText} for ${options.method || 'GET'} ${url}`);
     
+    // Verificar explicitamente por erro 401 para tratar como erro de autenticação
+    if (res.status === 401) {
+      const text = await res.text();
+      try {
+        // Tentar parsear como JSON para verificar se é o novo formato padronizado
+        const errorData = JSON.parse(text);
+        if (errorData.error === 'SESSION_EXPIRED' || errorData.error === 'UNAUTHORIZED') {
+          console.warn("Erro de autenticação detectado em apiRequest:", errorData);
+          const authError = new Error(`${res.status}: ${text}`);
+          authError.name = 'AuthenticationError';
+          throw authError;
+        }
+      } catch (e) {
+        // Se não for um JSON válido, continuar normalmente
+        // mas ainda manter como erro 401
+        const authError = new Error(`${res.status}: ${text}`);
+        authError.name = 'AuthenticationError';
+        throw authError;
+      }
+    }
+    
     // Don't throw automatically to allow the component to handle the response
     return res;
   } catch (error) {
@@ -135,16 +172,27 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
-    const res = await fetch(queryKey[0] as string, {
-      credentials: "include",
-    });
+    try {
+      const res = await fetch(queryKey[0] as string, {
+        credentials: "include",
+      });
 
-    if (unauthorizedBehavior === "returnNull" && res.status === 401) {
-      return null;
+      if (unauthorizedBehavior === "returnNull" && res.status === 401) {
+        return null;
+      }
+
+      await throwIfResNotOk(res);
+      return await res.json();
+    } catch (error) {
+      // Se for um erro de autenticação, precisamos garantir que ele seja propagado para ser tratado pelo hook useBoltApi
+      if (error instanceof Error && error.name === 'AuthenticationError') {
+        console.warn('Erro de autenticação detectado em getQueryFn:', error.message);
+        throw error;
+      }
+      
+      // Propagar outros erros normalmente
+      throw error;
     }
-
-    await throwIfResNotOk(res);
-    return await res.json();
   };
 
 export const queryClient = new QueryClient({

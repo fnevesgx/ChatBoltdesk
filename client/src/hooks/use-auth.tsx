@@ -7,11 +7,12 @@ import {
   useQueryClient
 } from "@tanstack/react-query";
 import { User } from "@shared/schema";
-import { getQueryFn, apiRequest } from "../lib/queryClient";
+import { getQueryFn, apiRequest, isRubotSessionExpiredError } from "../lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { forceDisconnectWebSocket } from "../lib/websocket";
 import { useTranslation } from "@/lib/translations";
 import { useLanguageContext } from "@/lib/LanguageContext";
+import { useSessionExpiration } from "@/lib/SessionExpirationContext";
 
 type AuthContextType = {
   user: User | null;
@@ -42,6 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
   const queryClient = useQueryClient();
   const { language } = useLanguageContext();
   const { t } = useTranslation(language);
+  const { handleSessionExpired } = useSessionExpiration();
 
   const {
     data: user = null,
@@ -97,6 +99,18 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
     onError: (error: Error) => {
       console.error("[Auth] Erro de autenticação:", error.message);
       
+      // Verificar se é um erro de sessão expirada
+      if (error.name === 'AuthenticationError' || isRubotSessionExpiredError(error)) {
+        console.warn("[Auth] Erro de sessão expirada detectado durante login:", error);
+        
+        // Limpar dados do usuário
+        queryClient.setQueryData(["/api/user"], null);
+        
+        // Invocar o handler para sessão expirada
+        handleSessionExpired();
+        return;
+      }
+      
       // Limpar qualquer dado de usuário que possa existir
       queryClient.setQueryData(["/api/user"], null);
       
@@ -126,6 +140,20 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
       });
     },
     onError: (error: Error) => {
+      console.error("[Auth] Erro durante registro:", error.message);
+      
+      // Verificar se é um erro de sessão expirada (improvável, mas consistente)
+      if (error.name === 'AuthenticationError' || isRubotSessionExpiredError(error)) {
+        console.warn("[Auth] Erro de sessão expirada detectado durante registro:", error);
+        
+        // Limpar dados do usuário (por precaução)
+        queryClient.setQueryData(["/api/user"], null);
+        
+        // Invocar o handler para sessão expirada
+        handleSessionExpired();
+        return;
+      }
+      
       toast({
         title: "Falha no registro",
         description: error.message || "Não foi possível criar a conta",
@@ -159,6 +187,20 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
       });
     },
     onError: (error: Error) => {
+      console.error("[Auth] Erro durante logout:", error.message);
+      
+      // Verificar se é um erro de sessão expirada
+      if (error.name === 'AuthenticationError' || isRubotSessionExpiredError(error)) {
+        console.warn("[Auth] Erro de sessão expirada detectado durante logout:", error);
+        
+        // Limpar dados do usuário de qualquer forma
+        queryClient.setQueryData(["/api/user"], null);
+        
+        // Invocar o handler para sessão expirada
+        handleSessionExpired();
+        return;
+      }
+      
       // Mesmo com erro, tentar limpar os dados do usuário
       queryClient.setQueryData(["/api/user"], null);
       

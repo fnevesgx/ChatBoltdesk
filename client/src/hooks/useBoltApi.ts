@@ -38,16 +38,26 @@ export function useBoltApi() {
   const handleApiError = (error: Error, customTitle?: string) => {
     console.log("Tratando erro da API:", error);
     
-    // Verificar explicitamente o nome do erro (usado no backend)
-    if (error.name === 'AuthenticationError' || error.message.includes('SESSION_EXPIRED')) {
-      console.warn("Erro de autenticação explícito detectado:", error);
+    // Verificar explicitamente o nome do erro ou a propriedade name (usado no backend e nas nossas classes personalizadas)
+    if (error.name === 'AuthenticationError') {
+      console.warn("Erro de autenticação explícito detectado pelo nome da classe:", error);
       handleSessionExpired();
       return;
     }
     
-    // Usar a função utilitária para verificar com base em palavras-chave
+    // Verificar mensagens de erros específicas no novo formato padronizado
+    if (error.message.includes('SESSION_EXPIRED') || 
+        error.message.includes('UNAUTHORIZED') ||
+        error.message.includes('"error":"SESSION_EXPIRED"') ||
+        error.message.includes('"error":"UNAUTHORIZED"')) {
+      console.warn("Erro de autenticação explícito detectado no formato padronizado:", error);
+      handleSessionExpired();
+      return;
+    }
+    
+    // Usar a função utilitária para verificar com base em palavras-chave para compatibilidade
     if (isRubotSessionExpiredError(error)) {
-      console.warn("Erro de sessão expirada detectado por padrões:", error.message);
+      console.warn("Erro de sessão expirada detectado por padrões de texto:", error.message);
       handleSessionExpired();
       return;
     }
