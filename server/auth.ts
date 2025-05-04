@@ -156,6 +156,7 @@ async function authenticateWithRuBOT(
 
     // Determina a URL do serviço
     const urlService = getUrlService(hostname);
+    console.log("URL do serviço de autenticação:", urlService);
 
     // Prepara os dados para a requisição
     const data = qs.stringify({
@@ -164,25 +165,65 @@ async function authenticateWithRuBOT(
       ClientId: clientId,
     });
 
+    // URL completa da requisição
+    const fullUrl = `${urlService}/aprloginrubot.aspx`;
+    console.log("URL completa de autenticação:", fullUrl);
+
+    // Gerar comando cURL para debug
+    const curlCommand = `curl -X POST \\
+      "${fullUrl}" \\
+      -H "Content-Type: application/x-www-form-urlencoded" \\
+      -d "Login=${username}&EncPass=${encrypted}&ClientId=${clientId}"`;
+    
+    console.log("Comando cURL para autenticação:");
+    console.log(curlCommand);
+    
     // Configuração da requisição
     const config = {
       method: "post",
-      url: urlService + "/aprloginrubot.aspx", // Adicionada a barra após urlService
+      url: fullUrl,
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
+        "Accept": "application/json, text/plain, */*"
       },
       data: data,
+      validateStatus: (status: number) => true, // Permitir qualquer status para logar detalhes
     };
 
     // Faz a requisição para a API do RuBOT
+    console.log(`Tentando autenticar usuário '${username}' no serviço RuBOT...`);
     const response = await axios(config);
-
+    
+    // Log do status da resposta
+    console.log(`Status da resposta de autenticação: ${response.status}`);
+    console.log(`Headers da resposta: ${JSON.stringify(response.headers, null, 2)}`);
+    
+    // Se for 401, log específico de erro de autenticação
+    if (response.status === 401) {
+      console.error(`Erro 401 Unauthorized na autenticação RuBOT. Verifique credenciais.`);
+      throw new Error("Credenciais inválidas para acesso ao serviço RuBOT");
+    }
+    
+    // Se for outro erro (não 2xx), log e lança erro
+    if (response.status < 200 || response.status >= 300) {
+      console.error(`Erro HTTP ${response.status} ao autenticar com o RuBOT`);
+      console.error(`Conteúdo da resposta: ${JSON.stringify(response.data).substring(0, 500)}`);
+      throw new Error(`Serviço RuBOT indisponível (HTTP ${response.status})`);
+    }
+    
+    // Log resumido dos dados recebidos
+    console.log(`Resposta de autenticação recebida. Tokens disponíveis: ${
+      response.data && response.data.sdtAccessToken ? 'Sim' : 'Não'
+    }`);
+    
     // Verifica se a resposta contém os dados esperados
     if (
       response.data &&
       response.data.sdtAccessToken &&
       response.data.sdtAccessToken.access_token
     ) {
+      console.log("Token de acesso RuBOT obtido com sucesso");
+      
       const userData: RuBOTUserData = {
         userGuid: response.data.sdtAccessToken.user_guid,
         token: response.data.sdtAccessToken.access_token,
@@ -192,16 +233,39 @@ async function authenticateWithRuBOT(
             ? response.data.Campanhas[0]
             : undefined,
       };
-
+      
+      console.log(`Usuário autenticado com sucesso. Total de campanhas: ${userData.campanhas.length}`);
       return userData;
     }
 
     // Se não tiver os dados esperados na resposta, lança erro
-    throw new Error("Resposta inválida da API RuBOT");
-  } catch (error) {
-    console.error("Erro na autenticação com RuBOT:", error);
+    console.error("Resposta da API não contém tokens necessários:", 
+      JSON.stringify(response.data).substring(0, 200));
+    throw new Error("Resposta inválida da API RuBOT (sem token de acesso)");
+  } catch (error: any) {
+    // Erro específico para API 401
+    if (error.response && error.response.status === 401) {
+      console.error("Erro 401 Unauthorized na autenticação RuBOT:", 
+        error.response.data ? JSON.stringify(error.response.data).substring(0, 500) : "Sem dados na resposta");
+      throw new Error("Credenciais inválidas para acesso.");
+    }
+    
+    // Erros de rede ou conexão
+    if (error.code === 'ECONNREFUSED' || error.code === 'ENOTFOUND' || error.code === 'ETIMEDOUT') {
+      console.error(`Erro de conexão com o serviço RuBOT (${error.code}):`, error.message);
+      throw new Error("Serviço RuBOT inacessível no momento. Tente novamente mais tarde.");
+    }
+    
+    // Outros erros
+    console.error("Erro na autenticação com RuBOT:", error.message);
+    if (error.response) {
+      console.error(`Status: ${error.response.status}`);
+      console.error(`Headers: ${JSON.stringify(error.response.headers, null, 2)}`);
+      console.error(`Dados: ${JSON.stringify(error.response.data).substring(0, 500)}`);
+    }
+    
     // Propaga o erro para ser tratado na rota de login
-    throw new Error("Credenciais inválidas ou serviço indisponível");
+    throw new Error(error.message || "Credenciais inválidas ou serviço indisponível");
   }
 }
 

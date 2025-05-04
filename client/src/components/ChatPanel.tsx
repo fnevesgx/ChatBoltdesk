@@ -38,6 +38,7 @@ interface ChatPanelProps {
   hasNextPage?: boolean;
   onLoadMore?: () => void;
   showDetailsPanel?: boolean;
+  apiError?: boolean;
 }
 
 const ChatPanel: React.FC<ChatPanelProps> = ({
@@ -56,7 +57,8 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
   isFetchingMore,
   hasNextPage,
   onLoadMore,
-  showDetailsPanel = false
+  showDetailsPanel = false,
+  apiError = false
 }) => {
   const [messageText, setMessageText] = useState('');
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -249,6 +251,56 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
           <h3 className="mt-2 text-sm font-medium text-gray-900">No conversation selected</h3>
           <p className="mt-1 text-sm text-gray-500">Select a contact to start chatting</p>
         </div>
+      </div>
+    );
+  }
+
+  if (apiError) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center bg-gray-50 p-8 space-y-6">
+        <div className="text-center">
+          <div className="bg-red-50 p-6 rounded-lg border border-red-200 max-w-lg mx-auto">
+            <svg 
+              className="mx-auto h-16 w-16 text-red-400 mb-4" 
+              fill="none" 
+              stroke="currentColor" 
+              viewBox="0 0 24 24" 
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                strokeWidth={1.5} 
+                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" 
+              />
+            </svg>
+            
+            <h3 className="text-xl font-bold text-red-700 mb-2">
+              API Indisponível
+            </h3>
+            
+            <p className="text-red-600 mb-4">
+              Não foi possível conectar ao serviço RuBOT neste momento. 
+              Isso pode ser causado por uma falha temporária ou manutenção do servidor.
+            </p>
+            
+            <div className="bg-white rounded-lg p-4 border border-red-100 text-sm text-gray-600">
+              <p>• Verifique sua conexão com a internet</p>
+              <p>• Certifique-se que o serviço RuBOT está acessível</p>
+              <p>• Tente novamente em alguns minutos</p>
+              <p>• Entre em contato com o suporte caso o problema persista</p>
+            </div>
+          </div>
+        </div>
+        
+        <Button 
+          variant="outline" 
+          className="mt-4"
+          onClick={() => window.location.reload()}
+        >
+          <RefreshCw className="w-4 h-4 mr-2" />
+          Tentar Novamente
+        </Button>
       </div>
     );
   }
