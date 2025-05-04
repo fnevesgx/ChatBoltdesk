@@ -1198,23 +1198,103 @@ export async function registerRoutes(app: Express): Promise<Server> {
       JSON.stringify(params, null, 2),
     );
 
+    // Gerar o comando cURL equivalente para debug
+    const curlCommand = `curl -X POST \\
+      "${urlService}/Boltapi/chat/v1/ListaMensagens/${campanhaGuid}/${celular}" \\
+      -H "Content-Type: application/json" \\
+      -H "Authorization: OAuth ${user.rubotAuth.token}" \\
+      -d '${JSON.stringify(params)}'`;
+    
+    console.log("Comando cURL equivalente:");
+    console.log(curlCommand);
+    
     // Fazer a requisição para a API do RuBOT usando ListaMensagens
-    const response = await axios.post(
-      `${urlService}Boltapi/chat/v1/ListaMensagens/${campanhaGuid}`,
-      params,
-      config,
-    );
-
+    const fullUrl = `${urlService}Boltapi/chat/v1/ListaMensagens/${campanhaGuid}`;
+    console.log("URL completa da API:", fullUrl);
+    
+    try {
+      const response = await axios.post(
+        fullUrl,
+        params,
+        config,
+      );
+      
+      // Log da resposta
+      console.log("Status da resposta:", response.status);
+      console.log("Headers da resposta:", JSON.stringify(response.headers, null, 2));
+      console.log("Primeiros 200 caracteres da resposta:", JSON.stringify(response.data).substring(0, 200));
+      
+      return processarRespostaAPI(response, user, contact);
+    } catch (error: any) {
+      console.error("Erro ao chamar API ListaMensagens:", error.message);
+      if (error.response) {
+        console.error("Status do erro:", error.response.status);
+        console.error("Headers da resposta de erro:", JSON.stringify(error.response.headers, null, 2));
+        console.error("Dados da resposta de erro:", JSON.stringify(error.response.data).substring(0, 1000));
+      }
+      
+      try {
+        // Tentar com a API antiga como fallback
+        console.log("Tentando com a API antiga PrChatMessageReact como fallback");
+        const fallbackUrl = `${urlService}REST/PrChatMessageReact`;
+        console.log("URL da API antiga:", fallbackUrl);
+        
+        const fallbackCurlCommand = `curl -X POST \\
+          "${fallbackUrl}" \\
+          -H "Content-Type: application/json" \\
+          -H "Authorization: OAuth ${user.rubotAuth.token}" \\
+          -d '${JSON.stringify(params)}'`;
+        
+        console.log("Comando cURL para a API antiga:");
+        console.log(fallbackCurlCommand);
+        
+        const fallbackResponse = await axios.post(
+          fallbackUrl,
+          params,
+          config,
+        );
+        
+        console.log("Status da resposta da API antiga:", fallbackResponse.status);
+        console.log("Primeiros 200 caracteres da resposta da API antiga:", 
+          JSON.stringify(fallbackResponse.data).substring(0, 200));
+        
+        return processarRespostaAPI(fallbackResponse, user, contact);
+      } catch (fallbackError: any) {
+        console.error("Erro também na API antiga:", fallbackError.message);
+        if (fallbackError.response) {
+          console.error("Status do erro na API antiga:", fallbackError.response.status);
+          console.error("Dados do erro na API antiga:", JSON.stringify(fallbackError.response.data).substring(0, 500));
+        }
+        
+        // Se ambas as APIs falharem, retornar lista vazia
+        console.error("Ambas as APIs do RuBOT falharam. Retornando lista vazia de mensagens.");
+        return [];
+      }
+    }
+  }
+  
+  // Função auxiliar para processar a resposta da API
+  function processarRespostaAPI(response: any, user: User, contact: User): Message[] {
+    // Garantir que temos uma resposta válida
+    if (!response || !response.data) {
+      console.error("Resposta da API inválida ou vazia");
+      return [];
+    }
+    
+    // Determinar se estamos usando a nova API ou a antiga
+    const isNewApi = Array.isArray(response.data);
+    const messageData = isNewApi ? response.data : response.data?.SdtChatMessageReact || [];
+    
     console.log(
-      `Resposta da API de mensagens recebida. Total de mensagens: ${response.data?.length || 0}`,
+      `Resposta da API de mensagens recebida. Formato: ${isNewApi ? 'Nova API (array)' : 'API antiga (objeto)'}, Total de mensagens: ${messageData.length}`,
     );
 
     // Mapear as mensagens da API para o formato da nossa aplicação
     const messages: Message[] = [];
 
-    if (response.data && Array.isArray(response.data)) {
+    if (messageData.length > 0) {
       // Converter e retornar as mensagens
-      response.data.forEach((msg: any) => {
+      messageData.forEach((msg: any) => {
         const isFromClient = msg.corner === "P"; // P = cliente, A = atendente
 
         // Determinar o tipo de mensagem
