@@ -21,6 +21,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { webSocketService } from '@/lib/websocket';
 import { useLanguageContext } from '../lib/LanguageContext';
+import ContactAvatar from './ContactAvatar';
 
 interface ContactsListProps {
   contacts: User[];
