@@ -1190,24 +1190,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       `Parâmetros para API ListaMensagens:`,
       JSON.stringify(params, null, 2),
     );
-
+    // Construir a URL final com o celular
+    const finalUrl = `${urlService}/Boltapi/chat/v1/ListaMensagens/${campanhaGuid}/${celular}`;
     // Gerar o comando cURL equivalente para debug
     const curlCommand = `curl -X POST \\
-      "${urlService}/Boltapi/chat/v1/ListaMensagens/${campanhaGuid}/${celular}" \\
+      "${finalUrl}" \\
       -H "Content-Type: application/json" \\
       -H "Authorization: OAuth ${user.rubotAuth.token}" \\
       -d '${JSON.stringify(params)}'`;
     
     console.log("Comando cURL equivalente:");
-    console.log(curlCommand);
-    
-    // Fazer a requisição para a API do RuBOT usando ListaMensagens
-    const fullUrl = `${urlService}Boltapi/chat/v1/ListaMensagens/${campanhaGuid}`;
-    console.log("URL completa da API:", fullUrl);
+    console.log(curlCommand);    
     
     try {
       const response = await axios.post(
-        fullUrl,
+        finalUrl,
         params,
         config,
       );

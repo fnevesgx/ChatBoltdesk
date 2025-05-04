@@ -658,6 +658,7 @@ const ChatApp: React.FC = () => {
                 hasNextPage={hasNextPage}
                 onLoadMore={fetchNextPage}
                 showDetailsPanel={showDetailsPanel}
+                apiError={apiError}
               />
             ) : (
               <div className="flex flex-col items-center justify-center h-full bg-muted/10 px-4">
