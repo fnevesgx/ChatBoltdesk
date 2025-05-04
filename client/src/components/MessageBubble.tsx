@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { Message } from '@shared/schema';
 import { formatDistanceToNow } from 'date-fns';
+import { convertMarkdownToHtml } from '../utils/markdownConverter';
 
 interface MessageBubbleProps {
   message: Message;
@@ -83,7 +84,10 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
           {/* Reply preview */}
           {replyToMessage && (
             <div className="mb-2 border-l-4 border-primary pl-2 py-1 text-sm text-gray-500 bg-white/50 rounded">
-              <p className="truncate">{replyToMessage.content}</p>
+              <p 
+                className="truncate" 
+                dangerouslySetInnerHTML={{ __html: convertMarkdownToHtml(replyToMessage.content) }}
+              />
             </div>
           )}
           
@@ -95,7 +99,10 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                   {isSent ? 'Atendente' : 'Cliente'}
                 </div>
               </div>
-              <p className="text-gray-800">{message.content}</p>
+              <p 
+                className="text-gray-800 markdown-content" 
+                dangerouslySetInnerHTML={{ __html: convertMarkdownToHtml(message.content) }}
+              />
             </>
           )}
           
@@ -269,7 +276,10 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                       <svg className="w-4 h-4 mr-1 mt-0.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
                       </svg>
-                      <p className="flex-1">{message.transcription}</p>
+                      <p 
+                        className="flex-1" 
+                        dangerouslySetInnerHTML={{ __html: convertMarkdownToHtml(message.transcription) }}
+                      />
                     </div>
                   </div>
                 )}
