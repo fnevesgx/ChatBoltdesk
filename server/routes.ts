@@ -337,7 +337,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           encurtadorURLGUID,
           params,
         );
-
+        
         // Verificar se a resposta contém os dados esperados
         if (response) {
           // Converter os dados do formato ListaContatos para o formato esperado pelo chat
@@ -568,8 +568,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       } catch (error) {
         console.error("Erro ao buscar contatos da API RuBOT:", error);
-
-        // Em caso de erro, usar o método padrão
+        
+        // Verificar se é um erro de sessão expirada
+        if (error instanceof Error) {
+          const errorMessage = error.message.toLowerCase();
+          if (
+            errorMessage.includes('sessão') && 
+            (errorMessage.includes('expirada') || errorMessage.includes('finalizada')) ||
+            errorMessage.includes('401') || 
+            errorMessage.includes('faça login novamente')
+          ) {
+            // Se for erro de sessão expirada, responder com status 401
+            return res.status(401).json({ 
+              error: 'SESSION_EXPIRED',
+              message: 'A sessão do usuário expirou. Faça login novamente.'
+            });
+          }
+        }
+        
+        // Em caso de outros erros, usar o método padrão
         const contacts = await storage.getContacts(userId);
 
         // Enrich contacts with additional info like unread counts

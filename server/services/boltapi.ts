@@ -108,6 +108,14 @@ export class BoltApiService {
       if (!response.ok) {
         const responseText = await response.text();
         console.error(`[BoltApi] Erro na resposta: ${responseText}`);
+        
+        // Verificar explicitamente se é um erro de autenticação 401
+        if (response.status === 401) {
+          const authError = new Error(`SESSION_EXPIRED: ${response.status} ${response.statusText} - ${responseText}`);
+          authError.name = 'AuthenticationError';
+          throw authError;
+        }
+        
         throw new Error(
           `API error: ${response.status} ${response.statusText} - ${responseText}`,
         );

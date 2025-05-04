@@ -233,7 +233,7 @@ const AuthPage = () => {
       username: "Nome de usuário",
       password: "Senha",
       loginAction: "Entrar",
-      loginTitle: "Acesse sua conta Boltdesk",
+      loginTitle: "Acesse sua conta Boltdesk!",
       loginDescription: "Entre com suas credenciais para acessar o sistema",
       welcomeTitle: "Bem-vindo ao BoltDesk",
       welcomeDescription: "Sistema de atendimento multicanal com suporte a WhatsApp, Instagram e Facebook. Gerencie seus atendimentos de forma eficiente.",
