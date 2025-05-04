@@ -58,7 +58,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     if (req.isAuthenticated()) {
       return next();
     }
-    res.status(401).json({ message: "Unauthorized" });
+    res.status(401).json({ 
+      error: "UNAUTHORIZED", 
+      message: "Usuário não autenticado"
+    });
+  };
+  
+  // Middleware para capturar e tratar erros de API
+  const handleApiError = (
+    error: unknown, 
+    req: Request, 
+    res: Response
+  ) => {
+    console.error("Erro na requisição à API:", error);
+    
+    // Verificar se é um erro de autenticação/sessão expirada
+    if (error instanceof Error) {
+      // Verificar nome de erro específico usado no backend
+      if (error.name === 'AuthenticationError' || error.message.includes('SESSION_EXPIRED')) {
+        return res.status(401).json({
+          error: "SESSION_EXPIRED",
+          message: "A sessão na API expirou. Faça login novamente."
+        });
+      }
+      
+      // Verificar mensagens de erro comuns para problemas de autenticação
+      const errorMessage = error.message.toLowerCase();
+      if (
+        errorMessage.includes('401') ||
+        errorMessage.includes('unauthorized') ||
+        errorMessage.includes('sessão expirada') ||
+        errorMessage.includes('session expired') ||
+        errorMessage.includes('token inválido') ||
+        errorMessage.includes('invalid token')
+      ) {
+        return res.status(401).json({
+          error: "SESSION_EXPIRED",
+          message: "Sessão inválida ou expirada. Faça login novamente."
+        });
+      }
+    }
+    
+    // Para outros tipos de erro, prosseguir com um erro 500 padrão
+    return res.status(500).json({
+      error: "INTERNAL_SERVER_ERROR",
+      message: error instanceof Error ? error.message : "Erro desconhecido ao acessar a API"
+    });
   };
 
   // Inicializar servidor WebSocket com um caminho distinto para não conflitar com o HMR do Vite
@@ -333,10 +378,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         );
 
         // Fazer a requisição para a API do BoltApi utilizando o método ListaContatos
-        const response = await boltApiService.listaContatos(
-          encurtadorURLGUID,
-          params,
-        );
+        let response;
+        try {
+          response = await boltApiService.listaContatos(
+            encurtadorURLGUID,
+            params,
+          );
+        } catch (error) {
+          return handleApiError(error, req, res);
+        }
         
         // Verificar se a resposta contém os dados esperados
         if (response) {
@@ -569,21 +619,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } catch (error) {
         console.error("Erro ao buscar contatos da API RuBOT:", error);
         
-        // Verificar se é um erro de sessão expirada
-        if (error instanceof Error) {
-          const errorMessage = error.message.toLowerCase();
-          if (
-            errorMessage.includes('sessão') && 
-            (errorMessage.includes('expirada') || errorMessage.includes('finalizada')) ||
-            errorMessage.includes('401') || 
-            errorMessage.includes('faça login novamente')
-          ) {
-            // Se for erro de sessão expirada, responder com status 401
-            return res.status(401).json({ 
-              error: 'SESSION_EXPIRED',
-              message: 'A sessão do usuário expirou. Faça login novamente.'
-            });
-          }
+        // Verificar se é um erro de sessão expirada usando o handler centralizado
+        if (error instanceof Error && 
+            (error.name === 'AuthenticationError' || 
+             error.message.includes('SESSION_EXPIRED') ||
+             error.message.toLowerCase().includes('401'))) {
+          return handleApiError(error, req, res);
         }
         
         // Em caso de outros erros, usar o método padrão
@@ -751,9 +792,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json(messages);
       } catch (error) {
         console.error("Erro ao buscar mensagens do RuBOT:", error);
+        
+        // Verificar se é um erro de sessão expirada
+        if (error instanceof Error && 
+            (error.name === 'AuthenticationError' || 
+             error.message.includes('SESSION_EXPIRED') || 
+             error.message.toLowerCase().includes('401'))) {
+          return handleApiError(error, req, res);
+        }
+        
+        // Para outros erros, usar resposta de erro padrão
         return res.status(500).json({
+          error: "API_ERROR",
           message: "Erro ao buscar mensagens do RuBOT",
-          error: error instanceof Error ? error.message : String(error),
+          details: error instanceof Error ? error.message : String(error),
         });
       }
     } else {
