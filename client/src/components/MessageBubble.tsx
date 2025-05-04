@@ -94,7 +94,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
         typeof parsedContent === 'object' && 
         'sections' in parsedContent && 
         Array.isArray(parsedContent.sections) &&
-        parsedContent.sections.some(section => 
+        parsedContent.sections.some((section: any) => 
           section && 
           typeof section === 'object' && 
           'rows' in section && 
@@ -119,12 +119,14 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
 
   return (
     <div className={`flex mb-4 ${isSent ? 'justify-end' : ''}`}>
-      {!isSent && senderAvatar && (
-        <img 
-          src={senderAvatar} 
-          alt="Contact avatar" 
-          className="w-8 h-8 rounded-full object-cover flex-shrink-0"
-        />
+      {!isSent && (
+        <div className="flex-shrink-0">
+          <ContactAvatar 
+            avatar={senderAvatar}
+            name="Contact"
+            size="small"
+          />
+        </div>
       )}
       <div className={`${isSent ? 'mr-2' : 'ml-2'} max-w-[75%]`}>
         {/* Message bubble */}
