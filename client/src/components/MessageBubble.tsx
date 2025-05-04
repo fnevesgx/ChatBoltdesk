@@ -3,11 +3,28 @@ import { Message } from '@shared/schema';
 import { formatDistanceToNow } from 'date-fns';
 import { convertMarkdownToHtml } from '../utils/markdownConverter';
 
+// Interface para mensagens interativas com botões
+interface InteractiveMessage {
+  phone: string;
+  isGroup: boolean;
+  description: string;
+  buttonText: string;
+  sections: {
+    title: string;
+    rows: {
+      rowId: string;
+      title: string;
+      description?: string;
+    }[];
+  }[];
+}
+
 interface MessageBubbleProps {
   message: Message;
   isSent: boolean;
   senderAvatar?: string;
   onReplyToMessage: () => void;
+  onSendMessage?: (content: string) => void;
   replyToMessage?: Message;
 }
 
@@ -16,6 +33,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   isSent,
   senderAvatar,
   onReplyToMessage,
+  onSendMessage,
   replyToMessage
 }) => {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -62,6 +80,41 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
     setIsPlaying(false);
     setAudioProgress(0);
   };
+  
+  // Função para verificar se uma mensagem contém JSON com botões interativos
+  const isInteractiveMessage = (content: string): boolean => {
+    if (!content) return false;
+    
+    try {
+      const parsedContent = JSON.parse(content);
+      // Verificar se tem a estrutura esperada de uma mensagem interativa
+      return (
+        parsedContent && 
+        typeof parsedContent === 'object' && 
+        'sections' in parsedContent && 
+        Array.isArray(parsedContent.sections) &&
+        parsedContent.sections.some(section => 
+          section && 
+          typeof section === 'object' && 
+          'rows' in section && 
+          Array.isArray(section.rows)
+        )
+      );
+    } catch (error) {
+      return false;
+    }
+  };
+  
+  // Função para enviar a seleção do usuário
+  const handleOptionSelected = (option: string) => {
+    // Registrar no console a opção selecionada
+    console.log(`Opção selecionada: ${option}`);
+    
+    // Enviar a mensagem usando a função fornecida pelas props
+    if (onSendMessage) {
+      onSendMessage(option);
+    }
+  };
 
   return (
     <div className={`flex mb-4 ${isSent ? 'justify-end' : ''}`}>
@@ -99,10 +152,62 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                   {isSent ? 'Atendente' : 'Cliente'}
                 </div>
               </div>
-              <p 
-                className="text-gray-800 markdown-content" 
-                dangerouslySetInnerHTML={{ __html: convertMarkdownToHtml(message.content || '') }}
-              />
+              
+              {/* Tratamento especial para mensagens interativas com JSON */}
+              {isInteractiveMessage(message.content) ? (
+                <div className="interactive-message-container">
+                  {(() => {
+                    try {
+                      const interactiveContent = JSON.parse(message.content) as InteractiveMessage;
+                      return (
+                        <>
+                          {interactiveContent.description && (
+                            <p className="text-gray-700 mb-2">{interactiveContent.description}</p>
+                          )}
+                          
+                          <div className="interactive-options-container">
+                            {interactiveContent.sections.map((section: {title: string, rows: Array<{rowId: string, title: string, description?: string}>}, sectionIndex) => (
+                              <div key={sectionIndex} className="mb-2">
+                                {section.title && (
+                                  <div className="text-sm font-medium text-gray-600 mb-1">{section.title}</div>
+                                )}
+                                
+                                <div className="flex flex-col space-y-2">
+                                  {section.rows.map((row, rowIndex) => (
+                                    <button
+                                      key={row.rowId || `option-${rowIndex}`}
+                                      className="bg-white dark:bg-gray-700 rounded-lg p-3 border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 text-left transition-colors shadow-sm"
+                                      onClick={() => handleOptionSelected(row.title)}
+                                    >
+                                      <div className="font-medium text-gray-800 dark:text-gray-200">{row.title}</div>
+                                      {row.description && (
+                                        <div className="text-sm text-gray-500 dark:text-gray-400 mt-1">{row.description}</div>
+                                      )}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </>
+                      );
+                    } catch (error) {
+                      // Fallback para o conteúdo normal se o parsing falhar
+                      return (
+                        <p 
+                          className="text-gray-800 markdown-content" 
+                          dangerouslySetInnerHTML={{ __html: convertMarkdownToHtml(message.content || '') }}
+                        />
+                      );
+                    }
+                  })()}
+                </div>
+              ) : (
+                <p 
+                  className="text-gray-800 markdown-content" 
+                  dangerouslySetInnerHTML={{ __html: convertMarkdownToHtml(message.content || '') }}
+                />
+              )}
             </>
           )}
           
