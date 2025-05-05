@@ -311,20 +311,20 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           
           {/* Menu de opções do chat */}
           <div 
-            className={`absolute left-[55px] top-0 bg-white rounded-md shadow-md border border-border transition-opacity duration-200 w-64 z-50 overflow-hidden ${chatMenuVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+            className={`absolute left-[55px] top-0 bg-card dark:bg-card rounded-md shadow-md border border-border transition-opacity duration-200 w-64 z-50 overflow-hidden ${chatMenuVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
             onMouseEnter={() => setChatMenuVisible(true)}
             onMouseLeave={() => setChatMenuVisible(false)}
           >
             <div className="p-1">
               {/* Todas as conversas */}
               <div 
-                className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer rounded-md"
+                className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer rounded-md"
                 onClick={() => {
                   navigate('/?status=all');
                   setChatMenuVisible(false);
                 }}
               >
-                <MessageSquare className="h-4 w-4 text-gray-600" />
+                <MessageSquare className="h-4 w-4 text-gray-600 dark:text-gray-400" />
                 <span className="text-sm">{t('allConversations')}</span>
               </div>
               

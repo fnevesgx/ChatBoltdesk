@@ -54,7 +54,7 @@ const ChatApp: React.FC = () => {
   const { theme, setTheme } = useTheme();
   const { logoutMutation, user } = useAuth();
   const { handleSessionExpired } = useSessionExpiration();
-  const [_, navigate] = useLocation();
+  const [location, navigate] = useLocation();
 
   // Importar tipo ContactStatus do componente ContactsList
   type ContactStatus = "inProgress" | "closed" | "queue" | "all";
@@ -69,6 +69,16 @@ const ChatApp: React.FC = () => {
   const queryClient = useQueryClient();
   const [activeContactStatus, setActiveContactStatus] =
     useState<ContactStatus>("inProgress"); // Status default: em atendimento
+    
+  // Extrair parâmetro de status da URL quando a location mudar
+  useEffect(() => {
+    const urlParams = new URLSearchParams(location.split('?')[1] || '');
+    const statusParam = urlParams.get('status');
+    
+    if (statusParam && ["all", "inProgress", "closed", "queue"].includes(statusParam)) {
+      setActiveContactStatus(statusParam as ContactStatus);
+    }
+  }, [location]);
 
   const {
     messages,
@@ -432,6 +442,9 @@ const ChatApp: React.FC = () => {
   const handleStatusChange = (status: ContactStatus) => {
     console.log("Mudando status para:", status);
     setActiveContactStatus(status);
+    
+    // Atualizar a URL com o novo status
+    navigate(`/?status=${status}`);
   };
 
   // Função para gerenciar a mudança de campanha
