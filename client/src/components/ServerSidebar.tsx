@@ -21,7 +21,12 @@ import {
   LayoutGrid,
   Send,
   Edit,
-  KeyRound
+  KeyRound,
+  MessagesSquare,
+  CheckSquare,
+  Clock as ClockIcon,
+  RefreshCw,
+  ChevronDown
 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { User } from '@shared/schema';
