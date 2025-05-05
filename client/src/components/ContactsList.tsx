@@ -1,5 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
-import { User, Tag } from '@shared/schema';
+import { User as BaseUser, Tag } from '@shared/schema';
+
+// Estendendo a interface User para incluir propriedades adicionais usadas na UI
+interface User extends BaseUser {
+  lastMessageTime?: string;
+  ticketNumber?: string;
+  lastMessage?: string;
+  unreadCount?: number;
+}
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';

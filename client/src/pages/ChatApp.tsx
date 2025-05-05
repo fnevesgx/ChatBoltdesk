@@ -57,7 +57,7 @@ const ChatApp: React.FC = () => {
   const [_, navigate] = useLocation();
 
   // Importar tipo ContactStatus do componente ContactsList
-  type ContactStatus = "inProgress" | "closed" | "queue";
+  type ContactStatus = "inProgress" | "closed" | "queue" | "all";
 
   const [currentUser, setCurrentUser] = useState<User>(defaultUser);
   const [activeContact, setActiveContact] = useState<User | null>(null);
@@ -92,6 +92,8 @@ const ChatApp: React.FC = () => {
         return "F"; // F = Encerrados
       case "queue":
         return "I"; // I = Fila
+      case "all":
+        return ""; // Vazio busca todos os contatos
       default:
         return "A";
     }
