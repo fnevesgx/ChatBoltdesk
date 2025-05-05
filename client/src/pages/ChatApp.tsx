@@ -704,6 +704,7 @@ const ChatApp: React.FC = () => {
                 starred: 0, // Implementar conforme necessário
                 bot: 0, // Implementar conforme necessário
               }}
+              apiError={Boolean(apiError)}
             />
           </div>
 
