@@ -28,6 +28,10 @@ export type TranslationKey =
   | 'settings'
   | 'logout'
   | 'editProfile'
+  | 'special'
+  | 'unassigned'
+  | 'starred'
+  | 'conversations'
   | 'feedback'
   | 'busy'
   | 'youAreOnline'
@@ -278,6 +282,12 @@ export const translations: Translations = {
     busy: 'Ocupado',
     away: 'Ausente',
     back: 'Voltar',
+    
+    // Barra lateral de conversas
+    special: 'Especial',
+    unassigned: 'Não atribuídos',
+    starred: 'Favoritos',
+    conversations: 'Conversas',
     
     // Editar perfil e alterar senha
     editProfile: 'Editar Perfil',
