@@ -42,6 +42,16 @@ export function CampanhaSelector({
       }
     }
   }, [campanhas, onChange, selectedCampanha]);
+  
+  // Efeito para disparar o onChange quando já temos uma campanha selecionada no login
+  useEffect(() => {
+    // Se já temos uma campanha selecionada ao montar o componente, precisamos
+    // disparar o onChange para forçar o carregamento dos contatos
+    if (selectedCampanha && campanhas.length > 0) {
+      console.log("Campanha já selecionada ao iniciar, carregando contatos...", selectedCampanha.EncurtadorURLCampanha);
+      onChange(selectedCampanha);
+    }
+  }, []);
 
   const handleSelectCampanha = async (campanha: Campanha | null) => {
     setIsLoading(true);
