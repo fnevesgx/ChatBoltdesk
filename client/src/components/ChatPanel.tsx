@@ -71,6 +71,7 @@ interface ChatPanelProps {
   onLoadMore?: () => void;
   showDetailsPanel?: boolean;
   apiError?: boolean;
+  hideHeader?: boolean;
 }
 
 const ChatPanel: React.FC<ChatPanelProps> = ({
@@ -90,7 +91,8 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
   hasNextPage,
   onLoadMore,
   showDetailsPanel = false,
-  apiError = false
+  apiError = false,
+  hideHeader = false
 }) => {
   const [messageText, setMessageText] = useState('');
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);

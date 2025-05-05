@@ -5,6 +5,7 @@ import ContactsList from "@/components/ContactsList";
 import ChatPanel from "@/components/ChatPanel";
 import ContactDetails from "@/components/ContactDetails";
 import AppSettings from "@/components/AppSettings";
+import { ConversationSidebar } from "@/components/ConversationSidebar";
 import { User, Message, Tag, Campanha } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import useMobileView from "@/hooks/useMobileView";
@@ -681,9 +682,32 @@ const ChatApp: React.FC = () => {
           </div>
         </header>
 
-        {/* Main Container */}
+        {/* Main Container - Layout de três colunas */}
         <div className="flex-1 flex overflow-hidden">
-          {/* Left Column - Chat Filter Menu or Contacts List */}
+          {/* Left Column - Barra Lateral de Navegação de Conversas */}
+          <div
+            className={`${
+              isMobile 
+                ? `hidden` 
+                : "w-56 relative"
+            } bg-gray-50 dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col h-full`}
+          >
+            <ConversationSidebar 
+              onStatusChange={handleStatusChange}
+              activeStatus={activeContactStatus}
+              counts={{
+                all: allContacts?.length || 0,
+                inProgress: allContacts?.filter(c => c.status === 'inProgress')?.length || 0,
+                closed: allContacts?.filter(c => c.status === 'closed')?.length || 0,
+                queue: allContacts?.filter(c => c.status === 'queue')?.length || 0,
+                unassigned: 0, // Implementar conforme necessário
+                starred: 0, // Implementar conforme necessário
+                bot: 0, // Implementar conforme necessário
+              }}
+            />
+          </div>
+
+          {/* Middle Column - Lista de Contatos */}
           <div
             className={`${
               isMobile
@@ -693,12 +717,11 @@ const ChatApp: React.FC = () => {
                       : "-translate-x-full"
                   }`
                 : "w-72 lg:w-80 relative"
-            } bg-card border-r border-border flex flex-col h-full`}
+            } bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col h-full`}
           >
-            {/* Lista de Contatos */}
             <div className="flex flex-col h-full">
-              <div className="p-4 border-b border-border flex items-center justify-between">
-                <h2 className="text-xl font-semibold flex-1">
+              <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                <h2 className="text-lg font-semibold flex-1">
                   {activeContactStatus === 'all' && t('allConversations')}
                   {activeContactStatus === 'inProgress' && t('inProgress')}
                   {activeContactStatus === 'closed' && t('closed')}
@@ -719,31 +742,80 @@ const ChatApp: React.FC = () => {
             </div>
           </div>
 
-          {/* Middle Column - Chat Panel */}
-          <div className="flex-1 flex flex-col h-full">
+          {/* Right Column - Chat Panel e Contact Details */}
+          <div className="flex-1 flex flex-col h-full bg-gray-100 dark:bg-gray-900">
             {activeContact ? (
-              <ChatPanel
-                activeContact={activeContactWithTags}
-                messages={messages}
-                onSendMessage={handleSendMessage}
-                onSendImage={handleSendImage}
-                onSendAudio={handleSendAudio}
-                onShowProfile={handleShowProfile}
-                onBackToContacts={handleBackToContacts}
-                replyToMessage={replyToMessage}
-                onReplyToMessage={handleReplyToMessage}
-                onCancelReply={handleCancelReply}
-                currentUser={currentUser}
-                isLoading={messagesLoading}
-                isFetchingMore={isFetchingMore}
-                hasNextPage={hasNextPage}
-                onLoadMore={fetchNextPage}
-                showDetailsPanel={showDetailsPanel}
-                apiError={apiError}
-              />
+              <div className="flex flex-col h-full">
+                {/* Barra superior do chat */}
+                <div className="border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-3 flex justify-between items-center">
+                  <div className="flex items-center gap-3">
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="md:hidden"
+                      onClick={handleBackToContacts}
+                    >
+                      <ChevronLeft className="h-5 w-5" />
+                    </Button>
+                    <h2 className="font-medium">{activeContact.fullName || activeContact.username}</h2>
+                    {activeContact.ticketNumber && (
+                      <span className="text-xs text-gray-500 dark:text-gray-400">
+                        {activeContact.ticketNumber}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button 
+                      variant="ghost" 
+                      size="icon"
+                      onClick={() => setShowDetailsPanel(!showDetailsPanel)}
+                    >
+                      <ChevronRight className="h-5 w-5" />
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Chat panel e painel de detalhes */}
+                <div className="flex-1 flex overflow-hidden">
+                  {/* Chat Panel */}
+                  <div className="flex-1">
+                    <ChatPanel
+                      activeContact={activeContactWithTags}
+                      messages={messages}
+                      onSendMessage={handleSendMessage}
+                      onSendImage={handleSendImage}
+                      onSendAudio={handleSendAudio}
+                      onShowProfile={handleShowProfile}
+                      onBackToContacts={handleBackToContacts}
+                      replyToMessage={replyToMessage}
+                      onReplyToMessage={handleReplyToMessage}
+                      onCancelReply={handleCancelReply}
+                      currentUser={currentUser}
+                      isLoading={messagesLoading}
+                      isFetchingMore={isFetchingMore}
+                      hasNextPage={hasNextPage}
+                      onLoadMore={fetchNextPage}
+                      showDetailsPanel={showDetailsPanel}
+                      apiError={apiError}
+                      hideHeader={true} // Esconder o cabeçalho padrão pois já temos um acima
+                    />
+                  </div>
+
+                  {/* Contact Details */}
+                  {showDetailsPanel && (
+                    <div className="w-80 border-l border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+                      <ContactDetails
+                        contact={activeContact}
+                        onBack={() => setShowDetailsPanel(false)}
+                        isMobile={false}
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
             ) : (
-              <div className="flex flex-col items-center justify-center h-full bg-muted/10 px-4">
-                <div className="bg-card shadow-lg rounded-lg p-8 max-w-md text-center">
+              <div className="flex flex-col items-center justify-center h-full px-4">
+                <div className="bg-white dark:bg-gray-800 shadow-lg rounded-lg p-8 max-w-md text-center">
                   <h2 className="text-2xl font-semibold mb-2 text-primary">
                     {t("selectContactTitle")}
                   </h2>
@@ -762,31 +834,6 @@ const ChatApp: React.FC = () => {
               </div>
             )}
           </div>
-
-          {/* Right Column - Contact Details */}
-          {(isMobile || showDetailsPanel) && (
-            <div
-              className={`${
-                isMobile
-                  ? `w-full absolute right-0 h-full z-20 transform transition-transform ${
-                      activeMobilePanel === "profile"
-                        ? "translate-x-0"
-                        : "translate-x-full"
-                    }`
-                  : "w-80 lg:w-96 relative transform transition-transform duration-300"
-              } bg-card border-l border-border flex flex-col h-full`}
-            >
-              <ContactDetails
-                contact={activeContact}
-                onBack={
-                  isMobile
-                    ? handleBackFromProfile
-                    : () => setShowDetailsPanel(false)
-                }
-                isMobile={isMobile}
-              />
-            </div>
-          )}
         </div>
       </div>
     </div>
