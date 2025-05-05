@@ -368,8 +368,9 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
 
   return (
     <>
-      {/* Chat header */}
-      <div className="py-3 px-4 border-b border-gray-200 flex items-center justify-between bg-white shadow-sm">
+      {/* Chat header - mostrar apenas se hideHeader for false */}
+      {!hideHeader && (
+        <div className="py-3 px-4 border-b border-gray-200 flex items-center justify-between bg-white shadow-sm">
         <div className="flex items-center">
           <button 
             onClick={onBackToContacts}
@@ -459,6 +460,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
           </DropdownMenu>
         </div>
       </div>
+      )}
       
       {/* Chat messages */}
       <div 
@@ -494,7 +496,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
         {/* Ticket number separator */}
         <div className="flex justify-center mb-2">
           <div className="px-4 py-1 rounded-full bg-primary/10 text-xs font-medium text-primary">
-            {activeContact.ticketNumber || 'AT-000000'}
+            {activeContact.metadata ? JSON.parse(activeContact.metadata).ticketNumber || 'AT-000000' : 'AT-000000'}
           </div>
         </div>
         

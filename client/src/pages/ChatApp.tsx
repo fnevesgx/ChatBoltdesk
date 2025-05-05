@@ -758,9 +758,9 @@ const ChatApp: React.FC = () => {
                       <ChevronLeft className="h-5 w-5" />
                     </Button>
                     <h2 className="font-medium">{activeContact.fullName || activeContact.username}</h2>
-                    {activeContact.ticketNumber && (
+                    {activeContact.metadata && (
                       <span className="text-xs text-gray-500 dark:text-gray-400">
-                        {activeContact.ticketNumber}
+                        {JSON.parse(activeContact.metadata || '{}').ticketNumber || ''}
                       </span>
                     )}
                   </div>

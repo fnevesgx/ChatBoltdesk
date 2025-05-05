@@ -1,6 +1,10 @@
 import { Language } from '../components/AppSettings';
 
 export type TranslationKey = 
+  | 'special'
+  | 'unassigned'
+  | 'starred'
+  | 'conversations'
   | 'contacts'
   | 'search'
   | 'ticket'
@@ -524,6 +528,12 @@ export const translations: Translations = {
     of: 'de'
   },
   'en-US': {
+    // Sidebar categories
+    special: 'Special',
+    unassigned: 'Unassigned',
+    starred: 'Starred',
+    conversations: 'Conversations',
+    
     // API offline message
     'apiOffline.title': 'Service Unavailable',
     'apiOffline.description': 'Unable to connect to BoltDesk service. Please check your internet connection or try again later.',
@@ -777,6 +787,12 @@ export const translations: Translations = {
     of: 'of'
   },
   'es-ES': {
+    // Sidebar categories
+    special: 'Especial',
+    unassigned: 'Sin asignar',
+    starred: 'Destacado',
+    conversations: 'Conversaciones',
+    
     // API offline message
     'apiOffline.title': 'Servicio No Disponible',
     'apiOffline.description': 'No se pudo conectar al servicio BoltDesk. Verifique su conexión a Internet o inténtelo más tarde.',
