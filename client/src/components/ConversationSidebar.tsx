@@ -7,9 +7,9 @@ import {
   Users, 
   Search,
   MessagesSquare,
-  Plus,
-  AlertCircle
+  Plus
 } from 'lucide-react';
+import ApiOfflineAlert from './ApiOfflineAlert';
 
 type ContactStatus = 'all' | 'inProgress' | 'closed' | 'queue';
 
@@ -120,17 +120,7 @@ export function ConversationSidebar({
       </div>
       
       {/* API Offline Message */}
-      {apiError && (
-        <div className="m-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3">
-          <div className="flex items-start gap-2">
-            <AlertCircle className="h-5 w-5 text-red-500 dark:text-red-400 flex-shrink-0 mt-0.5" />
-            <div>
-              <h4 className="text-sm font-medium text-red-800 dark:text-red-300">{t('apiOffline.title')}</h4>
-              <p className="text-xs text-red-700 dark:text-red-400 mt-1">{t('apiOffline.description')}</p>
-            </div>
-          </div>
-        </div>
-      )}
+      {apiError && <ApiOfflineAlert mini={true} />}
       
       {/* Lista de conversas por categoria */}
       <div className="flex-1 overflow-y-auto">

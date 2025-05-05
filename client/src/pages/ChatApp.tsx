@@ -6,6 +6,7 @@ import ChatPanel from "@/components/ChatPanel";
 import ContactDetails from "@/components/ContactDetails";
 import AppSettings from "@/components/AppSettings";
 import { ConversationSidebar } from "@/components/ConversationSidebar";
+import ApiOfflineAlert from "@/components/ApiOfflineAlert";
 import { User, Message, Tag, Campanha } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import useMobileView from "@/hooks/useMobileView";
@@ -815,24 +816,35 @@ const ChatApp: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center h-full px-4">
-                <div className="bg-white dark:bg-gray-800 shadow-lg rounded-lg p-8 max-w-md text-center">
-                  <h2 className="text-2xl font-semibold mb-2 text-primary">
-                    {t("selectContactTitle")}
-                  </h2>
-                  <p className="text-muted-foreground mb-6">
-                    {t("selectContactDescription")}
-                  </p>
-                  {isMobile && (
-                    <Button
-                      onClick={() => setActiveMobilePanel("contacts")}
-                      className="bg-primary hover:bg-primary/90"
-                    >
-                      {t("viewContacts")}
-                    </Button>
-                  )}
-                </div>
-              </div>
+              <>
+                {apiError ? (
+                  <ApiOfflineAlert 
+                    onRetry={() => {
+                      // Implement retry logic for the API connection
+                      handleStatusChange(activeContactStatus);
+                    }} 
+                  />
+                ) : (
+                  <div className="flex flex-col items-center justify-center h-full px-4">
+                    <div className="bg-white dark:bg-gray-800 shadow-lg rounded-lg p-8 max-w-md text-center">
+                      <h2 className="text-2xl font-semibold mb-2 text-primary">
+                        {t("selectContactTitle")}
+                      </h2>
+                      <p className="text-muted-foreground mb-6">
+                        {t("selectContactDescription")}
+                      </p>
+                      {isMobile && (
+                        <Button
+                          onClick={() => setActiveMobilePanel("contacts")}
+                          className="bg-primary hover:bg-primary/90"
+                        >
+                          {t("viewContacts")}
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </div>
