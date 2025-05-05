@@ -330,37 +330,37 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
               
               {/* Conversas em atendimento */}
               <div 
-                className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer rounded-md"
+                className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer rounded-md"
                 onClick={() => {
                   navigate('/?status=inProgress');
                   setChatMenuVisible(false);
                 }}
               >
-                <MessagesSquare className="h-4 w-4 text-gray-600" />
+                <MessagesSquare className="h-4 w-4 text-gray-600 dark:text-gray-400" />
                 <span className="text-sm">{t('inProgress')}</span>
               </div>
               
               {/* Conversas encerradas */}
               <div 
-                className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer rounded-md"
+                className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer rounded-md"
                 onClick={() => {
                   navigate('/?status=closed');
                   setChatMenuVisible(false);
                 }}
               >
-                <CheckSquare className="h-4 w-4 text-gray-600" />
+                <CheckSquare className="h-4 w-4 text-gray-600 dark:text-gray-400" />
                 <span className="text-sm">{t('closed')}</span>
               </div>
               
               {/* Conversas em fila */}
               <div 
-                className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer rounded-md"
+                className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer rounded-md"
                 onClick={() => {
                   navigate('/?status=queue');
                   setChatMenuVisible(false);
                 }}
               >
-                <ClockIcon className="h-4 w-4 text-gray-600" />
+                <ClockIcon className="h-4 w-4 text-gray-600 dark:text-gray-400" />
                 <span className="text-sm">{t('queue')}</span>
               </div>
             </div>
@@ -445,7 +445,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
         
         {/* Menu flutuante completo */}
         <div 
-          className={`absolute left-[55px] bottom-0 bg-white rounded-md shadow-md border border-border transition-opacity duration-200 w-64 z-50 overflow-hidden ${menuVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          className={`absolute left-[55px] bottom-0 bg-card dark:bg-card rounded-md shadow-md border border-border transition-opacity duration-200 w-64 z-50 overflow-hidden ${menuVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
           onMouseEnter={() => setMenuVisible(true)}
           onMouseLeave={() => setMenuVisible(false)}
         >
@@ -472,14 +472,14 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           
           {/* Status options */}
           <div 
-            className={`px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer ${userStatus === 1 ? 'bg-orange-50' : ''}`}
+            className={`px-3 py-2 flex items-center gap-2 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer ${userStatus === 1 ? 'bg-orange-50 dark:bg-green-900/30' : ''}`}
             onClick={handleMenuAction(() => handleUpdateStatus(1))}
           >
             <div className="w-3 h-3 rounded-full bg-green-500" />
             <span className="text-sm">{t('online')}</span>
           </div>
           <div 
-            className={`px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer ${userStatus === 2 ? 'bg-orange-50' : ''}`}
+            className={`px-3 py-2 flex items-center gap-2 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer ${userStatus === 2 ? 'bg-orange-50 dark:bg-red-900/30' : ''}`}
             onClick={handleMenuAction(() => handleUpdateStatus(2))}
           >
             <div className="w-3 h-3 rounded-full bg-red-500" />
@@ -490,10 +490,10 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           
           {/* Menu options */}
           <div 
-            className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer"
+            className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
             onClick={handleMenuAction(() => setShowFeedbackDialog(true))}
           >
-            <MessageSquare className="h-4 w-4 text-gray-600" />
+            <MessageSquare className="h-4 w-4 text-gray-600 dark:text-gray-400" />
             <span className="text-sm">{t('feedback')}</span>
           </div>
           
