@@ -73,12 +73,21 @@ async function throwIfResNotOk(res: Response) {
         // Tentar parsear como JSON para verificar se é o novo formato padronizado
         const errorData = JSON.parse(text);
         if (errorData.error === 'SESSION_EXPIRED' || errorData.error === 'UNAUTHORIZED') {
+          // Disparar evento global para notificar sobre a sessão expirada
+          window.dispatchEvent(new CustomEvent('unauthorized-response', { 
+            detail: { status: res.status, error: errorData } 
+          }));
+          
           const authError = new Error(`${res.status}: ${text}`);
           authError.name = 'AuthenticationError';
           throw authError;
         }
       } catch (e) {
         // Se não for um JSON válido, continuar normalmente
+        // mas ainda assim disparar o evento para sessão expirada
+        window.dispatchEvent(new CustomEvent('unauthorized-response', { 
+          detail: { status: res.status, error: text } 
+        }));
       }
     }
     
@@ -145,6 +154,12 @@ export async function apiRequest(
         const errorData = JSON.parse(text);
         if (errorData.error === 'SESSION_EXPIRED' || errorData.error === 'UNAUTHORIZED') {
           console.warn("Erro de autenticação detectado em apiRequest:", errorData);
+          
+          // Disparar evento global para notificar sobre a sessão expirada
+          window.dispatchEvent(new CustomEvent('unauthorized-response', { 
+            detail: { status: res.status, error: errorData } 
+          }));
+          
           const authError = new Error(`${res.status}: ${text}`);
           authError.name = 'AuthenticationError';
           throw authError;
@@ -152,6 +167,12 @@ export async function apiRequest(
       } catch (e) {
         // Se não for um JSON válido, continuar normalmente
         // mas ainda manter como erro 401
+        
+        // Disparar evento global para notificar sobre a sessão expirada
+        window.dispatchEvent(new CustomEvent('unauthorized-response', { 
+          detail: { status: res.status, error: text } 
+        }));
+        
         const authError = new Error(`${res.status}: ${text}`);
         authError.name = 'AuthenticationError';
         throw authError;
@@ -177,8 +198,28 @@ export const getQueryFn: <T>(options: {
         credentials: "include",
       });
 
-      if (unauthorizedBehavior === "returnNull" && res.status === 401) {
-        return null;
+      if (res.status === 401) {
+        // Capturar o corpo da resposta para análise
+        const text = await res.text();
+        
+        try {
+          // Tentar parsear como JSON
+          const errorData = JSON.parse(text);
+          
+          // Disparar evento para notificar sobre a resposta não autorizada
+          window.dispatchEvent(new CustomEvent('unauthorized-response', { 
+            detail: { status: res.status, error: errorData } 
+          }));
+        } catch (e) {
+          // Se não for JSON válido, disparar evento com o texto original
+          window.dispatchEvent(new CustomEvent('unauthorized-response', { 
+            detail: { status: res.status, error: text } 
+          }));
+        }
+        
+        if (unauthorizedBehavior === "returnNull") {
+          return null;
+        }
       }
 
       await throwIfResNotOk(res);

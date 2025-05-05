@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -7,7 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { LanguageProvider } from "./lib/LanguageContext";
 import { ThemeContextProvider } from "./lib/ThemeContext";
 import { AuthProvider } from "./hooks/use-auth";
-import { SessionExpirationProvider } from "./lib/SessionExpirationContext";
+import { SessionExpirationProvider, useSessionExpiration } from "./lib/SessionExpirationContext";
 import { ProtectedRoute } from "./lib/protected-route";
 import NotFound from "@/pages/not-found";
 import NotFoundProtected from "@/pages/not-found-protected";
@@ -17,6 +17,7 @@ import DepartamentosPage from "@/pages/DepartamentosPage";
 import SettingsPage from "@/pages/SettingsPage";
 import FeedbackFormPage from "@/pages/standalone/feedback-form";
 import SessionExpiredPage from "@/pages/SessionExpiredPage";
+import { useEffect } from "react";
 
 
 // React 19 recomenda tipos mais explícitos
@@ -54,6 +55,37 @@ function Router(): React.JSX.Element {
   );
 }
 
+// Monitor de sessões expiradas
+function SessionExpirationMonitor(): React.JSX.Element {
+  const { sessionExpired, handleSessionExpired } = useSessionExpiration();
+  const [, navigate] = useLocation();
+
+  // Escuta os eventos globais de erro HTTP 401/403
+  useEffect(() => {
+    const handleUnauthorizedResponse = (event: CustomEvent) => {
+      console.log("Event handler: sessão expirada detectada via evento global");
+      handleSessionExpired();
+    };
+
+    // Criar tipo personalizado para o Event
+    window.addEventListener('unauthorized-response', handleUnauthorizedResponse as EventListener);
+    
+    return () => {
+      window.removeEventListener('unauthorized-response', handleUnauthorizedResponse as EventListener);
+    };
+  }, [handleSessionExpired]);
+
+  // Redirecionar para a página de sessão expirada quando o estado mudar
+  useEffect(() => {
+    if (sessionExpired) {
+      console.log("Redirecionando para página de sessão expirada");
+      navigate('/session-expired');
+    }
+  }, [sessionExpired, navigate]);
+
+  return <></>; // Este componente não renderiza nada
+}
+
 // Componente App com tipagem explícita (React 19)
 function App(): React.JSX.Element {
   return (
@@ -61,6 +93,7 @@ function App(): React.JSX.Element {
       <LanguageProvider>
         <ThemeContextProvider>
           <SessionExpirationProvider>
+            <SessionExpirationMonitor />
             <AuthProvider>
               <TooltipProvider>
                 <Toaster />
