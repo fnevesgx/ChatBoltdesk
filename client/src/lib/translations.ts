@@ -21,7 +21,7 @@ export type TranslationKey =
   | 'available'
   | 'busy'
   | 'away'
-  | 'away'
+  | 'back'
   | 'changePassword'
   | 'transferChat'
   | 'cancel'
@@ -277,6 +277,7 @@ export const translations: Translations = {
     available: 'Disponível',
     busy: 'Ocupado',
     away: 'Ausente',
+    back: 'Voltar',
     
     // Editar perfil e alterar senha
     editProfile: 'Editar Perfil',
@@ -529,6 +530,7 @@ export const translations: Translations = {
     available: 'Available',
     busy: 'Busy',
     away: 'Away',
+    back: 'Back',
     
     // Edit profile and change password
     editProfile: 'Edit Profile',
@@ -781,6 +783,7 @@ export const translations: Translations = {
     available: 'Disponible',
     busy: 'Ocupado',
     away: 'Ausente',
+    back: 'Volver',
     
     // Editar perfil y cambiar contraseña
     editProfile: 'Editar Perfil',

@@ -12,7 +12,16 @@ import useChat from "@/hooks/useChat";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguageContext } from "@/lib/LanguageContext";
 import { useTheme } from "next-themes";
-import { Sun, Moon } from "lucide-react";
+import { 
+  Sun, 
+  Moon, 
+  ChevronLeft,
+  ChevronRight,
+  MessageSquare,
+  MessagesSquare,
+  CheckSquare,
+  Clock as ClockIcon
+} from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useSessionExpiration } from "@/lib/SessionExpirationContext";
 import {
@@ -69,6 +78,10 @@ const ChatApp: React.FC = () => {
   const queryClient = useQueryClient();
   const [activeContactStatus, setActiveContactStatus] =
     useState<ContactStatus>("inProgress"); // Status default: em atendimento
+  
+  // Estado para controlar a visibilidade do menu de filtros de chat
+  // Por padrão, mostramos o menu de filtros quando o usuário acessa a página
+  const [showChatFilterMenu, setShowChatFilterMenu] = useState<boolean>(true);
     
   // Extrair parâmetro de status da URL quando a location mudar
   useEffect(() => {
@@ -77,6 +90,9 @@ const ChatApp: React.FC = () => {
     
     if (statusParam && ["all", "inProgress", "closed", "queue"].includes(statusParam)) {
       setActiveContactStatus(statusParam as ContactStatus);
+      
+      // Se temos um status na URL, esconder o menu de filtros e mostrar a lista de contatos
+      setShowChatFilterMenu(false);
     }
   }, [location]);
 
@@ -420,8 +436,15 @@ const ChatApp: React.FC = () => {
 
   const handleBackToContacts = () => {
     if (isMobile) {
+      // Se showChatFilterMenu for true, voltar para o menu de filtros
+      // Caso contrário, voltar para a lista de contatos
       setActiveMobilePanel("contacts");
     }
+  };
+  
+  // Função para voltar ao menu de filtros
+  const handleBackToFilterMenu = () => {
+    setShowChatFilterMenu(true);
   };
 
   const handleBackFromProfile = () => {
@@ -442,6 +465,9 @@ const ChatApp: React.FC = () => {
   const handleStatusChange = (status: ContactStatus) => {
     console.log("Mudando status para:", status);
     setActiveContactStatus(status);
+    
+    // Esconder o menu de filtros e mostrar a lista de contatos
+    setShowChatFilterMenu(false);
     
     // Atualizar a URL com o novo status
     navigate(`/?status=${status}`);
@@ -668,7 +694,7 @@ const ChatApp: React.FC = () => {
 
         {/* Main Container */}
         <div className="flex-1 flex overflow-hidden">
-          {/* Left Column - Contacts List */}
+          {/* Left Column - Chat Filter Menu or Contacts List */}
           <div
             className={`${
               isMobile
@@ -680,16 +706,98 @@ const ChatApp: React.FC = () => {
                 : "w-72 lg:w-80 relative"
             } bg-card border-r border-border flex flex-col h-full`}
           >
-            <ContactsList
-              contacts={contacts}
-              activeContact={activeContact}
-              onSelectContact={handleSelectContact}
-              currentUser={currentUser}
-              isLoading={contactsLoading}
-              onStatusChange={handleStatusChange}
-              activeTab={activeContactStatus}
-              allContacts={allContacts}
-            />
+            {showChatFilterMenu ? (
+              // Menu de Filtros de Chat
+              <div className="flex flex-col h-full">
+                <div className="p-4 border-b border-border flex items-center justify-between">
+                  <h2 className="text-xl font-semibold flex items-center">
+                    <MessageSquare className="w-5 h-5 mr-2" />
+                    {t('chat')}
+                  </h2>
+                </div>
+                
+                {/* Lista de opções de filtro */}
+                <div className="flex-1 overflow-y-auto p-2">
+                  {/* Todas as conversas */}
+                  <div 
+                    className="p-3 flex items-center gap-3 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md cursor-pointer transition-colors"
+                    onClick={() => handleStatusChange('all')}
+                  >
+                    <MessageSquare className="h-5 w-5 text-gray-600 dark:text-gray-400" />
+                    <div className="flex-1">
+                      <span className="font-medium">{t('allConversations')}</span>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-gray-400" />
+                  </div>
+                  
+                  {/* Conversas em atendimento */}
+                  <div 
+                    className="p-3 flex items-center gap-3 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md cursor-pointer transition-colors"
+                    onClick={() => handleStatusChange('inProgress')}
+                  >
+                    <MessagesSquare className="h-5 w-5 text-gray-600 dark:text-gray-400" />
+                    <div className="flex-1">
+                      <span className="font-medium">{t('inProgress')}</span>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-gray-400" />
+                  </div>
+                  
+                  {/* Conversas encerradas */}
+                  <div 
+                    className="p-3 flex items-center gap-3 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md cursor-pointer transition-colors"
+                    onClick={() => handleStatusChange('closed')}
+                  >
+                    <CheckSquare className="h-5 w-5 text-gray-600 dark:text-gray-400" />
+                    <div className="flex-1">
+                      <span className="font-medium">{t('closed')}</span>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-gray-400" />
+                  </div>
+                  
+                  {/* Conversas em fila */}
+                  <div 
+                    className="p-3 flex items-center gap-3 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md cursor-pointer transition-colors"
+                    onClick={() => handleStatusChange('queue')}
+                  >
+                    <ClockIcon className="h-5 w-5 text-gray-600 dark:text-gray-400" />
+                    <div className="flex-1">
+                      <span className="font-medium">{t('queue')}</span>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-gray-400" />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              // Lista de Contatos
+              <div className="flex flex-col h-full">
+                <div className="p-4 border-b border-border flex items-center justify-between">
+                  <button 
+                    onClick={handleBackToFilterMenu}
+                    className="flex items-center text-sm font-medium text-muted-foreground hover:text-foreground"
+                  >
+                    <ChevronLeft className="w-4 h-4 mr-1" />
+                    {t('back')}
+                  </button>
+                  <h2 className="text-xl font-semibold flex-1 text-center">
+                    {activeContactStatus === 'all' && t('allConversations')}
+                    {activeContactStatus === 'inProgress' && t('inProgress')}
+                    {activeContactStatus === 'closed' && t('closed')}
+                    {activeContactStatus === 'queue' && t('queue')}
+                  </h2>
+                </div>
+                
+                <ContactsList
+                  contacts={contacts}
+                  activeContact={activeContact}
+                  onSelectContact={handleSelectContact}
+                  currentUser={currentUser}
+                  isLoading={contactsLoading}
+                  onStatusChange={handleStatusChange}
+                  activeTab={activeContactStatus}
+                  allContacts={allContacts}
+                />
+              </div>
+            )}
           </div>
 
           {/* Middle Column - Chat Panel */}
