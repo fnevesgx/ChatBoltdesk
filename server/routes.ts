@@ -1293,8 +1293,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Converter e retornar as mensagens
       messageData.forEach((msg: any) => {
         // Determinar se a mensagem é do cliente ou do atendente
-        // No novo formato, assumimos que mensagens do tipo 'pergunta' são do atendente
-        const isFromClient = msg.tipo_mensagem !== 'pergunta';
+        // No novo formato: mensagens do tipo 'pergunta' são do cliente e tipo 'resposta' são do atendente
+        const isFromClient = msg.tipo_mensagem === 'pergunta';
 
         // Determinar o tipo de mensagem e mídia
         let mediaType: string | null = null;
