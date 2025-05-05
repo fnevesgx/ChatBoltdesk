@@ -4,9 +4,11 @@
 // - MINOR: adições de funcionalidades mantendo compatibilidade
 // - PATCH: correções de bugs mantendo compatibilidade
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 
 // Histórico de versões
+// v1.0.1 - Atualização de versão - Abril 2025
+//   - Correções de bugs e melhorias gerais
 // v1.0.0 - Versão inicial - Abril 2025
 //   - Interface responsiva com três colunas
 //   - Suporte a mensagens de texto, emoji, imagens e áudio

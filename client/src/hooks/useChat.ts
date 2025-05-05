@@ -1,8 +1,16 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
 import { Message } from '@shared/schema';
-// Removendo importação problemática do apiRequest
-import { webSocketService, WebSocketEventType } from '@/lib/websocket';
+import { 
+  webSocketService, 
+  WebSocketEventType, 
+  WebSocketMessage,
+  AuthMessage,
+  WebSocketError,
+  ConnectionError,
+  AuthenticationError,
+  MessageError
+} from '@/lib/websocket';
 import { log } from '@/lib/utils';
 import { useSessionExpiration } from '@/lib/SessionExpirationContext';
 
@@ -13,6 +21,15 @@ interface SendMessageOptions {
   replyToId?: number;
 }
 
+interface NewMessageData {
+  message: Message;
+}
+
+interface TranscriptionData {
+  message: Message;
+  transcription: string;
+}
+
 const useChat = (currentUserId: number, contactId?: number | null) => {
   const queryClient = useQueryClient();
   const { handleSessionExpired } = useSessionExpiration();
@@ -21,17 +38,28 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
   useEffect(() => {
     if (!currentUserId) return;
     
-    // Iniciar WebSocket e autenticar o usuário
-    webSocketService.init(currentUserId);
+    try {
+      // Iniciar WebSocket e autenticar o usuário
+      webSocketService.init(currentUserId);
+    } catch (error: unknown) {
+      if (error instanceof AuthenticationError) {
+        log('Erro de autenticação WebSocket:', error.message);
+        handleSessionExpired();
+      } else if (error instanceof ConnectionError) {
+        log('Erro de conexão WebSocket:', error.message);
+      } else {
+        log('Erro desconhecido ao inicializar WebSocket:', error);
+      }
+    }
     
     // Limpar conexão quando o componente for desmontado
     return () => {
       webSocketService.disconnect();
     };
-  }, [currentUserId]);
+  }, [currentUserId, handleSessionExpired]);
   
   // Configurar handlers para eventos WebSocket
-  const handleNewMessage = useCallback((data: any) => {
+  const handleNewMessage = useCallback((data: NewMessageData) => {
     if (data.message) {
       log('Nova mensagem recebida via WebSocket:', data.message);
       
@@ -42,9 +70,9 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
     }
   }, [queryClient, currentUserId, contactId]);
   
-  const handleTranscriptionComplete = useCallback((data: any) => {
-    if (data.message) {
-      log('Transcrição completada via WebSocket:', data.message);
+  const handleTranscriptionComplete = useCallback((data: TranscriptionData) => {
+    if (data.message && data.transcription) {
+      log('Transcrição completada via WebSocket:', data);
       
       // Atualizar a query cache para mostrar a transcrição
       queryClient.invalidateQueries({ 
@@ -57,10 +85,18 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
   useEffect(() => {
     if (!currentUserId || !contactId) return;
     
-    // Registrar handlers para eventos WebSocket
-    webSocketService.on('new_message', handleNewMessage);
-    webSocketService.on('message_sent', handleNewMessage);
-    webSocketService.on('transcription_complete', handleTranscriptionComplete);
+    try {
+      // Registrar handlers para eventos WebSocket
+      webSocketService.on('new_message', handleNewMessage);
+      webSocketService.on('message_sent', handleNewMessage);
+      webSocketService.on('transcription_complete', handleTranscriptionComplete);
+    } catch (error: unknown) {
+      if (error instanceof MessageError) {
+        log('Erro ao processar mensagem WebSocket:', error.message);
+      } else {
+        log('Erro desconhecido ao registrar handlers WebSocket:', error);
+      }
+    }
     
     return () => {
       // Remover handlers quando o componente for desmontado

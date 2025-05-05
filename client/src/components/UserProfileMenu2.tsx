@@ -31,7 +31,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { User as UserIcon, Edit, KeyRound, LogOut, MessageSquare, Settings } from 'lucide-react';
-import { webSocketService } from '@/lib/websocket';
+import { 
+  webSocketService,
+  WebSocketError,
+  ConnectionError,
+  AuthenticationError,
+  MessageError
+} from '@/lib/websocket';
 import { VERSION } from '@/lib/version';
 
 // Usando os novos componentes de diálogo compatíveis com React 19
@@ -194,7 +200,15 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
       console.log("Realizando logout...");
       
       // Limpar dados locais e WebSocket
-      webSocketService.disconnect();
+      try {
+        webSocketService.disconnect();
+      } catch (error: unknown) {
+        if (error instanceof WebSocketError) {
+          console.error("Erro ao desconectar WebSocket:", error.message);
+        } else {
+          console.error("Erro desconhecido ao desconectar WebSocket:", error);
+        }
+      }
       
       // Chamar a API de logout
       await logoutMutation.mutateAsync();

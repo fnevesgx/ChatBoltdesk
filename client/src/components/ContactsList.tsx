@@ -27,7 +27,13 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
-import { webSocketService } from '@/lib/websocket';
+import { 
+  webSocketService,
+  WebSocketError,
+  ConnectionError,
+  AuthenticationError,
+  MessageError
+} from '@/lib/websocket';
 import { useLanguageContext } from '../lib/LanguageContext';
 import ContactAvatar from './ContactAvatar';
 
@@ -72,7 +78,15 @@ const ContactsList: React.FC<ContactsListProps> = ({
   const handleLogout = async () => {
     try {
       // Limpar dados locais e WebSocket
-      webSocketService.disconnect();
+      try {
+        webSocketService.disconnect();
+      } catch (error: unknown) {
+        if (error instanceof WebSocketError) {
+          console.error("Erro ao desconectar WebSocket:", error.message);
+        } else {
+          console.error("Erro desconhecido ao desconectar WebSocket:", error);
+        }
+      }
       
       // Chamar a API de logout
       await logoutMutation.mutateAsync();

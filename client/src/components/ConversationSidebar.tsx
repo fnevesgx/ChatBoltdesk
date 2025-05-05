@@ -5,9 +5,7 @@ import {
   Star, 
   Bot, 
   Users, 
-  Search,
-  MessagesSquare,
-  Plus
+  MessagesSquare
 } from 'lucide-react';
 import ApiOfflineAlert from './ApiOfflineAlert';
 
@@ -78,14 +76,6 @@ export function ConversationSidebar({
       title: t('special'),
       items: [
         { 
-          id: 'unassigned', 
-          label: t('unassigned'), 
-          icon: <Users size={16} />, 
-          count: counts.unassigned,
-          onClick: () => onStatusChange('inProgress'),
-          active: false
-        },
-        { 
           id: 'starred', 
           label: t('starred'), 
           icon: <Star size={16} />, 
@@ -107,17 +97,7 @@ export function ConversationSidebar({
 
   return (
     <div className="bg-gray-50 dark:bg-gray-900 h-full w-full flex flex-col">
-      {/* Barra de pesquisa */}
-      <div className="p-3 border-b border-gray-200 dark:border-gray-700">
-        <div className="flex items-center gap-2 bg-white dark:bg-gray-800 rounded-md px-3 py-2 w-full shadow-sm">
-          <Search size={16} className="text-gray-400" />
-          <input 
-            type="text" 
-            placeholder={t('search')} 
-            className="bg-transparent border-none focus:outline-none text-sm w-full placeholder-gray-400 text-gray-700 dark:text-gray-300"
-          />
-        </div>
-      </div>
+
       
       {/* API Offline Message */}
       {apiError && <ApiOfflineAlert mini={true} />}
@@ -130,11 +110,6 @@ export function ConversationSidebar({
               <span className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
                 {group.title}
               </span>
-              {group.title === t('conversations') && (
-                <button className="text-gray-500 dark:text-gray-400 hover:text-primary">
-                  <Plus size={16} />
-                </button>
-              )}
             </div>
             <div className="space-y-1">
               {group.items.map((item) => (

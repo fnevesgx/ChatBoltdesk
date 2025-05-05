@@ -33,7 +33,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { webSocketService } from "@/lib/websocket";
+import { 
+  webSocketService,
+  WebSocketError,
+  ConnectionError,
+  AuthenticationError,
+  MessageError
+} from "@/lib/websocket";
 import { VERSION } from "@/lib/version";
 import { Button } from "@/components/ui/button";
 import { LogOut } from "lucide-react";
@@ -217,11 +223,39 @@ const ChatApp: React.FC = () => {
       // Inicializar o WebSocket apenas se o usuário estiver autenticado
       // Aqui usamos o ID do usuário para identificação no WebSocket
       if (user.id) {
-        console.log("Inicializando WebSocket para o usuário", user.id);
-        webSocketService.init(user.id, user.id.toString());
+        try {
+          console.log("Inicializando WebSocket para o usuário", user.id);
+          webSocketService.init(user.id, user.id.toString());
+        } catch (error: unknown) {
+          if (error instanceof AuthenticationError) {
+            console.error("Erro de autenticação WebSocket:", error.message);
+            handleSessionExpired();
+          } else if (error instanceof ConnectionError) {
+            console.error("Erro de conexão WebSocket:", error.message);
+            toast({
+              title: "Erro de conexão",
+              description: "Não foi possível conectar ao servidor. Tentando reconectar...",
+              variant: "destructive",
+            });
+          } else if (error instanceof MessageError) {
+            console.error("Erro de mensagem WebSocket:", error.message);
+            toast({
+              title: "Erro de comunicação",
+              description: "Houve um problema na comunicação com o servidor.",
+              variant: "destructive",
+            });
+          } else {
+            console.error("Erro desconhecido ao inicializar WebSocket:", error);
+            toast({
+              title: "Erro inesperado",
+              description: "Ocorreu um erro inesperado. Por favor, tente novamente.",
+              variant: "destructive",
+            });
+          }
+        }
       }
     }
-  }, [user]);
+  }, [user, handleSessionExpired, toast]);
 
   // Removemos o efeito que selecionava automaticamente o primeiro contato
   // Agora o usuário deve escolher manualmente um contato na lista
