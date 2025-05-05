@@ -46,10 +46,10 @@ const ContactAvatar: React.FC<ContactAvatarProps> = ({
   // Verificar se o avatar termina com imgUser.png ou imguser.png (case insensitive)
   const isDefaultAvatar = avatar?.toLowerCase().endsWith('imguser.png');
   
-  // Usar gradiente baseado no tema para o avatar padrão do BoltDesk
-  const gradient = theme === 'dark'
-    ? 'linear-gradient(135deg, #4f46e5 0%, #7e3af2 100%)'
-    : 'linear-gradient(135deg, #2563eb 0%, #4f46e5 100%)';
+  // Definir caminhos para as imagens do BoltDesk de acordo com o tema
+  const defaultAvatarSrc = theme === 'dark'
+    ? '/images/BoltContactDark.png'
+    : '/images/BoltContactLight.png';
   
   // Se tiver avatar e não for o padrão, mostrar o avatar
   if (avatar && !isDefaultAvatar) {
@@ -62,14 +62,14 @@ const ContactAvatar: React.FC<ContactAvatarProps> = ({
     );
   }
   
-  // Se for o avatar padrão (imgUser.png), usar um avatar gerado com a letra B de BoltDesk
+  // Se for o avatar padrão (imgUser.png), usar a imagem personalizada do BoltDesk
   if (isDefaultAvatar) {
     return (
-      <div 
-        className={`${baseClasses} flex items-center justify-center text-white font-bold ${textSize[size]} shadow-inner`}
-        style={{ background: gradient, boxShadow: 'inset 0 2px 4px 0 rgba(255, 255, 255, 0.1)' }}>
-        B
-      </div>
+      <img 
+        src={defaultAvatarSrc} 
+        alt={name} 
+        className={baseClasses}
+      />
     );
   }
   
