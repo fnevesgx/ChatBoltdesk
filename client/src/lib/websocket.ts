@@ -3,7 +3,6 @@
 import { log } from "./utils";
 
 // Constantes
-const RECONNECT_INTERVAL = 5000; // 5 segundos
 const AUTH_TOKEN = 'boltdesk-secret-key';
 const HEARTBEAT_INTERVAL = 30000; // 30 segundos
 const MAX_QUEUE_SIZE = 100; // Máximo de mensagens na fila

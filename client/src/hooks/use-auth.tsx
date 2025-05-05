@@ -43,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
   const queryClient = useQueryClient();
   const { language } = useLanguageContext();
   const { t } = useTranslation(language);
-  const { handleSessionExpired } = useSessionExpiration();
+  const { handleSessionExpired, handleLogout } = useSessionExpiration();
 
   const {
     data: user = null,
@@ -185,6 +185,8 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
         title: t('logoutSuccess'),
         description: t('logoutSuccessDesc'),
       });
+      
+      // Não redirecionamos aqui, pois o diálogo de logout já vai redirecionar
     },
     onError: (error: Error) => {
       console.error("[Auth] Erro durante logout:", error.message);

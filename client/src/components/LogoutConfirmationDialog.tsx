@@ -17,7 +17,7 @@ export function LogoutConfirmationDialog({ open, onOpenChange }: LogoutConfirmat
   const { useLogoffApi } = useBoltApi();
   const logoffApiMutation = useLogoffApi();
   const { t } = useLanguageContext();
-  const { handleSessionExpired } = useSessionExpiration();
+  const { handleSessionExpired, handleLogout: redirectToLogin } = useSessionExpiration();
 
   const handleLogout = async () => {
     try {
@@ -49,6 +49,10 @@ export function LogoutConfirmationDialog({ open, onOpenChange }: LogoutConfirmat
       
       // Fecha o diálogo
       onOpenChange(false);
+      
+      // Redirecionar para a página de login (não para a página de sessão expirada)
+      console.log('Redirecionando para página de login após logout voluntário');
+      redirectToLogin();
     } catch (error: any) {
       console.error('Erro durante o processo de logout:', error);
       
