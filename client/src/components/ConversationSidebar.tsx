@@ -1,6 +1,5 @@
 import React from 'react';
-import { useTranslation } from '@/lib/translations';
-import { Language } from '@/components/AppSettings';
+import { useLanguageContext } from '@/lib/LanguageContext';
 import { 
   MessageSquare, 
   Star, 
@@ -32,7 +31,7 @@ export function ConversationSidebar({
   activeStatus,
   counts
 }: ConversationSidebarProps) {
-  const { t } = useTranslation('en-US' as Language);
+  const { t } = useLanguageContext();
   
   const conversationGroups = [
     {
