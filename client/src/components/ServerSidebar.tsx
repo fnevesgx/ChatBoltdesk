@@ -110,7 +110,6 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
   const [showLogoutConfirmation, setShowLogoutConfirmation] = useState(false);
   const [userStatus, setUserStatus] = useState<number>(1); // 1 = Online, 2 = Ocupado
   const [menuVisible, setMenuVisible] = useState(false); // Estado para controlar a visibilidade do menu
-  const [chatMenuVisible, setChatMenuVisible] = useState(false); // Estado para controlar a visibilidade do menu de chat
   
   // API Boltapi para atualizar status
   const { useUpdateUserStatus } = useBoltApi();
@@ -300,71 +299,14 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
 
       {/* Links de navegação - Ordem: Chat, Campanhas, Contatos, Atendimentos, Disparo em massa, Indicadores */}
       <div className="flex flex-col items-center space-y-2">
-        {/* Chat - Com menu de opções */}
+        {/* Chat - Navega diretamente para a tela principal de chat */}
         <div className="relative">
           <SidebarButton 
             icon={<MessageSquare className="w-5 h-5" />}
             isActive={location === '/' || location.startsWith('/?status=')}
-            onClick={() => setChatMenuVisible(!chatMenuVisible)}
+            onClick={() => navigate('/')}
             tooltipText={t('chat')}
           />
-          
-          {/* Menu de opções do chat */}
-          <div 
-            className={`absolute left-[55px] top-0 bg-card dark:bg-card rounded-md shadow-md border border-border transition-opacity duration-200 w-64 z-50 overflow-hidden ${chatMenuVisible ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
-            onMouseEnter={() => setChatMenuVisible(true)}
-            onMouseLeave={() => setChatMenuVisible(false)}
-          >
-            <div className="p-1">
-              {/* Todas as conversas */}
-              <div 
-                className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer rounded-md"
-                onClick={() => {
-                  navigate('/?status=all');
-                  setChatMenuVisible(false);
-                }}
-              >
-                <MessageSquare className="h-4 w-4 text-gray-600 dark:text-gray-400" />
-                <span className="text-sm">{t('allConversations')}</span>
-              </div>
-              
-              {/* Conversas em atendimento */}
-              <div 
-                className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer rounded-md"
-                onClick={() => {
-                  navigate('/?status=inProgress');
-                  setChatMenuVisible(false);
-                }}
-              >
-                <MessagesSquare className="h-4 w-4 text-gray-600 dark:text-gray-400" />
-                <span className="text-sm">{t('inProgress')}</span>
-              </div>
-              
-              {/* Conversas encerradas */}
-              <div 
-                className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer rounded-md"
-                onClick={() => {
-                  navigate('/?status=closed');
-                  setChatMenuVisible(false);
-                }}
-              >
-                <CheckSquare className="h-4 w-4 text-gray-600 dark:text-gray-400" />
-                <span className="text-sm">{t('closed')}</span>
-              </div>
-              
-              {/* Conversas em fila */}
-              <div 
-                className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer rounded-md"
-                onClick={() => {
-                  navigate('/?status=queue');
-                  setChatMenuVisible(false);
-                }}
-              >
-                <ClockIcon className="h-4 w-4 text-gray-600 dark:text-gray-400" />
-                <span className="text-sm">{t('queue')}</span>
-              </div>
-            </div>
-          </div>
         </div>
         
         {/* Campanhas */}
