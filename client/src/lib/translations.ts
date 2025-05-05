@@ -190,6 +190,7 @@ export type TranslationKey =
   | 'inProgress'
   | 'closed'
   | 'queue'
+  | 'allConversations'
   | 'recentChats'
   | 'searchContacts'
   // Chaves para o seletor de campanhas
@@ -448,6 +449,7 @@ export const translations: Translations = {
     inProgress: 'Em Atendimento',
     closed: 'Encerrados',
     queue: 'Fila',
+    allConversations: 'Todas as Conversas',
     recentChats: 'Conversas Recentes',
     searchContacts: 'Pesquisar contatos...',
     // Seletor de campanhas
@@ -699,6 +701,7 @@ export const translations: Translations = {
     inProgress: 'In Progress',
     closed: 'Closed',
     queue: 'Queue',
+    allConversations: 'All Conversations',
     recentChats: 'Recent Chats',
     searchContacts: 'Search contacts...',
     // Campaign selector
@@ -950,6 +953,7 @@ export const translations: Translations = {
     inProgress: 'En Progreso',
     closed: 'Cerrados',
     queue: 'En Cola',
+    allConversations: 'Todas las Conversaciones',
     recentChats: 'Chats Recientes',
     searchContacts: 'Buscar contactos...',
     // Selector de campañas
