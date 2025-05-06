@@ -69,13 +69,26 @@ async function throwIfResNotOk(res: Response) {
     
     // Verificar se é um erro de autenticação (401)
     if (res.status === 401) {
+      // Obter a URL solicitada da resposta
+      const requestUrl = res.url || '';
+      // Verificar se é uma requisição de verificação de usuário (/api/user)
+      const isUserCheck = requestUrl.endsWith('/api/user');
+      const isLoginProcess = requestUrl.endsWith('/api/login');
+      
       try {
         // Tentar parsear como JSON para verificar se é o novo formato padronizado
         const errorData = JSON.parse(text);
-        if (errorData.error === 'SESSION_EXPIRED' || errorData.error === 'UNAUTHORIZED') {
-          // Disparar evento global para notificar sobre a sessão expirada
+        
+        if ((errorData.error === 'SESSION_EXPIRED' || errorData.error === 'UNAUTHORIZED') && !isUserCheck) {
+          // Não disparar evento para verificações iniciais de usuário
+          // Disparar evento global para notificar sobre a sessão expirada somente para outras rotas
           window.dispatchEvent(new CustomEvent('unauthorized-response', { 
-            detail: { status: res.status, error: errorData } 
+            detail: { 
+              status: res.status, 
+              error: errorData, 
+              isUserCheck,
+              isLoginProcess
+            } 
           }));
           
           const authError = new Error(`${res.status}: ${text}`);
@@ -84,10 +97,17 @@ async function throwIfResNotOk(res: Response) {
         }
       } catch (e) {
         // Se não for um JSON válido, continuar normalmente
-        // mas ainda assim disparar o evento para sessão expirada
-        window.dispatchEvent(new CustomEvent('unauthorized-response', { 
-          detail: { status: res.status, error: text } 
-        }));
+        // mas ainda assim disparar o evento para sessão expirada, exceto para verificações de usuário
+        if (!isUserCheck) {
+          window.dispatchEvent(new CustomEvent('unauthorized-response', { 
+            detail: { 
+              status: res.status, 
+              error: text,
+              isUserCheck,
+              isLoginProcess
+            } 
+          }));
+        }
       }
     }
     
@@ -149,6 +169,19 @@ export async function apiRequest(
     // Verificar explicitamente por erro 401 para tratar como erro de autenticação
     if (res.status === 401) {
       const text = await res.text();
+      
+      // Verificar se é uma requisição de verificação de usuário ou login
+      const isUserCheck = url && url.endsWith('/api/user');
+      const isLoginProcess = url && url.endsWith('/api/login');
+      
+      // Não disparar evento para verificações de usuário durante o processo inicial
+      if (isUserCheck && window.location.pathname === '/auth') {
+        console.log('Ignorando erro 401 para verificação de usuário durante login');
+        const authError = new Error(`${res.status}: ${text}`);
+        authError.name = 'AuthenticationError';
+        throw authError;
+      }
+      
       try {
         // Tentar parsear como JSON para verificar se é o novo formato padronizado
         const errorData = JSON.parse(text);
@@ -157,7 +190,12 @@ export async function apiRequest(
           
           // Disparar evento global para notificar sobre a sessão expirada
           window.dispatchEvent(new CustomEvent('unauthorized-response', { 
-            detail: { status: res.status, error: errorData } 
+            detail: { 
+              status: res.status, 
+              error: errorData,
+              isUserCheck,
+              isLoginProcess
+            } 
           }));
           
           const authError = new Error(`${res.status}: ${text}`);
@@ -168,10 +206,17 @@ export async function apiRequest(
         // Se não for um JSON válido, continuar normalmente
         // mas ainda manter como erro 401
         
-        // Disparar evento global para notificar sobre a sessão expirada
-        window.dispatchEvent(new CustomEvent('unauthorized-response', { 
-          detail: { status: res.status, error: text } 
-        }));
+        // Disparar evento global para notificar sobre a sessão expirada, exceto em certas situações
+        if (!isUserCheck || window.location.pathname !== '/auth') {
+          window.dispatchEvent(new CustomEvent('unauthorized-response', { 
+            detail: { 
+              status: res.status, 
+              error: text,
+              isUserCheck,
+              isLoginProcess
+            } 
+          }));
+        }
         
         const authError = new Error(`${res.status}: ${text}`);
         authError.name = 'AuthenticationError';
