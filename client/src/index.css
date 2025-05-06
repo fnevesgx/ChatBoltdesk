@@ -112,6 +112,30 @@
     @apply w-full;
   }
   
+  .interactive-section {
+    @apply mb-3;
+  }
+  
+  .section-title {
+    @apply text-sm font-semibold mb-1 text-gray-700 dark:text-gray-300;
+  }
+  
+  .section-rows {
+    @apply border-l-4 border-primary/30 pl-2;
+  }
+  
+  .row {
+    @apply py-1.5 px-2 my-1 bg-gray-50 dark:bg-gray-800 rounded hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors;
+  }
+  
+  .row-title {
+    @apply font-medium;
+  }
+  
+  .row-description {
+    @apply text-sm text-gray-600 dark:text-gray-400;
+  }
+  
   .interactive-options-container {
     @apply mt-2 w-full; 
   }

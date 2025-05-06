@@ -196,7 +196,10 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
               </div>
             ) : (
               // Renderiza mensagem normal com suporte a markdown
-              <div dangerouslySetInnerHTML={{ __html: convertMarkdownToHtml(message.content || '') }} />
+              <div 
+                className="markdown-content"
+                dangerouslySetInnerHTML={{ __html: convertMarkdownToHtml(message.content || '') }} 
+              />
             )}
           </div>
 
