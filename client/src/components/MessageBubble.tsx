@@ -83,7 +83,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   };
   
   // Função para verificar se uma mensagem contém JSON com botões interativos
-  const isInteractiveMessage = (content: string): boolean => {
+  const isInteractiveMessage = (content: string | null): boolean => {
     if (!content) return false;
     
     try {
@@ -103,6 +103,55 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
       );
     } catch (error) {
       return false;
+    }
+  };
+  
+  // Função para renderizar mensagens interativas como listas não-clicáveis
+  const renderInteractiveMessage = (content: string | null) => {
+    if (!content) return null;
+    try {
+      const parsedContent = JSON.parse(content) as InteractiveMessage;
+      
+      return (
+        <div className="interactive-message-container">
+          {parsedContent.description && (
+            <div className="description mb-2 font-medium">
+              {parsedContent.description}
+            </div>
+          )}
+          
+          {parsedContent.sections.map((section, sectionIndex) => (
+            <div key={sectionIndex} className="interactive-section mb-3">
+              {section.title && (
+                <div className="section-title text-sm font-semibold mb-1 text-gray-700 dark:text-gray-300">
+                  {section.title}
+                </div>
+              )}
+              
+              <div className="section-rows border-l-4 border-primary/30 pl-2">
+                {section.rows.map((row, rowIndex) => (
+                  <div 
+                    key={`${row.rowId || rowIndex}`}
+                    className="row py-1.5 px-2 my-1 bg-gray-50 dark:bg-gray-800 rounded"
+                  >
+                    <div className="row-title font-medium">
+                      {row.title}
+                    </div>
+                    {row.description && (
+                      <div className="row-description text-sm text-gray-600 dark:text-gray-400">
+                        {row.description}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    } catch (error) {
+      console.error('Erro ao renderizar mensagem interativa:', error);
+      return <div className="error text-red-500">Erro ao renderizar mensagem interativa</div>;
     }
   };
   
@@ -140,7 +189,15 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
         }`}>
           {/* Conteúdo da mensagem */}
           <div className="break-words">
-            {message.content}
+            {message.content && isInteractiveMessage(message.content) ? (
+              // Renderiza mensagem interativa como lista não clicável
+              <div className="interactive-message">
+                {renderInteractiveMessage(message.content)}
+              </div>
+            ) : (
+              // Renderiza mensagem normal com suporte a markdown
+              <div dangerouslySetInnerHTML={{ __html: convertMarkdownToHtml(message.content || '') }} />
+            )}
           </div>
 
           {/* Timestamp */}
