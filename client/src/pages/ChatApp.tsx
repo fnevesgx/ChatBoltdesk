@@ -739,9 +739,9 @@ const ChatApp: React.FC = () => {
                 inProgress: allContacts?.filter(c => c.status === 'inProgress')?.length || 0,
                 closed: allContacts?.filter(c => c.status === 'closed')?.length || 0,
                 queue: allContacts?.filter(c => c.status === 'queue')?.length || 0,
-                unassigned: 0, // Implementar conforme necessário
-                starred: 0, // Implementar conforme necessário
-                bot: 0, // Implementar conforme necessário
+                unassigned: 0,
+                starred: 0,
+                bot: 0,
               }}
               apiError={Boolean(apiError)}
             />
@@ -751,10 +751,10 @@ const ChatApp: React.FC = () => {
           <div
             className={`${
               isMobile
-                ? `w-full absolute h-full z-20 transform transition-transform ${
+                ? `w-full absolute h-full z-20 transform transition-all duration-300 ease-in-out ${
                     activeMobilePanel === "contacts"
-                      ? "translate-x-0"
-                      : "-translate-x-full"
+                      ? "translate-x-0 opacity-100"
+                      : "-translate-x-full opacity-0"
                   }`
                 : "w-72 lg:w-80 relative"
             } bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col h-full`}
@@ -787,8 +787,8 @@ const ChatApp: React.FC = () => {
             {activeContact ? (
               <div className="flex flex-col h-full overflow-hidden">
                 {/* Barra superior do chat */}
-                <div className="border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-3 flex justify-between items-center">
-                  <div className="flex items-center gap-3">
+                <div className="border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-2 sm:p-3 flex justify-between items-center">
+                  <div className="flex items-center gap-2 sm:gap-3">
                     <Button 
                       variant="ghost" 
                       size="icon" 
@@ -797,9 +797,11 @@ const ChatApp: React.FC = () => {
                     >
                       <ChevronLeft className="h-5 w-5" />
                     </Button>
-                    <h2 className="font-medium">{activeContact.fullName || activeContact.username}</h2>
+                    <h2 className="font-medium truncate max-w-[150px] sm:max-w-[200px] md:max-w-none">
+                      {activeContact.fullName || activeContact.username}
+                    </h2>
                     {activeContact.metadata && (
-                      <span className="text-xs text-gray-500 dark:text-gray-400">
+                      <span className="text-xs text-gray-500 dark:text-gray-400 hidden sm:inline">
                         {JSON.parse(activeContact.metadata || '{}').ticketNumber || ''}
                       </span>
                     )}
@@ -809,6 +811,7 @@ const ChatApp: React.FC = () => {
                       variant="ghost" 
                       size="icon"
                       onClick={() => setShowDetailsPanel(!showDetailsPanel)}
+                      className="hidden md:flex"
                     >
                       <ChevronRight className="h-5 w-5" />
                     </Button>
@@ -837,13 +840,13 @@ const ChatApp: React.FC = () => {
                       onLoadMore={fetchNextPage}
                       showDetailsPanel={showDetailsPanel}
                       apiError={apiError}
-                      hideHeader={true} // Esconder o cabeçalho padrão pois já temos um acima
+                      hideHeader={true}
                     />
                   </div>
 
                   {/* Contact Details */}
                   {showDetailsPanel && (
-                    <div className="w-80 border-l border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+                    <div className="w-80 border-l border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hidden md:block">
                       <ContactDetails
                         contact={activeContact}
                         onBack={() => setShowDetailsPanel(false)}
@@ -858,7 +861,6 @@ const ChatApp: React.FC = () => {
                 {apiError ? (
                   <ApiOfflineAlert 
                     onRetry={() => {
-                      // Implement retry logic for the API connection
                       handleStatusChange(activeContactStatus);
                     }} 
                   />

@@ -167,16 +167,21 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
     messagesEndRef.current?.scrollIntoView({ behavior: 'auto' });
   };
 
+  const handleSendOrRecord = () => {
+    if (isRecording) {
+      handleStopRecording();
+    } else if (messageText.trim()) {
+      handleSendMessage();
+    } else {
+      handleStartRecording();
+    }
+  };
+
   const handleSendMessage = () => {
     if (messageText.trim()) {
-      onSendMessage(messageText.trim());
+      onSendMessage(messageText);
       setMessageText('');
-      
-      // Reset emoji picker
       setShowEmojiPicker(false);
-      
-      // Forçar scroll para baixo imediatamente após enviar uma mensagem
-      setTimeout(scrollToBottom, 100);
     }
   };
 
@@ -465,7 +470,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
       {/* Chat messages */}
       <div 
         ref={messagesContainerRef}
-        className="flex-1 p-4 overflow-y-auto custom-scrollbar bg-gray-50 h-full"
+        className="flex-1 p-2 sm:p-4 overflow-y-auto custom-scrollbar bg-gray-50 h-full"
       >
         {/* Loading indicator for loading more messages */}
         {isFetchingMore && (
@@ -482,7 +487,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
           <div className="flex justify-center mb-4">
             <button 
               onClick={onLoadMore}
-              className="px-4 py-1 rounded-full border border-gray-200 bg-white hover:bg-gray-50 transition-colors 
+              className="px-3 sm:px-4 py-1 rounded-full border border-gray-200 bg-white hover:bg-gray-50 transition-colors 
                         text-xs font-medium text-gray-600 flex items-center space-x-1 shadow-sm"
             >
               <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -495,14 +500,14 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
         
         {/* Ticket number separator */}
         <div className="flex justify-center mb-2">
-          <div className="px-4 py-1 rounded-full bg-primary/10 text-xs font-medium text-primary">
+          <div className="px-3 sm:px-4 py-1 rounded-full bg-primary/10 text-xs font-medium text-primary">
             {activeContact.metadata ? JSON.parse(activeContact.metadata).ticketNumber || 'AT-000000' : 'AT-000000'}
           </div>
         </div>
         
         {/* Date separator */}
         <div className="flex justify-center mb-4">
-          <div className="px-4 py-1 rounded-full bg-gray-200 text-xs font-medium text-gray-600">
+          <div className="px-3 sm:px-4 py-1 rounded-full bg-gray-200 text-xs font-medium text-gray-600">
             Today
           </div>
         </div>
@@ -533,7 +538,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
       
       {/* Reply to message (shown when replying) */}
       {replyToMessage && (
-        <div className="border-t border-gray-200 bg-gray-100 p-3 flex items-start space-x-3">
+        <div className="border-t border-gray-200 bg-gray-100 p-2 sm:p-3 flex items-start space-x-2 sm:space-x-3">
           <div className="flex-1">
             <div className="flex justify-between">
               <p className="text-sm font-medium text-primary">
@@ -554,12 +559,12 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
       )}
       
       {/* Chat input area */}
-      <div className="bg-white border-t border-gray-200 p-3">
+      <div className="bg-white border-t border-gray-200 p-2 sm:p-3">
         <div className="flex items-end space-x-2">
           {/* Media & emoji buttons */}
           <div className="flex space-x-1">
             <button 
-              className="p-2 rounded-full hover:bg-gray-100 focus:outline-none text-gray-500" 
+              className="p-1.5 sm:p-2 rounded-full hover:bg-gray-100 focus:outline-none text-gray-500" 
               onClick={() => setShowEmojiPicker(!showEmojiPicker)}
               title="Emoji"
             >
@@ -568,7 +573,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
               </svg>
             </button>
             <button 
-              className="p-2 rounded-full hover:bg-gray-100 focus:outline-none text-gray-500" 
+              className="p-1.5 sm:p-2 rounded-full hover:bg-gray-100 focus:outline-none text-gray-500" 
               onClick={() => fileInputRef.current?.click()}
               title="Attach file"
             >
@@ -584,7 +589,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
               />
             </button>
             <button 
-              className="p-2 rounded-full hover:bg-gray-100 focus:outline-none text-gray-500" 
+              className="p-1.5 sm:p-2 rounded-full hover:bg-gray-100 focus:outline-none text-gray-500" 
               onClick={() => fileInputRef.current?.click()}
               title="Image"
             >
@@ -599,11 +604,11 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
             <Textarea
               ref={textareaRef}
               placeholder="Type a message..."
-              className="w-full border border-gray-300 rounded-lg py-2 pl-3 pr-10 focus:outline-none focus:border-primary resize-none"
+              className="w-full border border-gray-300 rounded-lg py-1.5 sm:py-2 pl-3 pr-10 focus:outline-none focus:border-primary resize-none"
               rows={1}
               style={{
                 maxHeight: '120px',
-                minHeight: '40px'
+                minHeight: '36px'
               }}
               value={messageText}
               onChange={(e) => setMessageText(e.target.value)}
@@ -618,49 +623,29 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
           </div>
           
           {/* Send or voice message button */}
-          {messageText.trim() ? (
-            <Button
-              onClick={handleSendMessage}
-              className="p-2 rounded-full bg-primary text-white focus:outline-none hover:bg-primary/90"
-              title="Send message"
-              size="icon"
-            >
+          <button
+            className={`p-1.5 sm:p-2 rounded-full focus:outline-none ${
+              isRecording 
+                ? 'bg-red-500 text-white hover:bg-red-600' 
+                : 'text-primary hover:bg-gray-100'
+            }`}
+            onClick={handleSendOrRecord}
+            disabled={!messageText.trim() && !isRecording}
+          >
+            {isRecording ? (
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            ) : messageText.trim() ? (
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
               </svg>
-            </Button>
-          ) : (
-            isRecording ? (
-              <div className="flex items-center space-x-2">
-                <div className="text-sm font-medium text-red-500 animate-pulse">
-                  {formatRecordingTime(recordingTime)}
-                </div>
-                <Button
-                  onClick={handleStopRecording}
-                  className="p-2 rounded-full bg-red-500 text-white focus:outline-none hover:bg-red-600"
-                  title="Stop recording"
-                  size="icon"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
-                  </svg>
-                </Button>
-              </div>
             ) : (
-              <Button
-                onClick={handleStartRecording}
-                className="p-2 rounded-full border border-gray-300 text-gray-500 focus:outline-none hover:bg-gray-100"
-                title="Record voice message"
-                variant="outline"
-                size="icon"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
-                </svg>
-              </Button>
-            )
-          )}
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+              </svg>
+            )}
+          </button>
         </div>
       </div>
       
