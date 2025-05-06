@@ -46,6 +46,8 @@ import EditProfileDialogReact19 from '@/components/EditProfileDialogReact19';
 import ChangePasswordDialogReact19 from '@/components/ChangePasswordDialogReact19';
 import SettingsDialogReact19 from '@/components/SettingsDialogReact19';
 
+import { useSessionExpiration } from '@/contexts/SessionExpirationContext';
+
 interface UserProfileMenu2Props {
   user: User;
 }
@@ -65,6 +67,8 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
   // API Boltapi para atualizar status
   const { useUpdateUserStatus } = useBoltApi();
   const updateUserStatusMutation = useUpdateUserStatus();
+  
+  const { startLogout } = useSessionExpiration();
   
   // Efeito para verificar e configurar o status inicial com base no status do usuário
   useEffect(() => {
@@ -199,6 +203,9 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
     try {
       console.log("Realizando logout...");
       
+      // Iniciar o processo de logout usando a nova função
+      startLogout();
+      
       // Limpar dados locais e WebSocket
       try {
         webSocketService.disconnect();
@@ -226,12 +233,13 @@ export function UserProfileMenu2({ user }: UserProfileMenu2Props) {
       if (theme) localStorage.setItem('theme', theme);
       
       // Redirecionar para a página de login
+      navigate('/auth');
+      
+      // Mostrar o toast de sucesso
       toast({
         title: t('logoutSuccess') || 'Logout efetuado com sucesso',
         description: t('logoutSuccessDesc') || 'Você foi desconectado do sistema'
       });
-      
-      navigate('/auth');
     } catch (error) {
       console.error("Erro ao fazer logout:", error);
       toast({

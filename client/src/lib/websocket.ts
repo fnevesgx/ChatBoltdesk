@@ -14,7 +14,7 @@ const MESSAGE_CLEANUP_INTERVAL = 3600000; // 1 hora
 const BATCH_PROCESSING_INTERVAL = 100; // 100ms para processamento em lote
 
 // Níveis de log
-enum LogLevel {
+export enum LogLevel {
   DEBUG = 'DEBUG',
   INFO = 'INFO',
   WARN = 'WARN',
