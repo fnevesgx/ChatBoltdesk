@@ -785,7 +785,7 @@ const ChatApp: React.FC = () => {
           {/* Right Column - Chat Panel e Contact Details */}
           <div className="flex-1 flex flex-col h-full bg-gray-100 dark:bg-gray-900">
             {activeContact ? (
-              <div className="flex flex-col h-full">
+              <div className="flex flex-col h-full overflow-hidden">
                 {/* Barra superior do chat */}
                 <div className="border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-3 flex justify-between items-center">
                   <div className="flex items-center gap-3">
@@ -818,7 +818,7 @@ const ChatApp: React.FC = () => {
                 {/* Chat panel e painel de detalhes */}
                 <div className="flex-1 flex overflow-hidden">
                   {/* Chat Panel */}
-                  <div className="flex-1">
+                  <div className="flex-1 overflow-hidden">
                     <ChatPanel
                       activeContact={activeContactWithTags}
                       messages={messages}

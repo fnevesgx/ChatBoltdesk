@@ -465,7 +465,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
       {/* Chat messages */}
       <div 
         ref={messagesContainerRef}
-        className="flex-1 p-4 overflow-y-auto custom-scrollbar bg-gray-50"
+        className="flex-1 p-4 overflow-y-auto custom-scrollbar bg-gray-50 h-full"
       >
         {/* Loading indicator for loading more messages */}
         {isFetchingMore && (
