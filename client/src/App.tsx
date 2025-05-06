@@ -63,21 +63,32 @@ function SessionExpirationMonitor(): React.JSX.Element {
   // Escuta os eventos globais de erro HTTP 401/403
   useEffect(() => {
     const handleUnauthorizedResponse = (event: CustomEvent<any>) => {
-      console.log("Event handler: sessão expirada detectada via evento global", event.detail);
+      console.log("Event handler: evento 401 detectado", event.detail);
       
-      // Se estamos na página de login, ignoramos o evento para evitar redirecionamento incorreto
+      // Verificações para evitar redirecionamentos incorretos
       const currentPath = window.location.pathname;
+      const detail = event.detail || {};
+      
+      // Se estamos na página de login/auth, ignoramos o evento
       if (currentPath === '/auth' || currentPath === '/login') {
-        console.log("Ignorando evento de sessão expirada durante o login");
+        console.log("Ignorando evento 401 na página de autenticação");
         return;
       }
       
-      // Ignorar certos eventos que podem ser falsos positivos
-      if (event.detail?.isLoginProcess || event.detail?.isWebSocketAuth) {
-        console.log("Ignorando evento de autorização que pode ser falso positivo");
+      // Se a requisição for para /api/user e estamos verificando autenticação, ignorar
+      if (detail.isUserCheck) {
+        console.log("Ignorando evento 401 para verificação de usuário");
         return;
       }
       
+      // Se for um processo de login ou autenticação de WebSocket, ignorar
+      if (detail.isLoginProcess || detail.isWebSocketAuth || detail.isAuthPage) {
+        console.log("Ignorando evento 401 durante processo de autenticação");
+        return;
+      }
+      
+      // Se passar por todas as verificações, é uma sessão expirada genuína
+      console.log("Sessão realmente expirada, redirecionando...");
       handleSessionExpired();
     };
 

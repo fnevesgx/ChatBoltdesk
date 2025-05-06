@@ -247,19 +247,53 @@ export const getQueryFn: <T>(options: {
         // Capturar o corpo da resposta para análise
         const text = await res.text();
         
+        // Verificar se estamos na página de login ou autenticação
+        const isAuthPage = window.location.pathname === '/auth' || window.location.pathname === '/login';
+        
+        // Verificar se é uma requisição de verificação de usuário
+        const requestPath = queryKey[0] as string;
+        const isUserCheck = requestPath === '/api/user';
+        
+        console.log(`getQueryFn: ${requestPath} | isAuthPage: ${isAuthPage} | isUserCheck: ${isUserCheck}`);
+        
+        // Não emitir eventos para verificações de usuário durante processo de login/autenticação
+        if (isUserCheck && isAuthPage) {
+          console.log('Ignorando erro 401 para verificação de usuário durante processo de autenticação');
+          if (unauthorizedBehavior === "returnNull") {
+            return null;
+          }
+          throw new Error(`${res.status}: ${text}`);
+        }
+        
         try {
           // Tentar parsear como JSON
           const errorData = JSON.parse(text);
           
           // Disparar evento para notificar sobre a resposta não autorizada
-          window.dispatchEvent(new CustomEvent('unauthorized-response', { 
-            detail: { status: res.status, error: errorData } 
-          }));
+          // Apenas se não for uma verificação inicial de usuário
+          if (!isUserCheck || !isAuthPage) {
+            window.dispatchEvent(new CustomEvent('unauthorized-response', { 
+              detail: { 
+                status: res.status, 
+                error: errorData,
+                isUserCheck,
+                isAuthPage
+              } 
+            }));
+          }
         } catch (e) {
           // Se não for JSON válido, disparar evento com o texto original
-          window.dispatchEvent(new CustomEvent('unauthorized-response', { 
-            detail: { status: res.status, error: text } 
-          }));
+          // Apenas se não for uma verificação inicial de usuário
+          if (!isUserCheck || !isAuthPage) {
+            window.dispatchEvent(new CustomEvent('unauthorized-response', { 
+              detail: { 
+                status: res.status, 
+                error: text,
+                isUserCheck,
+                isAuthPage
+              } 
+            }));
+          }
         }
         
         if (unauthorizedBehavior === "returnNull") {

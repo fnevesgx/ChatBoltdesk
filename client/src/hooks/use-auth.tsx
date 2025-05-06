@@ -186,30 +186,31 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
         description: t('logoutSuccessDesc'),
       });
       
-      // Não redirecionamos aqui, pois o diálogo de logout já vai redirecionar
+      // Chamar handleLogout para redirecionar para a página de login
+      // Usar setTimeout para permitir que o state seja atualizado antes do redirecionamento
+      setTimeout(() => {
+        handleLogout();
+      }, 100);
     },
     onError: (error: Error) => {
       console.error("[Auth] Erro durante logout:", error.message);
       
-      // Verificar se é um erro de sessão expirada
-      if (error.name === 'AuthenticationError' || isRubotSessionExpiredError(error)) {
-        console.warn("[Auth] Erro de sessão expirada detectado durante logout:", error);
-        
-        // Limpar dados do usuário de qualquer forma
-        queryClient.setQueryData(["/api/user"], null);
-        
-        // Invocar o handler para sessão expirada
-        handleSessionExpired();
-        return;
-      }
-      
-      // Mesmo com erro, tentar limpar os dados do usuário
+      // Limpar dados do usuário independentemente do erro
       queryClient.setQueryData(["/api/user"], null);
+      queryClient.invalidateQueries();
+      
+      // Independentemente do tipo de erro, redirecionar para página de login, não para sessão expirada
+      console.log("Redirecionando para página de login após logout (mesmo com erro)");
+      
+      // Chamar handleLogout para redirecionar para a página de login
+      setTimeout(() => {
+        handleLogout();
+      }, 100);
       
       toast({
-        title: t('logoutError'),
-        description: error.message || t('logoutErrorDesc'),
-        variant: "destructive",
+        title: t('logoutSuccess'),
+        description: t('logoutSuccessDesc'),
+        variant: "default",
       });
     },
   });
