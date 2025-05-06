@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatDistanceToNow } from 'date-fns';
-import { formatMessageDate, cn } from '@/lib/utils';
+import { formatMessageDate, getSourceIconSvg, getSourceName, cn } from '@/lib/utils';
 import { 
   FaWhatsapp, 
   FaInstagram, 
@@ -246,7 +246,7 @@ const ContactsList: React.FC<ContactsListProps> = ({
                     size="medium"
                   />
                   <div className="absolute -bottom-1 -right-1 bg-white dark:bg-gray-800 rounded-full p-1">
-                    {getSourceIcon(contact.source)}
+                    <div dangerouslySetInnerHTML={{ __html: getSourceIconSvg(contact.source || '') }} />
                   </div>
                 </div>
                 <div className="flex-1 min-w-0">
