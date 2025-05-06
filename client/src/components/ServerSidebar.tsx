@@ -299,15 +299,38 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
 
       {/* Links de navegação - Ordem: Chat, Campanhas, Contatos, Atendimentos, Disparo em massa, Indicadores */}
       <div className="flex flex-col items-center space-y-2">
-        {/* Chat - Navega diretamente para a tela principal de chat */}
-        <div className="relative">
-          <SidebarButton 
-            icon={<MessageSquare className="w-5 h-5" />}
-            isActive={location === '/' || location.startsWith('/?status=')}
-            onClick={() => navigate('/')}
-            tooltipText={t('chat')}
-          />
-        </div>
+        {/* Chat com submenu para filtrar status */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <div className="relative" onMouseEnter={() => setMenuVisible(false)}>
+              <SidebarButton 
+                icon={<MessageSquare className="w-5 h-5" />}
+                isActive={location === '/' || location.startsWith('/?status=')}
+                tooltipText={t('chat')}
+              />
+              {/* Indicador de submenu */}
+              <div className="absolute -right-1 bottom-1/2 translate-y-1/2 w-1.5 h-1.5 rounded-full bg-primary"></div>
+            </div>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side="right" align="center" className="w-52">
+            <DropdownMenuItem onClick={() => navigate('/?status=all')} className="cursor-pointer">
+              <MessagesSquare className="w-4 h-4 mr-2" />
+              <span>{t('allConversations')}</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => navigate('/?status=inProgress')} className="cursor-pointer">
+              <MessageSquare className="w-4 h-4 mr-2" />
+              <span>{t('inProgress')}</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => navigate('/?status=closed')} className="cursor-pointer">
+              <CheckSquare className="w-4 h-4 mr-2" />
+              <span>{t('closed')}</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => navigate('/?status=queue')} className="cursor-pointer">
+              <ClockIcon className="w-4 h-4 mr-2" />
+              <span>{t('queue')}</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
         
         {/* Campanhas */}
         <SidebarButton 

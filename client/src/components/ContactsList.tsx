@@ -270,10 +270,10 @@ const ContactsList: React.FC<ContactsListProps> = ({
         </div>
       </div>
       
-      {/* Tabs para filtrar contatos por status */}
+      {/* Tabs para filtrar contatos por status - apenas visíveis em telas pequenas (responsivo) */}
       <div className="flex-1 overflow-hidden flex flex-col">
         <Tabs defaultValue={activeTab} className="w-full flex-1 flex flex-col overflow-hidden">
-          <TabsList className="grid grid-cols-4 mb-2 mx-2">
+          <TabsList className="md:hidden grid grid-cols-4 mb-2 mx-2">
             <TabsTrigger 
               value="all" 
               onClick={() => handleTabChange('all')}
@@ -323,6 +323,22 @@ const ContactsList: React.FC<ContactsListProps> = ({
               </div>
             </TabsTrigger>
           </TabsList>
+          
+          {/* Título que mostra o status atual (visível apenas em desktop) */}
+          <div className="hidden md:block px-3 py-2">
+            <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+              {activeTab === 'all' ? t('allConversations') : 
+               activeTab === 'inProgress' ? t('inProgress') : 
+               activeTab === 'closed' ? t('closed') : 
+               activeTab === 'queue' ? t('queue') : t('conversations')}
+               <span className="text-primary ml-2">
+                {activeTab === 'all' ? allContacts?.length || 0 : 
+                 activeTab === 'inProgress' ? counters.inProgress : 
+                 activeTab === 'closed' ? counters.closed : 
+                 activeTab === 'queue' ? counters.queue : 0}
+               </span>
+            </h2>
+          </div>
           
           <TabsContent value="all" className="flex-1 overflow-auto custom-scrollbar m-0 p-0">
             <div className="p-3">
