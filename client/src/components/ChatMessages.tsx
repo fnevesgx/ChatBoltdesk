@@ -50,7 +50,7 @@ export function ChatMessages({ contact, messages, onSendMessage, onClose }: Chat
               size="medium"
             />
             <div className="absolute -bottom-1 -right-1 bg-white dark:bg-gray-800 rounded-full p-1">
-              {getSourceIcon(contact.source)}
+              <div dangerouslySetInnerHTML={{ __html: getSourceIconSvg(contact.source || '') }} />
             </div>
           </div>
           <div>
