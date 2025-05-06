@@ -96,10 +96,21 @@ const ChatApp: React.FC = () => {
     
     if (statusParam && ["all", "inProgress", "closed", "queue"].includes(statusParam)) {
       setActiveContactStatus(statusParam as ContactStatus);
-      
-      // Status definido pela URL
+      console.log(`Status alterado para: ${statusParam} (via URL)`);
     }
   }, [location]);
+  
+  // Função para lidar com mudança de status que pode ser passada para componentes filhos
+  function handleStatusChange(status: ContactStatus) {
+    setActiveContactStatus(status);
+    
+    // Atualizar a URL para refletir o novo status
+    navigate(`/?status=${status}`, {
+      replace: true // Substitui a entrada atual no histórico de navegação
+    });
+    
+    console.log(`Status alterado para: ${status} (via função)`);
+  }
 
   const {
     messages,
@@ -489,14 +500,7 @@ const ChatApp: React.FC = () => {
     setReplyToMessage(null);
   };
 
-  // Função para lidar com a mudança de status de contatos
-  const handleStatusChange = (status: ContactStatus) => {
-    console.log("Mudando status para:", status);
-    setActiveContactStatus(status);
-    
-    // Atualizar a URL com o novo status
-    navigate(`/?status=${status}`);
-  };
+  // Removida função duplicada handleStatusChange, usando a implementação definida acima
 
   // Função para gerenciar a mudança de campanha
   const setSelectedCampanha = async (campanha: Campanha | null) => {
