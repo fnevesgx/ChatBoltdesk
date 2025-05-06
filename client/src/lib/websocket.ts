@@ -313,6 +313,15 @@ class WebSocketService {
   private handleMessage(message: WebSocketMessage): void {
     const { type, ...data } = message;
     
+    // Tratamento especial para autenticação bem-sucedida
+    if (type === 'auth_success') {
+      this.log(LogLevel.INFO, 'Autenticação WebSocket bem-sucedida:', data);
+      this.connectionState = ConnectionState.CONNECTED;
+      
+      // Não propagar este evento para evitar problemas com outros handlers
+      return;
+    }
+    
     // Tratamento especial para erros de autenticação
     if (type === 'auth_error') {
       this.log(LogLevel.ERROR, 'Erro de autenticação WebSocket:', data.message);

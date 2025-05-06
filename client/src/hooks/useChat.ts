@@ -44,7 +44,10 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
     } catch (error: unknown) {
       if (error instanceof AuthenticationError) {
         log('Erro de autenticação WebSocket:', error.message);
-        handleSessionExpired();
+        // Verificar se o erro é realmente de autenticação e não um falso positivo
+        if (error.message !== 'auth_success') {
+          handleSessionExpired();
+        }
       } else if (error instanceof ConnectionError) {
         log('Erro de conexão WebSocket:', error.message);
       } else {
