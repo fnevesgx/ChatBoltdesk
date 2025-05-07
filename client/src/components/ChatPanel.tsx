@@ -525,6 +525,8 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
               onReplyToMessage={() => onReplyToMessage(message)}
               onSendMessage={onSendMessage}
               replyToMessage={messages.find(m => m.id === message.replyToId)}
+              contactName={activeContact.fullName || activeContact.username}
+              agentName={currentUser.fullName || currentUser.username}
             />
           ))
         ) : (

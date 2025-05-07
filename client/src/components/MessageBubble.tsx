@@ -27,6 +27,8 @@ interface MessageBubbleProps {
   onReplyToMessage: (message: Message) => void;
   onSendMessage?: (content: string) => void;
   replyToMessage?: Message;
+  contactName?: string;  // Nome do contato (cliente)
+  agentName?: string;    // Nome do atendente
 }
 
 const MessageBubble: React.FC<MessageBubbleProps> = ({
@@ -35,7 +37,9 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   senderAvatar,
   onReplyToMessage,
   onSendMessage,
-  replyToMessage
+  replyToMessage,
+  contactName = 'Cliente',
+  agentName = 'Atendente'
 }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioProgress, setAudioProgress] = useState(0);
@@ -206,6 +210,15 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
 
       {/* Container da mensagem */}
       <div className={`flex flex-col ${isSent ? 'items-end' : 'items-start'} max-w-[85%] sm:max-w-[75%]`}>
+        {/* Identificador de quem está falando */}
+        <div className="text-xs font-medium mb-1 px-1">
+          {isClientMessage() ? (
+            <span className="text-blue-600 dark:text-blue-400">{contactName}</span>
+          ) : (
+            <span className="text-green-600 dark:text-green-400">{agentName}</span>
+          )}
+        </div>
+        
         {/* Container da bolha */}
         <div className={`relative rounded-lg p-2 sm:p-3 ${getMessageBubbleClass()}`}>
           {/* Conteúdo da mensagem */}
