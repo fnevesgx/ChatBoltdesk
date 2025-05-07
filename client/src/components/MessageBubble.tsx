@@ -210,14 +210,12 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
 
       {/* Container da mensagem */}
       <div className={`flex flex-col ${isSent ? 'items-end' : 'items-start'} max-w-[85%] sm:max-w-[75%]`}>
-        {/* Identificador de quem está falando */}
-        <div className="text-xs font-medium mb-1 px-1">
-          {isClientMessage() ? (
+        {/* Identificador do cliente - aparece ACIMA da mensagem quando for cliente */}
+        {isClientMessage() && (
+          <div className="text-xs font-medium mb-1 px-1">
             <span className="text-blue-600 dark:text-blue-400">{contactName}</span>
-          ) : (
-            <span className="text-green-600 dark:text-green-400">{agentName}</span>
-          )}
-        </div>
+          </div>
+        )}
         
         {/* Container da bolha */}
         <div className={`relative rounded-lg p-2 sm:p-3 ${getMessageBubbleClass()}`}>
@@ -241,7 +239,6 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
           <div className={`text-xs text-gray-500 mt-1 ${isSent ? 'text-right' : 'text-left'}`}>
             {formatDistanceToNow(new Date(message.timestamp || new Date()), { addSuffix: true })}
           </div>
-
           {/* Botão de resposta - aparece no hover */}
           <button
             onClick={() => onReplyToMessage(message)}
@@ -254,6 +251,13 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
             </svg>
           </button>
         </div>
+
+        {/* Identificador do atendente - aparece ABAIXO da mensagem quando for atendente */}
+        {!isClientMessage() && (
+          <div className="text-xs font-medium mt-1 px-1">
+            <span className="text-green-600 dark:text-green-400">{agentName}</span>
+          </div>
+        )}
 
         {/* Mensagem respondida */}
         {replyToMessage && replyToMessage.content && (
