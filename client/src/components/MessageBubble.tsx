@@ -166,6 +166,31 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
     }
   };
 
+  // Verificar tipo de mensagem (cliente ou atendente) usando o metadata
+  const isClientMessage = (): boolean => {
+    if (!message.metadata) return false;
+    
+    try {
+      const metadata = JSON.parse(message.metadata);
+      return metadata.tipo_mensagem === 'pergunta';
+    } catch (error) {
+      return false;
+    }
+  };
+  
+  // Determinar a classe de estilo da bolha de mensagem baseado no tipo da mensagem
+  const getMessageBubbleClass = (): string => {
+    // Se a mensagem for do cliente (pergunta), usar o estilo de cliente
+    if (isClientMessage()) {
+      return 'bg-client-message message-client';
+    }
+    
+    // Se não, verificar se é uma mensagem enviada pelo atual usuário
+    return isSent 
+      ? 'bg-message-sent message-sent' 
+      : 'bg-message-received message-received';
+  };
+
   return (
     <div className={`flex ${isSent ? 'justify-end' : 'justify-start'} mb-4 group`}>
       {/* Avatar - apenas para mensagens recebidas */}
@@ -182,11 +207,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
       {/* Container da mensagem */}
       <div className={`flex flex-col ${isSent ? 'items-end' : 'items-start'} max-w-[85%] sm:max-w-[75%]`}>
         {/* Container da bolha */}
-        <div className={`relative rounded-lg p-2 sm:p-3 ${
-          isSent 
-            ? 'bg-message-sent message-sent' 
-            : 'bg-message-received message-received'
-        }`}>
+        <div className={`relative rounded-lg p-2 sm:p-3 ${getMessageBubbleClass()}`}>
           {/* Conteúdo da mensagem */}
           <div className="break-words">
             {message.content && isInteractiveMessage(message.content) ? (

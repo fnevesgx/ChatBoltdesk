@@ -65,7 +65,13 @@
   }
   
   .bg-message-received {
-    @apply bg-white dark:bg-[#111b21]; /* Branco para mensagens recebidas do cliente */
+    @apply bg-white dark:bg-[#111b21]; /* Branco para mensagens recebidas do atendente */
+    @apply shadow-sm dark:shadow-md;
+  }
+  
+  /* Mensagens específicas do cliente (tipo "pergunta") */
+  .bg-client-message {
+    @apply bg-blue-50 dark:bg-blue-900/20; /* Azul claro para mensagens do cliente */
     @apply shadow-sm dark:shadow-md;
   }
   
@@ -76,6 +82,11 @@
   
   .message-received {
     @apply rounded-tl-none border-l-4 border-gray-200 dark:border-[#1e2c35]; /* Borda cinza suave */
+  }
+  
+  /* Borda para mensagens do cliente */
+  .message-client {
+    @apply rounded-tl-none border-l-4 border-blue-200 dark:border-blue-800; /* Borda azul para mensagens do cliente */
   }
   
   /* Estilos para conteúdo Markdown */
