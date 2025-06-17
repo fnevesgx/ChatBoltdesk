@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boltdesk - Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            width: 100%;
+            max-width: 900px;
+            min-height: 500px;
+            display: flex;
+        }
+
+        .login-form-section {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .promo-section {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            color: white;
+            text-align: center;
+            position: relative;
+        }
+
+        .language-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 30px;
+            justify-content: flex-end;
+        }
+
+        .language-flag {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .language-flag:hover {
+            transform: scale(1.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 30px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ff9a56 0%, #ffa726 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .logo-text {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .bolt-text {
+            color: #ff9a56;
+        }
+
+        .welcome-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .welcome-subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e6ed;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            background: #f8f9fa;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #ff9a56;
+            background: white;
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .remember-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .forgot-password {
+            color: #7f8c8d;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .forgot-password:hover {
+            color: #ff9a56;
+        }
+
+        .login-button {
+            width: 100%;
+            background: linear-gradient(135deg, #ff9a56 0%, #ffa726 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .login-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .signup-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .signup-link a {
+            color: #ff9a56;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .promo-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 16px;
+        }
+
+        .promo-subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .social-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .social-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .whatsapp { background: #25d366; }
+        .instagram { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+        .facebook { background: #1877f2; }
+        .telegram { background: #0088cc; }
+
+        .bot-character {
+            width: 200px;
+            height: 200px;
+            margin-top: 20px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .login-container {
+                flex-direction: column;
+                max-width: 400px;
+            }
+
+            .promo-section {
+                order: -1;
+                min-height: 200px;
+            }
+
+            .login-form-section {
+                padding: 30px;
+            }
+
+            .promo-section {
+                padding: 30px;
+            }
+
+            .bot-character {
+                width: 120px;
+                height: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <!-- Seção do Formulário de Login -->
+        <div class="login-form-section">
+            <!-- Seletor de Idiomas -->
+            <div class="language-selector">
+                <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMDA1MkNDIi8+CjxyZWN0IHk9IjE2IiB3aWR0aD0iMjQiIGhlaWdodD0iOCIgZmlsbD0iI0ZGRkZGRiIvPgo8cmVjdCB5PSI4IiB3aWR0aD0iMjQiIGhlaWdodD0iOCIgZmlsbD0iI0ZGMDAwMCIvPgo8L3N2Zz4K" alt="English" class="language-flag">
+                <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjRkY3RjI3Ii8+CjxyZWN0IHk9IjE2IiB3aWR0aD0iMjQiIGhlaWdodD0iOCIgZmlsbD0iI0ZGMDAwMCIvPgo8L3N2Zz4K" alt="Español" class="language-flag">
+                <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMDBBODY4Ii8+CjxyZWN0IHk9IjgiIHdpZHRoPSIyNCIgaGVpZ2h0PSI4IiBmaWxsPSIjRkZERjAwIi8+CjxyZWN0IHk9IjE2IiB3aWR0aD0iMjQiIGhlaWdodD0iOCIgZmlsbD0iIzAwNTJBNSIvPgo8L3N2Zz4K" alt="Português" class="language-flag">
+            </div>
+
+            <!-- Logo -->
+            <div class="logo">
+                <div class="logo-icon">B</div>
+                <div class="logo-text"><span class="bolt-text">Bolt</span>desk</div>
+            </div>
+
+            <!-- Título de Boas-vindas -->
+            <h1 class="welcome-title">Que bom ver você aqui!</h1>
+            <p class="welcome-subtitle">Acesse com a sua conta.</p>
+
+            <!-- Formulário de Login -->
+            <form>
+                <div class="form-group">
+                    <label for="email" class="form-label">E-mail</label>
+                    <input type="email" id="email" class="form-input" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Senha</label>
+                    <div class="password-container">
+                        <input type="password" id="password" class="form-input" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword()">👁</button>
+                    </div>
+                </div>
+
+                <div class="remember-forgot">
+                    <div class="remember-checkbox">
+                        <input type="checkbox" id="remember">
+                        <label for="remember">Lembrar a senha</label>
+                    </div>
+                    <a href="#" class="forgot-password">Esqueci minha senha</a>
+                </div>
+
+                <button type="submit" class="login-button">Entrar</button>
+            </form>
+
+            <div class="signup-link">
+                Novo na Boltdesk? <a href="#">Crie sua conta</a>
+            </div>
+        </div>
+
+        <!-- Seção Promocional -->
+        <div class="promo-section">
+            <h2 class="promo-title">O seu atendimento Multicanal</h2>
+            <p class="promo-subtitle">Configure múltiplos canais e esteja presente onde seu cliente estiver</p>
+            
+            <div class="social-icons">
+                <div class="social-icon whatsapp">📱</div>
+                <div class="social-icon instagram">📷</div>
+                <div class="social-icon facebook">👥</div>
+                <div class="social-icon telegram">✈️</div>
+            </div>
+
+            <!-- Personagem Bot -->
+            <div class="bot-character">
+                <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Bot Head -->
+                    <circle cx="100" cy="70" r="40" fill="#1e3a8a"/>
+                    
+                    <!-- Bot Eyes -->
+                    <circle cx="90" cy="65" r="6" fill="white"/>
+                    <circle cx="110" cy="65" r="6" fill="white"/>
+                    <circle cx="90" cy="65" r="3" fill="#1e3a8a"/>
+                    <circle cx="110" cy="65" r="3" fill="#1e3a8a"/>
+                    
+                    <!-- Bot Smile -->
+                    <path d="M80 80 Q100 90 120 80" stroke="white" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    
+                    <!-- Bot Body -->
+                    <rect x="70" y="110" width="60" height="70" rx="20" fill="#bfdbfe"/>
+                    
+                    <!-- Bot Arms -->
+                    <circle cx="50" cy="130" r="15" fill="#bfdbfe"/>
+                    <circle cx="150" cy="130" r="15" fill="#bfdbfe"/>
+                    
+                    <!-- Lightning Bolt (Bolt symbol) -->
+                    <path d="M95 140 L105 125 L100 125 L108 110 L98 125 L103 125 L95 140 Z" fill="#ff9a56"/>
+                    
+                    <!-- Shadow -->
+                    <ellipse cx="100" cy="190" rx="30" ry="8" fill="#000000" opacity="0.2"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleButton = document.querySelector('.password-toggle');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleButton.textContent = '🙈';
+            } else {
+                passwordInput.type = 'password';
+                toggleButton.textContent = '👁';
+            }
+        }
+
+        // Adicionar animação suave no carregamento
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.querySelector('.login-container');
+            container.style.opacity = '0';
+            container.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                container.style.transition = 'all 0.6s ease';
+                container.style.opacity = '1';
+                container.style.transform = 'translateY(0)';
+            }, 100);
+        });
+
+        // Funcionalidade do formulário
+        document.querySelector('form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (email && password) {
+                // Simular login
+                document.querySelector('.login-button').textContent = 'Entrando...';
+                document.querySelector('.login-button').disabled = true;
+                
+                setTimeout(() => {
+                    alert('Login realizado com sucesso!');
+                    document.querySelector('.login-button').textContent = 'Entrar';
+                    document.querySelector('.login-button').disabled = false;
+                }, 2000);
+            }
+        });
+    </script>
+</body>
+</html>
