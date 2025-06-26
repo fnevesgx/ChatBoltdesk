@@ -85,8 +85,9 @@ export class MemStorage implements IStorage {
     this.currentDepartamentoCodigo = 1;
     
     // Initialize with some mock users
-    this.initializeMockData();
     this.initMockDepartamentos();
+    // Inicializar dados assíncronos sem bloquear o construtor
+    this.initializeMockData().catch(console.error);
   }
   
   // Método para inicializar alguns departamentos para testes
@@ -498,7 +499,7 @@ export class MemStorage implements IStorage {
       },
       {
         username: "david",
-        password: "password123",
+        password: await hashPassword("password123"),
         fullName: "David Kim",
         avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80",
         status: "Offline",
@@ -513,7 +514,7 @@ export class MemStorage implements IStorage {
       },
       {
         username: "elena",
-        password: "password123",
+        password: await hashPassword("password123"),
         fullName: "Elena Martinez",
         avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80",
         status: "Online",
@@ -528,7 +529,7 @@ export class MemStorage implements IStorage {
       },
       {
         username: "michael",
-        password: "password123",
+        password: await hashPassword("password123"),
         fullName: "Michael Chen",
         avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80",
         status: "Offline",
@@ -543,7 +544,7 @@ export class MemStorage implements IStorage {
       },
       {
         username: "jessica",
-        password: "password123",
+        password: await hashPassword("password123"),
         fullName: "Jessica Taylor",
         avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80",
         status: "Online",
@@ -559,7 +560,9 @@ export class MemStorage implements IStorage {
     ];
 
     // Add users to storage
-    mockUsers.forEach(user => this.createUser(user));
+    for (const user of mockUsers) {
+      await this.createUser(user);
+    }
 
     // Create contacts for John (user 1)
     // Each contact will have a different type of last message (text, image, audio, video, vcard, location)
