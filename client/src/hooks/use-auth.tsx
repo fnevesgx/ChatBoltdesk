@@ -49,7 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
     data: user = null,
     error,
     isLoading,
-  } = useQuery({
+  } = useQuery<User | null>({
     queryKey: ["/api/user"],
     queryFn: getQueryFn({ on401: "returnNull" }),
   });
