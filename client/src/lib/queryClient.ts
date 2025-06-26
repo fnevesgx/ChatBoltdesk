@@ -262,7 +262,10 @@ export const getQueryFn: <T>(options: {
           if (unauthorizedBehavior === "returnNull") {
             return null;
           }
-          throw new Error(`${res.status}: ${text}`);
+          // Criar erro sem lançar para evitar unhandled rejection
+          const error = new Error(`${res.status}: ${text}`);
+          error.name = 'AuthenticationError';
+          return Promise.reject(error);
         }
         
         try {
