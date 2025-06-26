@@ -99,94 +99,66 @@ const validateMessage = (message: any): message is WebSocketMessage => {
   return true;
 };
 
-class WebSocketService {
+// Classe principal do serviço WebSocket
+export class WebSocketService {
   private socket: WebSocket | null = null;
   private userId: number | null = null;
-  private connectionState: ConnectionState = ConnectionState.DISCONNECTED;
-  private reconnectInterval: NodeJS.Timeout | null = null;
-  private heartbeatInterval: NodeJS.Timeout | null = null;
-  private eventListeners: Map<WebSocketEventType, WebSocketEventHandler[]> = new Map();
+  private eventHandlers: Map<WebSocketEventType, WebSocketEventHandler[]> = new Map();
   private messageQueue: WebSocketMessage[] = [];
-  private reconnectAttempts: number = 0;
-  private currentReconnectDelay: number = INITIAL_RECONNECT_DELAY;
-  private messageHistory: Map<string, WebSocketMessage> = new Map();
+  private messageHistory: WebSocketMessage[] = [];
+  private heartbeatInterval: NodeJS.Timeout | null = null;
+  private reconnectTimeout: NodeJS.Timeout | null = null;
   private cleanupInterval: NodeJS.Timeout | null = null;
-  private batchProcessingInterval: NodeJS.Timeout | null = null;
+  private batchProcessingTimeout: NodeJS.Timeout | null = null;
   private pendingMessages: WebSocketMessage[] = [];
   
-  // Sistema de logging estruturado
-  private log(level: LogLevel, message: string, data?: any): void {
-    const timestamp = new Date().toISOString();
-    const logMessage = `[${timestamp}] [${level}] [WebSocket] ${message}`;
-    
-    if (data) {
-      log(logMessage, data);
-    } else {
-      log(logMessage);
-    }
+  // Estado da conexão
+  private connectionState: ConnectionState = ConnectionState.DISCONNECTED;
+  private reconnectAttempts: number = 0;
+  private currentReconnectDelay: number = INITIAL_RECONNECT_DELAY;
+  private lastPingTime: number = 0;
+  private isAuthenticated: boolean = false;
+
+  constructor() {
+    this.startCleanupInterval();
   }
-  
-  // Inicializa a conexão WebSocket
-  public init(userId: number, sessionId?: string): void {
-    if (this.socket) {
-      this.socket.close();
+
+  // Método para adicionar handler de eventos
+  public on(eventType: WebSocketEventType, handler: WebSocketEventHandler): void {
+    if (!this.eventHandlers.has(eventType)) {
+      this.eventHandlers.set(eventType, []);
     }
-    
-    this.userId = userId;
-    this.connectionState = ConnectionState.CONNECTING;
-    this.connect(sessionId);
-    
-    // Resetar contadores de reconexão
-    this.reconnectAttempts = 0;
-    this.currentReconnectDelay = INITIAL_RECONNECT_DELAY;
-    
-    // Configurar reconexão automática com backoff exponencial
-    if (this.reconnectInterval) {
-      clearInterval(this.reconnectInterval);
-    }
-    
-    this.reconnectInterval = setInterval(() => {
-      if (this.connectionState !== ConnectionState.CONNECTED && this.userId) {
-        if (this.reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
-          this.log(LogLevel.ERROR, 'Número máximo de tentativas de reconexão atingido');
-          this.stopReconnect();
-          return;
-        }
-        
-        this.log(LogLevel.INFO, `Tentativa de reconexão ${this.reconnectAttempts + 1}/${MAX_RECONNECT_ATTEMPTS}`);
-        this.connectionState = ConnectionState.RECONNECTING;
-        this.connect(sessionId);
-        
-        // Incrementar tentativas e calcular próximo delay
-        this.reconnectAttempts++;
-        this.currentReconnectDelay = Math.min(
-          this.currentReconnectDelay * 2,
-          MAX_RECONNECT_DELAY
-        );
+    this.eventHandlers.get(eventType)!.push(handler);
+  }
+
+  // Método para remover handler de eventos
+  public off(eventType: WebSocketEventType, handler: WebSocketEventHandler): void {
+    const handlers = this.eventHandlers.get(eventType);
+    if (handlers) {
+      const index = handlers.indexOf(handler);
+      if (index > -1) {
+        handlers.splice(index, 1);
       }
-    }, this.currentReconnectDelay);
-    
-    // Iniciar limpeza periódica de mensagens antigas
-    this.startMessageCleanup();
-    
-    // Iniciar processamento em lote
-    this.startBatchProcessing();
-  }
-  
-  // Para o processo de reconexão
-  private stopReconnect(): void {
-    if (this.reconnectInterval) {
-      clearInterval(this.reconnectInterval);
-      this.reconnectInterval = null;
     }
-    this.reconnectAttempts = 0;
-    this.currentReconnectDelay = INITIAL_RECONNECT_DELAY;
   }
-  
-  // Estabelece conexão WebSocket
-  private connect(sessionId?: string): void {
-    if (!this.userId) {
-      this.log(LogLevel.ERROR, 'Tentativa de conexão sem userId');
+
+  // Emitir evento para handlers registrados
+  private emit(eventType: WebSocketEventType, data: any): void {
+    const handlers = this.eventHandlers.get(eventType);
+    if (handlers) {
+      handlers.forEach(handler => {
+        try {
+          handler(data);
+        } catch (error) {
+          this.log(LogLevel.ERROR, `Erro no handler do evento ${eventType}:`, error);
+        }
+      });
+    }
+  }
+
+  // Inicializar conexão WebSocket
+  public init(userId: number, sessionId?: string): void {
+    if (!userId) {
       throw new ConnectionError('Tentativa de conexão sem userId');
     }
     
@@ -223,7 +195,8 @@ class WebSocketService {
           const message = JSON.parse(event.data);
           
           if (!validateMessage(message)) {
-            throw new MessageError('Mensagem inválida recebida');
+            this.log(LogLevel.WARN, 'Mensagem WebSocket inválida recebida:', message);
+            return;
           }
           
           this.log(LogLevel.DEBUG, `Mensagem recebida: ${message.type}`, message);
@@ -243,6 +216,11 @@ class WebSocketService {
         this.log(LogLevel.INFO, 'Conexão WebSocket fechada');
         this.connectionState = ConnectionState.DISCONNECTED;
         this.stopHeartbeat();
+        
+        // Tentar reconectar se não foi uma desconexão intencional
+        if (this.userId && this.reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+          this.scheduleReconnect();
+        }
       };
       
       this.socket.onerror = (error) => {
@@ -254,22 +232,143 @@ class WebSocketService {
       this.connectionState = ConnectionState.ERROR;
       throw new ConnectionError('Falha ao inicializar WebSocket');
     }
+    
+    this.userId = userId;
+    this.connectionState = ConnectionState.CONNECTING;
   }
 
-  // Inicia o heartbeat
-  private startHeartbeat(): void {
-    if (this.heartbeatInterval) {
-      clearInterval(this.heartbeatInterval);
+  // Processar mensagem recebida
+  private handleMessage(message: WebSocketMessage): void {
+    // Adicionar ao histórico
+    this.addToHistory(message);
+    
+    // Processar tipos específicos de mensagem
+    switch (message.type) {
+      case 'auth_success':
+        this.isAuthenticated = true;
+        this.log(LogLevel.INFO, 'Autenticação WebSocket bem-sucedida');
+        this.emit('auth_success', message);
+        break;
+        
+      case 'auth_error':
+        this.isAuthenticated = false;
+        this.log(LogLevel.ERROR, 'Erro de autenticação WebSocket:', message);
+        this.emit('auth_error', message);
+        throw new AuthenticationError(message.message || 'Erro de autenticação');
+        
+      case 'pong':
+        // Resposta ao ping - atualizar último tempo de resposta
+        this.lastPingTime = Date.now();
+        break;
+        
+      case 'new_message':
+      case 'message_sent':
+      case 'transcription_complete':
+        // Adicionar mensagem à fila para processamento em lote
+        this.addToPendingMessages(message);
+        break;
+        
+      default:
+        // Emitir evento para handlers externos
+        this.emit(message.type, message);
+        break;
+    }
+  }
+
+  // Enviar mensagem via WebSocket
+  public send(message: WebSocketMessage): void {
+    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
+      // Adicionar à fila se não estiver conectado
+      if (this.messageQueue.length < MAX_QUEUE_SIZE) {
+        this.messageQueue.push(message);
+        this.log(LogLevel.DEBUG, 'Mensagem adicionada à fila:', message);
+      } else {
+        this.log(LogLevel.WARN, 'Fila de mensagens cheia, descartando mensagem:', message);
+      }
+      return;
     }
 
+    try {
+      this.socket.send(JSON.stringify(message));
+      this.log(LogLevel.DEBUG, 'Mensagem enviada:', message);
+    } catch (error) {
+      this.log(LogLevel.ERROR, 'Erro ao enviar mensagem:', error);
+      throw new MessageError('Falha ao enviar mensagem');
+    }
+  }
+
+  // Processar fila de mensagens
+  private processMessageQueue(): void {
+    while (this.messageQueue.length > 0 && this.socket && this.socket.readyState === WebSocket.OPEN) {
+      const message = this.messageQueue.shift();
+      if (message) {
+        this.send(message);
+      }
+    }
+  }
+
+  // Desconectar WebSocket
+  public disconnect(): void {
+    this.userId = null;
+    this.isAuthenticated = false;
+    this.connectionState = ConnectionState.DISCONNECTED;
+    
+    // Limpar timeouts
+    this.stopHeartbeat();
+    this.clearReconnectTimeout();
+    
+    // Fechar conexão
+    if (this.socket) {
+      this.socket.close();
+      this.socket = null;
+    }
+    
+    // Limpar filas
+    this.messageQueue = [];
+    this.pendingMessages = [];
+    
+    this.log(LogLevel.INFO, 'WebSocket desconectado');
+  }
+
+  // Agendar tentativa de reconexão
+  private scheduleReconnect(): void {
+    this.clearReconnectTimeout();
+    
+    this.reconnectAttempts++;
+    this.connectionState = ConnectionState.RECONNECTING;
+    
+    this.log(LogLevel.INFO, `Tentativa de reconexão ${this.reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS} em ${this.currentReconnectDelay}ms`);
+    
+    this.reconnectTimeout = setTimeout(() => {
+      if (this.userId) {
+        this.init(this.userId);
+      }
+      
+      // Aumentar delay para próxima tentativa (exponential backoff)
+      this.currentReconnectDelay = Math.min(this.currentReconnectDelay * 2, MAX_RECONNECT_DELAY);
+    }, this.currentReconnectDelay);
+  }
+
+  // Limpar timeout de reconexão
+  private clearReconnectTimeout(): void {
+    if (this.reconnectTimeout) {
+      clearTimeout(this.reconnectTimeout);
+      this.reconnectTimeout = null;
+    }
+  }
+
+  // Iniciar heartbeat
+  private startHeartbeat(): void {
+    this.stopHeartbeat();
+    
     this.heartbeatInterval = setInterval(() => {
-      if (this.connectionState === ConnectionState.CONNECTED) {
+      if (this.socket && this.socket.readyState === WebSocket.OPEN) {
         this.send({ type: 'ping' });
       }
     }, HEARTBEAT_INTERVAL);
   }
 
-  // Para o heartbeat
+  // Parar heartbeat
   private stopHeartbeat(): void {
     if (this.heartbeatInterval) {
       clearInterval(this.heartbeatInterval);
@@ -277,259 +376,110 @@ class WebSocketService {
     }
   }
 
-  // Processa a fila de mensagens
-  private processMessageQueue(): void {
-    while (this.messageQueue.length > 0 && this.connectionState === ConnectionState.CONNECTED) {
-      const message = this.messageQueue.shift();
-      if (message) {
-        this.send(message);
-      }
-    }
-  }
-  
-  // Envia uma mensagem para o servidor
-  public send(data: AuthMessage | WebSocketMessage): void {
-    if (!this.socket || this.connectionState !== ConnectionState.CONNECTED) {
-      this.queueMessage(data as WebSocketMessage);
-      return;
-    }
-
-    try {
-      // Comprimir mensagem se for grande
-      const compressedMessage = this.compressMessage(data as WebSocketMessage);
-      this.socket.send(JSON.stringify(compressedMessage));
-      
-      // Adicionar ao histórico se for uma mensagem WebSocket
-      if ('type' in data && data.type !== 'auth') {
-        this.addToMessageHistory(data as WebSocketMessage);
-      }
-    } catch (error) {
-      this.log(LogLevel.ERROR, 'Erro ao enviar mensagem:', error);
-      this.queueMessage(data as WebSocketMessage);
-    }
-  }
-  
-  // Processa mensagens recebidas e dispara eventos
-  private handleMessage(message: WebSocketMessage): void {
-    const { type, ...data } = message;
+  // Adicionar mensagem ao histórico
+  private addToHistory(message: WebSocketMessage): void {
+    this.messageHistory.push(message);
     
-    // Tratamento especial para autenticação bem-sucedida
-    if (type === 'auth_success') {
-      this.log(LogLevel.INFO, 'Autenticação WebSocket bem-sucedida:', data);
-      this.connectionState = ConnectionState.CONNECTED;
-      
-      // Não propagar este evento para evitar problemas com outros handlers
-      return;
-    }
-    
-    // Tratamento especial para erros de autenticação
-    if (type === 'auth_error') {
-      this.log(LogLevel.ERROR, 'Erro de autenticação WebSocket:', data.message);
-      
-      // Parar tentativas de reconexão automática em caso de erro de autenticação
-      if (this.reconnectInterval) {
-        clearInterval(this.reconnectInterval);
-        this.reconnectInterval = null;
-      }
-      
-      // Desconectar completamente o WebSocket
-      if (this.socket) {
-        this.socket.close();
-        this.socket = null;
-      }
-      
-      this.connectionState = ConnectionState.ERROR;
-      this.userId = null;
-      
-      throw new AuthenticationError(data.message || 'Erro de autenticação');
-    }
-    
-    // Obter os handlers registrados para este tipo de evento
-    const handlers = this.eventListeners.get(type) || [];
-    
-    // Executar todos os handlers
-    handlers.forEach(handler => {
-      try {
-        handler(data);
-      } catch (error) {
-        this.log(LogLevel.ERROR, `Erro ao executar handler para evento ${type}:`, error);
-      }
-    });
-  }
-  
-  // Registrar um handler para um tipo específico de evento
-  public on(eventType: WebSocketEventType, handler: WebSocketEventHandler): void {
-    const handlers = this.eventListeners.get(eventType) || [];
-    handlers.push(handler);
-    this.eventListeners.set(eventType, handlers);
-  }
-  
-  // Remover um handler específico
-  public off(eventType: WebSocketEventType, handler: WebSocketEventHandler): void {
-    const handlers = this.eventListeners.get(eventType) || [];
-    const index = handlers.indexOf(handler);
-    
-    if (index !== -1) {
-      handlers.splice(index, 1);
-      this.eventListeners.set(eventType, handlers);
-    }
-  }
-  
-  // Limpa todos os handlers para um tipo de evento
-  public clearEventListeners(eventType?: WebSocketEventType): void {
-    if (eventType) {
-      this.eventListeners.delete(eventType);
-    } else {
-      this.eventListeners.clear();
-    }
-  }
-  
-  // Adiciona mensagem à fila
-  private queueMessage(message: WebSocketMessage): void {
-    if (this.messageQueue.length >= MAX_QUEUE_SIZE) {
-      this.log(LogLevel.WARN, 'Fila de mensagens cheia, removendo mensagem mais antiga');
-      this.messageQueue.shift();
-    }
-    this.messageQueue.push(message);
-  }
-
-  // Processa uma mensagem recebida
-  private processMessage(message: WebSocketMessage): void {
-    try {
-      const handlers = this.eventListeners.get(message.type) || [];
-      handlers.forEach(handler => handler(message));
-    } catch (error) {
-      this.log(LogLevel.ERROR, 'Erro ao processar mensagem:', error);
+    // Limitar tamanho do histórico
+    if (this.messageHistory.length > MAX_MESSAGE_HISTORY) {
+      this.messageHistory = this.messageHistory.slice(-MAX_MESSAGE_HISTORY);
     }
   }
 
-  // Comprime uma mensagem se necessário
-  private compressMessage(message: WebSocketMessage): WebSocketMessage {
-    // Se a mensagem for pequena, não comprimir
-    const messageStr = JSON.stringify(message);
-    if (messageStr.length < 1024) return message; // Menos de 1KB
-    
-    // Comprimir conteúdo se for uma mensagem de texto
-    if (message.type === 'message' && typeof message.content === 'string') {
-      return {
-        ...message,
-        content: this.compressText(message.content)
-      };
-    }
-    
-    return message;
-  }
-
-  // Comprime texto usando um algoritmo simples
-  private compressText(text: string): string {
-    // Implementação básica de compressão
-    // Em produção, usar uma biblioteca de compressão real
-    return text.replace(/\s+/g, ' ').trim();
-  }
-
-  // Adiciona mensagem ao histórico
-  private addToMessageHistory(message: WebSocketMessage): void {
-    const key = `${message.type}-${message.id || Date.now()}`;
-    this.messageHistory.set(key, message);
-    
-    // Verificar limite de histórico
-    if (this.messageHistory.size > MAX_MESSAGE_HISTORY) {
-      this.cleanupOldMessages();
-    }
-  }
-
-  // Limpa mensagens antigas do histórico
-  private cleanupOldMessages(): void {
-    const now = Date.now();
-    const oneDayAgo = now - (24 * 60 * 60 * 1000); // 24 horas atrás
-    
-    // Converter para array para evitar problemas de iteração
-    const entries = Array.from(this.messageHistory.entries());
-    
-    for (const [key, message] of entries) {
-      if (message.timestamp && new Date(message.timestamp).getTime() < oneDayAgo) {
-        this.messageHistory.delete(key);
-      }
-    }
-    
-    // Se ainda estiver acima do limite, remover as mais antigas
-    if (this.messageHistory.size > MAX_MESSAGE_HISTORY) {
-      const messages = entries
-        .sort((a, b) => {
-          const timeA = new Date(a[1].timestamp || 0).getTime();
-          const timeB = new Date(b[1].timestamp || 0).getTime();
-          return timeA - timeB;
-        });
-      
-      const toRemove = messages.slice(0, messages.length - MAX_MESSAGE_HISTORY);
-      toRemove.forEach(([key]) => this.messageHistory.delete(key));
-    }
-  }
-
-  // Encerra a conexão WebSocket
-  public disconnect(): void {
-    if (this.socket) {
-      this.socket.close();
-      this.socket = null;
-    }
-    
-    this.stopReconnect();
-    this.stopHeartbeat();
-    
-    // Limpar intervalos
-    if (this.cleanupInterval) {
-      clearInterval(this.cleanupInterval);
-      this.cleanupInterval = null;
-    }
-    
-    if (this.batchProcessingInterval) {
-      clearInterval(this.batchProcessingInterval);
-      this.batchProcessingInterval = null;
-    }
-    
-    this.connectionState = ConnectionState.DISCONNECTED;
-    this.userId = null;
-    this.clearEventListeners();
-    this.messageQueue = [];
-    this.messageHistory.clear();
-    this.pendingMessages = [];
-  }
-
-  // Inicia o processo de limpeza periódica de mensagens antigas
-  private startMessageCleanup(): void {
-    if (this.cleanupInterval) {
-      clearInterval(this.cleanupInterval);
-    }
-    
+  // Iniciar intervalo de limpeza
+  private startCleanupInterval(): void {
     this.cleanupInterval = setInterval(() => {
       this.cleanupOldMessages();
     }, MESSAGE_CLEANUP_INTERVAL);
   }
 
-  // Inicia o processamento em lote de mensagens
-  private startBatchProcessing(): void {
-    if (this.batchProcessingInterval) {
-      clearInterval(this.batchProcessingInterval);
+  // Limpeza de mensagens antigas
+  private cleanupOldMessages(): void {
+    const now = Date.now();
+    const oneHourAgo = now - MESSAGE_CLEANUP_INTERVAL;
+    
+    this.messageHistory = this.messageHistory.filter(message => {
+      const messageTime = message.timestamp || 0;
+      return messageTime > oneHourAgo;
+    });
+    
+    this.log(LogLevel.DEBUG, `Limpeza concluída. Mensagens no histórico: ${this.messageHistory.length}`);
+  }
+
+  // Adicionar mensagem para processamento em lote
+  private addToPendingMessages(message: WebSocketMessage): void {
+    this.pendingMessages.push(message);
+    
+    // Processar em lote após um pequeno delay
+    if (this.batchProcessingTimeout) {
+      clearTimeout(this.batchProcessingTimeout);
     }
     
-    this.batchProcessingInterval = setInterval(() => {
-      this.processMessageBatch();
+    this.batchProcessingTimeout = setTimeout(() => {
+      this.processPendingMessages();
     }, BATCH_PROCESSING_INTERVAL);
   }
 
-  // Processa mensagens em lote
-  private processMessageBatch(): void {
-    if (this.pendingMessages.length === 0) return;
+  // Processar mensagens pendentes em lote
+  private processPendingMessages(): void {
+    if (this.pendingMessages.length === 0) {
+      return;
+    }
     
-    const batch = this.pendingMessages.splice(0, 10); // Processar até 10 mensagens por vez
+    const messages = [...this.pendingMessages];
+    this.pendingMessages = [];
     
-    batch.forEach(message => {
-      try {
-        this.processMessage(message);
-      } catch (error) {
-        this.log(LogLevel.ERROR, 'Erro ao processar mensagem em lote:', error);
-      }
-    });
+    try {
+      // Emitir eventos para todas as mensagens em lote
+      messages.forEach(message => {
+        this.emit(message.type, message);
+      });
+      
+      this.log(LogLevel.DEBUG, `Processadas ${messages.length} mensagens em lote`);
+    } catch (error) {
+      this.log(LogLevel.ERROR, 'Erro ao processar mensagens em lote:', error);
+    }
+  }
+
+  // Método utilitário para logging
+  private log(level: LogLevel, message: string, data?: any): void {
+    const timestamp = new Date().toISOString();
+    const logMessage = `[${timestamp}] [WebSocket] [${level}] ${message}`;
+    
+    if (data) {
+      console[level.toLowerCase() as keyof Console](logMessage, data);
+    } else {
+      console[level.toLowerCase() as keyof Console](logMessage);
+    }
+  }
+
+  // Getters para estado público
+  public get isConnected(): boolean {
+    return this.connectionState === ConnectionState.CONNECTED && this.isAuthenticated;
+  }
+
+  public get connectionStatus(): ConnectionState {
+    return this.connectionState;
+  }
+
+  public get currentUserId(): number | null {
+    return this.userId;
+  }
+
+  // Limpar listeners ao destruir
+  public destroy(): void {
+    this.disconnect();
+    this.eventHandlers.clear();
+    
+    if (this.cleanupInterval) {
+      clearInterval(this.cleanupInterval);
+      this.cleanupInterval = null;
+    }
+    
+    if (this.batchProcessingTimeout) {
+      clearTimeout(this.batchProcessingTimeout);
+      this.batchProcessingTimeout = null;
+    }
   }
 }
 

@@ -461,12 +461,14 @@ export class MemStorage implements IStorage {
   }
 
   // Initialize with some mock data
-  private initializeMockData() {
-    // Create mock users
+  private async initializeMockData() {
+    // Create mock users with hashed passwords
+    const { hashPassword } = await import('./auth');
+    
     const mockUsers: InsertUser[] = [
       {
         username: "john",
-        password: "password123",
+        password: await hashPassword("password123"),
         fullName: "John Doe",
         avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80",
         status: "Available",
@@ -481,7 +483,7 @@ export class MemStorage implements IStorage {
       },
       {
         username: "sarah",
-        password: "password123",
+        password: await hashPassword("password123"),
         fullName: "Sarah Johnson",
         avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80",
         status: "Online",
