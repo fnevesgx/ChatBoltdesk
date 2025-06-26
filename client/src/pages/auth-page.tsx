@@ -9,6 +9,7 @@ import { useThemeContext } from '@/lib/ThemeContext';
 import { VERSION } from '@/lib/version';
 import LanguageSelector from '@/components/LanguageSelector';
 import ApiOfflineMessage from '@/components/ApiOfflineMessage';
+import { SafeStorage } from '@/lib/safeStorage';
 
 // Definição dos banners rotativos com suporte a internacionalização
 const BANNERS = [
@@ -172,8 +173,15 @@ const AuthPage = () => {
 
   // Verifica se o IP está configurado no localStorage
   useEffect(() => {
-    if (!localStorage.getItem("IP")) {
-      localStorage.setItem("IP", window.location.hostname);
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        if (!localStorage.getItem("IP")) {
+          localStorage.setItem("IP", window.location.hostname);
+        }
+      }
+    } catch (error) {
+      console.warn("Não foi possível acessar localStorage:", error);
+      // Continue sem localStorage se não estiver disponível
     }
   }, []);
 

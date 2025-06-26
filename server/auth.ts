@@ -61,8 +61,8 @@ interface RuBOTUserData {
 export function getUrlService(hostname: string): string {
   // URL base corrigida sem o termo RuBOT_DesenvolvimentoDesenvolvimentoRuBOT
   return hostname.indexOf("localhost") < 0
-    ? "https://desenvolvimento.rubot.com.br/homologa"
-    : "https://desenvolvimento.rubot.com.br/homologa";
+    ? "https://desenvolvimento.rubot.com.br/desenvolvimento"
+    : "https://desenvolvimento.rubot.com.br/desenvolvimento";
 }
 
 /**

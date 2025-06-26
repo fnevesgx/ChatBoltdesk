@@ -1,0 +1,130 @@
+# Boltdesk - Integrated Customer Support Platform
+
+## Overview
+
+Boltdesk is a comprehensive customer support platform that integrates multiple communication channels (WhatsApp, Instagram, Telegram, Facebook, and Web Chat) into a unified interface. The application provides real-time messaging, ticket management, contact organization, and multi-language support. It features a modern React-based frontend with a Node.js/Express backend, using PostgreSQL for data persistence and WebSocket for real-time communication.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 19 with TypeScript
+- **Build Tool**: Vite for development and production builds
+- **UI Framework**: Tailwind CSS with shadcn/ui components
+- **State Management**: TanStack React Query for server state, React Context for global state
+- **Routing**: Wouter for lightweight client-side routing
+- **Styling**: Tailwind CSS with CSS variables for theming
+- **Icons**: Lucide React icons with custom SVG components
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js framework
+- **Language**: TypeScript with ES modules
+- **Authentication**: Passport.js with local strategy and session management
+- **Database ORM**: Drizzle ORM with PostgreSQL
+- **Real-time Communication**: WebSocket server for live messaging
+- **External API Integration**: Axios for HTTP requests to RuBOT API
+- **File Upload**: Multer for handling media uploads
+- **Email Service**: SendGrid for feedback and notifications
+
+### Database Schema Design
+- **Users**: User accounts with profile information and RuBOT authentication data
+- **Contacts**: Customer contacts with metadata and channel source information
+- **Messages**: Chat messages with support for text, media, and file attachments
+- **Tags**: Categorization system for contacts and conversations
+- **Departments**: Organizational structure for user management
+- **Shared Media**: File and media storage references
+
+## Key Components
+
+### Authentication System
+- **Local Authentication**: Username/password authentication with bcrypt hashing
+- **Session Management**: Express-session with PostgreSQL session store
+- **RuBOT Integration**: OAuth integration with external RuBOT platform
+- **Session Expiration Handling**: Automatic redirect to login on session expiry
+
+### Real-time Communication
+- **WebSocket Service**: Custom WebSocket implementation for real-time messaging
+- **Message Broadcasting**: Real-time message delivery between users
+- **Connection Management**: Automatic reconnection and heartbeat monitoring
+- **Error Handling**: Comprehensive error handling for connection issues
+
+### Multi-channel Support
+- **WhatsApp Integration**: Through RuBOT API for message sending/receiving
+- **Instagram**: Direct message support via RuBOT platform
+- **Telegram**: Bot integration for customer communication
+- **Facebook**: Messenger integration through RuBOT
+- **Web Chat**: Native web-based chat widget
+
+### Internationalization
+- **Multi-language Support**: Portuguese (Brazil), English (US), Spanish (Spain)
+- **Dynamic Language Switching**: Real-time language switching without page reload
+- **Browser Detection**: Automatic language detection based on browser preferences
+- **Persistent Preferences**: Language settings stored in localStorage
+
+## Data Flow
+
+### Message Flow
+1. **Incoming Messages**: External channels → RuBOT API → Boltdesk backend → WebSocket → Frontend
+2. **Outgoing Messages**: Frontend → Backend API → RuBOT API → External channels
+3. **Internal Messages**: Frontend → WebSocket → Backend → Database → Broadcast to connected clients
+
+### Authentication Flow
+1. **User Login**: Frontend → Backend authentication → Session creation → RuBOT OAuth (if configured)
+2. **Session Validation**: Middleware checks session validity on each protected route
+3. **Token Refresh**: Automatic token refresh for RuBOT integration
+4. **Logout**: Session destruction and WebSocket disconnection
+
+### Contact Management
+1. **Contact Synchronization**: Periodic sync with RuBOT API for contact updates
+2. **Local Storage**: Contacts cached locally with metadata
+3. **Real-time Updates**: WebSocket broadcasts for contact status changes
+4. **Filtering**: Client-side filtering by status, tags, and channels
+
+## External Dependencies
+
+### Core Dependencies
+- **@tanstack/react-query**: Server state management and caching
+- **@radix-ui/react-***: Accessible UI component primitives
+- **drizzle-orm**: Type-safe database ORM
+- **express**: Web framework for Node.js
+- **passport**: Authentication middleware
+- **ws**: WebSocket implementation
+- **axios**: HTTP client for API requests
+
+### Development Dependencies
+- **typescript**: Type checking and compilation
+- **vite**: Build tool and development server
+- **tailwindcss**: Utility-first CSS framework
+- **@types/***: TypeScript type definitions
+
+### External APIs
+- **RuBOT API**: Primary integration for multi-channel messaging
+- **SendGrid**: Email service for notifications and feedback
+- **OpenAI Whisper**: Audio transcription service (optional)
+
+## Deployment Strategy
+
+### Production Build
+- **Frontend**: Vite builds optimized static assets to `dist/public`
+- **Backend**: ESBuild compiles TypeScript server code to `dist/index.js`
+- **Database**: Drizzle migrations manage schema changes
+- **Static Files**: Served from `server/public` directory
+
+### Environment Configuration
+- **DATABASE_URL**: PostgreSQL connection string
+- **SESSION_SECRET**: Express session encryption key
+- **OPENAI_API_KEY**: OpenAI API key for transcription (optional)
+- **SENDGRID_API_KEY**: SendGrid API key for email services
+- **WEBHOOK_TOKEN**: Security token for webhook authentication
+
+### Deployment Targets
+- **Replit**: Configured for automatic deployment with autoscaling
+- **Docker**: Containerization support for cloud deployment
+- **Traditional Hosting**: Standard Node.js hosting compatible
+
+## Changelog
+
+- June 26, 2025. Initial setup
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.

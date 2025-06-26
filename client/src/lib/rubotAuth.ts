@@ -1,18 +1,33 @@
 // Funções utilitárias para manipulação de localStorage
 export const fGetStorage = (key: string) => {
   try {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return null;
+    }
     const value = localStorage.getItem(key);
     return value ? JSON.parse(value) : null;
-  } catch {
-    return localStorage.getItem(key);
+  } catch (error) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      console.warn(`Erro ao acessar localStorage para chave: ${key}`);
+      return null;
+    }
   }
 };
 
 export const fSetStorage = (key: string, value: any) => {
-  if (typeof value === 'object') {
-    localStorage.setItem(key, JSON.stringify(value));
-  } else {
-    localStorage.setItem(key, value);
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return;
+    }
+    if (typeof value === 'object') {
+      localStorage.setItem(key, JSON.stringify(value));
+    } else {
+      localStorage.setItem(key, value);
+    }
+  } catch (error) {
+    console.warn(`Erro ao definir localStorage para chave: ${key}`, error);
   }
 };
 
@@ -23,14 +38,22 @@ export const fErro = (message: string | any) => {
 
 // Determina a URL base do serviço - usado apenas para referência
 export const getUrlService = () => {
-  const ipStorage = localStorage.getItem("IP");
-  // Se IP não estiver definido, usa o padrão de produção
-  if (!ipStorage) {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return 'https://rubot.com.br/backoffice/';
+    }
+    const ipStorage = localStorage.getItem("IP");
+    // Se IP não estiver definido, usa o padrão de produção
+    if (!ipStorage) {
+      return 'https://rubot.com.br/backoffice/';
+    }
+    return (ipStorage.indexOf('localhost') < 0 
+      ? 'https://rubot.com.br/backoffice/' 
+      : 'https://desenvolvimento.rubot.com.br/homologa/');
+  } catch (error) {
+    console.warn('Erro ao acessar localStorage para URL do serviço:', error);
     return 'https://rubot.com.br/backoffice/';
   }
-  return (ipStorage.indexOf('localhost') < 0 
-    ? 'https://rubot.com.br/backoffice/' 
-    : 'https://desenvolvimento.rubot.com.br/homologa/');
 };
 
 /**
