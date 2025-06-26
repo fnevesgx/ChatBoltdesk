@@ -173,15 +173,8 @@ const AuthPage = () => {
 
   // Verifica se o IP está configurado no localStorage
   useEffect(() => {
-    try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        if (!localStorage.getItem("IP")) {
-          localStorage.setItem("IP", window.location.hostname);
-        }
-      }
-    } catch (error) {
-      console.warn("Não foi possível acessar localStorage:", error);
-      // Continue sem localStorage se não estiver disponível
+    if (!SafeStorage.getItem("IP")) {
+      SafeStorage.setItem("IP", window.location.hostname);
     }
   }, []);
 
