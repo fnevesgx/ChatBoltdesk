@@ -71,35 +71,7 @@ window.addEventListener('error', (event) => {
   }
 });
 
-// Sobrescrever console.error para filtrar mensagens específicas
-const originalConsoleError = console.error;
-console.error = (...args) => {
-  // Converter argumentos para string para análise
-  const message = args.join(' ').toLowerCase();
-  
-  // Lista de mensagens que devem ser silenciadas
-  const silencedMessages = [
-    'websocket connection',
-    'failed to construct',
-    'err_internet_disconnected',
-    'net::err_internet_disconnected',
-    'websocket is already in closing or closed state',
-    'websocket opening handshake timed out',
-    'the operation was aborted',
-    'fetch is aborted',
-    'the user aborted a request',
-    'signal is aborted without reason',
-    'aborted by the user'
-  ];
-  
-  // Verificar se a mensagem deve ser silenciada
-  const shouldSilence = silencedMessages.some(silenced => message.includes(silenced));
-  
-  if (!shouldSilence) {
-    // Chamar o console.error original apenas para mensagens não silenciadas
-    originalConsoleError.apply(console, args);
-  }
-};
+// Removendo sobrescrita do console.error para restaurar funcionamento da página
 
 // React 18 continua suportando o método createRoot para compatibilidade
 const root = createRoot(document.getElementById("root")!);
