@@ -417,7 +417,7 @@ const AuthPage = () => {
                       <FormItem>
                         <FormLabel>{txt.username}</FormLabel>
                         <FormControl>
-                          <Input placeholder="john.doe" {...field} />
+                          <Input placeholder="" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

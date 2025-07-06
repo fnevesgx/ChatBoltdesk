@@ -909,6 +909,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
         "express",
       );
 
+      // Enviar mensagem via BoltDesk API para canais externos
+      try {
+        const sender = await storage.getUser(messageData.senderId);
+        const receiver = await storage.getUser(messageData.receiverId);
+        
+        if (sender && receiver && sender.rubotAuth) {
+          const success = await sendMessageToBoltDesk(
+            sender,
+            receiver,
+            messageData.content,
+            messageData.mediaType || "text"
+          );
+          
+          if (success) {
+            log(
+              `Mensagem enviada com sucesso via BoltDesk API para ${receiver.phone}`,
+              "express",
+            );
+          } else {
+            log(
+              `Falha ao enviar mensagem via BoltDesk API para ${receiver.phone}`,
+              "express",
+            );
+          }
+        }
+      } catch (boltdeskError) {
+        log(
+          `Erro na integração BoltDesk: ${boltdeskError instanceof Error ? boltdeskError.message : "Erro desconhecido"}`,
+          "express",
+        );
+        // Não bloquear o fluxo principal se a integração falhar
+      }
+
       res.status(201).json(newMessage);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -1163,6 +1196,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Authentication is now handled by passport in auth.ts
 
+  // Função auxiliar para enviar mensagens via BoltDesk API
+  async function sendMessageToBoltDesk(
+    user: User,
+    contact: User,
+    messageContent: string,
+    messageType: string = "text"
+  ): Promise<boolean> {
+    try {
+      if (!user.rubotAuth?.token || !contact.phone) {
+        log(
+          `Dados insuficientes para enviar mensagem via BoltDesk: token=${!!user.rubotAuth?.token}, phone=${!!contact.phone}`,
+          "express",
+        );
+        return false;
+      }
+
+      const urlService = getUrlService(
+        user.rubotAuth.campanhaAtual?.EncurtadorURLWhatsOficial || "",
+      );
+      const url = `${urlService}/boltapi/chat/v1/EnviarMensagemTemplate/${user.rubotAuth.campanhaAtual?.EncurtadorURLGUID}`;
+
+      // Estrutura de dados para envio de mensagem template
+      const requestData = {
+        numero_telefone: contact.phone,
+        codigo_modelo: "texto_simples", // Template padrão para texto simples
+        componentes_template: {
+          texto: messageContent
+        }
+      };
+
+      log(
+        `Enviando mensagem para ${contact.fullName} (${contact.phone}) via BoltDesk API: ${url}`,
+        "express",
+      );
+
+      const response = await axios.post(url, requestData, {
+        headers: {
+          Authorization: `Bearer ${user.rubotAuth.token}`,
+          "Content-Type": "application/json",
+        },
+        timeout: 10000,
+      });
+
+      if (response.status === 200) {
+        log(
+          `Mensagem enviada com sucesso via BoltDesk para ${contact.phone}`,
+          "express",
+        );
+        return true;
+      } else {
+        log(
+          `Erro ao enviar mensagem via BoltDesk: Status ${response.status}`,
+          "express",
+        );
+        return false;
+      }
+    } catch (error) {
+      log(
+        `Erro ao enviar mensagem via BoltDesk API: ${error instanceof Error ? error.message : "Erro desconhecido"}`,
+        "express",
+      );
+      return false;
+    }
+  }
+
   // Função para buscar mensagens da API do RuBOT
   async function fetchRuBOTMessages(
     user: User,
@@ -1261,6 +1359,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           JSON.stringify(error.response.data).substring(0, 1000),
         );
       }
+      return []; // Retornar array vazio se houver erro
     }
   }
 
@@ -1277,10 +1376,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
 
     // Determinar se estamos usando a nova API ou a antiga
-    const isNewApi = Array.isArray(response.data);
-    const messageData = isNewApi
-      ? response.data
-      : response.data?.SdtChatMessageReact || [];
+    const isNewApi = Array.isArray(response.data.Mensagens);
+    const messageData = isNewApi ? response.data?.Mensagens : response.data?.SdtChatMessageReact || [];
 
     console.log(
       `Resposta da API de mensagens recebida. Formato: ${isNewApi ? "Nova API (array)" : "API antiga (objeto)"}, Total de mensagens: ${messageData.length}`,
