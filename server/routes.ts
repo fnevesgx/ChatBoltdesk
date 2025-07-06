@@ -1196,7 +1196,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Authentication is now handled by passport in auth.ts
 
-  // Função auxiliar para enviar mensagens via BoltDesk API
+  // Função auxiliar para enviar mensagens via BoltDesk API usando EnviarMensagem
   async function sendMessageToBoltDesk(
     user: User,
     contact: User,
@@ -1215,19 +1215,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const urlService = getUrlService(
         user.rubotAuth.campanhaAtual?.EncurtadorURLWhatsOficial || "",
       );
-      const url = `${urlService}/boltapi/chat/v1/EnviarMensagemTemplate/${user.rubotAuth.campanhaAtual?.EncurtadorURLGUID}`;
+      const url = `${urlService}/boltapi/chat/v1/EnviarMensagem/${user.rubotAuth.campanhaAtual?.EncurtadorURLGUID}`;
 
-      // Estrutura de dados para envio de mensagem template
+      // Codificar mensagem em base64 conforme especificação da API
+      const mensagem64 = Buffer.from(messageContent, 'utf8').toString('base64');
+
+      // Estrutura de dados para EnviarMensagem conforme API spec
       const requestData = {
+        origem_servico: 1, // 1 para WhatsApp (conforme padrão da API)
         numero_telefone: contact.phone,
-        codigo_modelo: "texto_simples", // Template padrão para texto simples
-        componentes_template: {
-          texto: messageContent
-        }
+        mensagem64: mensagem64,
+        resposta_codigo: 0 // Código padrão para nova mensagem
       };
 
       log(
-        `Enviando mensagem para ${contact.fullName} (${contact.phone}) via BoltDesk API: ${url}`,
+        `Enviando mensagem para ${contact.fullName} (${contact.phone}) via BoltDesk EnviarMensagem API: ${url}`,
+        "express",
+      );
+      log(
+        `Dados da requisição: ${JSON.stringify(requestData, null, 2)}`,
         "express",
       );
 
@@ -1239,9 +1245,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         timeout: 10000,
       });
 
-      if (response.status === 200) {
+      if (response.status === 200 && response.data) {
         log(
-          `Mensagem enviada com sucesso via BoltDesk para ${contact.phone}`,
+          `Mensagem enviada com sucesso via BoltDesk para ${contact.phone}. Código da mensagem: ${response.data.codigo_mensagem}`,
+          "express",
+        );
+        log(
+          `Resposta do RuBOT: ${response.data.RubotResponse}`,
           "express",
         );
         return true;
@@ -1257,6 +1267,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         `Erro ao enviar mensagem via BoltDesk API: ${error instanceof Error ? error.message : "Erro desconhecido"}`,
         "express",
       );
+      if (axios.isAxiosError(error) && error.response) {
+        log(
+          `Detalhes do erro HTTP: Status ${error.response.status}, Data: ${JSON.stringify(error.response.data)}`,
+          "express",
+        );
+      }
       return false;
     }
   }

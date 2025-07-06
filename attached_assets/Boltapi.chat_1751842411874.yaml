@@ -1,0 +1,1739 @@
+openapi: 3.0.0
+info:
+  title: "chat"
+  description: "chat"
+  version: "20250703230857"
+servers:
+  - url: http://localhost/RuBOT_AllVersionsDesenvolvimentoRuBOT/Boltapi/chat/v1
+paths:
+  /AssumirFila/{EncurtadorURLGUID}:
+    post:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.AssumirFila"
+      summary: "AssumirFila"
+      security: 
+        - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssumirFilaInput"
+      
+      responses:
+        200:
+          description: "Successful operation"
+        404:
+          description: "Not found"
+
+  /AtualizaContato/{EncurtadorURLGUID}:
+    post:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.AtualizaContato"
+      summary: "AtualizaContato"
+      security: 
+        - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+
+
+
+
+
+
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AtualizaContatoInput"
+      
+      responses:
+        200:
+          description: "Successful operation"
+        404:
+          description: "Not found"
+
+  /ListaCampanha/{EncurtadorURLGUID}:
+    get:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.ListaCampanhasbyId"
+      summary: "ListaCampanhasbyId"
+      security: 
+        - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+      
+      responses:
+        200:
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SdtListaCampanhas"  
+
+        404:
+          description: "Not found"
+
+  /ListaCampanhas:
+    get:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.ListaCampanhas"
+      summary: "ListaCampanhas"
+      security: 
+        - oAuthGXGAM: []
+      
+      responses:
+        200:
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SdtListaCampanhas"  
+
+        404:
+          description: "Not found"
+
+  /ListaUsuarios:
+    post:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.ListaUsuarios__post"
+      summary: "ListaUsuarios__post"
+      security: 
+        - oAuthGXGAM: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListaUsuarios__postInput"
+      
+      responses:
+        200:
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SdtUsuarios_SdtUsuariosItem"  
+
+        404:
+          description: "Not found"
+
+
+    get:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.ListaUsuarios__get"
+      summary: "ListaUsuarios__get"
+      security: 
+        - oAuthGXGAM: []
+      
+      responses:
+        200:
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SdtUsuarios_SdtUsuariosItem"  
+
+        404:
+          description: "Not found"
+
+  /RetornaUsuarios/{EncurtadorURLGUID}:
+    get:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.RetornaUsuarios"
+      summary: "RetornaUsuarios"
+      security: 
+        - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+      
+      responses:
+        200:
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SdtUsuariosReact"  
+
+        404:
+          description: "Not found"
+
+  /RetornaTags/{EncurtadorURLGUID}:
+    get:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.RetornaTags"
+      summary: "RetornaTags"
+      security: 
+        - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+      
+      responses:
+        200:
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                type: "string"
+
+
+        404:
+          description: "Not found"
+
+  /ListaDepartamentos:
+    get:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.ListaDepartamentos"
+      summary: "ListaDepartamentos"
+      security: 
+        - oAuthGXGAM: []
+      
+      responses:
+        200:
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SdtDepartamentosApi"  
+
+        404:
+          description: "Not found"
+
+  /ListaContatos/{EncurtadorURLGUID}:
+    post:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.ListaContatos"
+      summary: "ListaContatos"
+      security: 
+        - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+
+
+
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListaContatosInput"
+      
+      responses:
+        200:
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SdtContatosApi"  
+
+        404:
+          description: "Not found"
+
+  /AssumirAtendidmento:
+    post:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.AssumirAtendidmento"
+      summary: "AssumirAtendidmento"
+      security: 
+        - oAuthGXGAM: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssumirAtendidmentoInput"
+      
+      responses:
+        200:
+          description: "Successful operation"
+        404:
+          description: "Not found"
+
+  /EncerrarAtendimento/{EncurtadorURLGUID}:
+    post:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.EncerrarAtendimento"
+      summary: "EncerrarAtendimento"
+      security: 
+        - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+
+
+
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EncerrarAtendimentoInput"
+      
+      responses:
+        200:
+          description: "Successful operation"
+        404:
+          description: "Not found"
+
+  /AlterarAtendente:
+    post:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.AlterarAtendente"
+      summary: "AlterarAtendente"
+      security: 
+        - oAuthGXGAM: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlterarAtendenteInput"
+      
+      responses:
+        200:
+          description: "Successful operation"
+        404:
+          description: "Not found"
+
+  /EstenderHorarioAtendimentoChat/{EncurtadorURLGUID}:
+    post:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.EstenderHorarioAtendimentoChat"
+      summary: "EstenderHorarioAtendimentoChat"
+      security: 
+        - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EstenderHorarioAtendimentoChatInput"
+      
+      responses:
+        200:
+          description: "Successful operation"
+        404:
+          description: "Not found"
+
+  /AtualizaCampanhaUsuarioChat/{EncurtadorURLGUID}:
+    get:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.AtualizaCampanhaUsuarioChat"
+      summary: "AtualizaCampanhaUsuarioChat"
+      security: 
+        - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+      
+      responses:
+        200:
+          description: "Successful operation"
+        404:
+          description: "Not found"
+
+  /RapidResponses/{EncurtadorURLGUID}:
+    get:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.RapidResponses"
+      summary: "RapidResponses"
+      security: 
+        - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+      
+      responses:
+        200:
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/sdtRapidResponses"  
+
+        404:
+          description: "Not found"
+
+  /ModeloMensagens/{EncurtadorURLGUID}:
+    get:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.ModeloMensagens"
+      summary: "ModeloMensagens"
+      security: 
+        - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+      
+      responses:
+        200:
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/sdtModeloMensagem"  
+
+        404:
+          description: "Not found"
+
+  /ListaMensagens/{EncurtadorURLGUID}/{numero_telefone}:
+    post:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.ListaMensagens"
+      summary: "ListaMensagens"
+      security: 
+        - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+        - name: "numero_telefone"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+
+
+
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListaMensagensInput"
+      
+      responses:
+        200:
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SdtMensagensV2_SdtMensagensV2Item"  
+
+        404:
+          description: "Not found"
+
+  /EnviarPesquisaDeSatisfacao/{&EncurtadorURLGUID}:
+    post:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.EnviarPesquisaDeSatisfacao"
+      summary: "EnviarPesquisaDeSatisfacao"
+      security: 
+        - oAuthGXGAM: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnviarPesquisaDeSatisfacaoInput"
+      
+      responses:
+        200:
+          description: "Successful operation"
+        404:
+          description: "Not found"
+
+  /EnviarMensagem/{EncurtadorURLGUID}:
+    post:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.EnviarMensagem"
+      summary: "EnviarMensagem"
+      security: 
+        - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+
+
+
+
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnviarMensagemInput"
+      
+      responses:
+        200:
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnviarMensagemOutput"
+        404:
+          description: "Not found"
+
+  /EnviarMensagemTemplate/{EncurtadorURLGUID}:
+    post:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.EnviarMensagemTemplate"
+      summary: "EnviarMensagemTemplate"
+      security: 
+        - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+
+
+
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnviarMensagemTemplateInput"
+      
+      responses:
+        200:
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnviarMensagemTemplateOutput"
+        404:
+          description: "Not found"
+
+  /MarcarVisualizado/{EncurtadorURLGUID}:
+    post:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.MarcarVisualizado"
+      summary: "MarcarVisualizado"
+      security: 
+        - oAuthGXGAM: []
+      parameters:
+        - name: "EncurtadorURLGUID"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+
+
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarcarVisualizadoInput"
+      
+      responses:
+        200:
+          description: "Successful operation"
+        404:
+          description: "Not found"
+
+  /MarcarVisualizado/{EncurtadorURLCodigo}:
+    get:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.CarregarLembretes"
+      summary: "CarregarLembretes"
+      security: 
+        - oAuthGXGAM: []
+      parameters:
+        - name: "Encurtadorurlguid"
+          in: "query"
+          required: false
+          schema:
+            type: "string"
+            
+        - name: "Vertodos"
+          in: "query"
+          required: false
+          schema:
+            type: "string"
+            
+        - name: "EncurtadorURLCodigo"
+          in: "path"
+          required: true
+          schema:
+            type: "integer"
+            format: "int64"
+      
+      responses:
+        200:
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AgendarDisparoLembrete_AgendarDisparoLembreteItem"  
+
+        404:
+          description: "Not found"
+
+  /ValidaNumeroWhatsApp:
+    post:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.ValidaNumeroWhatsApp"
+      summary: "ValidaNumeroWhatsApp"
+      security: 
+        - oAuthGXGAM: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValidaNumeroWhatsAppInput"
+      
+      responses:
+        200:
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                type: "string"
+
+
+        404:
+          description: "Not found"
+
+  /RetornaConfiguracaoCampanhaChat/{&EncurtadorURLCodigo}:
+    post:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.RetornaConfiguracaoCampanhaChat"
+      summary: "RetornaConfiguracaoCampanhaChat"
+      security: 
+        - oAuthGXGAM: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RetornaConfiguracaoCampanhaChatInput"
+      
+      responses:
+        200:
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SdtClienteChat"  
+
+        404:
+          description: "Not found"
+
+  /EnviaListaOpcoes/{&EncurtadorURLCodigo}:
+    post:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.EnviaListaOpcoes"
+      summary: "EnviaListaOpcoes"
+      security: 
+        - oAuthGXGAM: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnviaListaOpcoesInput"
+      
+      responses:
+        200:
+          description: "Successful operation"
+        404:
+          description: "Not found"
+
+  /EncaminharMensagem/{&EncurtadorURLCodigo}:
+    post:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.EncaminharMensagem"
+      summary: "EncaminharMensagem"
+      security: 
+        - oAuthGXGAM: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EncaminharMensagemInput"
+      
+      responses:
+        200:
+          description: "Successful operation"
+        404:
+          description: "Not found"
+
+  /verificaclientid:
+    get:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.verificaclientid"
+      summary: "verificaclientid"
+      security: 
+        - oAuthGXGAM: []
+      
+      responses:
+        200:
+          description: "Successful operation"
+          content:
+            application/json:
+              schema:
+                type: "boolean"
+
+
+        404:
+          description: "Not found"
+
+  /logoff:
+    get:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.logoff"
+      summary: "logoff"
+      security: 
+        - oAuthGXGAM: []
+      
+      responses:
+        200:
+          description: "Successful operation"
+        404:
+          description: "Not found"
+
+  /User/{UserId}/UpdateStatus:
+    post:
+      tags:
+        - Boltapi  
+      operationId: "Boltapi.chat.UpdateUserChatStatusbyId"
+      summary: "Update user chat status by providing their id."
+      security: 
+        - oAuthGXGAM: []
+      parameters:
+        - name: "UserId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+            
+
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserChatStatusbyIdInput"
+      
+      responses:
+        200:
+          description: "Successful operation"
+        404:
+          description: "Not found"
+
+components:
+  securitySchemes:
+    oAuthGXGAM:
+      type: oauth2
+      description: GAM OAuth 2
+      flows:
+        password:          
+          tokenUrl: http://localhost/RuBOT_AllVersionsDesenvolvimentoRuBOT/oauth/gam/v2.0/access_token
+          scopes: 
+            fullcontrol: Full access
+
+  schemas:
+    EnviarMensagemOutput:
+      properties:
+        codigo_mensagem:
+          type: "integer"
+          format: "int64"
+        RubotResponse:
+          type: "string"
+
+    EnviarMensagemTemplateOutput:
+      properties:
+        isSended:
+          type: "boolean"
+        RubotResponse:
+          type: "string"
+
+
+
+
+
+
+
+
+
+
+    AssumirFilaInput:  
+      properties:
+        codigo_atendimento:
+          type: "integer"
+          format: "int64"
+
+    AtualizaContatoInput:  
+      properties:
+        identificador_contato:
+          type: "string"
+        alias_contato:
+          type: "string"
+        email_contato:
+          type: "string"
+        tag_contato:
+          type: "string"
+        obs_contato:
+          type: "string"
+        codigo_integracao_contato:
+          type: "string"
+
+
+
+    ListaUsuarios__postInput:  
+      properties:
+        departamento:
+          type: "string"
+        id_usuario:
+          type: "string"
+        bloqueado:
+          type: "string"
+        bot:
+          type: "string"
+        utilizachat:
+          type: "string"
+
+
+
+
+
+    ListaContatosInput:  
+      properties:
+        status_atendimento:
+          type: "string"
+        fila_atendimento:
+          type: "string"
+        Pesquisa:
+          type: "string"
+
+    AssumirAtendidmentoInput:  
+      properties:
+        id_contato:
+          type: "string"
+
+    EncerrarAtendimentoInput:  
+      properties:
+        atendimento_codigo:
+          type: "integer"
+          format: "int64"
+        observacao:
+          type: "string"
+        tags:
+          type: "string"
+
+    AlterarAtendenteInput:  
+      properties:
+        id_contato:
+          type: "string"
+        id_usuario:
+          type: "string"
+        texto_transferencia:
+          type: "string"
+        contato_exclusivoatendente:
+          type: "boolean"
+
+    EstenderHorarioAtendimentoChatInput:  
+      properties:
+        codigo_atendimento:
+          type: "integer"
+          format: "int64"
+
+
+
+
+    ListaMensagensInput:  
+      properties:
+        codigo_atendimento:
+          type: "integer"
+          format: "int64"
+        id_usuario:
+          type: "string"
+        Pesquisa:
+          type: "string"
+
+    EnviarPesquisaDeSatisfacaoInput:  
+      properties:
+        id_contato:
+          type: "string"
+
+    EnviarMensagemInput:  
+      properties:
+        origem_servico:
+          type: "integer"
+          format: "int32"
+        numero_telefone:
+          type: "string"
+        mensagem64:
+          type: "string"
+        resposta_codigo:
+          type: "integer"
+          format: "int64"
+
+    EnviarMensagemTemplateInput:  
+      properties:
+        numero_telefone:
+          type: "string"
+        codigo_modelo:
+          type: "string"
+        componentes_template:
+          description: "Sdt Componentes Template"
+          $ref: "#/components/schemas/SdtComponentesTemplate"
+
+    MarcarVisualizadoInput:  
+      properties:
+        LembreteID:
+          type: "integer"
+          format: "int64"
+        EncurtadorURLCodigo:
+          type: "integer"
+          format: "int64"
+
+
+    ValidaNumeroWhatsAppInput:  
+      properties:
+        numero_telefone:
+          type: "string"
+
+    RetornaConfiguracaoCampanhaChatInput:  
+      properties:
+        EncurtadorURLGUID:
+          type: "string"
+        numero_telefone:
+          type: "string"
+
+    EnviaListaOpcoesInput:  
+      properties:
+        EncurtadorURLGUID:
+          type: "string"
+        sections:
+          description: "sections"
+          $ref: "#/components/schemas/sections"
+
+    EncaminharMensagemInput:  
+      properties:
+        EncurtadorURLGUID:
+          type: "string"
+        id_contato:
+          type: "string"
+        id_mensagem:
+          type: "integer"
+          format: "int64"
+
+
+
+    UpdateUserChatStatusbyIdInput:  
+      properties:
+        UserChatStatus:
+          type: "integer"
+          format: "int32"
+  
+    SdtListaCampanhas:
+      properties:
+        codigo_campanha:
+          description: "Campanha"
+          type: "integer"
+          format: "int64"
+        identificador_campanha:
+          description: "GUID"
+          type: "string"
+        nome_campanha:
+          description: "Campanha"
+          type: "string"
+        imagem_campanha:
+          description: "Imagem"
+          type: "string"
+
+
+
+    SdtUsuarios_SdtUsuariosItem:
+      properties:
+        UsuarioAltTms:
+          description: "Último Acesso"
+          type: "string"
+          format: "date-time"
+        UsuarioClientID:
+          description: "Usuario Client ID"
+          type: "string"
+        UsuarioCodigo:
+          description: "Usuário"
+          type: "integer"
+          format: "int64"
+        UsuarioConectado:
+          description: "Usuario Online"
+          type: "string"
+        UsuarioDataNasc:
+          description: "Data Nascimento"
+          type: "string"
+          format: "date"
+        UsuarioDepartamento:
+          description: "Departamento"
+          type: "string"
+        UsuarioEmail:
+          description: "Email"
+          type: "string"
+        UsuarioStatusChat:
+          description: "Usuario Status Chat"
+          type: "string"
+        UsuarioGUID:
+          description: "GUID"
+          type: "string"
+        UsuarioIncTms:
+          description: "Inclusão"
+          type: "string"
+          format: "date-time"
+        UsuarioDepartamentoPrioridade:
+          description: "Usuario Departamento Prioridade"
+          type: "integer"
+          format: "int32"
+        UsuarioIPUltimoAcesso:
+          description: "IP Último Acesso"
+          type: "string"
+        UsuarioLigaDesligaServico:
+          description: "Usuario Liga Desliga Servico"
+          type: "string"
+        UsuarioNome:
+          description: "Nome"
+          type: "string"
+        UsuarioPais:
+          description: "País"
+          type: "integer"
+          format: "int32"
+        UsuarioPerfil:
+          description: "Perfil"
+          type: "string"
+        UsuarioPerfilNome:
+          description: "Perfil"
+          type: "string"
+        UsuarioUltAcesso:
+          description: "Usuario Ult Acesso"
+          type: "string"
+          format: "date-time"
+        UsuarioVisTodasMensagens:
+          description: "Visualiza Todas Mensagens"
+          type: "string"
+        UsuarioVisTodosContatoChat:
+          description: "Visualiza Todos Contatos"
+          type: "string"
+        UsuarioEmAtendimento:
+          description: "Usuario Em Atendimento"
+          type: "string"
+        UsuarioEmAtendimentoQtd:
+          description: "Usuario Em Atendimento Qtd"
+          type: "integer"
+          format: "int64"
+        UsuarioAtendimentoHoje:
+          description: "Usuario Atendimento Hoje"
+          type: "integer"
+          format: "int64"
+        UsuarioAtendimentoMes:
+          description: "Usuario Atendimento Mes"
+          type: "integer"
+          format: "int64"
+        UsuarioAtendimentoAno:
+          description: "Usuario Atendimento Ano"
+          type: "integer"
+          format: "int64"
+        UsuarioAtendimentoGeral:
+          description: "Usuario Atendimento Geral"
+          type: "integer"
+          format: "int64"
+        UsuarioWhatsapp:
+          description: "Whatsapp"
+          type: "string"
+        UsuarioWhatsappTransfere:
+          description: "Usuario Whatsapp Transfere"
+          type: "string"
+        UsuarioNickName:
+          description: "Usuario Nick Name"
+          type: "string"
+        UsuarioBloqueado:
+          description: "Bloqueado"
+          type: "string"
+        UsuarioBOT:
+          description: "Usuario BOT"
+          type: "string"
+        UsuarioUtilizaChat:
+          description: "Utiliza Chat"
+          type: "string"
+        UsuarioImagem:
+          description: "Usuario Imagem"
+          type: "string"
+
+
+
+    SdtUsuariosReact:
+      properties:
+        usuariocodigo:
+          description: "Usuário"
+          type: "integer"
+          format: "int64"
+        usuarioguid:
+          description: "GUID"
+          type: "string"
+        usuarioclientid:
+          description: "Usuario Client ID"
+          type: "string"
+        usuarionome:
+          description: "Nome"
+          type: "string"
+        usuarioemail:
+          description: "Email"
+          type: "string"
+        usuariodepartamento:
+          description: "Departamento"
+          type: "string"
+        usuariodepartamentoprioridade:
+          description: "Usuario Departamento Prioridade"
+          type: "integer"
+          format: "int32"
+        usuarioconectado:
+          description: "Usuario Online"
+          type: "string"
+
+
+
+    SdtDepartamentosApi:
+      properties:
+        DepartamentoGUID:
+          description: "Departamento GUID"
+          type: "string"
+        DepartamentoCodigo:
+          description: "Departamento Codigo"
+          type: "integer"
+          format: "int64"
+        DepartamentoNome:
+          description: "Departamento Nome"
+          type: "string"
+        DepartamentoNumero:
+          description: "Departamento Numero"
+          type: "integer"
+          format: "int64"
+        DepartamentoUsuarioResponsavel:
+          description: "Departamento Usuario Responsavel"
+          type: "string"
+        DepartamentoUsuarioResponsavelNome:
+          description: "Departamento Usuario Responsavel Nome"
+          type: "string"
+
+
+
+    SdtContatosApi:
+      properties:
+        numero_contato:
+          description: "Número"
+          type: "string"
+        numero_mask_contato:
+          description: "Número"
+          type: "string"
+        alias_contato:
+          description: "Nome (Alías)"
+          type: "string"
+        id_contato:
+          description: "Contato GUID"
+          type: "string"
+        tag_contato:
+          description: "Tag"
+          type: "string"
+        email_contato:
+          description: "Contato Email"
+          type: "string"
+        integracao_contato:
+          description: "Contato Codigo Integracao"
+          type: "string"
+        origem_contato:
+          description: "origem_contato"
+          type: "string"
+        observacao_contato:
+          description: "Contato Obs"
+          type: "string"
+        ultima_mensagem_contato:
+          description: "Última Mensagem"
+          type: "string"
+        horario_ultimamensagem_contato:
+          description: "Data e Hora"
+          type: "string"
+          format: "date-time"
+        tipo_ultimamensagem_contato:
+          description: "tipo_ultimamensagem_contato"
+          type: "string"
+        midia_ultimamensgagem_contato:
+          description: "midia_ultimamensgagem_contato"
+          type: "string"
+        id_ultimoatendente:
+          description: "id_ultimoatendente"
+          type: "string"
+        nome_ultimoatendente:
+          description: "nome_ultimoatendente"
+          type: "string"
+        id_atendimento:
+          description: "Atendimento Codigo"
+          type: "integer"
+          format: "int64"
+        departamento_atendimento:
+          description: "Atendimento Departamento"
+          type: "string"
+        falar_atendente_contato:
+          description: "falar_atendente_contato"
+          type: "string"
+        data_atendimento:
+          description: "Atendimento Data"
+          type: "string"
+          format: "date"
+        tempo_atendimento:
+          description: "Tempo"
+          type: "string"
+        qtd_mensagens_atendimento:
+          description: "Qtd. Mensagens"
+          type: "integer"
+          format: "int64"
+        data_hora_atendimento:
+          description: "Atendimento Tms"
+          type: "string"
+          format: "date-time"
+        fim_atendimento:
+          description: "Atendimento Tms Fim"
+          type: "string"
+          format: "date-time"
+        situacao_atendimento:
+          description: "situacao_atendimento"
+          type: "string"
+        tipo_atendimento:
+          description: "tipo_atendimento"
+          type: "string"
+        integracao_atendimento:
+          description: "integracao_atendimento"
+          type: "string"
+        idioma_contato:
+          description: "idioma_contato"
+          type: "string"
+        primeiro_contato:
+          description: "primeiro_contato"
+          type: "string"
+        qtd_atendimentos:
+          description: "qtd_atendimentos"
+          type: "integer"
+          format: "int64"
+        criacao_contato:
+          description: "criacao_contato"
+          type: "string"
+          format: "date"
+        departamento_ultimo_contato:
+          description: "departamento_ultimo_contato"
+          type: "string"
+        avatar:
+          description: "avatar"
+          type: "string"
+
+
+
+    sdtRapidResponses:
+      properties:
+        name:
+          description: "name"
+          type: "string"
+        description:
+          description: "description"
+          type: "string"
+        image:
+          description: "image"
+          type: "string"
+
+
+
+    sdtModeloMensagem:
+      properties:
+        ModeloMensagemCodigo:
+          description: "Código"
+          type: "integer"
+          format: "int64"
+        ModeloMensagemTexto:
+          description: "Texto Mensagem"
+          type: "string"
+        ModeloMensagemPrincipal:
+          description: "Principal"
+          type: "string"
+        ModeloMensagemCategoria:
+          description: "Modelo Mensagem Categoria"
+          type: "string"
+        ModeloMensagemStatus:
+          description: "Modelo Mensagem Status"
+          type: "string"
+        ModeloMensagemIntegracao:
+          description: "Integração"
+          type: "string"
+
+        Tags:
+          type: array
+          items:
+            description: Tag
+            $ref: "#/components/schemas/sdtModeloMensagem.Tags_Tag"
+
+
+    sdtModeloMensagem.Tags_Tag:
+      properties:
+        ModeloMensagemTagSeq:
+          description: "Modelo Mensagem Tag Seq"
+          type: "integer"
+          format: "int32"
+        ModeloMensagemTagChave:
+          description: "Modelo Mensagem Tag Chave"
+          type: "string"
+        ModeloMensagemTagCustomizada:
+          description: "Modelo Mensagem Tag Customizada"
+          type: "string"
+        ModeloMensagemTagDescricao:
+          description: "Modelo Mensagem Tag Descricao"
+          type: "string"
+
+
+      x-gx-level: "sdtModeloMensagem"
+
+    SdtMensagensV2_SdtMensagensV2Item:
+      properties:
+        texto_mensagem:
+          description: "texto_mensagem"
+          type: "string"
+        chatguid_mensagem:
+          description: "chatguid_mensagem"
+          type: "string"
+        file_thumb:
+          description: "file_thumb"
+          type: "string"
+        file_name:
+          description: "file_name"
+          type: "string"
+        tipo_mensagem:
+          description: "tipo_mensagem"
+          type: "string"
+        tipo_midia_mensagem:
+          description: "tipo_midia_mensagem"
+          type: "string"
+        url_midia_mensagem:
+          description: "url_midia_mensagem"
+          type: "string"
+        horario_Mensagem:
+          description: "horario_Mensagem"
+          type: "string"
+          format: "date-time"
+        id_atendimento:
+          description: "id_atendimento"
+          type: "string"
+
+
+
+    SdtComponentesTemplate:
+      properties:
+        Corpo:
+          type: array
+          items:
+            description: CorpoItem
+            $ref: "#/components/schemas/SdtComponentesTemplate.Corpo_CorpoItem"
+
+        LinkBotao:
+          $ref: "#/components/schemas/SdtComponentesTemplate.LinkBotao"
+
+
+    SdtComponentesTemplate.Corpo_CorpoItem:
+      properties:
+        Variavel:
+          description: "Variavel"
+          type: "integer"
+          format: "int32"
+        Texto:
+          description: "Texto"
+          type: "string"
+
+
+      x-gx-level: "SdtComponentesTemplate"
+
+
+    SdtComponentesTemplate.LinkBotao:
+      properties:
+        Parametro:
+          description: "Parametro"
+          type: "string"
+
+
+      x-gx-level: "SdtComponentesTemplate"
+
+    AgendarDisparoLembrete_AgendarDisparoLembreteItem:
+      properties:
+        LembreteID:
+          description: "ID do Lembrete"
+          type: "integer"
+          format: "int64"
+        LembreteAgendamentoTms:
+          description: "Data e Hora"
+          type: "string"
+          format: "date-time"
+        EncurtadorURLCodigo:
+          description: "Campanha"
+          type: "integer"
+          format: "int64"
+        LembreteAgendamentoMensagem:
+          description: "Mensagem"
+          type: "string"
+        LembreteAgendamentoInicio:
+          description: "Lembrete Agendamento Inicio"
+          type: "string"
+          format: "date-time"
+        LembreteAgendamentoTermino:
+          description: "Lembrete Agendamento Termino"
+          type: "string"
+          format: "date-time"
+        LembreteVisualizado:
+          description: "Lembrete foi Visualizado"
+          type: "string"
+        LembreteAgendamentoParametro:
+          description: "Lembrete Agendamento Parametro"
+          type: "string"
+        LembreteAgendamentoNome:
+          description: "Lembrete Agendamento Nome"
+          type: "string"
+        InicioEnvioLembrete:
+          description: "Inicio Envio Lembrete"
+          type: "string"
+          format: "date"
+        HoraInicioLembrete:
+          description: "Hora Inicio Lembrete"
+          type: "string"
+          format: "date-time"
+        HoraFimLembrete:
+          description: "Hora Fim Lembrete"
+          type: "string"
+          format: "date-time"
+        EncurtadorURLGUID:
+          description: "GUID"
+          type: "string"
+
+
+
+    SdtClienteChat:
+      properties:
+        ClienteCodigo:
+          description: "Cliente"
+          type: "integer"
+          format: "int64"
+        ClienteChatAguardarparaResponder:
+          description: "Tempo para responder mensagem automática"
+          type: "integer"
+          format: "int32"
+        ClienteChatCodigo:
+          description: "Código"
+          type: "string"
+        ClienteChatEnviarBoasVindas:
+          description: "Cliente Chat Enviar Boas Vindas"
+          type: "string"
+        ClienteChatMensagemInatividade:
+          description: "Mensagem Inatividade"
+          type: "string"
+        ClienteChatQtdMensagensConversa:
+          description: "Qtd. Mensagens Chat"
+          type: "integer"
+          format: "int32"
+        ClienteChatTempoInatividade:
+          description: "Tempo Inatividade Conversa Chat"
+          type: "integer"
+          format: "int64"
+        ClienteChatEnviarBoasVindasContatoIdent:
+          description: "Cliente Chat Enviar Boas Vindas Contato Ident"
+          type: "string"
+        ClienteChatUtilizaNroAtendimento:
+          description: "Cliente Chat Utiliza Nro Atendimento"
+          type: "string"
+        ClienteChatPesquisaSatisfacaoAviso:
+          description: "Cliente Chat Pesquisa Satisfacao Aviso"
+          type: "string"
+        UsuarioVisTodasMensagens:
+          description: "Visualiza Todas Mensagens"
+          type: "string"
+        ClienteChatQtdContatos:
+          description: "Qtd. Contatos Chat"
+          type: "integer"
+          format: "int32"
+        ClienteChatEnviaAtendenteMsg:
+          description: "Cliente Chat Envia Atendente Msg"
+          type: "string"
+        ClienteChatLimiteAtendimentoSimult:
+          description: "Cliente Chat Limite Atendimento Simult"
+          type: "integer"
+          format: "int32"
+        ClienteChatEncerrarAtenAutomatico:
+          description: "Cliente Chat Encerrar Aten Automatico"
+          type: "string"
+        ClienteChatCSS:
+          description: "Cliente Chat CSS"
+          type: "string"
+        UsuarioChatEmiteSom:
+          description: "Usuario Chat Emite Som"
+          type: "string"
+        ClienteChatEstilo:
+          description: "Cliente Chat Estilo"
+          type: "string"
+        ClienteChatUtilizaChatBot:
+          description: "Cliente Utiliza Chat Bot"
+          type: "string"
+        ClienteChatEmailChatBot:
+          description: "Cliente Chat Email Chat Bot"
+          type: "string"
+        ClienteChatSenhaChatBot:
+          description: "Cliente Chat Senha Chat Bot"
+          type: "string"
+        ClienteChatSaudacaoChatbot:
+          description: "Saudação Chatbot"
+          type: "string"
+        ClienteChatAtendimentoUltAtendente:
+          description: "Cliente Chat Atendimento Ult Atendente"
+          type: "string"
+        ClienteChatMensagemEncerramento:
+          description: "Cliente Chat Mensagem Encerramento"
+          type: "string"
+        ClienteChatMensagemTransferencia:
+          description: "Cliente Chat Mensagem Transferencia"
+          type: "string"
+        ClienteChatMostraOcultaBotaoBot:
+          description: "Cliente Chat Mostra Oculta Botao Bot"
+          type: "string"
+        ClienteChatDesligaBotMsgAut:
+          description: "Cliente Chat Desliga Bot Msg Aut"
+          type: "string"
+        ClienteChatPesquisaSatisfacao:
+          description: "Cliente Chat Pesquisa Satisfacao"
+          type: "string"
+        ClienteChatUtilizaPesquisaSatisfacao:
+          description: "Cliente Chat Utiliza Pesquisa Satisfacao"
+          type: "string"
+        ClienteChatEnviaMsgQuandoAtdHumano:
+          description: "Cliente Chat Envia Msg Quando Atd Humano"
+          type: "string"
+        ClienteChatEncaminhaParaSupervisor:
+          description: "Cliente Chat Encaminhar Para Supervisor"
+          type: "string"
+        ClienteChatUsaLGPD:
+          description: "Cliente Chat Escolhe Se Solicitara Aceitação dos Termos LGPD"
+          type: "string"
+        ClienteChatLGPDTexto:
+          description: "Cliente Chat LGPD Termos em Texto"
+          type: "string"
+        ClienteChatUtilizaAgendamento:
+          description: "Cliente Chat Utiliza Agendamento"
+          type: "string"
+        ClienteChatUtilizaAssinatura:
+          description: "Cliente Chat Utiliza Assinatura"
+          type: "string"
+        ClienteChatLGPDTextoAceita:
+          description: "Cliente Chat LGPDTexto Aceita"
+          type: "string"
+        ClienteChatLGPDTextoNaoAceita:
+          description: "Cliente Chat LGPDTexto Nao Aceita"
+          type: "string"
+        ClienteChatBotAdiantarAssuntoTexto:
+          description: "Cliente Chat Bot Adiantar Assunto Texto"
+          type: "string"
+        ClienteChatBotAdiantarAssunto:
+          description: "Cliente Chat Bot Adiantar Assunto"
+          type: "string"
+        ClienteChatDadosBot:
+          description: "Cliente Chat Dados Bot"
+          type: "string"
+        ClienteChatTagObrigaEncerramento:
+          description: "Cliente Chat Tag Obriga Encerramento"
+          type: "string"
+        ClienteChatMensagemLigacao:
+          description: "Cliente Chat Mensagem Ligacao"
+          type: "string"
+        ClienteChatRecebeLigacao:
+          description: "Cliente Chat Recebe Ligacao"
+          type: "string"
+        ClienteChatEnviarDigitando:
+          description: "Cliente Chat Enviar Digitando"
+          type: "string"
+        ClienteChatEncurtadorURLCodigo:
+          description: "Campanha"
+          type: "integer"
+          format: "int64"
+        ClienteChatAtendimentoTipoDistribuicao:
+          description: "Cliente Chat Atendimento Tipo Distribuicao"
+          type: "string"
+        ClienteChatSigameNomeGrupo:
+          description: "Cliente Chat Sigame Nome Grupo"
+          type: "string"
+        ClienteChatSigameTextoGrupo:
+          description: "Cliente Chat Sigame Texto Grupo"
+          type: "string"
+        ClienteChatSigameRemoveMembros:
+          description: "Cliente Chat Sigame Remove Membros"
+          type: "string"
+        ClienteChatSigameExcluiGrupo:
+          description: "Cliente Chat Sigame Exclui Grupo"
+          type: "string"
+
+
+
+    sections:
+      properties:
+        phone:
+          description: "phone"
+          type: "string"
+        isGroup:
+          description: "is Group"
+          type: "boolean"
+        description:
+          description: "description"
+          type: "string"
+        buttonText:
+          description: "button Text"
+          type: "string"
+
+        sections:
+          type: array
+          items:
+            description: sectionsItem
+            $ref: "#/components/schemas/sections.sections_sectionsItem"
+
+
+    sections.sections_sectionsItem:
+      properties:
+        title:
+          description: "title"
+          type: "string"
+
+        rows:
+          type: array
+          items:
+            description: rowsItem
+            $ref: "#/components/schemas/sections.sections.rows_rowsItem"
+
+      x-gx-level: "sections"
+
+    sections.sections.rows_rowsItem:
+      properties:
+        rowId:
+          description: "row Id"
+          type: "string"
+        title:
+          description: "title"
+          type: "string"
+        description:
+          description: "description"
+          type: "string"
+
+
+      x-gx-level: "sections.sections"
+
+ 
