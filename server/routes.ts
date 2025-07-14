@@ -841,9 +841,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/messages", ensureAuthenticated, async (req, res) => {
+  app.post("/api/sendmessages", ensureAuthenticated, async (req, res) => {
+    log("vai enviar mensagem:" + req.body);
+
     try {
-      console.log("Received message data:", req.body);
+      console.log("vai enviar mensagem:", req.body);
 
       // Garantir que todas as propriedades esperadas estão presentes
       const messageData = {
@@ -860,76 +862,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
         isRead: req.body.isRead || false,
       };
 
-      // Validar com o esquema
-      const validatedData = insertMessageSchema.parse(messageData);
-      console.log("Validated message data:", validatedData);
-
-      const newMessage = await storage.createMessage(validatedData);
-
-      // Update contact's last message and unread count
-      const contact = await storage.getContact(
-        validatedData.receiverId,
-        validatedData.senderId,
-      );
-      if (contact) {
-        await storage.updateUnreadCount(
-          validatedData.receiverId,
-          validatedData.senderId,
-          (contact.unreadCount || 0) + 1,
-        );
-      }
-
-      // If this message contains media, add it to shared media
-      if (
-        messageData.mediaUrl &&
-        (messageData.mediaType === "image" || messageData.mediaType === "file")
-      ) {
-        await storage.createSharedMedia({
-          messageId: newMessage.id,
-          mediaUrl: messageData.mediaUrl,
-          mediaType: messageData.mediaType,
-          timestamp: messageData.timestamp || new Date(),
-        });
-      }
-
-      // Notificar destinatário da nova mensagem via WebSocket (comunicação em tempo real)
-      sendMessageToUser(messageData.receiverId, {
-        type: "new_message",
-        message: newMessage,
-      });
-
-      // Também notificar o remetente (para atualizar a exibição em múltiplos dispositivos)
-      sendMessageToUser(messageData.senderId, {
-        type: "message_sent",
-        message: newMessage,
-      });
-
-      log(
-        `Mensagem enviada via WebSocket para os usuários ${messageData.senderId} e ${messageData.receiverId}`,
-        "express",
-      );
-
       // Enviar mensagem via BoltDesk API para canais externos
       try {
         const sender = await storage.getUser(messageData.senderId);
         const receiver = await storage.getUser(messageData.receiverId);
-        
-        if (sender && receiver && sender.rubotAuth) {
+        console.log("Sender: ", sender);
+        console.log("Receiver: ", receiver);
+
+        if (sender && sender.rubotAuth) {
           const success = await sendMessageToBoltDesk(
             sender,
-            receiver,
+            messageData.receiverId,
             messageData.content,
-            messageData.mediaType || "text"
+            messageData.mediaType || "text",
           );
-          
+
           if (success) {
             log(
-              `Mensagem enviada com sucesso via BoltDesk API para ${receiver.phone}`,
+              `Mensagem enviada com sucesso via BoltDesk API para ${messageData.receiverId}`,
               "express",
             );
           } else {
             log(
-              `Falha ao enviar mensagem via BoltDesk API para ${receiver.phone}`,
+              `Falha ao enviar mensagem via BoltDesk API para ${messageData.receiverId}`,
               "express",
             );
           }
@@ -942,9 +897,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Não bloquear o fluxo principal se a integração falhar
       }
 
-      res.status(201).json(newMessage);
+      res.status(201).json(messageData);
     } catch (error) {
       if (error instanceof z.ZodError) {
+        log("Validation error: " + JSON.stringify(error.errors));
         return res
           .status(400)
           .json({ message: "Invalid message data", errors: error.errors });
@@ -1201,10 +1157,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     user: User,
     contact: User,
     messageContent: string,
-    messageType: string = "text"
+    messageType: string = "text",
   ): Promise<boolean> {
     try {
-      if (!user.rubotAuth?.token || !contact.phone) {
+      console.log("sendMessageBoltDesk", "User", user);
+
+      if (!user.rubotAuth?.token || !contact) {
         log(
           `Dados insuficientes para enviar mensagem via BoltDesk: token=${!!user.rubotAuth?.token}, phone=${!!contact.phone}`,
           "express",
@@ -1218,25 +1176,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const url = `${urlService}/boltapi/chat/v1/EnviarMensagem/${user.rubotAuth.campanhaAtual?.EncurtadorURLGUID}`;
 
       // Codificar mensagem em base64 conforme especificação da API
-      const mensagem64 = Buffer.from(messageContent, 'utf8').toString('base64');
+      const mensagem64 = Buffer.from(messageContent, "utf8").toString("base64");
 
       // Estrutura de dados para EnviarMensagem conforme API spec
       const requestData = {
         origem_servico: 1, // 1 para WhatsApp (conforme padrão da API)
-        numero_telefone: contact.phone,
+        numero_telefone: contact,
         mensagem64: mensagem64,
-        resposta_codigo: 0 // Código padrão para nova mensagem
+        resposta_codigo: 0, // Código padrão para nova mensagem
       };
 
-      log(
-        `Enviando mensagem para ${contact.fullName} (${contact.phone}) via BoltDesk EnviarMensagem API: ${url}`,
-        "express",
-      );
-      log(
-        `Dados da requisição: ${JSON.stringify(requestData, null, 2)}`,
-        "express",
-      );
-
+      console.log("Dados do request", url, requestData, user.rubotAuth.token);
       const response = await axios.post(url, requestData, {
         headers: {
           Authorization: `Bearer ${user.rubotAuth.token}`,
@@ -1250,10 +1200,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           `Mensagem enviada com sucesso via BoltDesk para ${contact.phone}. Código da mensagem: ${response.data.codigo_mensagem}`,
           "express",
         );
-        log(
-          `Resposta do RuBOT: ${response.data.RubotResponse}`,
-          "express",
-        );
+        log(`Resposta do RuBOT: ${response.data.RubotResponse}`, "express");
         return true;
       } else {
         log(
@@ -1393,7 +1340,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     // Determinar se estamos usando a nova API ou a antiga
     const isNewApi = Array.isArray(response.data.Mensagens);
-    const messageData = isNewApi ? response.data?.Mensagens : response.data?.SdtChatMessageReact || [];
+    const messageData = isNewApi
+      ? response.data?.Mensagens
+      : response.data?.SdtChatMessageReact || [];
 
     console.log(
       `Resposta da API de mensagens recebida. Formato: ${isNewApi ? "Nova API (array)" : "API antiga (objeto)"}, Total de mensagens: ${messageData.length}`,
@@ -1407,7 +1356,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       messageData.forEach((msg: any) => {
         // Determinar se a mensagem é do cliente ou do atendente
         // No novo formato: mensagens do tipo 'pergunta' são do cliente e tipo 'resposta' são do atendente
-        const isFromClient = msg.tipo_mensagem === 'pergunta';
+        const isFromClient = msg.tipo_mensagem === "pergunta";
 
         // Determinar o tipo de mensagem e mídia
         let mediaType: string | null = null;
@@ -1457,7 +1406,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           transcription: null,
           metadata: JSON.stringify({
             tipo_mensagem: msg.tipo_mensagem,
-            tipo_midia_original: msg.tipo_midia_mensagem
+            tipo_midia_original: msg.tipo_midia_mensagem,
           }),
         });
       });
@@ -1759,11 +1708,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const { theme } = req.body;
 
         if (!theme || (theme !== "light" && theme !== "dark")) {
-          return res
-            .status(400)
-            .json({
-              message: 'Invalid theme value. Must be "light" or "dark"',
-            });
+          return res.status(400).json({
+            message: 'Invalid theme value. Must be "light" or "dark"',
+          });
         }
 
         const user = await storage.getUser(userId);

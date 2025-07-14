@@ -1,76 +1,90 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
-import { Message } from '@shared/schema';
+import { useState, useEffect, useCallback, useRef } from "react";
+import {
+  useQuery,
+  useMutation,
+  useQueryClient,
+  useInfiniteQuery,
+} from "@tanstack/react-query";
+import { Message } from "@shared/schema";
 // Removendo importação problemática do apiRequest
-import { webSocketService, WebSocketEventType } from '@/lib/websocket';
-import { log } from '@/lib/utils';
+import { webSocketService, WebSocketEventType } from "@/lib/websocket";
+import { log } from "@/lib/utils";
 
 interface SendMessageOptions {
   content?: string;
   mediaUrl?: string;
-  mediaType?: 'image' | 'audio' | 'file';
+  mediaType?: "image" | "audio" | "file";
   replyToId?: number;
 }
 
 const useChat = (currentUserId: number, contactId?: number | null) => {
   const queryClient = useQueryClient();
-  
+
   // Inicializar conexão WebSocket quando o componente for montado
   useEffect(() => {
     if (!currentUserId) return;
-    
+
     // Iniciar WebSocket e autenticar o usuário
     webSocketService.init(currentUserId);
-    
+
     // Limpar conexão quando o componente for desmontado
     return () => {
       webSocketService.disconnect();
     };
   }, [currentUserId]);
-  
+
   // Configurar handlers para eventos WebSocket
-  const handleNewMessage = useCallback((data: any) => {
-    if (data.message) {
-      log('Nova mensagem recebida via WebSocket:', data.message);
-      
-      // Atualizar a query cache para mostrar as mensagens recebidas em tempo real
-      queryClient.invalidateQueries({ 
-        queryKey: ['messages', currentUserId, contactId] 
-      });
-    }
-  }, [queryClient, currentUserId, contactId]);
-  
-  const handleTranscriptionComplete = useCallback((data: any) => {
-    if (data.message) {
-      log('Transcrição completada via WebSocket:', data.message);
-      
-      // Atualizar a query cache para mostrar a transcrição
-      queryClient.invalidateQueries({ 
-        queryKey: ['messages', currentUserId, contactId] 
-      });
-    }
-  }, [queryClient, currentUserId, contactId]);
-  
+  const handleNewMessage = useCallback(
+    (data: any) => {
+      if (data.message) {
+        log("Nova mensagem recebida via WebSocket:", data.message);
+
+        // Atualizar a query cache para mostrar as mensagens recebidas em tempo real
+        queryClient.invalidateQueries({
+          queryKey: ["messages", currentUserId, contactId],
+        });
+      }
+    },
+    [queryClient, currentUserId, contactId],
+  );
+
+  const handleTranscriptionComplete = useCallback(
+    (data: any) => {
+      if (data.message) {
+        log("Transcrição completada via WebSocket:", data.message);
+
+        // Atualizar a query cache para mostrar a transcrição
+        queryClient.invalidateQueries({
+          queryKey: ["messages", currentUserId, contactId],
+        });
+      }
+    },
+    [queryClient, currentUserId, contactId],
+  );
+
   // Registrar handlers para eventos WebSocket
   useEffect(() => {
     if (!currentUserId || !contactId) return;
-    
+
     // Registrar handlers para eventos WebSocket
-    webSocketService.on('new_message', handleNewMessage);
-    webSocketService.on('message_sent', handleNewMessage);
-    webSocketService.on('transcription_complete', handleTranscriptionComplete);
-    
+    webSocketService.on("new_message", handleNewMessage);
+    webSocketService.on("message_sent", handleNewMessage);
+    webSocketService.on("transcription_complete", handleTranscriptionComplete);
+
     return () => {
       // Remover handlers quando o componente for desmontado
-      webSocketService.off('new_message', handleNewMessage);
-      webSocketService.off('message_sent', handleNewMessage);
-      webSocketService.off('transcription_complete', handleTranscriptionComplete);
+      webSocketService.off("new_message", handleNewMessage);
+      webSocketService.off("message_sent", handleNewMessage);
+      webSocketService.off(
+        "transcription_complete",
+        handleTranscriptionComplete,
+      );
     };
   }, [currentUserId, contactId, handleNewMessage, handleTranscriptionComplete]);
 
   // Armazenar a página atual para o lazy loading
   const [messagesPerPage] = useState<number>(20);
-  
+
   // Fetch messages between current user and contact with lazy loading
   const {
     data,
@@ -78,152 +92,175 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
     isError,
     isFetchingNextPage,
     hasNextPage,
-    fetchNextPage
+    fetchNextPage,
   } = useInfiniteQuery({
-    queryKey: ['messages', currentUserId, contactId],
+    queryKey: ["messages", currentUserId, contactId],
     enabled: !!currentUserId && !!contactId,
     queryFn: async ({ pageParam = 1 }) => {
-      const res = await fetch(`/api/messages?senderId=${currentUserId}&receiverId=${contactId}&page=${pageParam}&limit=${messagesPerPage}`);
-      if (!res.ok) throw new Error('Failed to fetch messages');
+      const res = await fetch(
+        `/api/messages?senderId=${currentUserId}&receiverId=${contactId}&page=${pageParam}&limit=${messagesPerPage}`,
+      );
+      if (!res.ok) throw new Error("Failed to fetch messages");
       const data = await res.json();
       return {
         messages: data,
-        nextPage: data.length === messagesPerPage ? pageParam + 1 : undefined
+        nextPage: data.length === messagesPerPage ? pageParam + 1 : undefined,
       };
     },
     initialPageParam: 1,
     getNextPageParam: (lastPage) => lastPage.nextPage,
-    staleTime: 10000 // 10 segundos para considerar os dados obsoletos
+    staleTime: 10000, // 10 segundos para considerar os dados obsoletos
   });
-  
+
   // Unir as mensagens de todas as páginas em um único array
-  const messages = data?.pages.flatMap(page => page.messages) || [];
+  const messages = data?.pages.flatMap((page) => page.messages) || [];
 
   // Send message mutation
   const sendMessageMutation = useMutation({
     mutationFn: async (messageData: any) => {
-      const response = await fetch('/api/messages', {
-        method: 'POST',
+      const response = await fetch("/api/sendmessages", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify(messageData),
       });
-      
+
       if (!response.ok) {
-        throw new Error('Failed to send message');
+        throw new Error("Failed to send message");
       }
-      
+
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['messages', currentUserId, contactId] });
-    }
+      queryClient.invalidateQueries({
+        queryKey: ["messages", currentUserId, contactId],
+      });
+    },
   });
 
   // Mark message as read mutation
   const markAsReadMutation = useMutation({
     mutationFn: async (messageId: number) => {
       const response = await fetch(`/api/messages/${messageId}/read`, {
-        method: 'PATCH',
+        method: "PATCH",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({}),
       });
-      
+
       if (!response.ok) {
-        throw new Error('Failed to mark message as read');
+        throw new Error("Failed to mark message as read");
       }
-      
+
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['messages', currentUserId, contactId] });
-    }
+      queryClient.invalidateQueries({
+        queryKey: ["messages", currentUserId, contactId],
+      });
+    },
   });
-  
+
   // Transcribe audio message mutation
   const transcribeAudioMutation = useMutation({
-    mutationFn: async ({ messageId, audioBlob }: { messageId: number, audioBlob: Blob }) => {
+    mutationFn: async ({
+      messageId,
+      audioBlob,
+    }: {
+      messageId: number;
+      audioBlob: Blob;
+    }) => {
       const formData = new FormData();
-      formData.append('audio', audioBlob);
-      
+      formData.append("audio", audioBlob);
+
       const response = await fetch(`/api/messages/${messageId}/transcribe`, {
-        method: 'POST',
-        body: formData
+        method: "POST",
+        body: formData,
       });
-      
+
       if (!response.ok) {
         // Verificar se o erro é devido à transcrição desativada para o cliente
         if (response.status === 403) {
           const errorData = await response.json();
           if (errorData.enabledForClient === false) {
             // Transcrição desativada para este cliente - apenas logar a info mas não tratar como erro
-            log('Transcrição de áudio desativada para este cliente', 'info');
+            log("Transcrição de áudio desativada para este cliente", "info");
             return { transcriptionEnabled: false, message: errorData.message };
           }
         }
-        throw new Error('Failed to transcribe audio');
+        throw new Error("Failed to transcribe audio");
       }
-      
+
       return response.json();
     },
     onSuccess: (data) => {
       // Se a transcrição estiver desativada, ainda assim atualizamos a query para refletir o estado atual
       if (data && !data.transcriptionEnabled) {
-        log('Audio transcription is disabled for this client', 'info');
+        log("Audio transcription is disabled for this client", "info");
       }
-      queryClient.invalidateQueries({ queryKey: ['messages', currentUserId, contactId] });
-    }
+      queryClient.invalidateQueries({
+        queryKey: ["messages", currentUserId, contactId],
+      });
+    },
   });
 
   // Send message functions
   const sendMessage = async (options: SendMessageOptions) => {
     if (!contactId) return null;
-    
+
     try {
       const messageData = {
         senderId: currentUserId,
         receiverId: contactId,
-        content: options.content || '',
+        content: options.content || "",
         mediaUrl: options.mediaUrl || null,
         mediaType: options.mediaType || null,
         replyToId: options.replyToId || null,
         transcription: null,
         timestamp: new Date().toISOString(), // Enviar como string ISO
-        isRead: false
+        isRead: false,
       };
-      
-      console.log('Sending message data:', messageData);
-      
+
+      console.log("Sending message data:", messageData);
+
       return await sendMessageMutation.mutateAsync(messageData);
     } catch (error) {
-      console.error('Error sending message:', error);
+      console.error("Error sending message:", error);
       return null;
     }
   };
 
-  const sendTextMessage = async (options: { content: string; replyToId?: number }) => {
+  const sendTextMessage = async (options: {
+    content: string;
+    replyToId?: number;
+  }) => {
     return sendMessage({
       content: options.content,
-      replyToId: options.replyToId
+      replyToId: options.replyToId,
     });
   };
 
-  const sendImageMessage = async (options: { mediaUrl: string; replyToId?: number }) => {
+  const sendImageMessage = async (options: {
+    mediaUrl: string;
+    replyToId?: number;
+  }) => {
     return sendMessage({
       mediaUrl: options.mediaUrl,
-      mediaType: 'image',
-      replyToId: options.replyToId
+      mediaType: "image",
+      replyToId: options.replyToId,
     });
   };
 
-  const sendAudioMessage = async (options: { mediaUrl: string; replyToId?: number }) => {
+  const sendAudioMessage = async (options: {
+    mediaUrl: string;
+    replyToId?: number;
+  }) => {
     return sendMessage({
       mediaUrl: options.mediaUrl,
-      mediaType: 'audio',
-      replyToId: options.replyToId
+      mediaType: "audio",
+      replyToId: options.replyToId,
     });
   };
 
@@ -247,7 +284,7 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
     sendAudioMessage,
     markMessageAsRead,
     transcribeAudioMessage,
-    isTranscribing: transcribeAudioMutation.isPending
+    isTranscribing: transcribeAudioMutation.isPending,
   };
 };
 
