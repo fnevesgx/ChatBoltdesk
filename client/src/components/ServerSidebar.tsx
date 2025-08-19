@@ -62,26 +62,32 @@ interface SidebarButtonProps {
   isActive?: boolean;
   onClick?: () => void;
   tooltipText: string;
+  disabled?: boolean;
 }
 
 const SidebarButton: React.FC<SidebarButtonProps> = ({ 
   icon, 
   isActive = false, 
   onClick, 
-  tooltipText 
+  tooltipText,
+  disabled = false
 }) => {
   return (
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
           <button
-            onClick={onClick}
+            onClick={disabled ? undefined : onClick}
+            disabled={disabled}
             className={`
               w-12 h-12 rounded-full flex items-center justify-center mb-2
-              transition-all duration-200 hover:rounded-2xl
-              ${isActive 
-                ? 'bg-primary text-primary-foreground' 
-                : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
+              transition-all duration-200 
+              ${disabled 
+                ? 'bg-muted text-muted-foreground cursor-not-allowed' 
+                : `hover:rounded-2xl ${isActive 
+                  ? 'bg-primary text-primary-foreground' 
+                  : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'
+                }`
               }
             `}
           >
@@ -348,29 +354,38 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           tooltipText="Contatos"
         />
         
-        {/* Atendimentos */}
-        <SidebarButton 
-          icon={<Headphones className="w-5 h-5" />}
-          isActive={location === '/atendimento'}
-          onClick={() => navigate('/atendimento')}
-          tooltipText="Atendimentos"
-        />
+        {/* Atendimentos - Desativado */}
+        <div className="relative">
+          <SidebarButton 
+            icon={<Headphones className="w-5 h-5 opacity-50" />}
+            isActive={false}
+            onClick={() => {}} // Sem funcionalidade
+            tooltipText="Atendimentos (Em breve)"
+            disabled={true}
+          />
+        </div>
         
-        {/* Disparo em massa - Novo ícone */}
-        <SidebarButton 
-          icon={<Megaphone className="w-5 h-5" />}
-          isActive={location === '/disparos'}
-          onClick={() => navigate('/disparos')}
-          tooltipText="Disparo em massa"
-        />
+        {/* Disparo em massa - Desativado */}
+        <div className="relative">
+          <SidebarButton 
+            icon={<Megaphone className="w-5 h-5 opacity-50" />}
+            isActive={false}
+            onClick={() => {}} // Sem funcionalidade
+            tooltipText="Disparo em massa (Em breve)"
+            disabled={true}
+          />
+        </div>
         
-        {/* Indicadores */}
-        <SidebarButton 
-          icon={<BarChart className="w-5 h-5" />}
-          isActive={location === '/indicadores'}
-          onClick={() => navigate('/indicadores')}
-          tooltipText="Indicadores"
-        />
+        {/* Indicadores - Desativado */}
+        <div className="relative">
+          <SidebarButton 
+            icon={<BarChart className="w-5 h-5 opacity-50" />}
+            isActive={false}
+            onClick={() => {}} // Sem funcionalidade
+            tooltipText="Indicadores (Em breve)"
+            disabled={true}
+          />
+        </div>
         
         {/* Configurações - novo botão */}
         <SidebarButton 
