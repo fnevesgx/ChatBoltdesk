@@ -47,7 +47,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { useBoltApi } from '@/hooks/useBoltApi';
 import { useSessionExpiration } from '@/lib/SessionExpirationContext';
-import SettingsDialogReact19 from '@/components/SettingsDialogReact19';
+
 import ChangePasswordDialogReact19 from '@/components/ChangePasswordDialogReact19';
 import EditProfileDialogReact19 from '@/components/EditProfileDialogReact19';
 import FeedbackDialogReact19 from '@/components/FeedbackDialogReact19';
@@ -109,7 +109,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
   const { logoutMutation } = useAuth();
   const { toast } = useToast();
   const [userPopoverOpen, setUserPopoverOpen] = useState(false);
-  const [showSettingsDialog, setShowSettingsDialog] = useState(false);
+
   const [showEditProfileDialog, setShowEditProfileDialog] = useState(false);
   const [showChangePasswordDialog, setShowChangePasswordDialog] = useState(false);
   const [showFeedbackDialog, setShowFeedbackDialog] = useState(false);
@@ -255,11 +255,6 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
   return (
     <div className="w-16 min-w-16 bg-card border-r h-full flex flex-col items-center pt-4 pb-4 relative">
       {/* Diálogos */}
-      <SettingsDialogReact19
-        open={showSettingsDialog}
-        onOpenChange={setShowSettingsDialog}
-        user={currentUser}
-      />
       <EditProfileDialogReact19 
         open={showEditProfileDialog}
         onOpenChange={setShowEditProfileDialog}
@@ -485,14 +480,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
             <span className="text-sm">{t('changePassword')}</span>
           </div>
           
-          <div 
-            className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer"
-            onClick={handleMenuAction(() => setShowSettingsDialog(true))}
-          >
-            <Settings className="h-4 w-4 text-gray-600" />
-            <span className="text-sm">{t('settings')}</span>
-          </div>
-          
+
           <div 
             className="px-3 py-2 flex items-center gap-2 hover:bg-gray-100 cursor-pointer text-red-500"
             onClick={handleMenuAction(showLogoutPrompt)}
