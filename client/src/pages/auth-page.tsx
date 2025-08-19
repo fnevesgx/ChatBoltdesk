@@ -156,7 +156,20 @@ const AuthPage = () => {
   const { user, loginMutation } = useAuth();
   const { language } = useLanguageContext();
   const { setTheme } = useThemeContext();
-  const [termsAccepted, setTermsAccepted] = useState(false);
+  // Chave para identificar a versão dos termos (altere quando os termos mudarem)
+  const TERMS_VERSION = "v1.0";
+  const TERMS_STORAGE_KEY = `boltdesk_terms_accepted_${TERMS_VERSION}`;
+  
+  const [termsAccepted, setTermsAccepted] = useState(() => {
+    // Carregar estado salvo dos termos do localStorage
+    try {
+      const savedTerms = SafeStorage.getItem(TERMS_STORAGE_KEY);
+      return savedTerms === "true";
+    } catch (error) {
+      console.warn("Erro ao carregar termos do localStorage:", error);
+      return false;
+    }
+  });
   const [showPassword, setShowPassword] = useState(false);
   const [isApiOffline, setIsApiOffline] = useState(false);
   
@@ -458,8 +471,17 @@ const AuthPage = () => {
                       id="terms" 
                       checked={termsAccepted}
                       onCheckedChange={(checked) => {
-                        setTermsAccepted(checked === true);
-                        if (checked === true) {
+                        const isAccepted = checked === true;
+                        setTermsAccepted(isAccepted);
+                        
+                        // Salvar estado dos termos no localStorage
+                        try {
+                          SafeStorage.setItem(TERMS_STORAGE_KEY, isAccepted.toString());
+                        } catch (error) {
+                          console.warn("Erro ao salvar termos no localStorage:", error);
+                        }
+                        
+                        if (isAccepted) {
                           loginForm.clearErrors("root");
                         }
                       }}
