@@ -459,6 +459,60 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                     </div>
                   </div>
                 )}
+                
+                {message.mediaType === 'vcard' && (
+                  <div className="vcard-message flex items-center space-x-3 bg-green-50 dark:bg-green-900/20 rounded-lg p-3 hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors cursor-pointer border border-green-200 dark:border-green-700"
+                       onClick={openMediaModal}>
+                    <div className="flex-shrink-0">
+                      <svg className="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} 
+                              d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                      </svg>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-green-800 dark:text-green-200">
+                        👤 Cartão de Contato
+                      </p>
+                      <p className="text-xs text-green-600 dark:text-green-400">
+                        Clique para visualizar informações
+                      </p>
+                    </div>
+                    <div className="flex space-x-1">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const blob = new Blob([message.content || ''], { type: 'text/vcard' });
+                          const url = window.URL.createObjectURL(blob);
+                          const a = document.createElement('a');
+                          a.href = url;
+                          a.download = 'contato.vcf';
+                          document.body.appendChild(a);
+                          a.click();
+                          document.body.removeChild(a);
+                          window.URL.revokeObjectURL(url);
+                        }}
+                        className="p-1 text-green-500 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300"
+                        title="Salvar contato"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigator.clipboard.writeText(message.content || '');
+                        }}
+                        className="p-1 text-green-500 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300"
+                        title="Copiar vCard"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               // Renderiza mensagem normal com suporte a markdown
@@ -507,7 +561,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
           isOpen={showMediaModal}
           onClose={() => setShowMediaModal(false)}
           mediaUrl={message.mediaUrl || message.content || ''}
-          mediaType={message.mediaType as 'image' | 'video' | 'file' | 'audio'}
+          mediaType={message.mediaType as 'image' | 'video' | 'file' | 'audio' | 'vcard'}
           fileName={getFileName() || undefined}
           content={message.content || undefined}
         />

@@ -1447,6 +1447,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             mediaType = "file";
             mediaUrl = msg.url_midia_mensagem || msg.texto_mensagem;
             break;
+          case "v-card":
+          case "vcard":
+          case "contact":
+          case "contato":
+            mediaType = "vcard";
+            mediaUrl = null; // v-card não tem URL, só o conteúdo
+            break;
           case "texto":
           default:
             mediaType = null;

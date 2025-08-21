@@ -1,10 +1,90 @@
 import { useState } from 'react';
 
+// Função para fazer parse do vCard e extrair informações
+const parseVCard = (vCardContent: string) => {
+  const lines = vCardContent.split('\n');
+  const contact: any = {};
+  
+  lines.forEach(line => {
+    const [key, ...valueParts] = line.split(':');
+    const value = valueParts.join(':');
+    
+    if (key === 'FN') {
+      contact.name = value;
+    } else if (key === 'TEL') {
+      if (!contact.phones) contact.phones = [];
+      contact.phones.push(value);
+    } else if (key.startsWith('TEL;')) {
+      if (!contact.phones) contact.phones = [];
+      const typeMatch = key.match(/type=([^;]+)/i);
+      const type = typeMatch ? typeMatch[1] : 'Phone';
+      contact.phones.push(`${type}: ${value}`);
+    } else if (key === 'EMAIL') {
+      contact.email = value;
+    } else if (key === 'ORG') {
+      contact.organization = value;
+    }
+  });
+  
+  return contact;
+};
+
+// Componente para exibir informações do vCard
+const VCardDisplay = ({ vCardContent }: { vCardContent: string }) => {
+  const contact = parseVCard(vCardContent);
+  
+  return (
+    <div className="text-left">
+      {contact.name && (
+        <div className="mb-2">
+          <span className="font-semibold">Nome: </span>
+          <span>{contact.name}</span>
+        </div>
+      )}
+      {contact.phones && contact.phones.length > 0 && (
+        <div className="mb-2">
+          <span className="font-semibold">Telefones: </span>
+          <div className="ml-2">
+            {contact.phones.map((phone: string, index: number) => (
+              <div key={index} className="text-sm">{phone}</div>
+            ))}
+          </div>
+        </div>
+      )}
+      {contact.email && (
+        <div className="mb-2">
+          <span className="font-semibold">Email: </span>
+          <span>{contact.email}</span>
+        </div>
+      )}
+      {contact.organization && (
+        <div className="mb-2">
+          <span className="font-semibold">Empresa: </span>
+          <span>{contact.organization}</span>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Função para fazer download do vCard
+const downloadVCard = (vCardContent: string, filename: string) => {
+  const blob = new Blob([vCardContent], { type: 'text/vcard' });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.URL.revokeObjectURL(url);
+};
+
 interface MediaModalProps {
   isOpen: boolean;
   onClose: () => void;
   mediaUrl: string;
-  mediaType: 'image' | 'video' | 'file' | 'audio';
+  mediaType: 'image' | 'video' | 'file' | 'audio' | 'vcard';
   fileName?: string;
   content?: string;
 }
@@ -186,6 +266,34 @@ const MediaModal: React.FC<MediaModalProps> = ({
                   className="px-4 py-2 bg-primary text-white rounded hover:bg-primary-dark disabled:opacity-50"
                 >
                   {isDownloading ? 'Baixando...' : 'Baixar Áudio'}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {mediaType === 'vcard' && (
+            <div className="text-center py-8">
+              <div className="mb-4">
+                <svg className="w-16 h-16 mx-auto text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </div>
+              <h4 className="text-lg font-medium mb-4">Cartão de Contato</h4>
+              <div className="max-w-md mx-auto bg-gray-50 rounded-lg p-4">
+                <VCardDisplay vCardContent={content || ''} />
+              </div>
+              <div className="mt-4">
+                <button
+                  onClick={() => downloadVCard(content || '', 'contato.vcf')}
+                  className="px-4 py-2 bg-primary text-white rounded hover:bg-primary-dark mr-2"
+                >
+                  Salvar Contato
+                </button>
+                <button
+                  onClick={() => navigator.clipboard.writeText(content || '')}
+                  className="px-4 py-2 border border-gray-300 rounded hover:bg-gray-50"
+                >
+                  Copiar vCard
                 </button>
               </div>
             </div>
