@@ -333,14 +333,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           </DropdownMenuContent>
         </DropdownMenu>
         
-        {/* Campanhas */}
-        <SidebarButton 
-          icon={<LayoutGrid className="w-5 h-5" />}
-          isActive={location === '/campanhas'}
-          onClick={() => navigate('/campanhas')}
-          tooltipText="Campanhas"
-        />
-        
+
         {/* Contatos */}
         <SidebarButton 
           icon={<Users className="w-5 h-5" />}
