@@ -355,6 +355,48 @@ export function setupAuth(app: Express) {
       // Verificar se é um usuário local primeiro
       const user = await storage.getUserByUsername(username);
       if (user && (await comparePasswords(password, user.password))) {
+        
+        // Se o usuário tem dados de autenticação RuBOT, validar se o token ainda é válido
+        if (user.rubotAuth && user.rubotAuth.token && user.rubotAuth.userGuid) {
+          try {
+            console.log("Validando token RuBOT existente para usuário local...");
+            const urlService = getUrlService(req.hostname);
+            const campanhaGuid = user.rubotAuth.campanhas?.length > 0 
+              ? user.rubotAuth.campanhas[0].EncurtadorURLGUID 
+              : "";
+            
+            if (campanhaGuid) {
+              // Testa o token fazendo uma requisição simples à API
+              await fetchRuBOTClientData(
+                user.rubotAuth.userGuid,
+                user.rubotAuth.token,
+                campanhaGuid,
+                urlService,
+              );
+              console.log("Token RuBOT validado com sucesso");
+            }
+          } catch (error) {
+            console.error("Token RuBOT inválido ou expirado para usuário local:", error);
+            
+            // Se o token está expirado, limpar os dados RuBOT e forçar reautenticação
+            if (error instanceof Error && (
+              error.name === 'AuthenticationError' ||
+              error.message.includes('SESSION_EXPIRED') ||
+              error.message.includes('401') ||
+              error.message.includes('sessão expirada')
+            )) {
+              console.log("Limpando dados RuBOT expirados e forçando reautenticação...");
+              await storage.updateUser(user.id, {
+                rubotAuth: undefined
+              });
+              
+              return res.status(401).json({
+                message: "Sessão expirada. Faça login novamente.",
+              });
+            }
+          }
+        }
+        
         req.login(user, (err) => {
           if (err) {
             console.error("Erro ao criar sessão local:", err);
@@ -427,7 +469,18 @@ export function setupAuth(app: Express) {
           }
         } catch (error) {
           console.error("Erro ao buscar dados do cliente RuBOT:", error);
-          // Continuamos com o login mesmo em caso de erro na obtenção dos dados do cliente
+          // Se o erro for de autenticação/sessão expirada, falhar o login
+          if (error instanceof Error && (
+            error.name === 'AuthenticationError' ||
+            error.message.includes('SESSION_EXPIRED') ||
+            error.message.includes('401') ||
+            error.message.includes('sessão expirada') ||
+            error.message.includes('token inválido')
+          )) {
+            console.error("Token RuBOT inválido ou expirado durante login");
+            throw new Error("Token RuBOT inválido ou expirado. Faça login novamente.");
+          }
+          // Para outros erros, continuamos com o login
         }
         console.log(`rubotUser: ${rubotUser}`);
         // Associa informações do RuBOT com o usuário

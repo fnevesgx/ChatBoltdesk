@@ -103,11 +103,18 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
       console.error("[Auth] Erro de autenticação:", error.message);
       
       // Verificar se é um erro de sessão expirada
-      if (error.name === 'AuthenticationError' || isRubotSessionExpiredError(error)) {
+      if (error.name === 'AuthenticationError' || isRubotSessionExpiredError(error) || 
+          error.message.includes('Sessão expirada') || error.message.includes('SESSION_EXPIRED')) {
         console.warn("[Auth] Erro de sessão expirada detectado durante login:", error);
         
-        // Limpar dados do usuário
+        // Limpar dados do usuário e cache completo
         queryClient.setQueryData(["/api/user"], null);
+        queryClient.invalidateQueries();
+        
+        // Garantir logout no servidor para limpar a sessão
+        apiRequest("POST", "/api/logout").catch(() => {
+          console.log("[Auth] Falha ao fazer logout forçado após sessão expirada");
+        });
         
         // Invocar o handler para sessão expirada
         handleSessionExpired();
