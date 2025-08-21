@@ -1366,22 +1366,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         switch (msg.tipo_midia_mensagem?.toLowerCase()) {
           case "imagem":
             mediaType = "image";
-            mediaUrl = msg.url_midia_mensagem;
+            mediaUrl = msg.url_midia_mensagem || msg.texto_mensagem;
             break;
           case "audio":
           case "áudio":
             mediaType = "audio";
-            mediaUrl = msg.url_midia_mensagem;
+            mediaUrl = msg.url_midia_mensagem || msg.texto_mensagem;
             break;
           case "video":
           case "vídeo":
             mediaType = "video";
-            mediaUrl = msg.url_midia_mensagem;
+            mediaUrl = msg.url_midia_mensagem || msg.texto_mensagem;
             break;
+          case "file":
           case "arquivo":
           case "documento":
             mediaType = "file";
-            mediaUrl = msg.url_midia_mensagem;
+            mediaUrl = msg.url_midia_mensagem || msg.texto_mensagem;
             break;
           case "texto":
           default:
@@ -1390,7 +1391,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
 
         // Extrair o conteúdo da mensagem
-        const content = msg.texto_mensagem || "";
+        let content = msg.texto_mensagem || "";
+        
+        // Para arquivos, usar o nome do arquivo como conteúdo se disponível
+        if (mediaType === "file" && msg.file_name) {
+          content = msg.file_name;
+        }
 
         // Criar objeto de mensagem no formato da aplicação
         messages.push({
@@ -1407,6 +1413,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           metadata: JSON.stringify({
             tipo_mensagem: msg.tipo_mensagem,
             tipo_midia_original: msg.tipo_midia_mensagem,
+            file_name: msg.file_name || null,
+            file_thumb: msg.file_thumb || null,
           }),
         });
       });

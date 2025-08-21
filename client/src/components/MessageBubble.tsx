@@ -226,6 +226,97 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
               <div className="interactive-message">
                 {renderInteractiveMessage(message.content)}
               </div>
+            ) : message.mediaType ? (
+              // Renderiza conteúdo de mídia baseado no tipo
+              <div className="media-content">
+                {message.mediaType === 'image' && (
+                  <div className="image-message">
+                    <img 
+                      src={message.mediaUrl || message.content || ''} 
+                      alt="Imagem"
+                      className="max-w-full h-auto rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
+                      onClick={() => window.open(message.mediaUrl || message.content || '', '_blank')}
+                    />
+                  </div>
+                )}
+                
+                {message.mediaType === 'audio' && (
+                  <div className="audio-message flex items-center space-x-3 bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
+                    <button
+                      onClick={handlePlayAudio}
+                      className="p-2 rounded-full bg-primary text-white hover:bg-primary-dark transition-colors"
+                    >
+                      {isPlaying ? (
+                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
+                        </svg>
+                      ) : (
+                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M8 5v14l11-7z"/>
+                        </svg>
+                      )}
+                    </button>
+                    <div className="flex-1">
+                      <div className="flex justify-between text-sm">
+                        <span>🔊 Áudio</span>
+                        <span>{currentTime} / {duration}</span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-1 mt-1">
+                        <div 
+                          className="bg-primary h-1 rounded-full transition-all duration-300"
+                          style={{ width: `${audioProgress}%` }}
+                        />
+                      </div>
+                    </div>
+                    <audio
+                      ref={audioRef}
+                      src={message.mediaUrl || message.content || ''}
+                      onTimeUpdate={handleTimeUpdate}
+                      onLoadedMetadata={handleLoadedMetadata}
+                      onEnded={handleAudioEnded}
+                      preload="metadata"
+                    />
+                  </div>
+                )}
+                
+                {message.mediaType === 'video' && (
+                  <div className="video-message">
+                    <video 
+                      src={message.mediaUrl || message.content || ''} 
+                      controls 
+                      className="max-w-full h-auto rounded-lg"
+                      style={{ maxHeight: '300px' }}
+                    >
+                      Seu navegador não suporta vídeo.
+                    </video>
+                  </div>
+                )}
+                
+                {message.mediaType === 'file' && (
+                  <div className="file-message flex items-center space-x-3 bg-gray-50 dark:bg-gray-800 rounded-lg p-3 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors cursor-pointer"
+                       onClick={() => window.open(message.mediaUrl || message.content || '', '_blank')}>
+                    <div className="flex-shrink-0">
+                      <svg className="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} 
+                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">
+                        {message.content || 'Arquivo'}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        Clique para abrir
+                      </p>
+                    </div>
+                    <div className="flex-shrink-0">
+                      <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                      </svg>
+                    </div>
+                  </div>
+                )}
+              </div>
             ) : (
               // Renderiza mensagem normal com suporte a markdown
               <div 

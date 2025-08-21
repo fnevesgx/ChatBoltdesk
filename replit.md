@@ -123,6 +123,13 @@ Boltdesk is a comprehensive customer support platform that integrates multiple c
 
 ## Changelog
 
+- August 21, 2025: Fixed message type mapping for RuBOT API
+  - Added support for "file" type in tipo_midia_mensagem field
+  - Improved MessageBubble component to display different media types
+  - Added visual components for images, audio, video, and file messages
+  - Fixed file name display for PDF and document attachments
+  - Enhanced media URL handling with fallback to texto_mensagem field
+
 - June 26, 2025. Initial setup
 
 ## User Preferences
