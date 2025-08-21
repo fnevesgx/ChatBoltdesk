@@ -23,47 +23,48 @@ interface InteractiveMessage {
 
 // Função para fazer parse do vCard e extrair informações
 const parseVCard = (vCardContent: string) => {
-  // Normalizar quebras de linha e remover espaços extras
-  const normalizedContent = vCardContent.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-  const lines = normalizedContent.split(/\s+/).join(' ').split(' ');
+  console.log('vCard original:', vCardContent);
+  
   const contact: any = {};
   
-  // Processar o conteúdo vCard como uma string contínua
-  const vCardText = normalizedContent.replace(/\n/g, ' ').replace(/\s+/g, ' ');
-  
-  // Extrair FN (Full Name)
-  const fnMatch = vCardText.match(/FN:([^A-Z]*?)(?=\s[A-Z]+:|$)/);
+  // Extrair FN (Full Name) - capturar tudo entre FN: e o próximo campo
+  const fnMatch = vCardContent.match(/FN:([^T]+?)(?=\sTEL|$)/);
   if (fnMatch) {
     contact.name = fnMatch[1].trim();
+    console.log('Nome extraído:', contact.name);
   }
   
-  // Extrair TEL (Telefone)
-  const telMatch = vCardText.match(/TEL(?:;[^:]*)?:([^A-Z]*?)(?=\s[A-Z]+:|$)/);
+  // Extrair TEL (Telefone) - capturar tudo entre TEL e o próximo campo
+  const telMatch = vCardContent.match(/TEL[^:]*:([^E]+?)(?=\sEND|$)/);
   if (telMatch) {
     if (!contact.phones) contact.phones = [];
     const phoneNumber = telMatch[1].trim();
     
     // Verificar se tem tipo especificado
-    const typeMatch = vCardText.match(/TEL;[^:]*type=([^;:]+)/i);
+    const typeMatch = vCardContent.match(/TEL;[^:]*type=([^;:]+)/i);
     if (typeMatch) {
       contact.phones.push(`${typeMatch[1]}: ${phoneNumber}`);
     } else {
       contact.phones.push(phoneNumber);
     }
+    console.log('Telefone extraído:', contact.phones);
   }
   
   // Extrair EMAIL
-  const emailMatch = vCardText.match(/EMAIL(?:;[^:]*)?:([^A-Z]*?)(?=\s[A-Z]+:|$)/);
+  const emailMatch = vCardContent.match(/EMAIL[^:]*:([^A-Z\s]+)/);
   if (emailMatch) {
     contact.email = emailMatch[1].trim();
+    console.log('Email extraído:', contact.email);
   }
   
   // Extrair ORG (Organização)
-  const orgMatch = vCardText.match(/ORG:([^A-Z]*?)(?=\s[A-Z]+:|$)/);
+  const orgMatch = vCardContent.match(/ORG:([^A-Z\s]+)/);
   if (orgMatch) {
     contact.organization = orgMatch[1].trim();
+    console.log('Organização extraída:', contact.organization);
   }
   
+  console.log('Contato final:', contact);
   return contact;
 };
 
