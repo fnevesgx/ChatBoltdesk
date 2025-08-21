@@ -37,7 +37,7 @@ const parseVCard = (vCardContent: string) => {
   }
   
   // Extrair TEL (Telefone) - buscar por "TEL;type=Celular:+55 11 95672-2515"
-  const telMatch = normalizedContent.match(/TEL[^:]*:([^E\s]+?)(?=\s*END|$)/);
+  const telMatch = normalizedContent.match(/TEL[^:]*:([+0-9\s-]+)(?=\s*END|$)/);
   if (telMatch) {
     contact.phones = [];
     const phone = telMatch[1].trim();
@@ -554,26 +554,6 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                       <span className="text-sm font-medium text-green-800 dark:text-green-200">
                         Cartão de Contato
                       </span>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          const blob = new Blob([message.content || ''], { type: 'text/vcard' });
-                          const url = window.URL.createObjectURL(blob);
-                          const a = document.createElement('a');
-                          a.href = url;
-                          a.download = 'contato.vcf';
-                          document.body.appendChild(a);
-                          a.click();
-                          document.body.removeChild(a);
-                          window.URL.revokeObjectURL(url);
-                        }}
-                        className="ml-auto p-1 text-green-500 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300"
-                        title="Salvar contato"
-                      >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                      </button>
                     </div>
                     <VCardDisplay vCardContent={message.content || ''} />
                   </div>
