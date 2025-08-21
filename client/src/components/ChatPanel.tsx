@@ -507,8 +507,8 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
         
         {/* Date separator */}
         <div className="flex justify-center mb-4">
-          <div className="px-3 sm:px-4 py-1 rounded-full bg-gray-200 text-xs font-medium text-gray-600">
-            Today
+          <div className="px-4 py-2 rounded-full bg-white border border-gray-200 shadow-sm text-sm font-medium text-gray-700">
+            Hoje
           </div>
         </div>
         
