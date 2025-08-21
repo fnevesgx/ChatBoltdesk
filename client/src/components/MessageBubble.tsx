@@ -23,29 +23,46 @@ interface InteractiveMessage {
 
 // Função para fazer parse do vCard e extrair informações
 const parseVCard = (vCardContent: string) => {
-  const lines = vCardContent.split('\n');
+  // Normalizar quebras de linha e remover espaços extras
+  const normalizedContent = vCardContent.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const lines = normalizedContent.split(/\s+/).join(' ').split(' ');
   const contact: any = {};
   
-  lines.forEach(line => {
-    const [key, ...valueParts] = line.split(':');
-    const value = valueParts.join(':').trim();
+  // Processar o conteúdo vCard como uma string contínua
+  const vCardText = normalizedContent.replace(/\n/g, ' ').replace(/\s+/g, ' ');
+  
+  // Extrair FN (Full Name)
+  const fnMatch = vCardText.match(/FN:([^A-Z]*?)(?=\s[A-Z]+:|$)/);
+  if (fnMatch) {
+    contact.name = fnMatch[1].trim();
+  }
+  
+  // Extrair TEL (Telefone)
+  const telMatch = vCardText.match(/TEL(?:;[^:]*)?:([^A-Z]*?)(?=\s[A-Z]+:|$)/);
+  if (telMatch) {
+    if (!contact.phones) contact.phones = [];
+    const phoneNumber = telMatch[1].trim();
     
-    if (key === 'FN') {
-      contact.name = value;
-    } else if (key === 'TEL') {
-      if (!contact.phones) contact.phones = [];
-      contact.phones.push(value);
-    } else if (key.startsWith('TEL;')) {
-      if (!contact.phones) contact.phones = [];
-      const typeMatch = key.match(/type=([^;]+)/i);
-      const type = typeMatch ? typeMatch[1] : 'Telefone';
-      contact.phones.push(`${type}: ${value}`);
-    } else if (key === 'EMAIL') {
-      contact.email = value;
-    } else if (key === 'ORG') {
-      contact.organization = value;
+    // Verificar se tem tipo especificado
+    const typeMatch = vCardText.match(/TEL;[^:]*type=([^;:]+)/i);
+    if (typeMatch) {
+      contact.phones.push(`${typeMatch[1]}: ${phoneNumber}`);
+    } else {
+      contact.phones.push(phoneNumber);
     }
-  });
+  }
+  
+  // Extrair EMAIL
+  const emailMatch = vCardText.match(/EMAIL(?:;[^:]*)?:([^A-Z]*?)(?=\s[A-Z]+:|$)/);
+  if (emailMatch) {
+    contact.email = emailMatch[1].trim();
+  }
+  
+  // Extrair ORG (Organização)
+  const orgMatch = vCardText.match(/ORG:([^A-Z]*?)(?=\s[A-Z]+:|$)/);
+  if (orgMatch) {
+    contact.organization = orgMatch[1].trim();
+  }
   
   return contact;
 };
