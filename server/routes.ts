@@ -925,6 +925,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(updatedMessage);
   });
 
+  // Endpoint para download de arquivos via proxy
+  app.get("/api/download", async (req, res) => {
+    try {
+      const { url, filename } = req.query;
+      
+      if (!url || typeof url !== 'string') {
+        return res.status(400).json({ message: "URL é obrigatória" });
+      }
+
+      console.log(`Iniciando download via proxy para: ${url}`);
+      
+      // Fazer requisição para o arquivo
+      const response = await axios.get(url, {
+        responseType: 'stream',
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+          'Accept': '*/*',
+        },
+        timeout: 30000, // 30 segundos
+      });
+
+      // Definir headers para download
+      const contentType = response.headers['content-type'] || 'application/octet-stream';
+      const contentLength = response.headers['content-length'];
+      
+      // Nome do arquivo baseado na URL ou parâmetro
+      let downloadFilename = filename as string;
+      if (!downloadFilename) {
+        const urlPath = new URL(url).pathname;
+        downloadFilename = urlPath.split('/').pop() || `download-${Date.now()}`;
+      }
+
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Content-Disposition', `attachment; filename="${downloadFilename}"`);
+      
+      if (contentLength) {
+        res.setHeader('Content-Length', contentLength);
+      }
+
+      // Pipe do stream da resposta para o cliente
+      response.data.pipe(res);
+
+      console.log(`Download iniciado com sucesso: ${downloadFilename}`);
+
+    } catch (error) {
+      console.error('Erro no download via proxy:', error);
+      
+      if (axios.isAxiosError(error)) {
+        if (error.response) {
+          return res.status(error.response.status).json({ 
+            message: `Erro ao acessar arquivo: ${error.response.status}` 
+          });
+        } else if (error.request) {
+          return res.status(504).json({ 
+            message: "Timeout ou erro de conexão ao acessar arquivo" 
+          });
+        }
+      }
+      
+      res.status(500).json({ message: "Erro interno no download" });
+    }
+  });
+
   // Audio transcription route
   app.post(
     "/api/messages/:id/transcribe",

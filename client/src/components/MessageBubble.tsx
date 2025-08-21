@@ -90,18 +90,56 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
 
   const handleDownload = async (url: string, fileName?: string) => {
     try {
-      const response = await fetch(url);
-      const blob = await response.blob();
-      const downloadUrl = window.URL.createObjectURL(blob);
+      console.log('Iniciando download:', { url, fileName });
+      
+      // Primeiro tenta via proxy do servidor para evitar problemas de CORS
+      const proxyUrl = `/api/download?url=${encodeURIComponent(url)}&filename=${encodeURIComponent(fileName || 'download')}`;
+      
       const a = document.createElement('a');
-      a.href = downloadUrl;
+      a.href = proxyUrl;
       a.download = fileName || `media-${Date.now()}`;
+      a.style.display = 'none';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      window.URL.revokeObjectURL(downloadUrl);
+      
+      console.log('Download iniciado via proxy');
+      
     } catch (error) {
-      console.error('Erro ao baixar arquivo:', error);
+      console.error('Erro ao baixar via proxy, tentando método direto:', error);
+      
+      try {
+        // Fallback: download direto
+        const response = await fetch(url, {
+          mode: 'cors',
+          headers: {
+            'Accept': '*/*',
+          }
+        });
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const blob = await response.blob();
+        const downloadUrl = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = downloadUrl;
+        a.download = fileName || `media-${Date.now()}`;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(downloadUrl);
+        
+        console.log('Download realizado com sucesso via fetch direto');
+        
+      } catch (fetchError) {
+        console.log('Fetch direto falhou, abrindo em nova aba:', fetchError);
+        
+        // Último recurso: abrir em nova aba
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
     }
   };
 
@@ -470,8 +508,8 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
           onClose={() => setShowMediaModal(false)}
           mediaUrl={message.mediaUrl || message.content || ''}
           mediaType={message.mediaType as 'image' | 'video' | 'file' | 'audio'}
-          fileName={getFileName()}
-          content={message.content}
+          fileName={getFileName() || undefined}
+          content={message.content || undefined}
         />
       )}
     </div>
