@@ -63,7 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
         // Verificar se a resposta não é de sucesso e lançar um erro explicitamente
         if (!res.ok) {
           if (res.status === 401) {
-            throw new Error("Erro de autenticação. Verifique seu usuário ou senha.");
+            throw new Error("Verifique se o usuário e a senha informados estão corretos.");
           }
           const errorData = await res.json().catch(() => ({ message: t('serverResponseError') }));
           throw new Error(errorData.message || t('invalidCredentials'));
