@@ -4,6 +4,8 @@ import { formatDistanceToNow } from 'date-fns';
 import { convertMarkdownToHtml } from '../utils/markdownConverter';
 import ContactAvatar from './ContactAvatar';
 import MediaModal from './MediaModal';
+// @ts-ignore
+import VCard from 'vcf';
 
 // Interface para mensagens interativas com botões
 interface InteractiveMessage {
@@ -21,50 +23,93 @@ interface InteractiveMessage {
   }[];
 }
 
-// Função para fazer parse do vCard e extrair informações
+// Função para fazer parse do vCard usando a biblioteca vcf
 const parseVCard = (vCardContent: string) => {
   console.log('vCard original:', vCardContent);
   
+  try {
+    const card = new VCard(vCardContent);
+    console.log('vCard parseado:', card);
+    
+    const contact: any = {};
+    
+    // Nome (FN - Full Name)
+    if (card.get('fn')) {
+      contact.name = card.get('fn').valueOf();
+    }
+    
+    // Telefones (TEL)
+    const tels = card.get('tel');
+    if (tels) {
+      contact.phones = [];
+      if (Array.isArray(tels)) {
+        tels.forEach((tel: any) => {
+          const phone = tel.valueOf();
+          const type = tel.type || 'Telefone';
+          contact.phones.push(`${type}: ${phone}`);
+        });
+      } else {
+        const phone = tels.valueOf();
+        const type = tels.type || 'Telefone';
+        contact.phones.push(`${type}: ${phone}`);
+      }
+    }
+    
+    // Email (EMAIL)
+    if (card.get('email')) {
+      contact.email = card.get('email').valueOf();
+    }
+    
+    // Organização (ORG)
+    if (card.get('org')) {
+      contact.organization = card.get('org').valueOf();
+    }
+    
+    console.log('Contato final:', contact);
+    return contact;
+  } catch (error) {
+    console.error('Erro ao fazer parse do vCard:', error);
+    // Fallback para parsing manual em caso de erro
+    return parseVCardManual(vCardContent);
+  }
+};
+
+// Função de fallback para parsing manual do vCard
+const parseVCardManual = (vCardContent: string) => {
   const contact: any = {};
   
-  // Extrair FN (Full Name) - capturar tudo entre FN: e o próximo campo
-  const fnMatch = vCardContent.match(/FN:([^T]+?)(?=\sTEL|$)/);
+  // Nome (FN)
+  const fnMatch = vCardContent.match(/FN:([^\\r\\n]*)/);
   if (fnMatch) {
     contact.name = fnMatch[1].trim();
-    console.log('Nome extraído:', contact.name);
   }
   
-  // Extrair TEL (Telefone) - capturar tudo entre TEL e o próximo campo
-  const telMatch = vCardContent.match(/TEL[^:]*:([^E]+?)(?=\sEND|$)/);
+  // Telefone (TEL)
+  const telMatch = vCardContent.match(/TEL[^:]*:([^\\r\\n]*)/);
   if (telMatch) {
-    if (!contact.phones) contact.phones = [];
-    const phoneNumber = telMatch[1].trim();
-    
-    // Verificar se tem tipo especificado
+    contact.phones = [];
+    const phone = telMatch[1].trim();
     const typeMatch = vCardContent.match(/TEL;[^:]*type=([^;:]+)/i);
     if (typeMatch) {
-      contact.phones.push(`${typeMatch[1]}: ${phoneNumber}`);
+      contact.phones.push(`${typeMatch[1]}: ${phone}`);
     } else {
-      contact.phones.push(phoneNumber);
+      contact.phones.push(phone);
     }
-    console.log('Telefone extraído:', contact.phones);
   }
   
-  // Extrair EMAIL
-  const emailMatch = vCardContent.match(/EMAIL[^:]*:([^A-Z\s]+)/);
+  // Email (EMAIL)
+  const emailMatch = vCardContent.match(/EMAIL[^:]*:([^\\r\\n]*)/);
   if (emailMatch) {
     contact.email = emailMatch[1].trim();
-    console.log('Email extraído:', contact.email);
   }
   
-  // Extrair ORG (Organização)
-  const orgMatch = vCardContent.match(/ORG:([^A-Z\s]+)/);
+  // Organização (ORG)
+  const orgMatch = vCardContent.match(/ORG:([^\\r\\n]*)/);
   if (orgMatch) {
     contact.organization = orgMatch[1].trim();
-    console.log('Organização extraída:', contact.organization);
   }
   
-  console.log('Contato final:', contact);
+  console.log('Contato manual:', contact);
   return contact;
 };
 
