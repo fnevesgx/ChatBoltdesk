@@ -3,6 +3,7 @@ import { Message } from '@shared/schema';
 import { formatDistanceToNow } from 'date-fns';
 import { convertMarkdownToHtml } from '../utils/markdownConverter';
 import ContactAvatar from './ContactAvatar';
+import MediaModal from './MediaModal';
 
 // Interface para mensagens interativas com botões
 interface InteractiveMessage {
@@ -45,6 +46,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   const [audioProgress, setAudioProgress] = useState(0);
   const [currentTime, setCurrentTime] = useState('0:00');
   const [duration, setDuration] = useState('0:30');
+  const [showMediaModal, setShowMediaModal] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const handlePlayAudio = () => {
@@ -84,6 +86,39 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   const handleAudioEnded = () => {
     setIsPlaying(false);
     setAudioProgress(0);
+  };
+
+  const handleDownload = async (url: string, fileName?: string) => {
+    try {
+      const response = await fetch(url);
+      const blob = await response.blob();
+      const downloadUrl = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = downloadUrl;
+      a.download = fileName || `media-${Date.now()}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(downloadUrl);
+    } catch (error) {
+      console.error('Erro ao baixar arquivo:', error);
+    }
+  };
+
+  const openMediaModal = () => {
+    setShowMediaModal(true);
+  };
+
+  const getFileName = () => {
+    if (message.metadata) {
+      try {
+        const metadata = JSON.parse(message.metadata);
+        return metadata.file_name || message.content;
+      } catch {
+        return message.content;
+      }
+    }
+    return message.content;
   };
   
   // Função para verificar se uma mensagem contém JSON com botões interativos
@@ -230,13 +265,27 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
               // Renderiza conteúdo de mídia baseado no tipo
               <div className="media-content">
                 {message.mediaType === 'image' && (
-                  <div className="image-message">
+                  <div className="image-message relative group">
                     <img 
                       src={message.mediaUrl || message.content || ''} 
                       alt="Imagem"
                       className="max-w-full h-auto rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
-                      onClick={() => window.open(message.mediaUrl || message.content || '', '_blank')}
+                      onClick={openMediaModal}
                     />
+                    <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDownload(message.mediaUrl || message.content || '', 'imagem');
+                        }}
+                        className="p-1 bg-black bg-opacity-50 text-white rounded-full hover:bg-opacity-70"
+                        title="Baixar imagem"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                      </button>
+                    </div>
                   </div>
                 )}
                 
@@ -268,6 +317,26 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                         />
                       </div>
                     </div>
+                    <div className="flex space-x-1">
+                      <button
+                        onClick={openMediaModal}
+                        className="p-1 text-gray-500 hover:text-gray-700"
+                        title="Expandir áudio"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                        </svg>
+                      </button>
+                      <button
+                        onClick={() => handleDownload(message.mediaUrl || message.content || '', 'audio')}
+                        className="p-1 text-gray-500 hover:text-gray-700"
+                        title="Baixar áudio"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                      </button>
+                    </div>
                     <audio
                       ref={audioRef}
                       src={message.mediaUrl || message.content || ''}
@@ -280,21 +349,36 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                 )}
                 
                 {message.mediaType === 'video' && (
-                  <div className="video-message">
+                  <div className="video-message relative group">
                     <video 
                       src={message.mediaUrl || message.content || ''} 
                       controls 
-                      className="max-w-full h-auto rounded-lg"
+                      className="max-w-full h-auto rounded-lg cursor-pointer"
                       style={{ maxHeight: '300px' }}
+                      onClick={openMediaModal}
                     >
                       Seu navegador não suporta vídeo.
                     </video>
+                    <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDownload(message.mediaUrl || message.content || '', 'video');
+                        }}
+                        className="p-1 bg-black bg-opacity-50 text-white rounded-full hover:bg-opacity-70"
+                        title="Baixar vídeo"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                      </button>
+                    </div>
                   </div>
                 )}
                 
                 {message.mediaType === 'file' && (
                   <div className="file-message flex items-center space-x-3 bg-gray-50 dark:bg-gray-800 rounded-lg p-3 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors cursor-pointer"
-                       onClick={() => window.open(message.mediaUrl || message.content || '', '_blank')}>
+                       onClick={openMediaModal}>
                     <div className="flex-shrink-0">
                       <svg className="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} 
@@ -303,16 +387,37 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">
-                        {message.content || 'Arquivo'}
+                        {getFileName() || 'Arquivo'}
                       </p>
                       <p className="text-xs text-gray-500">
-                        Clique para abrir
+                        Clique para visualizar
                       </p>
                     </div>
-                    <div className="flex-shrink-0">
-                      <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                      </svg>
+                    <div className="flex space-x-1">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDownload(message.mediaUrl || message.content || '', getFileName());
+                        }}
+                        className="p-1 text-gray-500 hover:text-gray-700"
+                        title="Baixar arquivo"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          window.open(message.mediaUrl || message.content || '', '_blank');
+                        }}
+                        className="p-1 text-gray-500 hover:text-gray-700"
+                        title="Abrir em nova aba"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                        </svg>
+                      </button>
                     </div>
                   </div>
                 )}
@@ -357,6 +462,18 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
           </div>
         )}
       </div>
+
+      {/* Media Modal */}
+      {message.mediaType && (
+        <MediaModal
+          isOpen={showMediaModal}
+          onClose={() => setShowMediaModal(false)}
+          mediaUrl={message.mediaUrl || message.content || ''}
+          mediaType={message.mediaType as 'image' | 'video' | 'file' | 'audio'}
+          fileName={getFileName()}
+          content={message.content}
+        />
+      )}
     </div>
   );
 };
