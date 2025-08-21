@@ -437,9 +437,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 break;
               case "contato":
               case "contact":
-                messageType = "contact";
+              case "v-card":
+              case "vcard":
+                messageType = "vcard";
                 lastMessageContent =
-                  "👤 " + (language === "pt-BR" ? "Contato" : "Contact");
+                  "📱 " + (language === "pt-BR" ? "Cartão de contato" : "Contact card");
                 break;
               case "localização":
               case "location":
