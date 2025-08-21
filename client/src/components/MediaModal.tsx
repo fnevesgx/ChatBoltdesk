@@ -24,18 +24,58 @@ const MediaModal: React.FC<MediaModalProps> = ({
   const handleDownload = async () => {
     setIsDownloading(true);
     try {
-      const response = await fetch(mediaUrl);
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName || `media-${Date.now()}`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      window.URL.revokeObjectURL(url);
+      console.log('Iniciando download via MediaModal para:', mediaUrl);
+      
+      // Estratégia 1: Tentar via proxy
+      const proxyUrl = `/api/download?url=${encodeURIComponent(mediaUrl)}&filename=${encodeURIComponent(fileName || 'arquivo')}`;
+      
+      try {
+        const response = await fetch(proxyUrl);
+        if (response.ok) {
+          const blob = await response.blob();
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName || `arquivo-${Date.now()}`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          window.URL.revokeObjectURL(url);
+          console.log('Download via proxy bem-sucedido');
+          return;
+        }
+      } catch (proxyError) {
+        console.log('Erro no proxy, tentando fetch direto:', proxyError);
+      }
+
+      // Estratégia 2: Tentar fetch direto
+      try {
+        const response = await fetch(mediaUrl);
+        if (response.ok) {
+          const blob = await response.blob();
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName || `arquivo-${Date.now()}`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          window.URL.revokeObjectURL(url);
+          console.log('Download direto bem-sucedido');
+          return;
+        }
+      } catch (directError) {
+        console.log('Erro no fetch direto, abrindo nova aba:', directError);
+      }
+
+      // Estratégia 3: Abrir em nova aba como fallback
+      window.open(mediaUrl, '_blank');
+      console.log('Abrindo arquivo em nova aba');
+      
     } catch (error) {
-      console.error('Erro ao baixar arquivo:', error);
+      console.error('Erro geral ao baixar arquivo:', error);
+      // Fallback final: abrir em nova aba
+      window.open(mediaUrl, '_blank');
     } finally {
       setIsDownloading(false);
     }
