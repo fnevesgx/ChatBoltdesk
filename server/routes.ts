@@ -460,6 +460,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
               default:
                 messageType = "text";
                 lastMessageContent = contact.ultima_mensagem_contato || "";
+                
+                // Verificar se é um menu de opções (JSON com structure de menu)
+                try {
+                  const parsedMessage = JSON.parse(lastMessageContent);
+                  if (parsedMessage && typeof parsedMessage === 'object' && 
+                      (parsedMessage.sections || parsedMessage.buttonText || parsedMessage.description === "Menu")) {
+                    messageType = "menu";
+                    lastMessageContent = "📋 " + (language === "pt-BR" ? "Menu de opções" : "Options menu");
+                  }
+                } catch (e) {
+                  // Não é JSON, manter como texto normal
+                }
+                break;
             }
 
             // Determinar o status do contato baseado no parâmetro de busca (domStatusAtendimento)
