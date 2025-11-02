@@ -490,7 +490,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
               return (
                 <FormItem className="flex flex-col">
                   <FormLabel>{t('countryCode') || 'País (DDI)'}</FormLabel>
-                  <Popover open={countryCodeOpen} onOpenChange={setCountryCodeOpen} modal={true}>
+                  <Popover open={countryCodeOpen} onOpenChange={setCountryCodeOpen}>
                     <PopoverTrigger asChild>
                       <FormControl>
                         <Button
