@@ -123,6 +123,11 @@ Boltdesk is a comprehensive customer support platform that integrates multiple c
 
 ## Changelog
 
+- November 2, 2025: Fixed profile edit dialog to properly reload user data
+  - Added useEffect hook to reset form values when dialog opens or user data changes
+  - This ensures saved values are displayed correctly when reopening the profile dialog
+  - Country selector, nickname, and WhatsApp phone fields now persist correctly across dialog sessions
+
 - August 21, 2025: Enhanced media handling and download functionality
   - Fixed message type mapping for RuBOT API with "file" type support in tipo_midia_mensagem
   - Improved MessageBubble component to display different media types distinctly
