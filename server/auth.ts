@@ -25,9 +25,11 @@ type AppUser = {
   username: string;
   password: string;
   fullName: string | null;
+  nickname: string | null;
   avatar: string | null;
   status: string | null;
   phone: string | null;
+  countryCode: string | null;
   email: string | null;
   company: string | null;
   location: string | null;

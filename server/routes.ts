@@ -557,9 +557,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
               username: phone || contact.alias_contato || "Unknown",
               password: "", // Campo necessário pela interface User, não utilizado para contatos
               fullName: contact.alias_contato || phone || "Unknown",
+              nickname: null,
               avatar: contact.avatar || null, // Usar o campo avatar da API
               status: situacaoStatus, // Usar status da situação do atendimento se disponível
               phone,
+              countryCode: null,
               email: contact.email_contato || null,
               company: null,
               location: null,

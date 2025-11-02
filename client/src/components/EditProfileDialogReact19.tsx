@@ -8,26 +8,226 @@ import { User } from '@shared/schema';
 import { Button } from './ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from './ui/form';
 import { Input } from './ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { useLanguageContext } from '@/lib/LanguageContext';
 import { TranslationKey } from '@/lib/translations';
 import { React19Dialog } from './ui/react19-dialog';
+import { Check, ChevronsUpDown } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
-// Lista de países com seus DDI
-const countryCodes = [
+// Lista completa de países com WhatsApp
+const countryCodesRaw = [
+  { code: '+93', name: 'Afeganistão', flag: '🇦🇫', mask: '99 999 9999' },
+  { code: '+355', name: 'Albânia', flag: '🇦🇱', mask: '99 999 9999' },
+  { code: '+49', name: 'Alemanha', flag: '🇩🇪', mask: '999 99999999' },
+  { code: '+376', name: 'Andorra', flag: '🇦🇩', mask: '999 999' },
+  { code: '+244', name: 'Angola', flag: '🇦🇴', mask: '999 999 999' },
+  { code: '+1', name: 'Antígua e Barbuda', flag: '🇦🇬', mask: '(268) 999-9999' },
+  { code: '+966', name: 'Arábia Saudita', flag: '🇸🇦', mask: '99 999 9999' },
+  { code: '+213', name: 'Argélia', flag: '🇩🇿', mask: '999 99 99 99' },
+  { code: '+54', name: 'Argentina', flag: '🇦🇷', mask: '9 99 9999-9999' },
+  { code: '+374', name: 'Armênia', flag: '🇦🇲', mask: '99 999999' },
+  { code: '+297', name: 'Aruba', flag: '🇦🇼', mask: '999 9999' },
+  { code: '+61', name: 'Austrália', flag: '🇦🇺', mask: '999 999 999' },
+  { code: '+43', name: 'Áustria', flag: '🇦🇹', mask: '999 9999999' },
+  { code: '+994', name: 'Azerbaijão', flag: '🇦🇿', mask: '99 999 99 99' },
+  { code: '+1', name: 'Bahamas', flag: '🇧🇸', mask: '(242) 999-9999' },
+  { code: '+880', name: 'Bangladesh', flag: '🇧🇩', mask: '99999-999999' },
+  { code: '+1', name: 'Barbados', flag: '🇧🇧', mask: '(246) 999-9999' },
+  { code: '+973', name: 'Bahrein', flag: '🇧🇭', mask: '9999 9999' },
+  { code: '+32', name: 'Bélgica', flag: '🇧🇪', mask: '999 99 99 99' },
+  { code: '+501', name: 'Belize', flag: '🇧🇿', mask: '999-9999' },
+  { code: '+229', name: 'Benin', flag: '🇧🇯', mask: '99 99 99 99' },
+  { code: '+375', name: 'Bielorrússia', flag: '🇧🇾', mask: '99 999-99-99' },
+  { code: '+591', name: 'Bolívia', flag: '🇧🇴', mask: '9 999 9999' },
+  { code: '+387', name: 'Bósnia e Herzegovina', flag: '🇧🇦', mask: '99 999 999' },
+  { code: '+267', name: 'Botswana', flag: '🇧🇼', mask: '99 999 999' },
   { code: '+55', name: 'Brasil', flag: '🇧🇷', mask: '(99) 99999-9999' },
-  { code: '+1', name: 'Estados Unidos', flag: '🇺🇸', mask: '(999) 999-9999' },
-  { code: '+54', name: 'Argentina', flag: '🇦🇷', mask: '(999) 9999-9999' },
+  { code: '+673', name: 'Brunei', flag: '🇧🇳', mask: '999 9999' },
+  { code: '+359', name: 'Bulgária', flag: '🇧🇬', mask: '99 999 9999' },
+  { code: '+226', name: 'Burkina Faso', flag: '🇧🇫', mask: '99 99 99 99' },
+  { code: '+257', name: 'Burundi', flag: '🇧🇮', mask: '99 99 99 99' },
+  { code: '+975', name: 'Butão', flag: '🇧🇹', mask: '99 999 999' },
+  { code: '+238', name: 'Cabo Verde', flag: '🇨🇻', mask: '999 99 99' },
+  { code: '+237', name: 'Camarões', flag: '🇨🇲', mask: '9 99 99 99 99' },
+  { code: '+855', name: 'Camboja', flag: '🇰🇭', mask: '99 999 999' },
+  { code: '+1', name: 'Canadá', flag: '🇨🇦', mask: '(999) 999-9999' },
+  { code: '+974', name: 'Catar', flag: '🇶🇦', mask: '9999 9999' },
+  { code: '+7', name: 'Cazaquistão', flag: '🇰🇿', mask: '999 999-99-99' },
+  { code: '+235', name: 'Chade', flag: '🇹🇩', mask: '99 99 99 99' },
   { code: '+56', name: 'Chile', flag: '🇨🇱', mask: '9 9999 9999' },
-  { code: '+57', name: 'Colômbia', flag: '🇨🇴', mask: '(999) 999-9999' },
-  { code: '+52', name: 'México', flag: '🇲🇽', mask: '(999) 999-9999' },
-  { code: '+51', name: 'Peru', flag: '🇵🇪', mask: '(999) 999-999' },
-  { code: '+598', name: 'Uruguai', flag: '🇺🇾', mask: '99 999 999' },
-  { code: '+58', name: 'Venezuela', flag: '🇻🇪', mask: '(999) 999-9999' },
-  { code: '+351', name: 'Portugal', flag: '🇵🇹', mask: '999 999 999' },
+  { code: '+86', name: 'China', flag: '🇨🇳', mask: '999 9999 9999' },
+  { code: '+357', name: 'Chipre', flag: '🇨🇾', mask: '99 999999' },
+  { code: '+65', name: 'Cingapura', flag: '🇸🇬', mask: '9999 9999' },
+  { code: '+57', name: 'Colômbia', flag: '🇨🇴', mask: '999 999 9999' },
+  { code: '+269', name: 'Comores', flag: '🇰🇲', mask: '999 99 99' },
+  { code: '+242', name: 'Congo', flag: '🇨🇬', mask: '99 999 9999' },
+  { code: '+850', name: 'Coreia do Norte', flag: '🇰🇵', mask: '999 999 9999' },
+  { code: '+82', name: 'Coreia do Sul', flag: '🇰🇷', mask: '99 9999 9999' },
+  { code: '+225', name: 'Costa do Marfim', flag: '🇨🇮', mask: '99 99 99 99' },
+  { code: '+506', name: 'Costa Rica', flag: '🇨🇷', mask: '9999 9999' },
+  { code: '+385', name: 'Croácia', flag: '🇭🇷', mask: '99 999 9999' },
+  { code: '+53', name: 'Cuba', flag: '🇨🇺', mask: '9 999 9999' },
+  { code: '+45', name: 'Dinamarca', flag: '🇩🇰', mask: '99 99 99 99' },
+  { code: '+253', name: 'Djibuti', flag: '🇩🇯', mask: '99 99 99 99' },
+  { code: '+1', name: 'Dominica', flag: '🇩🇲', mask: '(767) 999-9999' },
+  { code: '+20', name: 'Egito', flag: '🇪🇬', mask: '999 999 9999' },
+  { code: '+971', name: 'Emirados Árabes Unidos', flag: '🇦🇪', mask: '99 999 9999' },
+  { code: '+593', name: 'Equador', flag: '🇪🇨', mask: '99 999 9999' },
+  { code: '+291', name: 'Eritreia', flag: '🇪🇷', mask: '9 999 999' },
+  { code: '+421', name: 'Eslováquia', flag: '🇸🇰', mask: '999 999 999' },
+  { code: '+386', name: 'Eslovênia', flag: '🇸🇮', mask: '99 999 999' },
   { code: '+34', name: 'Espanha', flag: '🇪🇸', mask: '999 999 999' },
+  { code: '+1', name: 'Estados Unidos', flag: '🇺🇸', mask: '(999) 999-9999' },
+  { code: '+372', name: 'Estônia', flag: '🇪🇪', mask: '9999 9999' },
+  { code: '+268', name: 'Eswatini', flag: '🇸🇿', mask: '9999 9999' },
+  { code: '+251', name: 'Etiópia', flag: '🇪🇹', mask: '99 999 9999' },
+  { code: '+679', name: 'Fiji', flag: '🇫🇯', mask: '999 9999' },
+  { code: '+63', name: 'Filipinas', flag: '🇵🇭', mask: '999 999 9999' },
+  { code: '+358', name: 'Finlândia', flag: '🇫🇮', mask: '99 999 9999' },
+  { code: '+33', name: 'França', flag: '🇫🇷', mask: '9 99 99 99 99' },
+  { code: '+241', name: 'Gabão', flag: '🇬🇦', mask: '9 99 99 99' },
+  { code: '+220', name: 'Gâmbia', flag: '🇬🇲', mask: '999 9999' },
+  { code: '+233', name: 'Gana', flag: '🇬🇭', mask: '99 999 9999' },
+  { code: '+995', name: 'Geórgia', flag: '🇬🇪', mask: '999 99 99 99' },
+  { code: '+350', name: 'Gibraltar', flag: '🇬🇮', mask: '99999999' },
+  { code: '+1', name: 'Granada', flag: '🇬🇩', mask: '(473) 999-9999' },
+  { code: '+30', name: 'Grécia', flag: '🇬🇷', mask: '999 999 9999' },
+  { code: '+299', name: 'Groenlândia', flag: '🇬🇱', mask: '99 99 99' },
+  { code: '+590', name: 'Guadalupe', flag: '🇬🇵', mask: '999 99 99 99' },
+  { code: '+1', name: 'Guam', flag: '🇬🇺', mask: '(671) 999-9999' },
+  { code: '+502', name: 'Guatemala', flag: '🇬🇹', mask: '9999 9999' },
+  { code: '+224', name: 'Guiné', flag: '🇬🇳', mask: '99 99 99 99' },
+  { code: '+245', name: 'Guiné-Bissau', flag: '🇬🇼', mask: '9 999999' },
+  { code: '+240', name: 'Guiné Equatorial', flag: '🇬🇶', mask: '999 999 999' },
+  { code: '+592', name: 'Guiana', flag: '🇬🇾', mask: '999 9999' },
+  { code: '+594', name: 'Guiana Francesa', flag: '🇬🇫', mask: '999 99 99 99' },
+  { code: '+509', name: 'Haiti', flag: '🇭🇹', mask: '99 99 9999' },
+  { code: '+504', name: 'Honduras', flag: '🇭🇳', mask: '9999-9999' },
+  { code: '+852', name: 'Hong Kong', flag: '🇭🇰', mask: '9999 9999' },
+  { code: '+36', name: 'Hungria', flag: '🇭🇺', mask: '99 999 9999' },
+  { code: '+967', name: 'Iêmen', flag: '🇾🇪', mask: '999 999 999' },
+  { code: '+91', name: 'Índia', flag: '🇮🇳', mask: '99999 99999' },
+  { code: '+62', name: 'Indonésia', flag: '🇮🇩', mask: '999-999-9999' },
+  { code: '+98', name: 'Irã', flag: '🇮🇷', mask: '999 999 9999' },
+  { code: '+964', name: 'Iraque', flag: '🇮🇶', mask: '999 999 9999' },
+  { code: '+353', name: 'Irlanda', flag: '🇮🇪', mask: '99 999 9999' },
+  { code: '+354', name: 'Islândia', flag: '🇮🇸', mask: '999 9999' },
+  { code: '+972', name: 'Israel', flag: '🇮🇱', mask: '99-999-9999' },
+  { code: '+39', name: 'Itália', flag: '🇮🇹', mask: '999 999 9999' },
+  { code: '+1', name: 'Jamaica', flag: '🇯🇲', mask: '(876) 999-9999' },
+  { code: '+81', name: 'Japão', flag: '🇯🇵', mask: '99-9999-9999' },
+  { code: '+962', name: 'Jordânia', flag: '🇯🇴', mask: '9 9999 9999' },
+  { code: '+965', name: 'Kuwait', flag: '🇰🇼', mask: '9999 9999' },
+  { code: '+856', name: 'Laos', flag: '🇱🇦', mask: '99 99 999 999' },
+  { code: '+266', name: 'Lesoto', flag: '🇱🇸', mask: '9 999 9999' },
+  { code: '+371', name: 'Letônia', flag: '🇱🇻', mask: '99 999 999' },
+  { code: '+961', name: 'Líbano', flag: '🇱🇧', mask: '99 999 999' },
+  { code: '+231', name: 'Libéria', flag: '🇱🇷', mask: '99 999 9999' },
+  { code: '+218', name: 'Líbia', flag: '🇱🇾', mask: '99-999-9999' },
+  { code: '+423', name: 'Liechtenstein', flag: '🇱🇮', mask: '999 9999' },
+  { code: '+370', name: 'Lituânia', flag: '🇱🇹', mask: '(9-999) 99999' },
+  { code: '+352', name: 'Luxemburgo', flag: '🇱🇺', mask: '999 999 999' },
+  { code: '+853', name: 'Macau', flag: '🇲🇴', mask: '9999 9999' },
+  { code: '+389', name: 'Macedônia do Norte', flag: '🇲🇰', mask: '99 999 999' },
+  { code: '+261', name: 'Madagascar', flag: '🇲🇬', mask: '99 99 999 99' },
+  { code: '+60', name: 'Malásia', flag: '🇲🇾', mask: '99-999 9999' },
+  { code: '+265', name: 'Malawi', flag: '🇲🇼', mask: '9 9999 9999' },
+  { code: '+960', name: 'Maldivas', flag: '🇲🇻', mask: '999-9999' },
+  { code: '+223', name: 'Mali', flag: '🇲🇱', mask: '99 99 99 99' },
+  { code: '+356', name: 'Malta', flag: '🇲🇹', mask: '9999 9999' },
+  { code: '+212', name: 'Marrocos', flag: '🇲🇦', mask: '99-9999-999' },
+  { code: '+596', name: 'Martinica', flag: '🇲🇶', mask: '999 99 99 99' },
+  { code: '+230', name: 'Maurício', flag: '🇲🇺', mask: '9999 9999' },
+  { code: '+222', name: 'Mauritânia', flag: '🇲🇷', mask: '99 99 99 99' },
+  { code: '+262', name: 'Mayotte', flag: '🇾🇹', mask: '999 99 99 99' },
+  { code: '+52', name: 'México', flag: '🇲🇽', mask: '999 999 9999' },
+  { code: '+95', name: 'Myanmar', flag: '🇲🇲', mask: '99 999 999' },
+  { code: '+691', name: 'Micronésia', flag: '🇫🇲', mask: '999 9999' },
+  { code: '+258', name: 'Moçambique', flag: '🇲🇿', mask: '99 999 9999' },
+  { code: '+373', name: 'Moldávia', flag: '🇲🇩', mask: '9999 9999' },
+  { code: '+377', name: 'Mônaco', flag: '🇲🇨', mask: '99 99 99 99' },
+  { code: '+976', name: 'Mongólia', flag: '🇲🇳', mask: '99 99 9999' },
+  { code: '+382', name: 'Montenegro', flag: '🇲🇪', mask: '99 999 999' },
+  { code: '+1', name: 'Montserrat', flag: '🇲🇸', mask: '(664) 999-9999' },
+  { code: '+264', name: 'Namíbia', flag: '🇳🇦', mask: '99 999 9999' },
+  { code: '+674', name: 'Nauru', flag: '🇳🇷', mask: '999 9999' },
+  { code: '+977', name: 'Nepal', flag: '🇳🇵', mask: '99-999-9999' },
+  { code: '+505', name: 'Nicarágua', flag: '🇳🇮', mask: '9999 9999' },
+  { code: '+227', name: 'Níger', flag: '🇳🇪', mask: '99 99 99 99' },
+  { code: '+234', name: 'Nigéria', flag: '🇳🇬', mask: '999 999 9999' },
+  { code: '+47', name: 'Noruega', flag: '🇳🇴', mask: '999 99 999' },
+  { code: '+687', name: 'Nova Caledônia', flag: '🇳🇨', mask: '99.99.99' },
+  { code: '+64', name: 'Nova Zelândia', flag: '🇳🇿', mask: '99 999 9999' },
+  { code: '+968', name: 'Omã', flag: '🇴🇲', mask: '9999 9999' },
+  { code: '+31', name: 'Países Baixos', flag: '🇳🇱', mask: '99 99999999' },
+  { code: '+680', name: 'Palau', flag: '🇵🇼', mask: '999 9999' },
+  { code: '+507', name: 'Panamá', flag: '🇵🇦', mask: '9999-9999' },
+  { code: '+675', name: 'Papua-Nova Guiné', flag: '🇵🇬', mask: '999 9999' },
+  { code: '+92', name: 'Paquistão', flag: '🇵🇰', mask: '999 9999999' },
+  { code: '+595', name: 'Paraguai', flag: '🇵🇾', mask: '999 999999' },
+  { code: '+51', name: 'Peru', flag: '🇵🇪', mask: '999 999 999' },
+  { code: '+48', name: 'Polônia', flag: '🇵🇱', mask: '999 999 999' },
+  { code: '+351', name: 'Portugal', flag: '🇵🇹', mask: '999 999 999' },
+  { code: '+1', name: 'Porto Rico', flag: '🇵🇷', mask: '(787) 999-9999' },
+  { code: '+254', name: 'Quênia', flag: '🇰🇪', mask: '999 999999' },
+  { code: '+996', name: 'Quirguistão', flag: '🇰🇬', mask: '999 999 999' },
+  { code: '+44', name: 'Reino Unido', flag: '🇬🇧', mask: '99999 999999' },
+  { code: '+236', name: 'República Centro-Africana', flag: '🇨🇫', mask: '99 99 99 99' },
+  { code: '+243', name: 'República Democrática do Congo', flag: '🇨🇩', mask: '999 999 999' },
+  { code: '+1', name: 'República Dominicana', flag: '🇩🇴', mask: '(809) 999-9999' },
+  { code: '+420', name: 'República Tcheca', flag: '🇨🇿', mask: '999 999 999' },
+  { code: '+262', name: 'Reunião', flag: '🇷🇪', mask: '999 99 99 99' },
+  { code: '+40', name: 'Romênia', flag: '🇷🇴', mask: '999 999 999' },
+  { code: '+250', name: 'Ruanda', flag: '🇷🇼', mask: '999 999 999' },
+  { code: '+7', name: 'Rússia', flag: '🇷🇺', mask: '999 999-99-99' },
+  { code: '+685', name: 'Samoa', flag: '🇼🇸', mask: '99 9999' },
+  { code: '+378', name: 'San Marino', flag: '🇸🇲', mask: '9999 999999' },
+  { code: '+1', name: 'Santa Lúcia', flag: '🇱🇨', mask: '(758) 999-9999' },
+  { code: '+239', name: 'São Tomé e Príncipe', flag: '🇸🇹', mask: '99 99999' },
+  { code: '+221', name: 'Senegal', flag: '🇸🇳', mask: '99 999 99 99' },
+  { code: '+232', name: 'Serra Leoa', flag: '🇸🇱', mask: '99 999999' },
+  { code: '+381', name: 'Sérvia', flag: '🇷🇸', mask: '99 999 9999' },
+  { code: '+248', name: 'Seychelles', flag: '🇸🇨', mask: '9 999 999' },
+  { code: '+963', name: 'Síria', flag: '🇸🇾', mask: '99 9999 999' },
+  { code: '+252', name: 'Somália', flag: '🇸🇴', mask: '9 999 999' },
+  { code: '+94', name: 'Sri Lanka', flag: '🇱🇰', mask: '99 999 9999' },
+  { code: '+27', name: 'África do Sul', flag: '🇿🇦', mask: '99 999 9999' },
+  { code: '+249', name: 'Sudão', flag: '🇸🇩', mask: '99 999 9999' },
+  { code: '+211', name: 'Sudão do Sul', flag: '🇸🇸', mask: '99 999 9999' },
+  { code: '+46', name: 'Suécia', flag: '🇸🇪', mask: '99-999 99 99' },
+  { code: '+41', name: 'Suíça', flag: '🇨🇭', mask: '99 999 99 99' },
+  { code: '+597', name: 'Suriname', flag: '🇸🇷', mask: '999-9999' },
+  { code: '+992', name: 'Tajiquistão', flag: '🇹🇯', mask: '99 999 9999' },
+  { code: '+66', name: 'Tailândia', flag: '🇹🇭', mask: '99 999 9999' },
+  { code: '+255', name: 'Tanzânia', flag: '🇹🇿', mask: '99 999 9999' },
+  { code: '+670', name: 'Timor-Leste', flag: '🇹🇱', mask: '999 9999' },
+  { code: '+228', name: 'Togo', flag: '🇹🇬', mask: '99 99 99 99' },
+  { code: '+676', name: 'Tonga', flag: '🇹🇴', mask: '999 9999' },
+  { code: '+1', name: 'Trinidad e Tobago', flag: '🇹🇹', mask: '(868) 999-9999' },
+  { code: '+216', name: 'Tunísia', flag: '🇹🇳', mask: '99 999 999' },
+  { code: '+993', name: 'Turcomenistão', flag: '🇹🇲', mask: '9 999 9999' },
+  { code: '+90', name: 'Turquia', flag: '🇹🇷', mask: '999 999 9999' },
+  { code: '+688', name: 'Tuvalu', flag: '🇹🇻', mask: '999999' },
+  { code: '+380', name: 'Ucrânia', flag: '🇺🇦', mask: '99 999 9999' },
+  { code: '+256', name: 'Uganda', flag: '🇺🇬', mask: '999 999999' },
+  { code: '+598', name: 'Uruguai', flag: '🇺🇾', mask: '9 999 9999' },
+  { code: '+998', name: 'Uzbequistão', flag: '🇺🇿', mask: '99 999 99 99' },
+  { code: '+678', name: 'Vanuatu', flag: '🇻🇺', mask: '99 99999' },
+  { code: '+58', name: 'Venezuela', flag: '🇻🇪', mask: '999-9999999' },
+  { code: '+84', name: 'Vietnã', flag: '🇻🇳', mask: '99 9999 9999' },
+  { code: '+681', name: 'Wallis e Futuna', flag: '🇼🇫', mask: '99 99 99' },
+  { code: '+260', name: 'Zâmbia', flag: '🇿🇲', mask: '99 999 9999' },
+  { code: '+263', name: 'Zimbábue', flag: '🇿🇼', mask: '99 999 9999' },
 ];
+
+// Adicionar ID único para cada país baseado no índice
+const countryCodes = countryCodesRaw.map((country, index) => ({
+  ...country,
+  id: index.toString(),
+}));
 
 // Função para aplicar máscara ao telefone
 const applyPhoneMask = (value: string, mask: string) => {
@@ -53,7 +253,7 @@ const createProfileSchema = (t: (key: TranslationKey) => string) => z.object({
   fullName: z.string().min(3, { message: t('fullNameRequired') }),
   nickname: z.string().optional().nullable(),
   email: z.string().email({ message: t('invalidEmail') }).optional().nullable(),
-  countryCode: z.string().optional().nullable(),
+  countryId: z.string().optional().nullable(),
   phone: z.string().optional().nullable(),
   avatar: z.string().optional().nullable(),
 });
@@ -62,7 +262,7 @@ type EditProfileFormValues = {
   fullName: string;
   nickname: string | null;
   email: string | null;
-  countryCode: string | null;
+  countryId: string | null;
   phone: string | null;
   avatar: string | null;
 };
@@ -78,9 +278,14 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(user.avatar || null);
+  const [countryCodeOpen, setCountryCodeOpen] = useState(false);
 
   // Criando o schema de validação
   const editProfileSchema = createProfileSchema(t);
+
+  // Encontrar o país pelo código do usuário
+  const defaultCountry = countryCodes.find(c => c.code === '+55')!; // Brasil como fallback
+  const userCountry = countryCodes.find(c => c.code === user.countryCode) || defaultCountry;
 
   // Inicialização do formulário com dados do usuário
   const form = useForm<EditProfileFormValues>({
@@ -89,7 +294,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
       fullName: user.fullName || '',
       nickname: user.nickname || '',
       email: user.email || '',
-      countryCode: user.countryCode || '+55',
+      countryId: userCountry.id,
       phone: user.phone || '',
       avatar: user.avatar || '',
     },
@@ -100,7 +305,18 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
     
     setIsSubmitting(true);
     try {
-      await apiRequest('PATCH', `/api/users/${user.id}`, data);
+      // Converter countryId de volta para countryCode para o backend
+      const selectedCountry = countryCodes.find(c => c.id === data.countryId);
+      const submitData = {
+        fullName: data.fullName,
+        nickname: data.nickname,
+        email: data.email,
+        countryCode: selectedCountry?.code || null,
+        phone: data.phone,
+        avatar: data.avatar,
+      };
+      
+      await apiRequest('PATCH', `/api/users/${user.id}`, submitData);
       
       // Atualizar cache do usuário
       queryClient.invalidateQueries({ queryKey: ['/api/user'] });
@@ -251,30 +467,69 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
           {/* Campo de País (DDI) */}
           <FormField
             control={form.control}
-            name="countryCode"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('countryCode') || 'País (DDI)'}</FormLabel>
-                <Select 
-                  onValueChange={field.onChange} 
-                  defaultValue={field.value || '+55'}
-                >
-                  <FormControl>
-                    <SelectTrigger data-testid="select-countrycode">
-                      <SelectValue placeholder="Selecione o país" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {countryCodes.map((country) => (
-                      <SelectItem key={country.code} value={country.code}>
-                        {country.flag} {country.name} ({country.code})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
+            name="countryId"
+            render={({ field }) => {
+              const selectedCountry = countryCodes.find(c => c.id === field.value);
+              
+              return (
+                <FormItem className="flex flex-col">
+                  <FormLabel>{t('countryCode') || 'País (DDI)'}</FormLabel>
+                  <Popover open={countryCodeOpen} onOpenChange={setCountryCodeOpen} modal={true}>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          aria-expanded={countryCodeOpen}
+                          className={cn(
+                            "w-full justify-between",
+                            !field.value && "text-muted-foreground"
+                          )}
+                          data-testid="select-countrycode"
+                          type="button"
+                        >
+                          {selectedCountry ? (
+                            <span>{selectedCountry.flag} {selectedCountry.name} ({selectedCountry.code})</span>
+                          ) : (
+                            "Selecione o país"
+                          )}
+                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[400px] p-0" align="start">
+                      <Command>
+                        <CommandInput placeholder="Pesquisar país..." />
+                        <CommandList>
+                          <CommandEmpty>Nenhum país encontrado.</CommandEmpty>
+                          <CommandGroup>
+                            {countryCodes.map((country) => (
+                              <CommandItem
+                                key={country.id}
+                                value={`${country.name} ${country.code}`}
+                                onSelect={() => {
+                                  field.onChange(country.id);
+                                  setCountryCodeOpen(false);
+                                }}
+                              >
+                                <Check
+                                  className={cn(
+                                    "mr-2 h-4 w-4",
+                                    field.value === country.id ? "opacity-100" : "opacity-0"
+                                  )}
+                                />
+                                {country.flag} {country.name} ({country.code})
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
+                  <FormMessage />
+                </FormItem>
+              );
+            }}
           />
           
           {/* Campo de WhatsApp */}
@@ -283,8 +538,8 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
             name="phone"
             render={({ field }) => {
               const selectedCountry = countryCodes.find(
-                c => c.code === form.watch('countryCode')
-              ) || countryCodes[0];
+                c => c.id === form.watch('countryId')
+              ) || defaultCountry;
               
               return (
                 <FormItem>
