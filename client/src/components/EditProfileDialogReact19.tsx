@@ -300,6 +300,22 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
     },
   });
 
+  // Resetar o formulário quando o dialog for aberto ou quando os dados do usuário mudarem
+  useEffect(() => {
+    if (open) {
+      const currentUserCountry = countryCodes.find(c => c.code === user.countryCode) || defaultCountry;
+      form.reset({
+        fullName: user.fullName || '',
+        nickname: user.nickname || '',
+        email: user.email || '',
+        countryId: currentUserCountry.id,
+        phone: user.phone || '',
+        avatar: user.avatar || '',
+      });
+      setAvatarPreview(user.avatar || null);
+    }
+  }, [open, user.fullName, user.nickname, user.email, user.countryCode, user.phone, user.avatar, form, defaultCountry]);
+
   const onSubmit = async (data: EditProfileFormValues) => {
     if (!user.id) return;
     
