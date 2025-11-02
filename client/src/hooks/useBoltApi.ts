@@ -431,9 +431,35 @@ export function useBoltApi() {
             throw new Error(`Falha na atualização de status (${res.status}): ${errorData || res.statusText}`);
           }
           
-          const data = await res.json();
-          console.log('Resposta da API de status:', data);
-          return data;
+          // Se é 204 No Content, retornar sucesso sem dados
+          if (res.status === 204) {
+            console.log('API de status retornou 204 No Content - considerado sucesso');
+            return { success: true, message: "Status atualizado com sucesso" };
+          }
+          
+          // Ler o conteúdo da resposta (só pode ser lido uma vez)
+          const text = await res.text();
+          
+          // Se não há conteúdo, retornar sucesso
+          if (!text || text.trim() === '') {
+            console.log('API de status retornou resposta vazia - considerado sucesso');
+            return { success: true, message: "Status atualizado com sucesso" };
+          }
+          
+          // Tentar parsear JSON apenas se houver conteúdo
+          try {
+            const data = JSON.parse(text);
+            console.log('Resposta da API de status:', data);
+            return data;
+          } catch (parseError) {
+            // Se não conseguir parsear JSON, mas a resposta foi ok (200), considerar sucesso
+            // Isso trata o caso onde a API não retorna JSON válido mas a atualização foi bem-sucedida
+            if (res.status === 200) {
+              console.log('Resposta da API de status não é JSON válido, mas status é 200 - considerado sucesso');
+              return { success: true, message: "Status atualizado com sucesso" };
+            }
+            throw new Error(`Resposta inválida da API de status: ${text}`);
+          }
         } catch (error) {
           console.error('Exceção ao atualizar status:', error);
           throw error;
@@ -474,9 +500,35 @@ export function useBoltApi() {
             throw new Error(`Falha no logoff RuBOT (${res.status}): ${errorData || res.statusText}`);
           }
           
-          const data = await res.json();
-          console.log('Resposta da API de logoff:', data);
-          return data;
+          // Se é 204 No Content, retornar sucesso sem dados
+          if (res.status === 204) {
+            console.log('API de logoff retornou 204 No Content - considerado sucesso');
+            return { success: true, message: "Logoff realizado com sucesso" };
+          }
+          
+          // Ler o conteúdo da resposta (só pode ser lido uma vez)
+          const text = await res.text();
+          
+          // Se não há conteúdo, retornar sucesso
+          if (!text || text.trim() === '') {
+            console.log('API de logoff retornou resposta vazia - considerado sucesso');
+            return { success: true, message: "Logoff realizado com sucesso" };
+          }
+          
+          // Tentar parsear JSON apenas se houver conteúdo
+          try {
+            const data = JSON.parse(text);
+            console.log('Resposta da API de logoff:', data);
+            return data;
+          } catch (parseError) {
+            // Se não conseguir parsear JSON, mas a resposta foi ok (200), considerar sucesso
+            // Isso trata o caso onde a API não retorna JSON válido mas o logoff foi bem-sucedido
+            if (res.status === 200) {
+              console.log('Resposta da API de logoff não é JSON válido, mas status é 200 - considerado sucesso');
+              return { success: true, message: "Logoff realizado com sucesso" };
+            }
+            throw new Error(`Resposta inválida da API de logoff: ${text}`);
+          }
         } catch (error) {
           console.error('Exceção ao executar logoff:', error);
           throw error;
