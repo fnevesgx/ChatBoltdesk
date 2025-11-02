@@ -141,12 +141,25 @@ export class BoltApiService {
       }
 
       // Retornar dados já convertidos para JSON
-      const result = (await response.json()) as T;
-      console.log(
-        `[BoltApi] Resposta (parcial):`,
-        JSON.stringify(result).substring(0, 200) + "...",
-      );
-      return result;
+      // Alguns endpoints podem retornar resposta vazia, então tratamos isso
+      const responseText = await response.text();
+      
+      if (!responseText || responseText.trim().length === 0) {
+        console.log(`[BoltApi] Resposta vazia (sucesso sem conteúdo)`);
+        return {} as T;
+      }
+      
+      try {
+        const result = JSON.parse(responseText) as T;
+        console.log(
+          `[BoltApi] Resposta (parcial):`,
+          JSON.stringify(result).substring(0, 200) + "...",
+        );
+        return result;
+      } catch (parseError) {
+        console.error(`[BoltApi] Erro ao parsear JSON. Resposta recebida: "${responseText}"`);
+        throw new Error(`Failed to parse JSON response: ${parseError}`);
+      }
     } catch (error) {
       console.error(`Error in BoltApi request to ${endpoint}:`, error);
       throw error;
