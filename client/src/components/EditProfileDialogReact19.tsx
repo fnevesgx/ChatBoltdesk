@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -8,26 +8,62 @@ import { User } from '@shared/schema';
 import { Button } from './ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from './ui/form';
 import { Input } from './ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { useLanguageContext } from '@/lib/LanguageContext';
+import { TranslationKey } from '@/lib/translations';
 import { React19Dialog } from './ui/react19-dialog';
 
+// Lista de países com seus DDI
+const countryCodes = [
+  { code: '+55', name: 'Brasil', flag: '🇧🇷', mask: '(99) 99999-9999' },
+  { code: '+1', name: 'Estados Unidos', flag: '🇺🇸', mask: '(999) 999-9999' },
+  { code: '+54', name: 'Argentina', flag: '🇦🇷', mask: '(999) 9999-9999' },
+  { code: '+56', name: 'Chile', flag: '🇨🇱', mask: '9 9999 9999' },
+  { code: '+57', name: 'Colômbia', flag: '🇨🇴', mask: '(999) 999-9999' },
+  { code: '+52', name: 'México', flag: '🇲🇽', mask: '(999) 999-9999' },
+  { code: '+51', name: 'Peru', flag: '🇵🇪', mask: '(999) 999-999' },
+  { code: '+598', name: 'Uruguai', flag: '🇺🇾', mask: '99 999 999' },
+  { code: '+58', name: 'Venezuela', flag: '🇻🇪', mask: '(999) 999-9999' },
+  { code: '+351', name: 'Portugal', flag: '🇵🇹', mask: '999 999 999' },
+  { code: '+34', name: 'Espanha', flag: '🇪🇸', mask: '999 999 999' },
+];
+
+// Função para aplicar máscara ao telefone
+const applyPhoneMask = (value: string, mask: string) => {
+  if (!value) return '';
+  const numbers = value.replace(/\D/g, '');
+  let result = '';
+  let numberIndex = 0;
+  
+  for (let i = 0; i < mask.length && numberIndex < numbers.length; i++) {
+    if (mask[i] === '9') {
+      result += numbers[numberIndex];
+      numberIndex++;
+    } else {
+      result += mask[i];
+    }
+  }
+  
+  return result;
+};
+
 // Esquema de validação para edição de perfil
-const createProfileSchema = (t: (key: string) => string) => z.object({
+const createProfileSchema = (t: (key: TranslationKey) => string) => z.object({
   fullName: z.string().min(3, { message: t('fullNameRequired') }),
+  nickname: z.string().optional().nullable(),
   email: z.string().email({ message: t('invalidEmail') }).optional().nullable(),
+  countryCode: z.string().optional().nullable(),
   phone: z.string().optional().nullable(),
-  company: z.string().optional().nullable(),
-  location: z.string().optional().nullable(),
   avatar: z.string().optional().nullable(),
 });
 
 type EditProfileFormValues = {
   fullName: string;
+  nickname: string | null;
   email: string | null;
+  countryCode: string | null;
   phone: string | null;
-  company: string | null;
-  location: string | null;
   avatar: string | null;
 };
 
@@ -51,10 +87,10 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
     resolver: zodResolver(editProfileSchema),
     defaultValues: {
       fullName: user.fullName || '',
+      nickname: user.nickname || '',
       email: user.email || '',
+      countryCode: user.countryCode || '+55',
       phone: user.phone || '',
-      company: user.company || '',
-      location: user.location || '',
       avatar: user.avatar || '',
     },
   });
@@ -168,14 +204,29 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
               <FormItem>
                 <FormLabel>{t('fullName')}</FormLabel>
                 <FormControl>
-                  <Input {...field} />
+                  <Input {...field} data-testid="input-fullname" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
           
-          {/* Campo de Email */}
+          {/* Campo de Apelido */}
+          <FormField
+            control={form.control}
+            name="nickname"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t('nickname') || 'Apelido'}</FormLabel>
+                <FormControl>
+                  <Input {...field} value={field.value || ''} data-testid="input-nickname" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          
+          {/* Campo de Email (Read Only) */}
           <FormField
             control={form.control}
             name="email"
@@ -183,56 +234,77 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
               <FormItem>
                 <FormLabel>{t('email')}</FormLabel>
                 <FormControl>
-                  <Input type="email" {...field} value={field.value || ''} />
+                  <Input 
+                    type="email" 
+                    {...field} 
+                    value={field.value || ''} 
+                    readOnly 
+                    className="bg-gray-100 dark:bg-gray-800 cursor-not-allowed"
+                    data-testid="input-email"
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
           
-          {/* Campo de Telefone */}
+          {/* Campo de País (DDI) */}
+          <FormField
+            control={form.control}
+            name="countryCode"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t('countryCode') || 'País (DDI)'}</FormLabel>
+                <Select 
+                  onValueChange={field.onChange} 
+                  defaultValue={field.value || '+55'}
+                >
+                  <FormControl>
+                    <SelectTrigger data-testid="select-countrycode">
+                      <SelectValue placeholder="Selecione o país" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {countryCodes.map((country) => (
+                      <SelectItem key={country.code} value={country.code}>
+                        {country.flag} {country.name} ({country.code})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          
+          {/* Campo de WhatsApp */}
           <FormField
             control={form.control}
             name="phone"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('phone')}</FormLabel>
-                <FormControl>
-                  <Input {...field} value={field.value || ''} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          
-          {/* Campo de Empresa */}
-          <FormField
-            control={form.control}
-            name="company"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('company')}</FormLabel>
-                <FormControl>
-                  <Input {...field} value={field.value || ''} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          
-          {/* Campo de Localização */}
-          <FormField
-            control={form.control}
-            name="location"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('location')}</FormLabel>
-                <FormControl>
-                  <Input {...field} value={field.value || ''} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+            render={({ field }) => {
+              const selectedCountry = countryCodes.find(
+                c => c.code === form.watch('countryCode')
+              ) || countryCodes[0];
+              
+              return (
+                <FormItem>
+                  <FormLabel>{t('whatsapp') || 'WhatsApp'}</FormLabel>
+                  <FormControl>
+                    <Input 
+                      {...field} 
+                      value={field.value || ''} 
+                      onChange={(e) => {
+                        const masked = applyPhoneMask(e.target.value, selectedCountry.mask);
+                        field.onChange(masked);
+                      }}
+                      placeholder={selectedCountry.mask}
+                      data-testid="input-whatsapp"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              );
+            }}
           />
           
           {/* Botões de ação */}

@@ -117,22 +117,34 @@ export type TranslationKey =
   | 'editProfile'
   | 'editProfileDesc'
   | 'fullName'
+  | 'fullNameRequired'
   | 'fullNamePlaceholder'
+  | 'nickname'
+  | 'invalidEmail'
   | 'emailPlaceholder'
   | 'phonePlaceholder'
+  | 'whatsapp'
+  | 'countryCode'
   | 'company'
   | 'companyPlaceholder'
   | 'location'
   | 'locationPlaceholder'
   | 'uploadNewAvatar'
+  | 'changeAvatar'
   | 'profileUpdated'
   | 'profileUpdatedDesc'
+  | 'profileUpdatedDescription'
   | 'profileUpdateError'
   | 'profileUpdateErrorDesc'
+  | 'profileUpdateErrorDescription'
   | 'avatarUpdated'
   | 'avatarUpdatedDesc'
   | 'saveProfile'
   | 'saving'
+  | 'fileTooLarge'
+  | 'fileTooLargeDescription'
+  | 'invalidFileType'
+  | 'invalidFileTypeDescription'
   | 'changePasswordDesc'
   | 'currentPassword'
   | 'currentPasswordPlaceholder'
@@ -297,22 +309,34 @@ export const translations: Translations = {
     editProfile: 'Editar Perfil',
     editProfileDesc: 'Atualize suas informações pessoais.',
     fullName: 'Nome completo',
+    fullNameRequired: 'O nome completo deve ter pelo menos 3 caracteres',
     fullNamePlaceholder: 'Digite seu nome completo',
+    nickname: 'Apelido',
+    invalidEmail: 'E-mail inválido',
     emailPlaceholder: 'Digite seu e-mail',
     phonePlaceholder: 'Digite seu telefone',
+    whatsapp: 'WhatsApp',
+    countryCode: 'País (DDI)',
     company: 'Empresa',
     companyPlaceholder: 'Digite sua empresa',
     location: 'Localização',
     locationPlaceholder: 'Digite sua localização',
     uploadNewAvatar: 'Clique no ícone para alterar seu avatar',
+    changeAvatar: 'Alterar avatar',
     profileUpdated: 'Perfil atualizado',
     profileUpdatedDesc: 'Suas informações foram atualizadas com sucesso',
+    profileUpdatedDescription: 'Suas informações de perfil foram atualizadas com sucesso.',
     profileUpdateError: 'Erro ao atualizar perfil',
     profileUpdateErrorDesc: 'Não foi possível salvar as alterações. Tente novamente.',
+    profileUpdateErrorDescription: 'Ocorreu um erro ao atualizar seu perfil. Por favor, tente novamente.',
     avatarUpdated: 'Avatar atualizado',
     avatarUpdatedDesc: 'Seu avatar foi atualizado',
     saveProfile: 'Salvar Perfil',
     saving: 'Salvando...',
+    fileTooLarge: 'Arquivo muito grande',
+    fileTooLargeDescription: 'O tamanho máximo permitido é 5MB.',
+    invalidFileType: 'Tipo de arquivo inválido',
+    invalidFileTypeDescription: 'Apenas imagens JPEG, PNG e GIF são permitidas.',
     changePasswordDesc: 'Digite sua senha atual e a nova senha.',
     currentPassword: 'Senha atual',
     currentPasswordPlaceholder: 'Digite sua senha atual',
@@ -556,22 +580,34 @@ export const translations: Translations = {
     editProfile: 'Edit Profile',
     editProfileDesc: 'Update your personal information.',
     fullName: 'Full name',
+    fullNameRequired: 'Full name must be at least 3 characters',
     fullNamePlaceholder: 'Enter your full name',
+    nickname: 'Nickname',
+    invalidEmail: 'Invalid email',
     emailPlaceholder: 'Enter your email',
     phonePlaceholder: 'Enter your phone',
+    whatsapp: 'WhatsApp',
+    countryCode: 'Country (Code)',
     company: 'Company',
     companyPlaceholder: 'Enter your company',
     location: 'Location',
     locationPlaceholder: 'Enter your location',
     uploadNewAvatar: 'Click the icon to change your avatar',
+    changeAvatar: 'Change avatar',
     profileUpdated: 'Profile updated',
     profileUpdatedDesc: 'Your information was successfully updated',
+    profileUpdatedDescription: 'Your profile information has been successfully updated.',
     profileUpdateError: 'Error updating profile',
     profileUpdateErrorDesc: 'Could not save changes. Please try again.',
+    profileUpdateErrorDescription: 'An error occurred while updating your profile. Please try again.',
     avatarUpdated: 'Avatar updated',
     avatarUpdatedDesc: 'Your avatar has been updated',
     saveProfile: 'Save Profile',
     saving: 'Saving...',
+    fileTooLarge: 'File too large',
+    fileTooLargeDescription: 'The maximum allowed size is 5MB.',
+    invalidFileType: 'Invalid file type',
+    invalidFileTypeDescription: 'Only JPEG, PNG and GIF images are allowed.',
     changePasswordDesc: 'Enter your current password and the new password.',
     currentPassword: 'Current password',
     currentPasswordPlaceholder: 'Enter your current password',
@@ -815,22 +851,34 @@ export const translations: Translations = {
     editProfile: 'Editar Perfil',
     editProfileDesc: 'Actualice su información personal.',
     fullName: 'Nombre completo',
+    fullNameRequired: 'El nombre completo debe tener al menos 3 caracteres',
     fullNamePlaceholder: 'Introduzca su nombre completo',
+    nickname: 'Apodo',
+    invalidEmail: 'Correo electrónico no válido',
     emailPlaceholder: 'Introduzca su correo electrónico',
     phonePlaceholder: 'Introduzca su teléfono',
+    whatsapp: 'WhatsApp',
+    countryCode: 'País (Código)',
     company: 'Empresa',
     companyPlaceholder: 'Introduzca su empresa',
     location: 'Ubicación',
     locationPlaceholder: 'Introduzca su ubicación',
     uploadNewAvatar: 'Haga clic en el icono para cambiar su avatar',
+    changeAvatar: 'Cambiar avatar',
     profileUpdated: 'Perfil actualizado',
     profileUpdatedDesc: 'Su información se ha actualizado con éxito',
+    profileUpdatedDescription: 'La información de su perfil se ha actualizado con éxito.',
     profileUpdateError: 'Error al actualizar el perfil',
     profileUpdateErrorDesc: 'No se pudieron guardar los cambios. Inténtelo de nuevo.',
+    profileUpdateErrorDescription: 'Ocurrió un error al actualizar su perfil. Por favor, inténtelo de nuevo.',
     avatarUpdated: 'Avatar actualizado',
     avatarUpdatedDesc: 'Su avatar ha sido actualizado',
     saveProfile: 'Guardar Perfil',
     saving: 'Guardando...',
+    fileTooLarge: 'Archivo demasiado grande',
+    fileTooLargeDescription: 'El tamaño máximo permitido es 5MB.',
+    invalidFileType: 'Tipo de archivo no válido',
+    invalidFileTypeDescription: 'Solo se permiten imágenes JPEG, PNG y GIF.',
     changePasswordDesc: 'Introduzca su contraseña actual y la nueva contraseña.',
     currentPassword: 'Contraseña actual',
     currentPasswordPlaceholder: 'Introduzca su contraseña actual',
