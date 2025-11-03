@@ -47,6 +47,9 @@ export type TranslationKey =
   | 'sessionExpired.description'
   | 'sessionExpired.securityNote'
   | 'sessionExpired.backToLogin'
+  | 'accessDenied.title'
+  | 'accessDenied.description'
+  | 'accessDenied.rubotApiPermission'
   | 'currentPasswordRequired'
   | 'passwordTooShort'
   | 'passwordNeedsUppercase'
@@ -292,6 +295,9 @@ export const translations: Translations = {
     'sessionExpired.description': 'Sua sessão no BoltDesk expirou. Por favor, faça login novamente para continuar.',
     'sessionExpired.securityNote': 'Por motivos de segurança, sua sessão foi encerrada após um período de inatividade ou expiração do token de acesso.',
     'sessionExpired.backToLogin': 'Voltar para o Login',
+    'accessDenied.title': 'Acesso Negado',
+    'accessDenied.description': 'O token de acesso não tem permissão para acessar este recurso da API RuBOT.',
+    'accessDenied.rubotApiPermission': 'Verifique as permissões do token na configuração da API RuBOT ou faça login novamente.',
     
     // Status do usuário
     available: 'Disponível',
@@ -569,6 +575,9 @@ export const translations: Translations = {
     'sessionExpired.description': 'Your BoltDesk session has expired. Please log in again to continue.',
     'sessionExpired.securityNote': 'For security reasons, your session has been terminated after a period of inactivity or token expiration.',
     'sessionExpired.backToLogin': 'Back to Login',
+    'accessDenied.title': 'Access Denied',
+    'accessDenied.description': 'The access token does not have permission to access this RuBOT API resource.',
+    'accessDenied.rubotApiPermission': 'Check the token permissions in the RuBOT API configuration or log in again.',
     
     // User status
     available: 'Available',
@@ -840,6 +849,9 @@ export const translations: Translations = {
     'sessionExpired.description': 'Su sesión en BoltDesk ha expirado. Por favor, inicie sesión nuevamente para continuar.',
     'sessionExpired.securityNote': 'Por razones de seguridad, su sesión se ha cerrado después de un período de inactividad o vencimiento del token de acceso.',
     'sessionExpired.backToLogin': 'Volver al Inicio de Sesión',
+    'accessDenied.title': 'Acceso Denegado',
+    'accessDenied.description': 'El token de acceso no tiene permiso para acceder a este recurso de la API RuBOT.',
+    'accessDenied.rubotApiPermission': 'Verifique los permisos del token en la configuración de la API RuBOT o inicie sesión nuevamente.',
     
     // Estado del usuario
     available: 'Disponible',

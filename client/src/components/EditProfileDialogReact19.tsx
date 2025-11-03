@@ -325,13 +325,13 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
             });
             setAvatarPreview(rubotData.avatar || user.avatar || null);
           } else if (response.status === 401) {
-            // Sessão RuBOT expirada - mostrar mensagem ao usuário
+            // Acesso negado - token sem permissão na API RuBOT
             const errorData = await response.json().catch(() => ({}));
-            console.log('Sessão RuBOT expirada (401):', errorData);
+            console.log('Acesso negado na API RuBOT (401):', errorData);
             
             toast({
-              title: t('sessionExpired.title') || 'Sessão expirada',
-              description: errorData.message || t('sessionExpired.description') || 'A sessão na API RuBOT expirou. Faça login novamente para restabelecer a conexão.',
+              title: t('accessDenied.title') || 'Acesso Negado',
+              description: t('accessDenied.description') || 'O token de acesso não tem permissão para acessar este recurso da API RuBOT.',
               variant: 'destructive',
             });
             

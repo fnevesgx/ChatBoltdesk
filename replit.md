@@ -146,9 +146,9 @@ Boltdesk is a comprehensive customer support platform that integrates multiple c
     - All RuBOT API endpoints use consistent error handling
     - Clear error messages guide users to re-login when session expires
   - User notifications for authentication errors:
-    - EditProfileDialog displays toast notification when RuBOT session expires (403/401)
-    - Toast message uses translated strings (sessionExpired.title and sessionExpired.description)
-    - User informed of session expiration with clear call-to-action to re-login
+    - EditProfileDialog displays toast notification when RuBOT API returns access denied (403/401)
+    - Toast message uses translated strings (accessDenied.title and accessDenied.description)
+    - User informed that token lacks permission to access the API resource
     - Profile editing continues with local data when RuBOT sync fails
 
 - November 2, 2025: Fixed profile edit dialog to properly reload user data
