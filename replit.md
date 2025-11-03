@@ -145,6 +145,11 @@ Boltdesk is a comprehensive customer support platform that integrates multiple c
     - handleApiError middleware returns 401 with SESSION_EXPIRED error
     - All RuBOT API endpoints use consistent error handling
     - Clear error messages guide users to re-login when session expires
+  - User notifications for authentication errors:
+    - EditProfileDialog displays toast notification when RuBOT session expires (403/401)
+    - Toast message uses translated strings (sessionExpired.title and sessionExpired.description)
+    - User informed of session expiration with clear call-to-action to re-login
+    - Profile editing continues with local data when RuBOT sync fails
 
 - November 2, 2025: Fixed profile edit dialog to properly reload user data
   - Added useEffect hook to reset form values when dialog opens or user data changes
