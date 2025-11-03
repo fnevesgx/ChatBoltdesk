@@ -502,6 +502,73 @@ export class BoltApiService {
       throw error;
     }
   }
+
+  /**
+   * Retorna os dados do usuário pelo ID
+   * @param userId ID do usuário (GUID)
+   * @returns Dados do usuário
+   */
+  async getUserById(userId: string): Promise<{
+    UserName: string;
+    UserNickName: string;
+    UserCountryPhone: number;
+    UserNumberWhatsapp: string;
+    URLAvatar: string;
+    UserEmail: string;
+  }> {
+    console.log(`BoltApiService.getUserById - userId: ${userId}`);
+
+    try {
+      const result = await this.request<{
+        UserName: string;
+        UserNickName: string;
+        UserCountryPhone: number;
+        UserNumberWhatsapp: string;
+        URLAvatar: string;
+        UserEmail: string;
+      }>(`/Boltapi/chat/v1/User/${userId}`, "GET");
+      console.log("Dados do usuário obtidos:", result);
+      return result;
+    } catch (error) {
+      console.error("Erro ao buscar dados do usuário:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Atualiza os dados do usuário pelo ID
+   * @param userId ID do usuário (GUID)
+   * @param userData Dados do usuário para atualizar
+   * @returns Resultado da operação
+   */
+  async updateUserById(
+    userId: string,
+    userData: {
+      UserName?: string;
+      UserNickName?: string;
+      UserCountryPhone?: number;
+      UserNumberWhatsapp?: string;
+      URLAvatar?: string;
+    },
+  ) {
+    console.log(
+      `BoltApiService.updateUserById - userId: ${userId}`,
+      userData,
+    );
+
+    try {
+      const result = await this.request<any>(
+        `/Boltapi/chat/v1/User/${userId}/Update`,
+        "POST",
+        userData,
+      );
+      console.log("Usuário atualizado com sucesso:", result);
+      return result;
+    } catch (error) {
+      console.error("Erro ao atualizar dados do usuário:", error);
+      throw error;
+    }
+  }
 }
 
 // Exporta a classe para uso em outros módulos

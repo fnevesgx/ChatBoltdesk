@@ -309,6 +309,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     try {
       const updateData = req.body;
+      
+      // Se o usuário tem integração RuBOT, sincronizar dados com a API
+      if (user.rubotAuth && user.rubotAuth.userGuid && user.rubotAuth.token) {
+        try {
+          const boltApiService = BoltApiService.fromUser(req, user);
+          
+          if (boltApiService) {
+            // Mapear dados do formato do Boltdesk para o formato da API RuBOT
+            const rubotUserData: {
+              UserName?: string;
+              UserNickName?: string;
+              UserCountryPhone?: number;
+              UserNumberWhatsapp?: string;
+              URLAvatar?: string;
+            } = {};
+
+            if (updateData.fullName !== undefined) {
+              rubotUserData.UserName = updateData.fullName;
+            }
+            if (updateData.nickname !== undefined) {
+              rubotUserData.UserNickName = updateData.nickname;
+            }
+            if (updateData.countryCode !== undefined) {
+              // Converter código do país de string "+55" para número 55
+              const countryCodeNum = parseInt(updateData.countryCode.replace('+', ''));
+              if (!isNaN(countryCodeNum)) {
+                rubotUserData.UserCountryPhone = countryCodeNum;
+              }
+            }
+            if (updateData.phone !== undefined) {
+              rubotUserData.UserNumberWhatsapp = updateData.phone;
+            }
+            if (updateData.avatar !== undefined) {
+              rubotUserData.URLAvatar = updateData.avatar;
+            }
+
+            // Atualizar na API RuBOT
+            console.log(
+              `Sincronizando dados do usuário ${user.rubotAuth.userGuid} com API RuBOT:`,
+              rubotUserData
+            );
+            
+            await boltApiService.updateUserById(
+              user.rubotAuth.userGuid,
+              rubotUserData
+            );
+            
+            console.log('Dados sincronizados com sucesso na API RuBOT');
+          }
+        } catch (rubotError) {
+          // Log do erro mas continua com a atualização local
+          console.error('Erro ao sincronizar com API RuBOT:', rubotError);
+          // Não bloqueia a atualização local se houver erro na API RuBOT
+        }
+      }
+
+      // Atualizar no banco de dados local
       const updatedUser = await storage.updateUser(userId, updateData);
 
       if (!updatedUser) {
