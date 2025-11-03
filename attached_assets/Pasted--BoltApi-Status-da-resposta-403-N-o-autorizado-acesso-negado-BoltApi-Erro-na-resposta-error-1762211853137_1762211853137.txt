@@ -1,0 +1,19 @@
+[BoltApi] Status da resposta: 403 N?o autorizado: acesso negado.
+[BoltApi] Erro na resposta: {"error":{"code":"139","message":"Não autorizado: acesso negado."}}
+[BoltApi] Erro de autenticação detectado na mensagem: "{"error":{"code":"139","message":"Não autorizado: acesso negado."}}"
+Error in BoltApi request to /Boltapi/chat/v1/User/e325486c-f93f-44dc-89ac-36a752776490: Error [AuthenticationError]: SESSION_EXPIRED: 403 N?o autorizado: acesso negado. - {"error":{"code":"139","message":"Não autorizado: acesso negado."}}
+    at BoltApiService.request (/home/runner/workspace/server/services/boltapi.ts:133:29)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async BoltApiService.getUserById (/home/runner/workspace/server/services/boltapi.ts:522:22)
+    at async <anonymous> (/home/runner/workspace/server/routes.ts:324:29)
+Erro ao buscar dados do usuário: Error [AuthenticationError]: SESSION_EXPIRED: 403 N?o autorizado: acesso negado. - {"error":{"code":"139","message":"Não autorizado: acesso negado."}}
+    at BoltApiService.request (/home/runner/workspace/server/services/boltapi.ts:133:29)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async BoltApiService.getUserById (/home/runner/workspace/server/services/boltapi.ts:522:22)
+    at async <anonymous> (/home/runner/workspace/server/routes.ts:324:29)
+Error fetching user data from RuBOT: Error [AuthenticationError]: SESSION_EXPIRED: 403 N?o autorizado: acesso negado. - {"error":{"code":"139","message":"Não autorizado: acesso negado."}}
+    at BoltApiService.request (/home/runner/workspace/server/services/boltapi.ts:133:29)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async BoltApiService.getUserById (/home/runner/workspace/server/services/boltapi.ts:522:22)
+    at async <anonymous> (/home/runner/workspace/server/routes.ts:324:29)
+11:16:39 PM [express] GET /api/users/8/rubot 500 in 550ms :: {"message":"Error fetching user data fro…

@@ -109,9 +109,9 @@ export class BoltApiService {
         const responseText = await response.text();
         console.error(`[BoltApi] Erro na resposta: ${responseText}`);
         
-        // Verificar explicitamente se é um erro de autenticação 401
-        if (response.status === 401) {
-          console.error(`[BoltApi] Erro de autenticação 401 detectado`);
+        // Verificar explicitamente se é um erro de autenticação 401 ou 403
+        if (response.status === 401 || response.status === 403) {
+          console.error(`[BoltApi] Erro de autenticação ${response.status} detectado`);
           const authError = new Error(`SESSION_EXPIRED: ${response.status} ${response.statusText} - ${responseText}`);
           authError.name = 'AuthenticationError';
           throw authError;
@@ -126,6 +126,8 @@ export class BoltApiService {
           responseTextLower.includes('invalid token') ||
           responseTextLower.includes('unauthorized') ||
           responseTextLower.includes('não autorizado') ||
+          responseTextLower.includes('acesso negado') ||
+          responseTextLower.includes('access denied') ||
           responseTextLower.includes('autenticação necessária') ||
           responseTextLower.includes('authentication required')
         ) {

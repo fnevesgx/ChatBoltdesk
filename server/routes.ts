@@ -81,7 +81,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       ) {
         return res.status(401).json({
           error: "SESSION_EXPIRED",
-          message: "A sessão na API expirou. Faça login novamente.",
+          message: "A sessão na API RuBOT expirou. Faça login novamente para restabelecer a conexão.",
         });
       }
 
@@ -89,7 +89,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const errorMessage = error.message.toLowerCase();
       if (
         errorMessage.includes("401") ||
+        errorMessage.includes("403") ||
         errorMessage.includes("unauthorized") ||
+        errorMessage.includes("não autorizado") ||
+        errorMessage.includes("acesso negado") ||
+        errorMessage.includes("access denied") ||
         errorMessage.includes("sessão expirada") ||
         errorMessage.includes("session expired") ||
         errorMessage.includes("token inválido") ||
@@ -97,7 +101,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       ) {
         return res.status(401).json({
           error: "SESSION_EXPIRED",
-          message: "Sessão inválida ou expirada. Faça login novamente.",
+          message: "Sessão inválida ou expirada. Faça login novamente para restabelecer a conexão com o RuBOT.",
         });
       }
     }
@@ -336,6 +340,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(mappedData);
     } catch (error) {
       console.error("Error fetching user data from RuBOT:", error);
+      
+      // Verificar se é um erro de autenticação
+      if (
+        error instanceof Error &&
+        (error.name === "AuthenticationError" ||
+          error.message.includes("SESSION_EXPIRED"))
+      ) {
+        return handleApiError(error, req, res);
+      }
+      
+      // Para outros erros, retornar erro genérico
       res.status(500).json({ message: "Error fetching user data from RuBOT" });
     }
   });

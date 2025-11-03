@@ -139,6 +139,12 @@ Boltdesk is a comprehensive customer support platform that integrates multiple c
     - POST /Boltapi/chat/v1/User/{UserId}/Update - Update user data
   - Error handling ensures local updates succeed even if RuBOT sync fails
   - Graceful fallback to local data when RuBOT API is unavailable
+  - Global authentication error handling for RuBOT API:
+    - BoltApiService now treats both 401 and 403 as authentication errors
+    - Detects "acesso negado" and "access denied" messages
+    - handleApiError middleware returns 401 with SESSION_EXPIRED error
+    - All RuBOT API endpoints use consistent error handling
+    - Clear error messages guide users to re-login when session expires
 
 - November 2, 2025: Fixed profile edit dialog to properly reload user data
   - Added useEffect hook to reset form values when dialog opens or user data changes
