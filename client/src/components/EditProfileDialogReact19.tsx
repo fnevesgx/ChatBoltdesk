@@ -513,7 +513,14 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
                         </Button>
                       </FormControl>
                     </PopoverTrigger>
-                    <PopoverContent className="w-[400px] p-0" align="start">
+                    <PopoverContent 
+                      className="w-[400px] p-0" 
+                      align="start"
+                      onOpenAutoFocus={(e) => e.preventDefault()}
+                      onCloseAutoFocus={(e) => e.preventDefault()}
+                      onPointerDownOutside={(e) => e.preventDefault()}
+                      onInteractOutside={(e) => e.preventDefault()}
+                    >
                       <Command>
                         <CommandInput placeholder="Pesquisar país..." />
                         <CommandList>

@@ -53,11 +53,24 @@ export function SimpleCountrySelect({ value, onChange, className = '' }: SimpleC
   }, [dropdownRef]);
   
   return (
-    <div className={`relative ${className}`} ref={dropdownRef}>
+    <div 
+      className={`relative ${className}`} 
+      ref={dropdownRef}
+      onMouseDownCapture={(e) => e.stopPropagation()}
+      onPointerDownCapture={(e) => e.stopPropagation()}
+      onKeyDownCapture={(e) => {
+        // Evitar que a tecla Escape pressione o Dialog pai
+        if (e.key === 'Escape' && isOpen) {
+          e.stopPropagation();
+        }
+      }}
+    >
       <button
         type="button"
         className="flex items-center justify-between w-full px-3 py-2 text-sm border rounded-md shadow-sm"
         onClick={() => setIsOpen(!isOpen)}
+        onMouseDown={(e) => e.stopPropagation()}
+        onPointerDown={(e) => e.stopPropagation()}
       >
         <div className="flex items-center">
           <span className="mr-2 text-lg">{selectedCountry.flag}</span>
@@ -67,7 +80,11 @@ export function SimpleCountrySelect({ value, onChange, className = '' }: SimpleC
       </button>
       
       {isOpen && (
-        <div className="absolute z-50 w-full mt-1 bg-white border rounded-md shadow-lg max-h-48 overflow-y-auto">
+        <div 
+          className="absolute z-50 w-full mt-1 bg-white border rounded-md shadow-lg max-h-48 overflow-y-auto"
+          onMouseDown={(e) => e.stopPropagation()}
+          onPointerDown={(e) => e.stopPropagation()}
+        >
           {countries.map((country) => (
             <div
               key={country.code}
