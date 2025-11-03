@@ -330,8 +330,8 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
             console.log('Acesso negado na API (401):', errorData);
             
             toast({
-              title: t('accessDenied.title'),
-              description: t('accessDenied.description'),
+              title: t('accessDenied.title') || 'Acesso Negado',
+              description: t('accessDenied.description') || 'O token de acesso não tem permissão para acessar este recurso da API.',
               variant: 'destructive',
             });
             
@@ -362,7 +362,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
           }
         } catch (error) {
           // Em caso de erro, usar dados locais
-          console.error('Erro ao buscar dados do RuBOT:', error);
+          console.error('Erro ao buscar dados do Usuario:', error);
           const currentUserCountry = countryCodes.find(c => c.code === user.countryCode) || defaultCountry;
           form.reset({
             fullName: user.fullName || '',
