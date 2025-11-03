@@ -64,6 +64,12 @@ export function React19Dialog({
     if (!open || !closeOnClickOutside) return;
     
     const handleClickOutside = (e: MouseEvent) => {
+      // Ignorar cliques oriundos de portais marcados como interativos (Popover, etc)
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest('[data-dialog-portal-interactive="true"]')) {
+        return;
+      }
+      
       if (contentRef.current && !contentRef.current.contains(e.target as Node)) {
         onOpenChange(false);
       }
