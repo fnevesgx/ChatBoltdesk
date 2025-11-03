@@ -327,11 +327,11 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
           } else if (response.status === 401) {
             // Acesso negado - token sem permissão na API RuBOT
             const errorData = await response.json().catch(() => ({}));
-            console.log('Acesso negado na API RuBOT (401):', errorData);
+            console.log('Acesso negado na API (401):', errorData);
             
             toast({
-              title: t('accessDenied.title') || 'Acesso Negado',
-              description: t('accessDenied.description') || 'O token de acesso não tem permissão para acessar este recurso da API RuBOT.',
+              title: t('accessDenied.title'),
+              description: t('accessDenied.description'),
               variant: 'destructive',
             });
             
