@@ -302,19 +302,60 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
 
   // Resetar o formulário quando o dialog for aberto ou quando os dados do usuário mudarem
   useEffect(() => {
-    if (open) {
-      const currentUserCountry = countryCodes.find(c => c.code === user.countryCode) || defaultCountry;
-      form.reset({
-        fullName: user.fullName || '',
-        nickname: user.nickname || '',
-        email: user.email || '',
-        countryId: currentUserCountry.id,
-        phone: user.phone || '',
-        avatar: user.avatar || '',
-      });
-      setAvatarPreview(user.avatar || null);
+    if (open && user.id) {
+      // Tentar buscar dados atualizados da API RuBOT
+      const fetchRubotData = async () => {
+        try {
+          const response = await fetch(`/api/users/${user.id}/rubot`);
+          
+          if (response.ok) {
+            const rubotData = await response.json();
+            console.log('Dados do RuBOT carregados:', rubotData);
+            
+            // Usar dados do RuBOT se disponíveis
+            const currentUserCountry = countryCodes.find(c => c.code === rubotData.countryCode) || defaultCountry;
+            form.reset({
+              fullName: rubotData.fullName || user.fullName || '',
+              nickname: rubotData.nickname || user.nickname || '',
+              email: rubotData.email || user.email || '',
+              countryId: currentUserCountry.id,
+              phone: rubotData.phone || user.phone || '',
+              avatar: rubotData.avatar || user.avatar || '',
+            });
+            setAvatarPreview(rubotData.avatar || user.avatar || null);
+          } else {
+            // Se não houver integração RuBOT ou houver erro, usar dados locais
+            console.log('Usando dados locais (RuBOT não disponível)');
+            const currentUserCountry = countryCodes.find(c => c.code === user.countryCode) || defaultCountry;
+            form.reset({
+              fullName: user.fullName || '',
+              nickname: user.nickname || '',
+              email: user.email || '',
+              countryId: currentUserCountry.id,
+              phone: user.phone || '',
+              avatar: user.avatar || '',
+            });
+            setAvatarPreview(user.avatar || null);
+          }
+        } catch (error) {
+          // Em caso de erro, usar dados locais
+          console.error('Erro ao buscar dados do RuBOT:', error);
+          const currentUserCountry = countryCodes.find(c => c.code === user.countryCode) || defaultCountry;
+          form.reset({
+            fullName: user.fullName || '',
+            nickname: user.nickname || '',
+            email: user.email || '',
+            countryId: currentUserCountry.id,
+            phone: user.phone || '',
+            avatar: user.avatar || '',
+          });
+          setAvatarPreview(user.avatar || null);
+        }
+      };
+
+      fetchRubotData();
     }
-  }, [open, user.fullName, user.nickname, user.email, user.countryCode, user.phone, user.avatar, form, defaultCountry]);
+  }, [open, user.id, user.fullName, user.nickname, user.email, user.countryCode, user.phone, user.avatar, form, defaultCountry]);
 
   const onSubmit = async (data: EditProfileFormValues) => {
     if (!user.id) return;

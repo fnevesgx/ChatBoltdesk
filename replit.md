@@ -123,19 +123,22 @@ Boltdesk is a comprehensive customer support platform that integrates multiple c
 
 ## Changelog
 
-- November 3, 2025: Integrated RuBOT User API endpoints for profile synchronization
+- November 3, 2025: Integrated RuBOT User API endpoints for bidirectional profile synchronization
   - Added getUserById and updateUserById methods to BoltApiService
-  - Profile updates now sync automatically with RuBOT API when user has integration enabled
+  - Created GET /api/users/:id/rubot endpoint to fetch latest user data from RuBOT API
+  - EditProfileDialog now loads fresh data from RuBOT API when opened
+  - Profile updates sync automatically with RuBOT API when user has integration enabled
   - Maps Boltdesk fields to RuBOT API format:
-    - fullName → UserName
-    - nickname → UserNickName
-    - countryCode → UserCountryPhone (converts "+55" to 55)
-    - phone → UserNumberWhatsapp
-    - avatar → URLAvatar
+    - fullName ↔ UserName
+    - nickname ↔ UserNickName
+    - countryCode ↔ UserCountryPhone (converts "+55" to 55)
+    - phone ↔ UserNumberWhatsapp
+    - avatar ↔ URLAvatar
   - API endpoints used:
     - GET /Boltapi/chat/v1/User/{UserId} - Retrieve user data
     - POST /Boltapi/chat/v1/User/{UserId}/Update - Update user data
   - Error handling ensures local updates succeed even if RuBOT sync fails
+  - Graceful fallback to local data when RuBOT API is unavailable
 
 - November 2, 2025: Fixed profile edit dialog to properly reload user data
   - Added useEffect hook to reset form values when dialog opens or user data changes

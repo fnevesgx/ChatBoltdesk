@@ -296,6 +296,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(userWithoutPassword);
   });
 
+  // Endpoint para buscar dados do usuário da API RuBOT
+  app.get("/api/users/:id/rubot", ensureAuthenticated, async (req, res) => {
+    const userId = parseInt(req.params.id);
+    if (isNaN(userId)) {
+      return res.status(400).json({ message: "Invalid user ID" });
+    }
+
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    // Verificar se o usuário tem integração RuBOT
+    if (!user.rubotAuth || !user.rubotAuth.userGuid || !user.rubotAuth.token) {
+      return res.status(404).json({ message: "RuBOT integration not configured" });
+    }
+
+    try {
+      const boltApiService = BoltApiService.fromUser(req, user);
+      
+      if (!boltApiService) {
+        return res.status(500).json({ message: "Failed to initialize RuBOT API service" });
+      }
+
+      // Buscar dados do usuário na API RuBOT
+      const rubotUserData = await boltApiService.getUserById(user.rubotAuth.userGuid);
+
+      // Mapear dados do formato RuBOT para o formato Boltdesk
+      const mappedData = {
+        fullName: rubotUserData.UserName,
+        nickname: rubotUserData.UserNickName,
+        countryCode: rubotUserData.UserCountryPhone ? `+${rubotUserData.UserCountryPhone}` : null,
+        phone: rubotUserData.UserNumberWhatsapp,
+        avatar: rubotUserData.URLAvatar,
+        email: rubotUserData.UserEmail,
+      };
+
+      res.json(mappedData);
+    } catch (error) {
+      console.error("Error fetching user data from RuBOT:", error);
+      res.status(500).json({ message: "Error fetching user data from RuBOT" });
+    }
+  });
+
   app.patch("/api/users/:id", ensureAuthenticated, async (req, res) => {
     const userId = parseInt(req.params.id);
     if (isNaN(userId)) {
