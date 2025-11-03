@@ -307,6 +307,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
       const fetchRubotData = async () => {
         try {
           const response = await fetch(`/api/users/${user.id}/rubot`);
+          console.log('Resposta do RuBOT - Status:', response.status, 'OK:', response.ok);
           
           if (response.ok) {
             const rubotData = await response.json();
@@ -323,9 +324,31 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
               avatar: rubotData.avatar || user.avatar || '',
             });
             setAvatarPreview(rubotData.avatar || user.avatar || null);
+          } else if (response.status === 401) {
+            // Sessão RuBOT expirada - mostrar mensagem ao usuário
+            const errorData = await response.json().catch(() => ({}));
+            console.log('Sessão RuBOT expirada (401):', errorData);
+            
+            toast({
+              title: t('sessionExpired.title') || 'Sessão expirada',
+              description: errorData.message || t('sessionExpired.description') || 'A sessão na API RuBOT expirou. Faça login novamente para restabelecer a conexão.',
+              variant: 'destructive',
+            });
+            
+            // Usar dados locais
+            const currentUserCountry = countryCodes.find(c => c.code === user.countryCode) || defaultCountry;
+            form.reset({
+              fullName: user.fullName || '',
+              nickname: user.nickname || '',
+              email: user.email || '',
+              countryId: currentUserCountry.id,
+              phone: user.phone || '',
+              avatar: user.avatar || '',
+            });
+            setAvatarPreview(user.avatar || null);
           } else {
             // Se não houver integração RuBOT ou houver erro, usar dados locais
-            console.log('Usando dados locais (RuBOT não disponível)');
+            console.log('Usando dados locais (RuBOT não disponível) - Status:', response.status);
             const currentUserCountry = countryCodes.find(c => c.code === user.countryCode) || defaultCountry;
             form.reset({
               fullName: user.fullName || '',
@@ -355,7 +378,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
 
       fetchRubotData();
     }
-  }, [open, user.id, user.fullName, user.nickname, user.email, user.countryCode, user.phone, user.avatar, form, defaultCountry]);
+  }, [open, user.id, user.fullName, user.nickname, user.email, user.countryCode, user.phone, user.avatar, form, defaultCountry, toast, t]);
 
   const onSubmit = async (data: EditProfileFormValues) => {
     if (!user.id) return;
