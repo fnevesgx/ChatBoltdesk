@@ -274,7 +274,10 @@ export type TranslationKey =
   | 'noDepartmentsFound'
   | 'noDepartmentsForSearch'
   | 'searchingFor'
-  | 'of';
+  | 'of'
+  | 'selectCountry'
+  | 'searchCountryPlaceholder'
+  | 'noCountryFound';
 
 type Translations = {
   [key in Language]: {
@@ -296,8 +299,8 @@ export const translations: Translations = {
     'sessionExpired.securityNote': 'Por motivos de segurança, sua sessão foi encerrada após um período de inatividade ou expiração do token de acesso.',
     'sessionExpired.backToLogin': 'Voltar para o Login',
     'accessDenied.title': 'Acesso Negado',
-    'accessDenied.description': 'O token de acesso não tem permissão para acessar este recurso da API RuBOT.',
-    'accessDenied.rubotApiPermission': 'Verifique as permissões do token na configuração da API RuBOT ou faça login novamente.',
+    'accessDenied.description': 'O token de acesso não tem permissão para acessar este recurso da API.',
+    'accessDenied.rubotApiPermission': 'Verifique as permissões do token na configuração da API ou faça login novamente.',
     
     // Status do usuário
     available: 'Disponível',
@@ -323,6 +326,9 @@ export const translations: Translations = {
     phonePlaceholder: 'Digite seu telefone',
     whatsapp: 'WhatsApp',
     countryCode: 'País (DDI)',
+    selectCountry: 'Selecione o país',
+    searchCountryPlaceholder: 'Pesquisar país...',
+    noCountryFound: 'Nenhum país encontrado.',
     company: 'Empresa',
     companyPlaceholder: 'Digite sua empresa',
     location: 'Localização',
@@ -576,8 +582,8 @@ export const translations: Translations = {
     'sessionExpired.securityNote': 'For security reasons, your session has been terminated after a period of inactivity or token expiration.',
     'sessionExpired.backToLogin': 'Back to Login',
     'accessDenied.title': 'Access Denied',
-    'accessDenied.description': 'The access token does not have permission to access this RuBOT API resource.',
-    'accessDenied.rubotApiPermission': 'Check the token permissions in the RuBOT API configuration or log in again.',
+    'accessDenied.description': 'The access token does not have permission to access this API resource.',
+    'accessDenied.rubotApiPermission': 'Check the token permissions in the API configuration or log in again.',
     
     // User status
     available: 'Available',
@@ -597,6 +603,9 @@ export const translations: Translations = {
     phonePlaceholder: 'Enter your phone',
     whatsapp: 'WhatsApp',
     countryCode: 'Country (Code)',
+    selectCountry: 'Select country',
+    searchCountryPlaceholder: 'Search country...',
+    noCountryFound: 'No country found.',
     company: 'Company',
     companyPlaceholder: 'Enter your company',
     location: 'Location',
@@ -850,8 +859,8 @@ export const translations: Translations = {
     'sessionExpired.securityNote': 'Por razones de seguridad, su sesión se ha cerrado después de un período de inactividad o vencimiento del token de acceso.',
     'sessionExpired.backToLogin': 'Volver al Inicio de Sesión',
     'accessDenied.title': 'Acceso Denegado',
-    'accessDenied.description': 'El token de acceso no tiene permiso para acceder a este recurso de la API RuBOT.',
-    'accessDenied.rubotApiPermission': 'Verifique los permisos del token en la configuración de la API RuBOT o inicie sesión nuevamente.',
+    'accessDenied.description': 'El token de acceso no tiene permiso para acceder a este recurso de la API.',
+    'accessDenied.rubotApiPermission': 'Verifique los permisos del token en la configuración de la API o inicie sesión nuevamente.',
     
     // Estado del usuario
     available: 'Disponible',
@@ -871,6 +880,9 @@ export const translations: Translations = {
     phonePlaceholder: 'Introduzca su teléfono',
     whatsapp: 'WhatsApp',
     countryCode: 'País (Código)',
+    selectCountry: 'Seleccionar país',
+    searchCountryPlaceholder: 'Buscar país...',
+    noCountryFound: 'No se encontró ningún país.',
     company: 'Empresa',
     companyPlaceholder: 'Introduzca su empresa',
     location: 'Ubicación',

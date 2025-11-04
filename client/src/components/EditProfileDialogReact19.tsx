@@ -279,6 +279,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(user.avatar || null);
   const [countryCodeOpen, setCountryCodeOpen] = useState(false);
+  const [isLoadingData, setIsLoadingData] = useState(false);
 
   // Criando o schema de validação
   const editProfileSchema = createProfileSchema(t);
@@ -305,6 +306,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
     if (open && user.id) {
       // Tentar buscar dados atualizados da API RuBOT
       const fetchRubotData = async () => {
+        setIsLoadingData(true);
         try {
           const response = await fetch(`/api/users/${user.id}/rubot`);
           console.log('Resposta do RuBOT - Status:', response.status, 'OK:', response.ok);
@@ -373,10 +375,15 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
             avatar: user.avatar || '',
           });
           setAvatarPreview(user.avatar || null);
+        } finally {
+          setIsLoadingData(false);
         }
       };
 
       fetchRubotData();
+    } else if (!open) {
+      // Reset loading state when dialog closes
+      setIsLoadingData(false);
     }
   }, [open, user.id, user.fullName, user.nickname, user.email, user.countryCode, user.phone, user.avatar, form, defaultCountry, toast, t]);
 
@@ -467,7 +474,24 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
       title={t('editProfile')}
       className="max-w-md"
     >
-      <Form {...form}>
+      {isLoadingData ? (
+        <div className="space-y-4 py-4">
+          <div className="flex flex-col items-center space-y-2 mb-6">
+            <div className="w-24 h-24 rounded-full bg-gray-200 dark:bg-gray-700 animate-pulse"></div>
+            <div className="h-3 w-32 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+          </div>
+          <div className="space-y-3">
+            <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+            <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+            <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+            <div className="flex gap-2">
+              <div className="h-10 flex-1 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+              <div className="h-10 flex-1 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           {/* Área do Avatar */}
           <div className="flex flex-col items-center space-y-4 mb-6">
@@ -571,7 +595,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
                           {selectedCountry ? (
                             <span>{selectedCountry.flag} {selectedCountry.name} ({selectedCountry.code})</span>
                           ) : (
-                            "Selecione o país"
+                            t('selectCountry')
                           )}
                           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                         </Button>
@@ -586,9 +610,9 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
                       onInteractOutside={(e) => e.preventDefault()}
                     >
                       <Command>
-                        <CommandInput placeholder="Pesquisar país..." />
+                        <CommandInput placeholder={t('searchCountryPlaceholder')} />
                         <CommandList>
-                          <CommandEmpty>Nenhum país encontrado.</CommandEmpty>
+                          <CommandEmpty>{t('noCountryFound')}</CommandEmpty>
                           <CommandGroup>
                             {countryCodes.map((country) => (
                               <CommandItem
@@ -667,7 +691,8 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
             </Button>
           </div>
         </form>
-      </Form>
+        </Form>
+      )}
     </React19Dialog>
   );
 }

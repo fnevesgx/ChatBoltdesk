@@ -150,6 +150,11 @@ Boltdesk is a comprehensive customer support platform that integrates multiple c
     - Toast message uses translated strings (accessDenied.title and accessDenied.description)
     - User informed that token lacks permission to access the API resource
     - Profile editing continues with local data when RuBOT sync fails
+  - Loading state management:
+    - Skeleton loader displays while fetching fresh data from RuBOT API
+    - Prevents flash of stale data when dialog opens
+    - Smooth transition from loading to populated form
+    - Loading state properly resets when dialog closes
 
 - November 2, 2025: Fixed profile edit dialog to properly reload user data
   - Added useEffect hook to reset form values when dialog opens or user data changes
