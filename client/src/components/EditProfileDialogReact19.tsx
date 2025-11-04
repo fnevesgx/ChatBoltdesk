@@ -280,6 +280,11 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
   const [avatarPreview, setAvatarPreview] = useState<string | null>(user.avatar || null);
   const [countryCodeOpen, setCountryCodeOpen] = useState(false);
   const [isLoadingData, setIsLoadingData] = useState(false);
+  const [rubotData, setRubotData] = useState<{
+    administrator?: string;
+    department?: string;
+    profileName?: string;
+  } | null>(null);
 
   // Criando o schema de validação
   const editProfileSchema = createProfileSchema(t);
@@ -312,25 +317,32 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
           console.log('Resposta do RuBOT - Status:', response.status, 'OK:', response.ok);
           
           if (response.ok) {
-            const rubotData = await response.json();
-            console.log('Dados do RuBOT carregados:', rubotData);
+            const data = await response.json();
+            console.log('Dados do RuBOT carregados:', data);
+            
+            // Armazenar dados adicionais do RuBOT
+            setRubotData({
+              administrator: data.administrator,
+              department: data.department,
+              profileName: data.profileName,
+            });
             
             // Usar dados do RuBOT se disponíveis
-            const currentUserCountry = countryCodes.find(c => c.code === rubotData.countryCode) || defaultCountry;
+            const currentUserCountry = countryCodes.find(c => c.code === data.countryCode) || defaultCountry;
             
             // Aplicar máscara no telefone
-            const phoneNumber = rubotData.phone || user.phone || '';
+            const phoneNumber = data.phone || user.phone || '';
             const maskedPhone = phoneNumber ? applyPhoneMask(phoneNumber, currentUserCountry.mask) : '';
             
             form.reset({
-              fullName: rubotData.fullName || user.fullName || '',
-              nickname: rubotData.nickname || user.nickname || '',
-              email: rubotData.email || user.email || '',
+              fullName: data.fullName || user.fullName || '',
+              nickname: data.nickname || user.nickname || '',
+              email: data.email || user.email || '',
               countryId: currentUserCountry.id,
               phone: maskedPhone,
-              avatar: rubotData.avatar || user.avatar || '',
+              avatar: data.avatar || user.avatar || '',
             });
-            setAvatarPreview(rubotData.avatar || user.avatar || null);
+            setAvatarPreview(data.avatar || user.avatar || null);
           } else if (response.status === 401) {
             // Acesso negado - token sem permissão na API RuBOT
             const errorData = await response.json().catch(() => ({}));
@@ -398,6 +410,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
     } else if (!open) {
       // Reset loading state when dialog closes
       setIsLoadingData(false);
+      setRubotData(null);
     }
   }, [open, user.id, user.fullName, user.nickname, user.email, user.countryCode, user.phone, user.avatar, form, defaultCountry, toast, t]);
 
@@ -495,9 +508,19 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
             <div className="h-3 w-32 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
           </div>
           <div className="space-y-3">
+            {/* Nome completo */}
             <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+            {/* Apelido */}
             <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+            {/* Email */}
             <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+            {/* Administrador */}
+            <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+            {/* Departamento */}
+            <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+            {/* Perfil de Acesso */}
+            <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+            {/* País e WhatsApp */}
             <div className="flex gap-2">
               <div className="h-10 flex-1 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
               <div className="h-10 flex-1 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
@@ -581,6 +604,50 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
               </FormItem>
             )}
           />
+          
+          {/* Novos campos read-only da API RuBOT */}
+          {rubotData && (
+            <>
+              {/* Campo de Administrador (Read Only) */}
+              <FormItem>
+                <FormLabel>{t('administrator') || 'Administrador'}</FormLabel>
+                <FormControl>
+                  <Input 
+                    value={rubotData.administrator || ''} 
+                    readOnly 
+                    className="bg-gray-100 dark:bg-gray-800 cursor-not-allowed"
+                    data-testid="input-administrator"
+                  />
+                </FormControl>
+              </FormItem>
+              
+              {/* Campo de Departamento (Read Only) */}
+              <FormItem>
+                <FormLabel>{t('department') || 'Departamento'}</FormLabel>
+                <FormControl>
+                  <Input 
+                    value={rubotData.department || ''} 
+                    readOnly 
+                    className="bg-gray-100 dark:bg-gray-800 cursor-not-allowed"
+                    data-testid="input-department"
+                  />
+                </FormControl>
+              </FormItem>
+              
+              {/* Campo de Perfil de Acesso (Read Only) */}
+              <FormItem>
+                <FormLabel>{t('profileName') || 'Perfil de Acesso'}</FormLabel>
+                <FormControl>
+                  <Input 
+                    value={rubotData.profileName || ''} 
+                    readOnly 
+                    className="bg-gray-100 dark:bg-gray-800 cursor-not-allowed"
+                    data-testid="input-profilename"
+                  />
+                </FormControl>
+              </FormItem>
+            </>
+          )}
           
           {/* Campo de País (DDI) */}
           <FormField

@@ -335,6 +335,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         phone: rubotUserData.UserNumberWhatsapp,
         avatar: rubotUserData.URLAvatar,
         email: rubotUserData.UserEmail,
+        administrator: rubotUserData.UserAdministrator,
+        department: rubotUserData.UserDepartment,
+        profileName: rubotUserData.UserProfileName,
       };
 
       res.json(mappedData);

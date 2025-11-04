@@ -517,6 +517,9 @@ export class BoltApiService {
     UserNumberWhatsapp: string;
     URLAvatar: string;
     UserEmail: string;
+    UserAdministrator: string;
+    UserDepartment: string;
+    UserProfileName: string;
   }> {
     console.log(`BoltApiService.getUserById - userId: ${userId}`);
 
@@ -528,6 +531,9 @@ export class BoltApiService {
         UserNumberWhatsapp: string;
         URLAvatar: string;
         UserEmail: string;
+        UserAdministrator: string;
+        UserDepartment: string;
+        UserProfileName: string;
       }>(`/Boltapi/chat/v1/User/${userId}`, "GET");
       console.log("Dados do usuário obtidos:", result);
       return result;

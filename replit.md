@@ -123,6 +123,15 @@ Boltdesk is a comprehensive customer support platform that integrates multiple c
 
 ## Changelog
 
+- November 4, 2025: Enhanced profile management with additional read-only RuBOT fields
+  - Added 3 new read-only fields to profile display: UserAdministrator, UserDepartment, UserProfileName
+  - Updated BoltApiService.getUserById to fetch and return new fields
+  - Enhanced EditProfileDialogReact19 to display these fields as non-editable inputs
+  - Added translations for new fields (administrator, department, profileName) in PT-BR, EN-US, ES-ES
+  - Updated skeleton loader to include placeholders for new fields
+  - Fixed phone mask application to ensure proper formatting when loading data from RuBOT API
+  - Profile data now shows complete user access information from RuBOT system
+
 - November 3, 2025: Integrated RuBOT User API endpoints for bidirectional profile synchronization
   - Added getUserById and updateUserById methods to BoltApiService
   - Created GET /api/users/:id/rubot endpoint to fetch latest user data from RuBOT API
@@ -134,6 +143,9 @@ Boltdesk is a comprehensive customer support platform that integrates multiple c
     - countryCode ↔ UserCountryPhone (converts "+55" to 55)
     - phone ↔ UserNumberWhatsapp
     - avatar ↔ URLAvatar
+    - administrator ↔ UserAdministrator (read-only)
+    - department ↔ UserDepartment (read-only)
+    - profileName ↔ UserProfileName (read-only)
   - API endpoints used:
     - GET /Boltapi/chat/v1/User/{UserId} - Retrieve user data
     - POST /Boltapi/chat/v1/User/{UserId}/Update - Update user data

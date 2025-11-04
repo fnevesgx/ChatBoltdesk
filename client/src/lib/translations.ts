@@ -128,6 +128,9 @@ export type TranslationKey =
   | 'phonePlaceholder'
   | 'whatsapp'
   | 'countryCode'
+  | 'administrator'
+  | 'department'
+  | 'profileName'
   | 'company'
   | 'companyPlaceholder'
   | 'location'
@@ -326,6 +329,9 @@ export const translations: Translations = {
     phonePlaceholder: 'Digite seu telefone',
     whatsapp: 'WhatsApp',
     countryCode: 'País (DDI)',
+    administrator: 'Administrador',
+    department: 'Departamento',
+    profileName: 'Perfil de Acesso',
     selectCountry: 'Selecione o país',
     searchCountryPlaceholder: 'Pesquisar país...',
     noCountryFound: 'Nenhum país encontrado.',
@@ -603,6 +609,9 @@ export const translations: Translations = {
     phonePlaceholder: 'Enter your phone',
     whatsapp: 'WhatsApp',
     countryCode: 'Country (Code)',
+    administrator: 'Administrator',
+    department: 'Department',
+    profileName: 'Access Profile',
     selectCountry: 'Select country',
     searchCountryPlaceholder: 'Search country...',
     noCountryFound: 'No country found.',
@@ -880,6 +889,9 @@ export const translations: Translations = {
     phonePlaceholder: 'Introduzca su teléfono',
     whatsapp: 'WhatsApp',
     countryCode: 'País (Código)',
+    administrator: 'Administrador',
+    department: 'Departamento',
+    profileName: 'Perfil de Acceso',
     selectCountry: 'Seleccionar país',
     searchCountryPlaceholder: 'Buscar país...',
     noCountryFound: 'No se encontró ningún país.',
