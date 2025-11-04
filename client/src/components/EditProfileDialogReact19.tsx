@@ -317,12 +317,17 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
             
             // Usar dados do RuBOT se disponíveis
             const currentUserCountry = countryCodes.find(c => c.code === rubotData.countryCode) || defaultCountry;
+            
+            // Aplicar máscara no telefone
+            const phoneNumber = rubotData.phone || user.phone || '';
+            const maskedPhone = phoneNumber ? applyPhoneMask(phoneNumber, currentUserCountry.mask) : '';
+            
             form.reset({
               fullName: rubotData.fullName || user.fullName || '',
               nickname: rubotData.nickname || user.nickname || '',
               email: rubotData.email || user.email || '',
               countryId: currentUserCountry.id,
-              phone: rubotData.phone || user.phone || '',
+              phone: maskedPhone,
               avatar: rubotData.avatar || user.avatar || '',
             });
             setAvatarPreview(rubotData.avatar || user.avatar || null);
@@ -339,12 +344,15 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
             
             // Usar dados locais
             const currentUserCountry = countryCodes.find(c => c.code === user.countryCode) || defaultCountry;
+            const phoneNumber = user.phone || '';
+            const maskedPhone = phoneNumber ? applyPhoneMask(phoneNumber, currentUserCountry.mask) : '';
+            
             form.reset({
               fullName: user.fullName || '',
               nickname: user.nickname || '',
               email: user.email || '',
               countryId: currentUserCountry.id,
-              phone: user.phone || '',
+              phone: maskedPhone,
               avatar: user.avatar || '',
             });
             setAvatarPreview(user.avatar || null);
@@ -352,12 +360,15 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
             // Se não houver integração RuBOT ou houver erro, usar dados locais
             console.log('Usando dados locais (RuBOT não disponível) - Status:', response.status);
             const currentUserCountry = countryCodes.find(c => c.code === user.countryCode) || defaultCountry;
+            const phoneNumber = user.phone || '';
+            const maskedPhone = phoneNumber ? applyPhoneMask(phoneNumber, currentUserCountry.mask) : '';
+            
             form.reset({
               fullName: user.fullName || '',
               nickname: user.nickname || '',
               email: user.email || '',
               countryId: currentUserCountry.id,
-              phone: user.phone || '',
+              phone: maskedPhone,
               avatar: user.avatar || '',
             });
             setAvatarPreview(user.avatar || null);
@@ -366,12 +377,15 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
           // Em caso de erro, usar dados locais
           console.error('Erro ao buscar dados do Usuario:', error);
           const currentUserCountry = countryCodes.find(c => c.code === user.countryCode) || defaultCountry;
+          const phoneNumber = user.phone || '';
+          const maskedPhone = phoneNumber ? applyPhoneMask(phoneNumber, currentUserCountry.mask) : '';
+          
           form.reset({
             fullName: user.fullName || '',
             nickname: user.nickname || '',
             email: user.email || '',
             countryId: currentUserCountry.id,
-            phone: user.phone || '',
+            phone: maskedPhone,
             avatar: user.avatar || '',
           });
           setAvatarPreview(user.avatar || null);
