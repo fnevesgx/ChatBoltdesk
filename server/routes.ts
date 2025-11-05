@@ -283,7 +283,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
     },
   });
 
+  // Configure multer for avatar uploads (disk storage)
+  const avatarStorage = multer.diskStorage({
+    destination: (req, file, cb) => {
+      const uploadDir = path.join(process.cwd(), 'server/public/uploads/avatars');
+      cb(null, uploadDir);
+    },
+    filename: (req, file, cb) => {
+      const userId = (req.user as User)?.id || 'unknown';
+      const timestamp = Date.now();
+      const ext = path.extname(file.originalname);
+      cb(null, `user-${userId}-${timestamp}${ext}`);
+    }
+  });
+
+  const uploadAvatar = multer({
+    storage: avatarStorage,
+    limits: {
+      fileSize: 5 * 1024 * 1024, // 5MB limit
+    },
+    fileFilter: (req, file, cb) => {
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+      if (allowedTypes.includes(file.mimetype)) {
+        cb(null, true);
+      } else {
+        cb(new Error('Tipo de arquivo inválido. Apenas JPEG, PNG e GIF são permitidos.'));
+      }
+    }
+  });
+
   // API routes - require authentication
+  
+  // Endpoint para upload de avatar
+  app.post("/api/upload/avatar", ensureAuthenticated, uploadAvatar.single('avatar'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "Nenhum arquivo enviado" });
+      }
+
+      // Construir URL pública do avatar
+      const protocol = req.protocol;
+      const host = req.get('host');
+      const avatarUrl = `${protocol}://${host}/uploads/avatars/${req.file.filename}`;
+
+      log(`Avatar uploaded: ${avatarUrl}`, "express");
+
+      res.json({ 
+        url: avatarUrl,
+        filename: req.file.filename,
+        size: req.file.size
+      });
+    } catch (error) {
+      console.error('Erro no upload do avatar:', error);
+      res.status(500).json({ message: "Erro ao fazer upload do avatar" });
+    }
+  });
+
   app.get("/api/users/:id", ensureAuthenticated, async (req, res) => {
     const userId = parseInt(req.params.id);
     if (isNaN(userId)) {

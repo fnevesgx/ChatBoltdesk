@@ -2,10 +2,15 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import 'dotenv/config';
+import path from "path";
 
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+
+// Servir arquivos de upload (avatars) - disponível em dev e prod
+const uploadsPath = path.join(process.cwd(), 'server/public/uploads');
+app.use('/uploads', express.static(uploadsPath));
 
 app.use((req, res, next) => {
   const start = Date.now();
