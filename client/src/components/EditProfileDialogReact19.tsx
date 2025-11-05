@@ -477,7 +477,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
   };
 
   // Função para lidar com a alteração do avatar
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     
@@ -501,13 +501,45 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
       return;
     }
     
-    // Criar uma URL para previsualização
+    // Criar uma URL para previsualização local
     const previewUrl = URL.createObjectURL(file);
     setAvatarPreview(previewUrl);
     
-    // Em um cenário real, você enviaria o arquivo para o servidor
-    // e obteria uma URL permanente. Aqui estamos apenas simulando isso.
-    form.setValue('avatar', previewUrl);
+    // Fazer upload do arquivo para o servidor
+    try {
+      const formData = new FormData();
+      formData.append('avatar', file);
+      
+      const response = await fetch('/api/upload/avatar', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+      
+      if (!response.ok) {
+        throw new Error('Erro ao fazer upload do avatar');
+      }
+      
+      const data = await response.json();
+      
+      // Salvar a URL permanente do servidor
+      form.setValue('avatar', data.url);
+      
+      toast({
+        title: t('avatarUpdated') || 'Avatar atualizado',
+        description: t('avatarUpdatedDesc') || 'Sua foto foi enviada com sucesso.',
+      });
+    } catch (error) {
+      console.error('Erro no upload do avatar:', error);
+      toast({
+        title: t('profileUpdateError') || 'Erro ao fazer upload',
+        description: t('profileUpdateErrorDescription') || 'Não foi possível enviar sua foto. Tente novamente.',
+        variant: 'destructive',
+      });
+      // Reverter para avatar anterior em caso de erro
+      setAvatarPreview(user.avatar || null);
+      form.setValue('avatar', user.avatar || '');
+    }
   };
 
   // Função para obter a primeira letra do nome para o fallback do avatar
