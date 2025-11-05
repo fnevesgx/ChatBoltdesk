@@ -137,6 +137,7 @@ export type TranslationKey =
   | 'locationPlaceholder'
   | 'uploadNewAvatar'
   | 'changeAvatar'
+  | 'avatarUploadInfo'
   | 'profileUpdated'
   | 'profileUpdatedDesc'
   | 'profileUpdatedDescription'
@@ -341,6 +342,7 @@ export const translations: Translations = {
     locationPlaceholder: 'Digite sua localização',
     uploadNewAvatar: 'Clique no ícone para alterar seu avatar',
     changeAvatar: 'Alterar avatar',
+    avatarUploadInfo: 'Formatos aceitos: JPEG, PNG, GIF (máx. 5MB)',
     profileUpdated: 'Perfil atualizado',
     profileUpdatedDesc: 'Suas informações foram atualizadas com sucesso',
     profileUpdatedDescription: 'Suas informações de perfil foram atualizadas com sucesso.',
@@ -621,6 +623,7 @@ export const translations: Translations = {
     locationPlaceholder: 'Enter your location',
     uploadNewAvatar: 'Click the icon to change your avatar',
     changeAvatar: 'Change avatar',
+    avatarUploadInfo: 'Accepted formats: JPEG, PNG, GIF (max. 5MB)',
     profileUpdated: 'Profile updated',
     profileUpdatedDesc: 'Your information was successfully updated',
     profileUpdatedDescription: 'Your profile information has been successfully updated.',
@@ -901,6 +904,7 @@ export const translations: Translations = {
     locationPlaceholder: 'Introduzca su ubicación',
     uploadNewAvatar: 'Haga clic en el icono para cambiar su avatar',
     changeAvatar: 'Cambiar avatar',
+    avatarUploadInfo: 'Formatos aceptados: JPEG, PNG, GIF (máx. 5MB)',
     profileUpdated: 'Perfil actualizado',
     profileUpdatedDesc: 'Su información se ha actualizado con éxito',
     profileUpdatedDescription: 'La información de su perfil se ha actualizado con éxito.',

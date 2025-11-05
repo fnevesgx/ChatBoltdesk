@@ -563,7 +563,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
               </AvatarFallback>
             </Avatar>
             
-            <div className="flex items-center">
+            <div className="flex flex-col items-center gap-2">
               <label htmlFor="avatar-upload" className="cursor-pointer text-sm text-primary hover:underline">
                 {t('changeAvatar') || 'Alterar avatar'}
               </label>
@@ -574,6 +574,9 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
                 className="hidden"
                 onChange={handleAvatarChange}
               />
+              <p className="text-xs text-muted-foreground text-center">
+                {t('avatarUploadInfo')}
+              </p>
             </div>
           </div>
           
