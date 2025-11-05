@@ -249,6 +249,27 @@ const applyPhoneMask = (value: string, mask: string) => {
   return result;
 };
 
+// Valores considerados como "true" para o campo Administrator (strings)
+const ADMIN_TRUTHY_VALUES = new Set([
+  's', 'sim', 'yes', 'y', 'true', 't', '1', '2', 'on', 'ativo', 'active'
+]);
+
+// Função para verificar se o usuário é administrador
+// Aceita boolean, string, number ou undefined/null
+const isAdministrator = (value: string | boolean | number | null | undefined): boolean => {
+  if (value === null || value === undefined) return false;
+  
+  // Se for boolean, retorna direto
+  if (typeof value === 'boolean') return value;
+  
+  // Se for number, considera 1 ou 2 como true
+  if (typeof value === 'number') return value === 1 || value === 2;
+  
+  // Se for string, normaliza e verifica no Set
+  const normalized = value.toString().toLowerCase().trim();
+  return ADMIN_TRUTHY_VALUES.has(normalized);
+};
+
 // Esquema de validação para edição de perfil
 const createProfileSchema = (t: (key: TranslationKey) => string) => z.object({
   fullName: z.string().min(3, { message: t('fullNameRequired') }),
@@ -282,7 +303,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
   const [countryCodeOpen, setCountryCodeOpen] = useState(false);
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [rubotData, setRubotData] = useState<{
-    administrator?: string;
+    administrator?: string | boolean | number;
     department?: string;
     profileName?: string;
   } | null>(null);
@@ -723,7 +744,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
                 </div>
                 <FormControl>
                   <Switch
-                    checked={rubotData.administrator === 'S' || rubotData.administrator === 'true' || rubotData.administrator === '1'}
+                    checked={isAdministrator(rubotData.administrator)}
                     disabled
                     data-testid="switch-administrator"
                   />

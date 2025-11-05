@@ -123,6 +123,13 @@ Boltdesk is a comprehensive customer support platform that integrates multiple c
 
 ## Changelog
 
+- November 5, 2025: Improved profile form UX with field reordering and toggle switch
+  - Reorganized form fields: Country Code and WhatsApp now positioned directly below Email field
+  - Transformed Administrator field from read-only input to toggle switch (on/off button)
+  - New field order: Avatar → Full Name → Nickname → Email → Country Code → WhatsApp → Administrator (toggle) → Department → Profile Name
+  - Administrator toggle is disabled (read-only) but provides better visual feedback
+  - Updated skeleton loader to match new field layout with toggle switch placeholder
+
 - November 4, 2025: Enhanced profile management with additional read-only RuBOT fields
   - Added 3 new read-only fields to profile display: UserAdministrator, UserDepartment, UserProfileName
   - Updated BoltApiService.getUserById to fetch and return new fields
