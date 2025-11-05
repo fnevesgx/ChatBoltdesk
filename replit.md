@@ -128,12 +128,14 @@ Boltdesk is a comprehensive customer support platform that integrates multiple c
   - Configured disk storage in server/public/uploads/avatars/ directory
   - Added express.static middleware to serve uploaded avatars publicly
   - File validation: max 5MB, accepts JPEG, PNG, GIF formats
-  - Frontend uploads file immediately on selection, receives public URL
+  - Frontend shows preview immediately on file selection but doesn't upload yet
+  - Upload only happens when user clicks "Save" button (not on file selection)
   - Public URL sent to RuBOT API (URLAvatar field) which downloads and uploads to AWS S3
   - Safe cleanup mechanism: old avatar files deleted only after successful update
   - User-friendly upload info message: "Formatos aceitos: JPEG, PNG, GIF (máx. 5MB)"
-  - Complete flow: Local upload → Public URL → RuBOT API → AWS S3 → Profile updated
+  - Complete flow: File selection → Preview → Save button → Upload → Public URL → RuBOT API → AWS S3 → Profile updated
   - Error handling at all stages with user notifications
+  - No toast notification on file selection (only on save success/error)
 
 - November 5, 2025: Improved profile form UX with field reordering and toggle switch
   - Reorganized form fields: Country Code and WhatsApp now positioned directly below Email field
