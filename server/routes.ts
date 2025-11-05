@@ -427,6 +427,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const updateData = req.body;
       
+      // Guardar caminho do avatar antigo para deletar DEPOIS do update bem-sucedido
+      let oldAvatarPath: string | null = null;
+      if (updateData.avatar && user.avatar && user.avatar !== updateData.avatar) {
+        // Verificar se o avatar antigo é do nosso servidor (contém /uploads/avatars/)
+        if (user.avatar.includes('/uploads/avatars/')) {
+          const filename = user.avatar.split('/uploads/avatars/').pop();
+          if (filename) {
+            oldAvatarPath = path.join(process.cwd(), 'server/public/uploads/avatars', filename);
+          }
+        }
+      }
+      
       // Se o usuário tem integração RuBOT, sincronizar dados com a API
       if (user.rubotAuth && user.rubotAuth.userGuid && user.rubotAuth.token) {
         try {
@@ -487,6 +499,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (!updatedUser) {
         return res.status(404).json({ message: "User not found" });
+      }
+
+      // Deletar avatar antigo SOMENTE após update bem-sucedido
+      if (oldAvatarPath) {
+        try {
+          if (fs.existsSync(oldAvatarPath)) {
+            fs.unlinkSync(oldAvatarPath);
+            log(`Avatar antigo deletado: ${path.basename(oldAvatarPath)}`, "express");
+          }
+        } catch (error) {
+          console.error('Erro ao deletar avatar antigo:', error);
+          // Não interromper a resposta se falhar ao deletar
+        }
       }
 
       const { password, ...userWithoutPassword } = updatedUser;
