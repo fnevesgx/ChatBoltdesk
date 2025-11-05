@@ -9,6 +9,7 @@ import { User } from "@shared/schema";
 import MemoryStore from "memorystore";
 import axios from "axios";
 import qs from "qs";
+import { BoltApiService } from "./services/boltapi";
 
 // Interface para os dados de autenticação do RuBOT
 interface RubotAuthData {
@@ -485,6 +486,36 @@ export function setupAuth(app: Express) {
           // Para outros erros, continuamos com o login
         }
         console.log(`rubotUser: ${rubotUser}`);
+        // Buscar dados completos do usuário via ReturnUserbyId API
+        let rubotUserData = null;
+        try {
+          console.log(`Buscando dados completos do usuário RuBOT (userGuid: ${rubotUser.userGuid})...`);
+          const boltApiService = new BoltApiService(
+            urlService,
+            rubotUser.token,
+            rubotUser.userGuid
+          );
+          
+          rubotUserData = await boltApiService.getUserById(rubotUser.userGuid);
+          console.log("Dados do usuário RuBOT obtidos com sucesso:", rubotUserData);
+          
+          // Atualizar dados locais do usuário com informações do RuBOT
+          if (rubotUserData) {
+            await storage.updateUser(user.id, {
+              fullName: rubotUserData.UserName || user.fullName,
+              nickname: rubotUserData.UserNickName || user.nickname,
+              email: rubotUserData.UserEmail || user.email,
+              phone: rubotUserData.UserNumberWhatsapp || user.phone,
+              countryCode: rubotUserData.UserCountryPhone ? `+${rubotUserData.UserCountryPhone}` : user.countryCode,
+              avatar: rubotUserData.URLAvatar || user.avatar,
+            });
+            console.log("Dados locais do usuário atualizados com informações do RuBOT");
+          }
+        } catch (error) {
+          console.error("Erro ao buscar dados do usuário via ReturnUserbyId:", error);
+          // Continua o login mesmo se falhar ao buscar dados do usuário
+        }
+
         // Associa informações do RuBOT com o usuário
         // Primeiro, atualiza o usuário no armazenamento para garantir que as informações sejam persistidas
         await storage.updateUser(user.id, {
@@ -494,6 +525,10 @@ export function setupAuth(app: Express) {
             campanhas: rubotUser.campanhas,
             campanhaAtual: rubotUser.campanhaAtual,
             clienteCodigo: clienteCodigo, // Adiciona o código do cliente
+          },
+          clientSettings: {
+            ...(user.clientSettings as object || {}),
+            rubotUserData: rubotUserData, // Armazena os dados completos do usuário RuBOT
           },
         });
 
