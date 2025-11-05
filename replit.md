@@ -123,6 +123,24 @@ Boltdesk is a comprehensive customer support platform that integrates multiple c
 
 ## Changelog
 
+- November 5, 2025: Implemented ReturnUserbyId API integration in login flow
+  - Added automatic call to GET /User/{UserId} after successful aprLoginRubot authentication
+  - User data from RuBOT API now fetched and stored in clientSettings.rubotUserData
+  - Local user fields (fullName, nickname, email, phone, countryCode, avatar) automatically synced with RuBOT data
+  - Created useRubotUserData hook for easy access to RuBOT user data in frontend components
+  - Complete user context available after login with fields:
+    - UserName: Full name from RuBOT
+    - UserNickName: Nickname from RuBOT
+    - UserEmail: Email address
+    - UserCountryPhone: Country phone code (numeric)
+    - UserNumberWhatsapp: WhatsApp number
+    - URLAvatar: Avatar URL (from AWS S3 via RuBOT)
+    - UserAdministrator: Administrator status
+    - UserDepartment: Department name
+    - UserProfileName: Profile/role name
+  - Login flow: aprLoginRubot → ReturnUserbyId → Update local user → Create session
+  - Graceful error handling: login continues even if ReturnUserbyId fails
+
 - November 5, 2025: Implemented complete avatar upload system with RuBOT integration
   - Created POST /api/upload/avatar endpoint with Multer for file handling
   - Configured disk storage in server/public/uploads/avatars/ directory
