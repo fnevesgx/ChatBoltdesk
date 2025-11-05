@@ -300,6 +300,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(user.avatar || null);
+  const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
   const [countryCodeOpen, setCountryCodeOpen] = useState(false);
   const [isLoadingData, setIsLoadingData] = useState(false);
   const [rubotData, setRubotData] = useState<{
@@ -433,6 +434,8 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
       // Reset loading state when dialog closes
       setIsLoadingData(false);
       setRubotData(null);
+      setPendingAvatarFile(null);
+      setAvatarPreview(user.avatar || null);
     }
   }, [open, user.id, user.fullName, user.nickname, user.email, user.countryCode, user.phone, user.avatar, form, defaultCountry, toast, t]);
 
@@ -441,6 +444,30 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
     
     setIsSubmitting(true);
     try {
+      let avatarUrl = data.avatar;
+      
+      // Se há um arquivo pendente, fazer upload primeiro
+      if (pendingAvatarFile) {
+        const formData = new FormData();
+        formData.append('avatar', pendingAvatarFile);
+        
+        const response = await fetch('/api/upload/avatar', {
+          method: 'POST',
+          body: formData,
+          credentials: 'include',
+        });
+        
+        if (!response.ok) {
+          throw new Error('Erro ao fazer upload do avatar');
+        }
+        
+        const uploadData = await response.json();
+        avatarUrl = uploadData.url;
+        
+        // Limpar o arquivo pendente
+        setPendingAvatarFile(null);
+      }
+      
       // Converter countryId de volta para countryCode para o backend
       const selectedCountry = countryCodes.find(c => c.id === data.countryId);
       const submitData = {
@@ -449,7 +476,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
         email: data.email,
         countryCode: selectedCountry?.code || null,
         phone: data.phone,
-        avatar: data.avatar,
+        avatar: avatarUrl,
       };
       
       await apiRequest('PATCH', `/api/users/${user.id}`, submitData);
@@ -477,7 +504,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
   };
 
   // Função para lidar com a alteração do avatar
-  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     
@@ -505,41 +532,8 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
     const previewUrl = URL.createObjectURL(file);
     setAvatarPreview(previewUrl);
     
-    // Fazer upload do arquivo para o servidor
-    try {
-      const formData = new FormData();
-      formData.append('avatar', file);
-      
-      const response = await fetch('/api/upload/avatar', {
-        method: 'POST',
-        body: formData,
-        credentials: 'include',
-      });
-      
-      if (!response.ok) {
-        throw new Error('Erro ao fazer upload do avatar');
-      }
-      
-      const data = await response.json();
-      
-      // Salvar a URL permanente do servidor
-      form.setValue('avatar', data.url);
-      
-      toast({
-        title: t('avatarUpdated') || 'Avatar atualizado',
-        description: t('avatarUpdatedDesc') || 'Sua foto foi enviada com sucesso.',
-      });
-    } catch (error) {
-      console.error('Erro no upload do avatar:', error);
-      toast({
-        title: t('profileUpdateError') || 'Erro ao fazer upload',
-        description: t('profileUpdateErrorDescription') || 'Não foi possível enviar sua foto. Tente novamente.',
-        variant: 'destructive',
-      });
-      // Reverter para avatar anterior em caso de erro
-      setAvatarPreview(user.avatar || null);
-      form.setValue('avatar', user.avatar || '');
-    }
+    // Guardar o arquivo para fazer upload ao salvar
+    setPendingAvatarFile(file);
   };
 
   // Função para obter a primeira letra do nome para o fallback do avatar
