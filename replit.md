@@ -129,6 +129,12 @@ Boltdesk is a comprehensive customer support platform that integrates multiple c
   - New field order: Avatar → Full Name → Nickname → Email → Country Code → WhatsApp → Administrator (toggle) → Department → Profile Name
   - Administrator toggle is disabled (read-only) but provides better visual feedback
   - Updated skeleton loader to match new field layout with toggle switch placeholder
+  - Implemented robust `isAdministrator` helper function that handles multiple value types:
+    - Boolean: true/false (primary type from RuBOT API)
+    - Number: 1 or 2 considered as true
+    - String: Normalizes and checks against Set of truthy values ('s', 'sim', 'yes', 'y', 'true', 't', '1', '2', 'on', 'ativo', 'active')
+    - Case-insensitive with trim() for reliable value parsing
+  - Updated TypeScript types for administrator field to support `boolean | number | string` for type safety
 
 - November 4, 2025: Enhanced profile management with additional read-only RuBOT fields
   - Added 3 new read-only fields to profile display: UserAdministrator, UserDepartment, UserProfileName
