@@ -123,6 +123,18 @@ Boltdesk is a comprehensive customer support platform that integrates multiple c
 
 ## Changelog
 
+- November 5, 2025: Implemented complete avatar upload system with RuBOT integration
+  - Created POST /api/upload/avatar endpoint with Multer for file handling
+  - Configured disk storage in server/public/uploads/avatars/ directory
+  - Added express.static middleware to serve uploaded avatars publicly
+  - File validation: max 5MB, accepts JPEG, PNG, GIF formats
+  - Frontend uploads file immediately on selection, receives public URL
+  - Public URL sent to RuBOT API (URLAvatar field) which downloads and uploads to AWS S3
+  - Safe cleanup mechanism: old avatar files deleted only after successful update
+  - User-friendly upload info message: "Formatos aceitos: JPEG, PNG, GIF (máx. 5MB)"
+  - Complete flow: Local upload → Public URL → RuBOT API → AWS S3 → Profile updated
+  - Error handling at all stages with user notifications
+
 - November 5, 2025: Improved profile form UX with field reordering and toggle switch
   - Reorganized form fields: Country Code and WhatsApp now positioned directly below Email field
   - Transformed Administrator field from read-only input to toggle switch (on/off button)
