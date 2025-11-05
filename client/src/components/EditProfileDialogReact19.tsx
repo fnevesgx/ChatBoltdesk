@@ -435,6 +435,11 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
       setIsLoadingData(false);
       setRubotData(null);
       setPendingAvatarFile(null);
+      
+      // Revogar blob URL se existir para evitar memory leak
+      if (avatarPreview && avatarPreview.startsWith('blob:')) {
+        URL.revokeObjectURL(avatarPreview);
+      }
       setAvatarPreview(user.avatar || null);
     }
   }, [open, user.id, user.fullName, user.nickname, user.email, user.countryCode, user.phone, user.avatar, form, defaultCountry, toast, t]);
@@ -464,8 +469,8 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
         const uploadData = await response.json();
         avatarUrl = uploadData.url;
         
-        // Limpar o arquivo pendente
-        setPendingAvatarFile(null);
+        // Atualizar o form com a nova URL para permitir retry se o PATCH falhar
+        form.setValue('avatar', avatarUrl);
       }
       
       // Converter countryId de volta para countryCode para o backend
@@ -480,6 +485,9 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
       };
       
       await apiRequest('PATCH', `/api/users/${user.id}`, submitData);
+      
+      // Limpar o arquivo pendente SOMENTE após sucesso completo
+      setPendingAvatarFile(null);
       
       // Atualizar cache do usuário
       queryClient.invalidateQueries({ queryKey: ['/api/user'] });
@@ -526,6 +534,11 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
         variant: 'destructive',
       });
       return;
+    }
+    
+    // Revogar URL anterior se existir (evitar memory leak)
+    if (avatarPreview && avatarPreview.startsWith('blob:')) {
+      URL.revokeObjectURL(avatarPreview);
     }
     
     // Criar uma URL para previsualização local
