@@ -8,6 +8,7 @@ import { User } from '@shared/schema';
 import { Button } from './ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from './ui/form';
 import { Input } from './ui/input';
+import { Switch } from './ui/switch';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from './ui/command';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
@@ -514,17 +515,19 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
             <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
             {/* Email */}
             <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
-            {/* Administrador */}
+            {/* País (DDI) */}
             <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+            {/* WhatsApp */}
+            <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+            {/* Administrador (Toggle) */}
+            <div className="flex items-center justify-between">
+              <div className="h-5 w-32 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
+              <div className="h-6 w-11 bg-gray-200 dark:bg-gray-700 rounded-full animate-pulse"></div>
+            </div>
             {/* Departamento */}
             <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
             {/* Perfil de Acesso */}
             <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
-            {/* País e WhatsApp */}
-            <div className="flex gap-2">
-              <div className="h-10 flex-1 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
-              <div className="h-10 flex-1 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div>
-            </div>
           </div>
         </div>
       ) : (
@@ -605,51 +608,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
             )}
           />
           
-          {/* Novos campos read-only da API RuBOT */}
-          {rubotData && (
-            <>
-              {/* Campo de Administrador (Read Only) */}
-              <FormItem>
-                <FormLabel>{t('administrator') || 'Administrador'}</FormLabel>
-                <FormControl>
-                  <Input 
-                    value={rubotData.administrator || ''} 
-                    readOnly 
-                    className="bg-gray-100 dark:bg-gray-800 cursor-not-allowed"
-                    data-testid="input-administrator"
-                  />
-                </FormControl>
-              </FormItem>
-              
-              {/* Campo de Departamento (Read Only) */}
-              <FormItem>
-                <FormLabel>{t('department') || 'Departamento'}</FormLabel>
-                <FormControl>
-                  <Input 
-                    value={rubotData.department || ''} 
-                    readOnly 
-                    className="bg-gray-100 dark:bg-gray-800 cursor-not-allowed"
-                    data-testid="input-department"
-                  />
-                </FormControl>
-              </FormItem>
-              
-              {/* Campo de Perfil de Acesso (Read Only) */}
-              <FormItem>
-                <FormLabel>{t('profileName') || 'Perfil de Acesso'}</FormLabel>
-                <FormControl>
-                  <Input 
-                    value={rubotData.profileName || ''} 
-                    readOnly 
-                    className="bg-gray-100 dark:bg-gray-800 cursor-not-allowed"
-                    data-testid="input-profilename"
-                  />
-                </FormControl>
-              </FormItem>
-            </>
-          )}
-          
-          {/* Campo de País (DDI) */}
+          {/* Campo de País (DDI) - Movido para cá */}
           <FormField
             control={form.control}
             name="countryId"
@@ -724,7 +683,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
             }}
           />
           
-          {/* Campo de WhatsApp */}
+          {/* Campo de WhatsApp - Movido para cá */}
           <FormField
             control={form.control}
             name="phone"
@@ -753,6 +712,51 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
               );
             }}
           />
+          
+          {/* Novos campos read-only da API RuBOT */}
+          {rubotData && (
+            <>
+              {/* Campo de Administrador (Toggle Switch) */}
+              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                <div className="space-y-0.5">
+                  <FormLabel>{t('administrator') || 'Administrador'}</FormLabel>
+                </div>
+                <FormControl>
+                  <Switch
+                    checked={rubotData.administrator === 'S' || rubotData.administrator === 'true' || rubotData.administrator === '1'}
+                    disabled
+                    data-testid="switch-administrator"
+                  />
+                </FormControl>
+              </FormItem>
+              
+              {/* Campo de Departamento (Read Only) */}
+              <FormItem>
+                <FormLabel>{t('department') || 'Departamento'}</FormLabel>
+                <FormControl>
+                  <Input 
+                    value={rubotData.department || ''} 
+                    readOnly 
+                    className="bg-gray-100 dark:bg-gray-800 cursor-not-allowed"
+                    data-testid="input-department"
+                  />
+                </FormControl>
+              </FormItem>
+              
+              {/* Campo de Perfil de Acesso (Read Only) */}
+              <FormItem>
+                <FormLabel>{t('profileName') || 'Perfil de Acesso'}</FormLabel>
+                <FormControl>
+                  <Input 
+                    value={rubotData.profileName || ''} 
+                    readOnly 
+                    className="bg-gray-100 dark:bg-gray-800 cursor-not-allowed"
+                    data-testid="input-profilename"
+                  />
+                </FormControl>
+              </FormItem>
+            </>
+          )}
           
           {/* Botões de ação */}
           <div className="flex justify-end space-x-2 pt-4">
