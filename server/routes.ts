@@ -393,6 +393,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         administrator: rubotUserData.UserAdministrator,
         department: rubotUserData.UserDepartment,
         profileName: rubotUserData.UserProfileName,
+        userIdOut: rubotUserData.UserIdOut,
       };
 
       res.json(mappedData);

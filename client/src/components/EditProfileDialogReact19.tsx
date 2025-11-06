@@ -307,7 +307,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
     administrator?: string | boolean | number;
     department?: string;
     profileName?: string;
-    userIdOld?: string;
+    userIdOut?: string;
   } | null>(null);
 
   // Criando o schema de validação
@@ -349,7 +349,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
               administrator: data.administrator,
               department: data.department,
               profileName: data.profileName,
-              userIdOld: data.userIdOld,
+              userIdOut: data.userIdOut,
             });
             
             // Usar dados do RuBOT se disponíveis
@@ -821,15 +821,15 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
                 </FormControl>
               </FormItem>
               
-              {/* Campo de UserIdOld (Read Only) */}
+              {/* Campo de UserIdOut (Read Only) */}
               <FormItem>
                 <FormLabel className="text-xs text-gray-500">ID Antigo</FormLabel>
                 <FormControl>
                   <Input 
-                    value={rubotData.userIdOld || ''} 
+                    value={rubotData.userIdOut || ''} 
                     readOnly 
                     className="bg-gray-100 dark:bg-gray-800 cursor-not-allowed text-xs"
-                    data-testid="input-useridold"
+                    data-testid="input-useridout"
                   />
                 </FormControl>
               </FormItem>
