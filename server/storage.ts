@@ -12,6 +12,7 @@ export interface IStorage {
   // User operations
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByRubotUserId(rubotUserId: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, userData: Partial<User>): Promise<User | undefined>;
   
@@ -52,6 +53,7 @@ export interface IStorage {
 
 export class MemStorage implements IStorage {
   private users: Map<number, User>;
+  private usersByRubotId: Map<string, User>; // Index by rubotUserId
   private contacts: Map<number, Contact>;
   private messages: Map<number, Message>;
   private sharedMedia: Map<number, SharedMedia>;
@@ -69,6 +71,7 @@ export class MemStorage implements IStorage {
 
   constructor() {
     this.users = new Map();
+    this.usersByRubotId = new Map();
     this.contacts = new Map();
     this.messages = new Map();
     this.sharedMedia = new Map();
@@ -126,18 +129,25 @@ export class MemStorage implements IStorage {
     );
   }
 
+  async getUserByRubotUserId(rubotUserId: string): Promise<User | undefined> {
+    return this.usersByRubotId.get(rubotUserId);
+  }
+
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = this.currentUserId++;
     
     // Ensure nullable fields have correct null values
     const user: User = { 
       id,
+      rubotUserId: insertUser.rubotUserId ?? null,
       username: insertUser.username,
       password: insertUser.password,
       fullName: insertUser.fullName ?? null,
+      nickname: insertUser.nickname ?? null,
       avatar: insertUser.avatar ?? null,
       status: insertUser.status ?? null,
       phone: insertUser.phone ?? null,
+      countryCode: insertUser.countryCode ?? null,
       email: insertUser.email ?? null,
       company: insertUser.company ?? null,
       location: insertUser.location ?? null,
@@ -148,6 +158,12 @@ export class MemStorage implements IStorage {
     };
     
     this.users.set(id, user);
+    
+    // Also index by rubotUserId if available
+    if (user.rubotUserId) {
+      this.usersByRubotId.set(user.rubotUserId, user);
+    }
+    
     return user;
   }
   
@@ -155,6 +171,11 @@ export class MemStorage implements IStorage {
     const existingUser = this.users.get(id);
     if (!existingUser) {
       return undefined;
+    }
+    
+    // If rubotUserId is being updated, remove old index
+    if (userData.rubotUserId && existingUser.rubotUserId && userData.rubotUserId !== existingUser.rubotUserId) {
+      this.usersByRubotId.delete(existingUser.rubotUserId);
     }
     
     // Merge with existing user data
@@ -165,6 +186,12 @@ export class MemStorage implements IStorage {
     };
     
     this.users.set(id, updatedUser);
+    
+    // Update rubotUserId index if present
+    if (updatedUser.rubotUserId) {
+      this.usersByRubotId.set(updatedUser.rubotUserId, updatedUser);
+    }
+    
     return updatedUser;
   }
 
