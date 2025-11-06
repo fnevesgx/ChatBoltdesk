@@ -23,6 +23,7 @@ interface RubotAuthData {
 // Criamos uma declaração de tipo para corresponder ao User real
 type AppUser = {
   id: number;
+  rubotUserId: string | null; // Primary identifier from RuBOT API
   username: string;
   password: string;
   fullName: string | null;
@@ -320,10 +321,29 @@ export function setupAuth(app: Express) {
     }),
   );
 
-  passport.serializeUser((user, done) => done(null, user.id));
-  passport.deserializeUser(async (id: number, done) => {
+  // Serialize: prefer rubotUserId, fallback to numeric ID for legacy users
+  passport.serializeUser((user, done) => {
+    const identifier = user.rubotUserId || `legacy:${user.id}`;
+    done(null, identifier);
+  });
+  
+  // Deserialize: handle both rubotUserId and legacy numeric IDs
+  passport.deserializeUser(async (identifier: string | number, done) => {
     try {
-      const user = await storage.getUser(id);
+      let user;
+      
+      // Convert to string if it's a number (old sessions before migration)
+      const id = typeof identifier === 'number' ? `legacy:${identifier}` : identifier;
+      
+      // Check if it's a legacy numeric ID (prefixed with "legacy:" or raw number)
+      if (id.startsWith('legacy:')) {
+        const numericId = parseInt(id.substring(7));
+        user = await storage.getUser(numericId);
+      } else {
+        // It's a rubotUserId
+        user = await storage.getUserByRubotUserId(id);
+      }
+      
       done(null, user);
     } catch (error) {
       done(error);
@@ -502,6 +522,7 @@ export function setupAuth(app: Express) {
           // Atualizar dados locais do usuário com informações do RuBOT
           if (rubotUserData) {
             await storage.updateUser(user.id, {
+              rubotUserId: rubotUserData.UserIdOut || user.rubotUserId, // Save UserIdOut as primary identifier
               fullName: rubotUserData.UserName || user.fullName,
               nickname: rubotUserData.UserNickName || user.nickname,
               email: rubotUserData.UserEmail || user.email,
@@ -509,7 +530,7 @@ export function setupAuth(app: Express) {
               countryCode: rubotUserData.UserCountryPhone ? `+${rubotUserData.UserCountryPhone}` : user.countryCode,
               avatar: rubotUserData.URLAvatar || user.avatar,
             });
-            console.log("Dados locais do usuário atualizados com informações do RuBOT");
+            console.log("Dados locais do usuário atualizados com informações do RuBOT (incluindo rubotUserId)");
           }
         } catch (error) {
           console.error("Erro ao buscar dados do usuário via ReturnUserbyId:", error);

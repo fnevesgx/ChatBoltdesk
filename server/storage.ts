@@ -173,8 +173,8 @@ export class MemStorage implements IStorage {
       return undefined;
     }
     
-    // If rubotUserId is being updated, remove old index
-    if (userData.rubotUserId && existingUser.rubotUserId && userData.rubotUserId !== existingUser.rubotUserId) {
+    // Always remove old rubotUserId index if it exists
+    if (existingUser.rubotUserId) {
       this.usersByRubotId.delete(existingUser.rubotUserId);
     }
     
@@ -187,7 +187,7 @@ export class MemStorage implements IStorage {
     
     this.users.set(id, updatedUser);
     
-    // Update rubotUserId index if present
+    // Add new rubotUserId index if present
     if (updatedUser.rubotUserId) {
       this.usersByRubotId.set(updatedUser.rubotUserId, updatedUser);
     }
