@@ -123,6 +123,15 @@ Boltdesk is a comprehensive customer support platform that integrates multiple c
 
 ## Changelog
 
+- November 6, 2025: Added UserIdOld field to profile management
+  - Added UserIdOld field to RubotUserData interface for complete user identification
+  - Updated BoltApiService.getUserById to retrieve and return UserIdOld from RuBOT API
+  - Added UserIdOld as last field in Edit Profile dialog (read-only, small font)
+  - Replaced local database id with UserIdOld in ServerSidebar avatar menu
+  - UserIdOld now displayed consistently across profile views (Edit Profile form and avatar menu)
+  - Field styling: small font (text-xs), gray color, read-only access
+  - Data flow: RuBOT API → clientSettings.rubotUserData → UI components
+
 - November 5, 2025: Implemented ReturnUserbyId API integration in login flow
   - Added automatic call to GET /User/{UserId} after successful aprLoginRubot authentication
   - User data from RuBOT API now fetched and stored in clientSettings.rubotUserData
