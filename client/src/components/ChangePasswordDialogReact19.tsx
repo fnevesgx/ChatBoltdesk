@@ -56,14 +56,19 @@ export default function ChangePasswordDialogReact19({ open, onOpenChange, user }
   });
 
   const onSubmit = async (data: ChangePasswordFormValues) => {
-    if (!user.id) return;
+    if (!user.rubotUserId) {
+      console.error('rubotUserId não disponível');
+      toast({
+        title: 'Erro',
+        description: 'Identificador de usuário inválido. Faça login novamente.',
+        variant: 'destructive',
+      });
+      return;
+    }
     
     setIsSubmitting(true);
     try {
-      // Usar rubotUserId se disponível, caso contrário usar o ID numérico
-      const userId = user.rubotUserId || user.id;
-      
-      await apiRequest('POST', `/api/users/${userId}/change-password`, {
+      await apiRequest('POST', `/api/users/${user.rubotUserId}/change-password`, {
         newPassword: data.newPassword,
         confirmPassword: data.confirmPassword,
       });
