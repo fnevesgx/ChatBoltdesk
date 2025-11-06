@@ -781,20 +781,6 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
           {/* Novos campos read-only da API RuBOT */}
           {rubotData && (
             <>
-              {/* Campo de Administrador (Toggle Switch) */}
-              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-                <div className="space-y-0.5">
-                  <FormLabel>{t('administrator') || 'Administrador'}</FormLabel>
-                </div>
-                <FormControl>
-                  <Switch
-                    checked={isAdministrator(rubotData.administrator)}
-                    disabled
-                    data-testid="switch-administrator"
-                  />
-                </FormControl>
-              </FormItem>
-              
               {/* Campo de Departamento (Read Only) */}
               <FormItem>
                 <FormLabel>{t('department') || 'Departamento'}</FormLabel>
