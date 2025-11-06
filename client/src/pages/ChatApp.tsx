@@ -48,13 +48,16 @@ import { ServerSidebar } from "@/components/ServerSidebar";
 
 const defaultUser: User = {
   id: 1,
+  rubotUserId: null,
   username: "john",
   password: "",
   fullName: "John Doe",
+  nickname: null,
   avatar:
     "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80",
   status: "Available",
   phone: "+1 (555) 123-4567",
+  countryCode: null,
   email: "john.doe@example.com",
   company: "ACME Inc.",
   location: "New York, NY",
@@ -232,11 +235,12 @@ const ChatApp: React.FC = () => {
       }
 
       // Inicializar o WebSocket apenas se o usuário estiver autenticado
-      // Aqui usamos o ID do usuário para identificação no WebSocket
-      if (user.id) {
+      // Prefer rubotUserId when available, fallback to numeric ID for legacy users
+      const userIdentifier = user.rubotUserId || String(user.id);
+      if (userIdentifier) {
         try {
-          console.log("Inicializando WebSocket para o usuário", user.id);
-          webSocketService.init(user.id, user.id.toString());
+          console.log("Inicializando WebSocket para o usuário", userIdentifier);
+          webSocketService.init(userIdentifier, userIdentifier);
         } catch (error: unknown) {
           if (error instanceof AuthenticationError) {
             console.error("Erro de autenticação WebSocket:", error.message);

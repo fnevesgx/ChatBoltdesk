@@ -43,7 +43,7 @@ declare module "express-session" {
 
 // Tipo para mapear conexões WebSocket aos usuários
 interface WebSocketConnection {
-  userId: number;
+  userIdentifier: string; // Can be rubotUserId (UUID) or legacy numeric ID as string
   socket: WebSocket;
 }
 
@@ -165,88 +165,92 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }, 5000);
 
     // Tratar mensagens recebidas
-    ws.on("message", (message: string) => {
+    ws.on("message", async (message: string) => {
       try {
         const data = JSON.parse(message.toString());
 
         // Autenticação inicial do usuário
         if (data.type === "auth") {
-          const userId = parseInt(data.userId);
-          const sessionId = data.sessionId;
-
-          // Verificar se o usuário está realmente autenticado
-          // usando sessão do express e usuário
-          if (!isNaN(userId) && sessionId) {
-            // Verificar se a sessão é válida antes de autenticar
-            // Isso usa o secret token que é usado pelo sistema de login
-            const authToken = data.authToken;
-
-            if (
-              authToken === process.env.SESSION_SECRET ||
-              authToken === "boltdesk-secret-key"
-            ) {
-              // Verificar se o usuário possui uma sessão ativa
-              // Para a conexão WebSocket, não exigimos uma verificação completa do usuário
-              // já que o cliente só pode obter o ID do usuário se estiver autenticado
-              clearTimeout(authTimeout); // Limpa o timeout de autenticação
-
-              // Criar conexão para o usuário
-              connectionInfo = { userId, socket: ws };
-              connections.push(connectionInfo);
-              log(`Usuário ${userId} autenticado via WebSocket`, "express");
-
-              // Responder com confirmação
-              ws.send(
-                JSON.stringify({
-                  type: "auth_success",
-                  userId,
-                }),
-              );
-
-              // Como verificação adicional de segurança, verifica se o usuário existe no database
-              // mas não bloqueia a conexão se não encontrar
-              storage
-                .getUser(userId)
-                .then((user) => {
-                  if (!user) {
-                    // Log para debug, mas não fecha a conexão
-                    log(
-                      `Aviso: Usuário ${userId} autenticado via WebSocket não encontrado no banco de dados local`,
-                      "express",
-                    );
-                  }
-                })
-                .catch((err) => {
-                  log(
-                    `Erro ao verificar usuário ${userId} no banco de dados: ${err.message}`,
-                    "express",
-                  );
-                });
-            } else {
-              // Token inválido
-              log(
-                `Tentativa de autenticação WebSocket inválida para usuário ${userId}`,
-                "express",
-              );
-              ws.send(
-                JSON.stringify({
-                  type: "auth_error",
-                  message: "Credenciais inválidas",
-                }),
-              );
-              // Fechar conexão após erro de autenticação
-              ws.close();
-            }
-          } else {
-            // ID inválido
-            log(
-              `Tentativa de autenticação WebSocket com ID inválido: ${userId}`,
-              "express",
-            );
+          // Validate that userId exists and is not undefined/null
+          if (!data.userId || data.userId === 'undefined' || data.userId === 'null') {
+            log(`Tentativa de autenticação WebSocket com ID inválido ou vazio`, "express");
             ws.send(
               JSON.stringify({
                 type: "auth_error",
                 message: "ID de usuário inválido",
+              }),
+            );
+            ws.close();
+            return;
+          }
+
+          const userIdentifier = String(data.userId); // Accept both numeric ID and rubotUserId
+          const sessionId = data.sessionId;
+
+          // Verificar se a sessão é válida
+          if (!sessionId) {
+            log(`Tentativa de autenticação WebSocket sem sessionId`, "express");
+            ws.send(
+              JSON.stringify({
+                type: "auth_error",
+                message: "Sessão inválida",
+              }),
+            );
+            ws.close();
+            return;
+          }
+
+          // Verificar authToken
+          const authToken = data.authToken;
+          if (authToken !== process.env.SESSION_SECRET && authToken !== "boltdesk-secret-key") {
+            log(`Tentativa de autenticação WebSocket inválida para usuário ${userIdentifier}`, "express");
+            ws.send(
+              JSON.stringify({
+                type: "auth_error",
+                message: "Credenciais inválidas",
+              }),
+            );
+            ws.close();
+            return;
+          }
+
+          // CRITICAL: Verify user exists before allowing connection
+          try {
+            const user = await getUserByIdOrRubotId(userIdentifier);
+            
+            if (!user) {
+              log(`Usuário ${userIdentifier} não encontrado no banco de dados - fechando conexão`, "express");
+              ws.send(
+                JSON.stringify({
+                  type: "auth_error",
+                  message: "Usuário não encontrado",
+                }),
+              );
+              ws.close();
+              return;
+            }
+
+            // User exists - proceed with authentication
+            clearTimeout(authTimeout);
+
+            // Criar conexão para o usuário
+            connectionInfo = { userIdentifier, socket: ws };
+            connections.push(connectionInfo);
+            log(`Usuário ${userIdentifier} autenticado via WebSocket`, "express");
+
+            // Responder com confirmação
+            ws.send(
+              JSON.stringify({
+                type: "auth_success",
+                userId: userIdentifier,
+              }),
+            );
+          } catch (error) {
+            log(`Erro ao verificar usuário ${userIdentifier}: ${error}`, "express");
+            ws.send(
+              JSON.stringify({
+                type: "auth_error",
+                message: "Erro ao verificar usuário",
               }),
             );
             ws.close();
@@ -261,12 +265,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     ws.on("close", () => {
       if (connectionInfo) {
         const index = connections.findIndex(
-          (c) => c.userId === connectionInfo!.userId,
+          (c) => c.userIdentifier === connectionInfo!.userIdentifier,
         );
         if (index !== -1) {
           connections.splice(index, 1);
           log(
-            `Usuário ${connectionInfo.userId} desconectado do WebSocket`,
+            `Usuário ${connectionInfo.userIdentifier} desconectado do WebSocket`,
             "express",
           );
         }
@@ -274,10 +278,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  // Função para enviar mensagem para um usuário específico
-  const sendMessageToUser = (userId: number, data: any) => {
+  // Função para enviar mensagem para um usuário específico (supports both numeric ID and rubotUserId)
+  const sendMessageToUser = (userIdentifier: string | number, data: any) => {
+    const identifier = String(userIdentifier);
     const userConnections = connections.filter(
-      (conn) => conn.userId === userId,
+      (conn) => conn.userIdentifier === identifier,
     );
 
     userConnections.forEach((conn) => {

@@ -69,7 +69,7 @@ export interface WebSocketMessage {
 // Interface para mensagem de autenticação
 export interface AuthMessage {
   type: 'auth';
-  userId: number;
+  userId: string | number; // Can be rubotUserId (UUID) or legacy numeric ID
   sessionId: string;
   authToken: string;
 }
@@ -102,7 +102,7 @@ const validateMessage = (message: any): message is WebSocketMessage => {
 // Classe principal do serviço WebSocket
 export class WebSocketService {
   private socket: WebSocket | null = null;
-  private userId: number | null = null;
+  private userIdentifier: string | null = null;
   private eventHandlers: Map<WebSocketEventType, WebSocketEventHandler[]> = new Map();
   private messageQueue: WebSocketMessage[] = [];
   private messageHistory: WebSocketMessage[] = [];
@@ -156,11 +156,14 @@ export class WebSocketService {
     }
   }
 
-  // Inicializar conexão WebSocket
-  public init(userId: number, sessionId?: string): void {
-    if (!userId) {
-      throw new ConnectionError('Tentativa de conexão sem userId');
+  // Inicializar conexão WebSocket (supports both numeric ID and rubotUserId)
+  public init(userIdentifier: string | number, sessionId?: string): void {
+    if (!userIdentifier) {
+      throw new ConnectionError('Tentativa de conexão sem identificador de usuário');
     }
+    
+    // Convert to string for consistent handling
+    const identifier = String(userIdentifier);
     
     // Determinar o protocolo (ws ou wss) baseado no protocolo atual (http ou https)
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -180,7 +183,7 @@ export class WebSocketService {
         // Enviar autenticação
         const authMessage: AuthMessage = {
           type: 'auth',
-          userId: this.userId!,
+          userId: this.userIdentifier!,
           sessionId: sessionId || Date.now().toString(),
           authToken: AUTH_TOKEN
         };
@@ -218,7 +221,7 @@ export class WebSocketService {
         this.stopHeartbeat();
         
         // Tentar reconectar se não foi uma desconexão intencional
-        if (this.userId && this.reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+        if (this.userIdentifier && this.reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
           this.scheduleReconnect();
         }
       };
@@ -233,7 +236,7 @@ export class WebSocketService {
       throw new ConnectionError('Falha ao inicializar WebSocket');
     }
     
-    this.userId = userId;
+    this.userIdentifier = identifier;
     this.connectionState = ConnectionState.CONNECTING;
   }
 
@@ -309,7 +312,7 @@ export class WebSocketService {
 
   // Desconectar WebSocket
   public disconnect(): void {
-    this.userId = null;
+    this.userIdentifier = null;
     this.isAuthenticated = false;
     this.connectionState = ConnectionState.DISCONNECTED;
     
@@ -340,8 +343,8 @@ export class WebSocketService {
     this.log(LogLevel.INFO, `Tentativa de reconexão ${this.reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS} em ${this.currentReconnectDelay}ms`);
     
     this.reconnectTimeout = setTimeout(() => {
-      if (this.userId) {
-        this.init(this.userId);
+      if (this.userIdentifier) {
+        this.init(this.userIdentifier);
       }
       
       // Aumentar delay para próxima tentativa (exponential backoff)
@@ -446,10 +449,19 @@ export class WebSocketService {
     const timestamp = new Date().toISOString();
     const logMessage = `[${timestamp}] [WebSocket] [${level}] ${message}`;
     
+    // Map log levels to appropriate console methods
+    const consoleMethods = {
+      [LogLevel.DEBUG]: console.debug,
+      [LogLevel.INFO]: console.info,
+      [LogLevel.WARN]: console.warn,
+      [LogLevel.ERROR]: console.error,
+    };
+    
+    const logFn = consoleMethods[level];
     if (data) {
-      console[level.toLowerCase() as keyof Console](logMessage, data);
+      logFn(logMessage, data);
     } else {
-      console[level.toLowerCase() as keyof Console](logMessage);
+      logFn(logMessage);
     }
   }
 
@@ -462,8 +474,8 @@ export class WebSocketService {
     return this.connectionState;
   }
 
-  public get currentUserId(): number | null {
-    return this.userId;
+  public get currentUserId(): string | null {
+    return this.userIdentifier;
   }
 
   // Limpar listeners ao destruir
