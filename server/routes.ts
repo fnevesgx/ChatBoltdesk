@@ -93,7 +93,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       ) {
         return res.status(401).json({
           error: "SESSION_EXPIRED",
-          message: "A sessão na API RuBOT expirou. Faça login novamente para restabelecer a conexão.",
+          message: "Sua sessão expirou. Faça login novamente para continuar.",
         });
       }
 
@@ -113,7 +113,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       ) {
         return res.status(401).json({
           error: "SESSION_EXPIRED",
-          message: "Sessão inválida ou expirada. Faça login novamente para restabelecer a conexão com o RuBOT.",
+          message: "Sessão inválida ou expirada. Faça login novamente para continuar.",
         });
       }
     }
@@ -386,14 +386,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     // Verificar se o usuário tem integração RuBOT
     if (!user.rubotAuth || !user.rubotAuth.userGuid || !user.rubotAuth.token) {
-      return res.status(404).json({ message: "RuBOT integration not configured" });
+      return res.status(404).json({ message: "Integração não configurada" });
     }
 
     try {
       const boltApiService = BoltApiService.fromUser(req, user);
       
       if (!boltApiService) {
-        return res.status(500).json({ message: "Failed to initialize RuBOT API service" });
+        return res.status(500).json({ message: "Falha ao inicializar serviço de API" });
       }
 
       // Buscar dados do usuário na API RuBOT
@@ -427,7 +427,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Para outros erros, retornar erro genérico
-      res.status(500).json({ message: "Error fetching user data from RuBOT" });
+      res.status(500).json({ message: "Erro ao buscar dados do usuário" });
     }
   });
 
@@ -464,7 +464,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (!boltApiService) {
           console.error("Não foi possível criar o serviço BoltApi");
           return res.status(500).json({
-            message: "Não foi possível acessar a API RuBOT. Verifique a autenticação.",
+            message: "Não foi possível processar a solicitação. Verifique sua autenticação.",
           });
         }
 
@@ -479,7 +479,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (result.Erro) {
             console.error("Erro retornado pela API RuBOT:", result.Erro);
             return res.status(400).json({ 
-              message: result.Erro || "Erro ao alterar senha no RuBOT" 
+              message: result.Erro || "Erro ao alterar senha" 
             });
           }
 
@@ -504,7 +504,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           // Para outros erros, retornar erro genérico
           return res.status(500).json({ 
-            message: error.message || "Erro ao alterar senha no RuBOT" 
+            message: error.message || "Erro ao alterar senha. Tente novamente." 
           });
         }
       }
@@ -1171,7 +1171,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Para outros erros, usar resposta de erro padrão
         return res.status(500).json({
           error: "API_ERROR",
-          message: "Erro ao buscar mensagens do RuBOT",
+          message: "Erro ao buscar mensagens",
           details: error instanceof Error ? error.message : String(error),
         });
       }
@@ -1962,7 +1962,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!user.rubotAuth) {
         return res.status(400).json({
           success: false,
-          message: "Usuário não autenticado via RuBOT",
+          message: "Usuário não autenticado",
         });
       }
 
