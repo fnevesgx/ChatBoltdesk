@@ -68,6 +68,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   };
 
+  // Helper function to get user by ID (supports both numeric ID and rubotUserId)
+  const getUserByIdOrRubotId = async (identifier: string): Promise<User | undefined> => {
+    // Check if it's a purely numeric ID (legacy) using strict regex
+    if (/^\d+$/.test(identifier)) {
+      const numericId = parseInt(identifier);
+      return await storage.getUser(numericId);
+    }
+    
+    // Otherwise, treat as rubotUserId (UUID format)
+    return await storage.getUserByRubotUserId(identifier);
+  };
+
   // Middleware para capturar e tratar erros de API
   const handleApiError = (error: unknown, req: Request, res: Response) => {
     console.error("Erro na requisição à API:", error);
@@ -340,12 +352,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get("/api/users/:id", ensureAuthenticated, async (req, res) => {
-    const userId = parseInt(req.params.id);
-    if (isNaN(userId)) {
-      return res.status(400).json({ message: "Invalid user ID" });
-    }
-
-    const user = await storage.getUser(userId);
+    const user = await getUserByIdOrRubotId(req.params.id);
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
@@ -357,12 +364,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Endpoint para buscar dados do usuário da API RuBOT
   app.get("/api/users/:id/rubot", ensureAuthenticated, async (req, res) => {
-    const userId = parseInt(req.params.id);
-    if (isNaN(userId)) {
-      return res.status(400).json({ message: "Invalid user ID" });
-    }
-
-    const user = await storage.getUser(userId);
+    const user = await getUserByIdOrRubotId(req.params.id);
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
@@ -416,12 +418,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Endpoint para alterar senha do usuário
   app.post("/api/users/:id/change-password", ensureAuthenticated, async (req, res) => {
-    const userId = parseInt(req.params.id);
-    if (isNaN(userId)) {
-      return res.status(400).json({ message: "Invalid user ID" });
-    }
-
-    const user = await storage.getUser(userId);
+    const user = await getUserByIdOrRubotId(req.params.id);
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
@@ -438,7 +435,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Atualizar senha do usuário
-      await storage.updateUser(userId, { password: newPassword });
+      await storage.updateUser(user.id, { password: newPassword });
       
       res.json({ message: "Password changed successfully" });
     } catch (error) {
@@ -448,12 +445,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.patch("/api/users/:id", ensureAuthenticated, async (req, res) => {
-    const userId = parseInt(req.params.id);
-    if (isNaN(userId)) {
-      return res.status(400).json({ message: "Invalid user ID" });
-    }
-
-    const user = await storage.getUser(userId);
+    const user = await getUserByIdOrRubotId(req.params.id);
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
@@ -529,7 +521,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Atualizar no banco de dados local
-      const updatedUser = await storage.updateUser(userId, updateData);
+      const updatedUser = await storage.updateUser(user.id, updateData);
 
       if (!updatedUser) {
         return res.status(404).json({ message: "User not found" });
@@ -597,12 +589,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       "com query params:",
       req.query,
     );
-    const userId = parseInt(req.params.id);
-    if (isNaN(userId)) {
-      return res.status(400).json({ message: "Invalid user ID" });
-    }
 
-    const user = await storage.getUser(userId);
+    const user = await getUserByIdOrRubotId(req.params.id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
 
     // Verifica se o usuário tem autenticação RuBOT
     if (user?.rubotAuth && user.rubotAuth.userGuid && user.rubotAuth.token) {
@@ -787,6 +778,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
             return {
               id: phoneId, // ID gerado a partir do telefone completo
+              rubotUserId: null, // Contacts don't have rubotUserId
               username: phone || contact.alias_contato || "Unknown",
               password: "", // Campo necessário pela interface User, não utilizado para contatos
               fullName: contact.alias_contato || phone || "Unknown",
@@ -864,11 +856,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.error("API RuBOT não retornou dados de contatos esperados");
 
           // Em caso de falha, usamos o método padrão de buscar contatos do storage local
-          const localContacts = await storage.getContacts(userId);
+          const localContacts = await storage.getContacts(user.id);
           const enrichedContacts = await Promise.all(
             localContacts.map(async (contact) => {
               const contactRelation = await storage.getContact(
-                userId,
+                user.id,
                 contact.id,
               );
               return {
@@ -926,13 +918,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
 
         // Em caso de outros erros, usar o método padrão
-        const contacts = await storage.getContacts(userId);
+        const contacts = await storage.getContacts(user.id);
 
         // Enrich contacts with additional info like unread counts
         const enrichedContacts = await Promise.all(
           contacts.map(async (contact) => {
             const contactRelation = await storage.getContact(
-              userId,
+              user.id,
               contact.id,
             );
             return {
@@ -980,12 +972,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     } else {
       // Usuário não tem autenticação RuBOT, usar método padrão
-      const contacts = await storage.getContacts(userId);
+      const contacts = await storage.getContacts(user.id);
 
       // Enrich contacts with additional info like unread counts
       const enrichedContacts = await Promise.all(
         contacts.map(async (contact) => {
-          const contactRelation = await storage.getContact(userId, contact.id);
+          const contactRelation = await storage.getContact(user.id, contact.id);
           return {
             ...contact,
             unreadCount: contactRelation?.unreadCount || 0,
@@ -1381,38 +1373,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
   );
 
   app.get("/api/users/:userId/contacts/:contactId/media", async (req, res) => {
-    const userId = parseInt(req.params.userId);
+    const user = await getUserByIdOrRubotId(req.params.userId);
     const contactId = parseInt(req.params.contactId);
 
-    if (isNaN(userId) || isNaN(contactId)) {
+    if (!user || isNaN(contactId)) {
       return res.status(400).json({ message: "Invalid user or contact ID" });
     }
 
-    const media = await storage.getSharedMedia(userId, contactId);
+    const media = await storage.getSharedMedia(user.id, contactId);
     res.json(media);
   });
 
   // Tag routes
   app.get("/api/users/:userId/tags", async (req, res) => {
-    const userId = parseInt(req.params.userId);
-    if (isNaN(userId)) {
-      return res.status(400).json({ message: "Invalid user ID" });
+    const user = await getUserByIdOrRubotId(req.params.userId);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
     }
 
-    const tags = await storage.getTags(userId);
+    const tags = await storage.getTags(user.id);
     res.json(tags);
   });
 
   app.post("/api/users/:userId/tags", isAuthenticated, async (req, res) => {
     try {
-      const userId = parseInt(req.params.userId);
-      if (isNaN(userId)) {
-        return res.status(400).json({ message: "Invalid user ID" });
+      const user = await getUserByIdOrRubotId(req.params.userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
       }
 
       const tagData = insertTagSchema.parse({
         ...req.body,
-        userId,
+        userId: user.id,
         createdAt: new Date(),
       });
 
@@ -2055,9 +2047,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     ensureAuthenticated,
     async (req, res) => {
       try {
-        const userId = parseInt(req.params.userId);
-        if (isNaN(userId)) {
-          return res.status(400).json({ message: "Invalid user ID" });
+        const user = await getUserByIdOrRubotId(req.params.userId);
+        if (!user) {
+          return res.status(404).json({ message: "User not found" });
         }
 
         const { theme } = req.body;
@@ -2066,11 +2058,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return res.status(400).json({
             message: 'Invalid theme value. Must be "light" or "dark"',
           });
-        }
-
-        const user = await storage.getUser(userId);
-        if (!user) {
-          return res.status(404).json({ message: "User not found" });
         }
 
         // Atualiza as configurações do usuário para incluir o tema
@@ -2083,7 +2070,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         clientSettings.theme = theme;
 
         // Salva as configurações atualizadas
-        const updatedUser = await storage.updateUser(userId, {
+        const updatedUser = await storage.updateUser(user.id, {
           clientSettings: clientSettings,
         });
 
@@ -2104,9 +2091,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     ensureAuthenticated,
     async (req, res) => {
       try {
-        const userId = parseInt(req.params.userId);
-        if (isNaN(userId)) {
-          return res.status(400).json({ message: "Invalid user ID" });
+        const user = await getUserByIdOrRubotId(req.params.userId);
+        if (!user) {
+          return res.status(404).json({ message: "User not found" });
         }
 
         const { enableAudioTranscription, clientSettings } = req.body;
@@ -2144,14 +2131,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         }
 
-        // Buscar o usuário atual
-        const user = await storage.getUser(userId);
-        if (!user) {
-          return res.status(404).json({ message: "User not found" });
-        }
-
         // Atualizar o usuário com as novas configurações
-        const updatedUser = await storage.updateUser(userId, {
+        const updatedUser = await storage.updateUser(user.id, {
           enableAudioTranscription,
           clientSettings,
         });
@@ -2179,11 +2160,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     "/api/users/:id/contacts/status/:status",
     ensureAuthenticated,
     async (req, res) => {
-      const userId = parseInt(req.params.id);
+      const user = await getUserByIdOrRubotId(req.params.id);
       const status = req.params.status; // 'inProgress', 'closed', 'queue'
 
-      if (isNaN(userId)) {
-        return res.status(400).json({ message: "Invalid user ID" });
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
       }
 
       // Mapear status do frontend para formato da API do RuBOT
@@ -2199,7 +2180,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       req.query.status = apiStatus;
 
       // Redirecionar para o endpoint principal de contatos
-      res.redirect(307, `/api/users/${userId}/contacts?status=${apiStatus}`);
+      res.redirect(307, `/api/users/${req.params.id}/contacts?status=${apiStatus}`);
     },
   );
 
