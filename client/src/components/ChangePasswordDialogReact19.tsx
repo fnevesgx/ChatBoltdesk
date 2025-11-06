@@ -9,12 +9,12 @@ import { Button } from './ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from './ui/form';
 import { Input } from './ui/input';
 import { useLanguageContext } from '@/lib/LanguageContext';
+import { TranslationKey } from '@/lib/translations';
 import { React19Dialog } from './ui/react19-dialog';
 import { EyeIcon, EyeOffIcon } from 'lucide-react';
 
 // Esquema de validação para alteração de senha
-const createPasswordSchema = (t: (key: string) => string) => z.object({
-  currentPassword: z.string().min(1, { message: t('currentPasswordRequired') || 'A senha atual é obrigatória.' }),
+const createPasswordSchema = (t: (key: TranslationKey) => string) => z.object({
   newPassword: z.string().min(8, { message: t('passwordTooShort') || 'A nova senha deve ter pelo menos 8 caracteres.' })
     .regex(/[A-Z]/, { message: t('passwordNeedsUppercase') || 'A senha deve conter pelo menos uma letra maiúscula.' })
     .regex(/[a-z]/, { message: t('passwordNeedsLowercase') || 'A senha deve conter pelo menos uma letra minúscula.' })
@@ -26,7 +26,6 @@ const createPasswordSchema = (t: (key: string) => string) => z.object({
 });
 
 type ChangePasswordFormValues = {
-  currentPassword: string;
   newPassword: string;
   confirmPassword: string;
 };
@@ -41,7 +40,6 @@ export default function ChangePasswordDialogReact19({ open, onOpenChange, user }
   const { t } = useLanguageContext();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -52,7 +50,6 @@ export default function ChangePasswordDialogReact19({ open, onOpenChange, user }
   const form = useForm<ChangePasswordFormValues>({
     resolver: zodResolver(changePasswordSchema),
     defaultValues: {
-      currentPassword: '',
       newPassword: '',
       confirmPassword: '',
     },
@@ -64,7 +61,6 @@ export default function ChangePasswordDialogReact19({ open, onOpenChange, user }
     setIsSubmitting(true);
     try {
       await apiRequest('POST', `/api/users/${user.id}/change-password`, {
-        currentPassword: data.currentPassword,
         newPassword: data.newPassword,
       });
       
@@ -97,41 +93,6 @@ export default function ChangePasswordDialogReact19({ open, onOpenChange, user }
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          {/* Campo de Senha Atual */}
-          <FormField
-            control={form.control}
-            name="currentPassword"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('currentPassword')}</FormLabel>
-                <div className="relative">
-                  <FormControl>
-                    <Input
-                      type={showCurrentPassword ? 'text' : 'password'}
-                      placeholder="••••••••"
-                      {...field}
-                    />
-                  </FormControl>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="absolute right-0 top-0 h-full"
-                    onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                    tabIndex={-1}
-                  >
-                    {showCurrentPassword ? (
-                      <EyeOffIcon className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <EyeIcon className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </Button>
-                </div>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          
           {/* Campo de Nova Senha */}
           <FormField
             control={form.control}
