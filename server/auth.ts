@@ -497,7 +497,7 @@ export function setupAuth(app: Express) {
           );
           
           rubotUserData = await boltApiService.getUserById(rubotUser.userGuid);
-          console.log("Dados do usuário RuBOT obtidos com sucesso:", rubotUserData);
+          console.log("Dados do usuário obtidos com sucesso:", rubotUserData);
           
           // Atualizar dados locais do usuário com informações do RuBOT
           if (rubotUserData) {

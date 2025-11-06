@@ -103,6 +103,8 @@ const SidebarButton: React.FC<SidebarButtonProps> = ({
 };
 
 export function ServerSidebar({ currentUser }: ServerSidebarProps) {
+
+  console.log(currentUser);
   const [location, navigate] = useLocation();
   const { theme, setTheme } = useTheme();
   const { language, setLanguage, t } = useLanguageContext();
@@ -392,7 +394,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           {currentUser.avatar ? (
             <img 
               src={currentUser.avatar} 
-              alt={currentUser.fullName || currentUser.username} 
+              alt=''
               className="w-full h-full object-cover"
             />
           ) : (
@@ -426,7 +428,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
               <div className={`absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full ${userStatus === 1 ? 'bg-green-500' : 'bg-red-500'} border-2 border-white shadow-sm`}></div>
             </div>
             <div className="flex flex-col">
-              <span className="text-base font-medium truncate">{currentUser.username}</span>
+              <span className="text-base font-medium truncate">{currentUser.fullName}</span>
             </div>
           </div>
           
@@ -487,7 +489,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
             <>
               <div className="border-t border-gray-200"></div>
               <div className="px-3 py-2 text-sm text-gray-500">
-                Id: {currentUser.id}
+                Id: {currentUser.fullName}
               </div>
             </>
           )}
