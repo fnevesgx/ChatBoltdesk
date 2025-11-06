@@ -162,8 +162,8 @@ export class WebSocketService {
       throw new ConnectionError('Tentativa de conexão sem identificador de usuário');
     }
     
-    // Convert to string for consistent handling
-    const identifier = String(userIdentifier);
+    // Convert to string for consistent handling and store it
+    this.userIdentifier = String(userIdentifier);
     
     // Determinar o protocolo (ws ou wss) baseado no protocolo atual (http ou https)
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -180,10 +180,10 @@ export class WebSocketService {
         this.reconnectAttempts = 0;
         this.currentReconnectDelay = INITIAL_RECONNECT_DELAY;
         
-        // Enviar autenticação
+        // Enviar autenticação usando o userIdentifier armazenado
         const authMessage: AuthMessage = {
           type: 'auth',
-          userId: this.userIdentifier!,
+          userId: this.userIdentifier!, // Safe to assert non-null as we just set it above
           sessionId: sessionId || Date.now().toString(),
           authToken: AUTH_TOKEN
         };
@@ -230,14 +230,13 @@ export class WebSocketService {
         this.log(LogLevel.ERROR, 'Erro na conexão WebSocket:', error);
         this.connectionState = ConnectionState.ERROR;
       };
+      
+      this.connectionState = ConnectionState.CONNECTING;
     } catch (error) {
       this.log(LogLevel.ERROR, 'Erro ao inicializar WebSocket:', error);
       this.connectionState = ConnectionState.ERROR;
       throw new ConnectionError('Falha ao inicializar WebSocket');
     }
-    
-    this.userIdentifier = identifier;
-    this.connectionState = ConnectionState.CONNECTING;
   }
 
   // Processar mensagem recebida
