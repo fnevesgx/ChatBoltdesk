@@ -806,19 +806,6 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
                   />
                 </FormControl>
               </FormItem>
-              
-              {/* Campo de UserIdOut (Read Only) */}
-              <FormItem>
-                <FormLabel className="text-xs text-gray-500">ID</FormLabel>
-                <FormControl>
-                  <Input 
-                    value={rubotData.userIdOut || ''} 
-                    readOnly 
-                    className="bg-gray-100 dark:bg-gray-800 cursor-not-allowed text-xs"
-                    data-testid="input-useridout"
-                  />
-                </FormControl>
-              </FormItem>
             </>
           )}
           
