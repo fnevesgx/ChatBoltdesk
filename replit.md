@@ -9,10 +9,10 @@ Boltdesk is a comprehensive customer support platform designed to unify communic
 Completed migration from local numeric user IDs to RuBOT UserIdOut (UUID format) as the canonical user identifier:
 
 **Infrastructure Changes:**
-- Extended users table with `rubotUserId` column (unique, nullable)
-- Implemented dual-key indexing supporting both legacy numeric IDs and UUIDs
-- Created migration script (`server/scripts/migrate-rubot-userids.ts`) to identify users needing backfill
-- Provisioned PostgreSQL database with Drizzle ORM
+- Extended users schema with `rubotUserId` field (unique, nullable)
+- Implemented dual-key indexing in MemStorage supporting both legacy numeric IDs and UUIDs
+- System uses in-memory storage (MemStorage) - data resets on server restart
+- Users receive rubotUserId automatically on RuBOT login
 
 **Authentication Updates:**
 - Passport serialization now uses rubotUserId with automatic fallback to numeric ID
@@ -46,7 +46,7 @@ Preferred communication style: Simple, everyday language.
 
 ### Technical Implementations
 -   **Backend**: Node.js with Express.js, written in TypeScript.
--   **Database**: PostgreSQL managed with Drizzle ORM.
+-   **Storage**: In-memory storage (MemStorage) - all data resets on server restart.
 -   **Real-time Communication**: Custom WebSocket server for live messaging and updates.
 -   **Authentication**: Passport.js with local strategy and session management, including OAuth integration with RuBOT.
 -   **User Identification**: Dual-key system supporting both legacy numeric IDs and RuBOT UserIdOut (UUID format) with automatic migration on login.
@@ -70,7 +70,6 @@ Preferred communication style: Simple, everyday language.
 ## External Dependencies
 
 -   **RuBOT API**: Primary integration for multi-channel messaging and user data synchronization.
--   **PostgreSQL**: Relational database for data persistence.
 -   **SendGrid**: Email service for notifications.
 -   **OpenAI Whisper**: (Optional) Audio transcription service.
 -   **@tanstack/react-query**: For server state management.
