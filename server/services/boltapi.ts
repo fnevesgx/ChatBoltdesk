@@ -579,6 +579,40 @@ export class BoltApiService {
       throw error;
     }
   }
+
+  /**
+   * Altera a senha do usuário
+   * POST /User/{UserId}/ChangePassword
+   * @param userId ID do usuário (GUID)
+   * @param newPassword Nova senha
+   * @param confirmPassword Confirmação da nova senha
+   * @returns Resultado da operação com status da mensagem
+   */
+  async changeUserPassword(
+    userId: string,
+    newPassword: string,
+    confirmPassword: string,
+  ): Promise<{ MessageStatus: string; Erro?: string }> {
+    console.log(
+      `BoltApiService.changeUserPassword - userId: ${userId}`,
+    );
+
+    try {
+      const result = await this.request<{ MessageStatus: string; Erro?: string }>(
+        `/Boltapi/chat/v1/User/${userId}/ChangePassword`,
+        "POST",
+        {
+          NewPassword: newPassword,
+          ConfirmPassaword: confirmPassword, // Note: API has typo "ConfirmPassaword" instead of "ConfirmPassword"
+        },
+      );
+      console.log("Senha alterada com sucesso:", result);
+      return result;
+    } catch (error) {
+      console.error("Erro ao alterar senha do usuário:", error);
+      throw error;
+    }
+  }
 }
 
 // Exporta a classe para uso em outros módulos

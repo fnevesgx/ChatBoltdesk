@@ -439,17 +439,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
 
     try {
-      const { newPassword } = req.body;
+      const { newPassword, confirmPassword } = req.body;
       
       if (!newPassword) {
         return res.status(400).json({ message: "New password is required" });
+      }
+
+      if (!confirmPassword) {
+        return res.status(400).json({ message: "Password confirmation is required" });
+      }
+
+      if (newPassword !== confirmPassword) {
+        return res.status(400).json({ message: "Passwords do not match" });
       }
 
       if (newPassword.length < 8) {
         return res.status(400).json({ message: "Password must be at least 8 characters long" });
       }
 
-      // Atualizar senha do usuário
+      // Se o usuário está autenticado via RuBOT, usar a API do RuBOT para alterar senha
+      if (user.rubotAuth && user.rubotAuth.userGuid && user.rubotAuth.token) {
+        const boltApiService = BoltApiService.fromUser(req, user);
+        
+        if (!boltApiService) {
+          console.error("Não foi possível criar o serviço BoltApi");
+          return res.status(500).json({
+            message: "Não foi possível acessar a API RuBOT. Verifique a autenticação.",
+          });
+        }
+
+        try {
+          const result = await boltApiService.changeUserPassword(
+            user.rubotAuth.userGuid,
+            newPassword,
+            confirmPassword,
+          );
+
+          // Verificar se houve erro retornado pela API
+          if (result.Erro) {
+            console.error("Erro retornado pela API RuBOT:", result.Erro);
+            return res.status(400).json({ 
+              message: result.Erro || "Erro ao alterar senha no RuBOT" 
+            });
+          }
+
+          // Também atualizar a senha localmente
+          await storage.updateUser(user.id, { password: newPassword });
+
+          return res.json({ 
+            message: result.MessageStatus || "Password changed successfully" 
+          });
+        } catch (error: any) {
+          console.error("Erro ao alterar senha via RuBOT API:", error);
+          return res.status(500).json({ 
+            message: error.message || "Erro ao alterar senha no RuBOT" 
+          });
+        }
+      }
+
+      // Usuário local - atualizar apenas localmente
       await storage.updateUser(user.id, { password: newPassword });
       
       res.json({ message: "Password changed successfully" });

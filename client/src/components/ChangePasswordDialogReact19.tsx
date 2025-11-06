@@ -60,8 +60,12 @@ export default function ChangePasswordDialogReact19({ open, onOpenChange, user }
     
     setIsSubmitting(true);
     try {
-      await apiRequest('POST', `/api/users/${user.id}/change-password`, {
+      // Usar rubotUserId se disponível, caso contrário usar o ID numérico
+      const userId = user.rubotUserId || user.id;
+      
+      await apiRequest('POST', `/api/users/${userId}/change-password`, {
         newPassword: data.newPassword,
+        confirmPassword: data.confirmPassword,
       });
       
       toast({
@@ -69,13 +73,18 @@ export default function ChangePasswordDialogReact19({ open, onOpenChange, user }
         description: t('passwordChangedDescription'),
       });
       
+      // Limpar o formulário
+      form.reset();
       onOpenChange(false);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Erro ao alterar senha:', error);
+      
+      // Exibir mensagem de erro retornada pela API, se disponível
+      const errorMessage = error?.message || t('passwordChangeErrorDesc');
       
       toast({
         title: t('passwordChangeError'),
-        description: t('passwordChangeErrorDesc'),
+        description: errorMessage,
         variant: 'destructive',
       });
     } finally {
