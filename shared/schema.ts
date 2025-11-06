@@ -12,6 +12,7 @@ import { z } from "zod";
 
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
+  rubotUserId: text("rubot_user_id").unique(), // UserIdOut from RuBOT API - will become primary identifier
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
   fullName: text("full_name"),
@@ -32,6 +33,7 @@ export const users = pgTable("users", {
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
+  rubotUserId: true,
   username: true,
   password: true,
   fullName: true,
