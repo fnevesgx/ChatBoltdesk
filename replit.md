@@ -3,6 +3,35 @@
 ## Overview
 Boltdesk is a comprehensive customer support platform designed to unify communication from multiple channels (WhatsApp, Instagram, Telegram, Facebook, and Web Chat) into a single interface. Its primary purpose is to streamline customer interactions, offering real-time messaging, efficient ticket management, contact organization, and multi-language support. The platform aims to enhance customer service operations and improve communication efficiency for businesses.
 
+## Recent Changes (November 2025)
+
+### RuBOT UserIdOut Migration
+Completed migration from local numeric user IDs to RuBOT UserIdOut (UUID format) as the canonical user identifier:
+
+**Infrastructure Changes:**
+- Extended users table with `rubotUserId` column (unique, nullable)
+- Implemented dual-key indexing supporting both legacy numeric IDs and UUIDs
+- Created migration script (`server/scripts/migrate-rubot-userids.ts`) to identify users needing backfill
+- Provisioned PostgreSQL database with Drizzle ORM
+
+**Authentication Updates:**
+- Passport serialization now uses rubotUserId with automatic fallback to numeric ID
+- Login flow saves UserIdOut from RuBOT API automatically
+- WebSocket authentication accepts both ID formats with strict validation
+- API routes support both numeric IDs and rubotUserIds via helper function
+
+**Migration Strategy:**
+- Gradual rollout: system supports both ID formats simultaneously
+- Users receive rubotUserId on next RuBOT login (automatic)
+- Legacy support maintained for backward compatibility
+- Clear documentation for administrators
+
+**Security Enhancements:**
+- WebSocket authentication validates user existence before connection
+- Strict identifier validation prevents undefined/null values
+- Invalid tokens/sessions immediately close connections
+- Async validation ensures proper error handling
+
 ## User Preferences
 Preferred communication style: Simple, everyday language.
 
@@ -20,6 +49,7 @@ Preferred communication style: Simple, everyday language.
 -   **Database**: PostgreSQL managed with Drizzle ORM.
 -   **Real-time Communication**: Custom WebSocket server for live messaging and updates.
 -   **Authentication**: Passport.js with local strategy and session management, including OAuth integration with RuBOT.
+-   **User Identification**: Dual-key system supporting both legacy numeric IDs and RuBOT UserIdOut (UUID format) with automatic migration on login.
 -   **API Integration**: Axios for external API interactions, particularly with the RuBOT API.
 -   **File Management**: Multer for media uploads and a server-side proxy for secure file downloads.
 -   **Email Service**: SendGrid for notifications and feedback.
