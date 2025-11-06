@@ -540,7 +540,7 @@ export function useBoltApi() {
         // apenas exibir um aviso
         toast({
           title: "Aviso",
-          description: "Não foi possível realizar o logoff completo na API RuBOT, mas o logout local foi realizado",
+          description: "Não foi possível realizar o logoff completo, mas o logout local foi realizado",
           variant: "default",
         });
       }
