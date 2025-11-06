@@ -823,7 +823,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
               
               {/* Campo de UserIdOut (Read Only) */}
               <FormItem>
-                <FormLabel className="text-xs text-gray-500">ID Antigo</FormLabel>
+                <FormLabel className="text-xs text-gray-500">ID</FormLabel>
                 <FormControl>
                   <Input 
                     value={rubotData.userIdOut || ''} 
