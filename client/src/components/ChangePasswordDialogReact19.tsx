@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -37,14 +37,14 @@ interface ChangePasswordDialogProps {
 }
 
 export default function ChangePasswordDialogReact19({ open, onOpenChange, user }: ChangePasswordDialogProps) {
-  const { t } = useLanguageContext();
+  const { t, language } = useLanguageContext();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Criando o schema de validação
-  const changePasswordSchema = createPasswordSchema(t);
+  // Criando o schema de validação - recria quando o idioma muda
+  const changePasswordSchema = useMemo(() => createPasswordSchema(t), [t, language]);
 
   // Inicialização do formulário
   const form = useForm<ChangePasswordFormValues>({
@@ -54,6 +54,20 @@ export default function ChangePasswordDialogReact19({ open, onOpenChange, user }
       confirmPassword: '',
     },
   });
+
+  // Atualizar o resolver do formulário quando o idioma mudar
+  useEffect(() => {
+    form.clearErrors();
+  }, [language, form]);
+
+  // Resetar o formulário quando o diálogo for fechado
+  useEffect(() => {
+    if (!open) {
+      form.reset();
+      setShowNewPassword(false);
+      setShowConfirmPassword(false);
+    }
+  }, [open, form]);
 
   const onSubmit = async (data: ChangePasswordFormValues) => {
     if (!user.rubotUserId) {
