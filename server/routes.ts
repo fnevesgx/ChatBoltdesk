@@ -491,6 +491,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
         } catch (error: any) {
           console.error("Erro ao alterar senha via RuBOT API:", error);
+          
+          // Verificar se é um erro de autenticação/sessão expirada
+          if (
+            error instanceof Error &&
+            (error.name === "AuthenticationError" ||
+              error.message.includes("SESSION_EXPIRED") ||
+              error.message.toLowerCase().includes("401"))
+          ) {
+            return handleApiError(error, req, res);
+          }
+          
+          // Para outros erros, retornar erro genérico
           return res.status(500).json({ 
             message: error.message || "Erro ao alterar senha no RuBOT" 
           });
