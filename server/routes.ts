@@ -236,7 +236,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // Criar conexão para o usuário
             connectionInfo = { userIdentifier, socket: ws };
             connections.push(connectionInfo);
-            log(`Usuário ${userIdentifier} autenticado via WebSocket`, "express");
+            
+            // Log usando rubotUserId se for UUID, caso contrário mostra como ID legado
+            const displayId = userIdentifier.match(/^[a-f0-9-]{36}$/i) 
+              ? userIdentifier 
+              : `ID:${userIdentifier}`;
+            log(`Usuário ${displayId} autenticado via WebSocket`, "express");
 
             // Responder com confirmação
             ws.send(
@@ -269,8 +274,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         );
         if (index !== -1) {
           connections.splice(index, 1);
+          
+          // Log usando rubotUserId se for UUID, caso contrário mostra como ID legado
+          const displayId = connectionInfo.userIdentifier.match(/^[a-f0-9-]{36}$/i) 
+            ? connectionInfo.userIdentifier 
+            : `ID:${connectionInfo.userIdentifier}`;
           log(
-            `Usuário ${connectionInfo.userIdentifier} desconectado do WebSocket`,
+            `Usuário ${displayId} desconectado do WebSocket`,
             "express",
           );
         }
@@ -588,17 +598,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get("/api/users/:id/contacts", ensureAuthenticated, async (req, res) => {
-    console.log(
-      "Buscando contatos para o usuário:",
-      req.params.id,
-      "com query params:",
-      req.query,
-    );
-
     const user = await getUserByIdOrRubotId(req.params.id);
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
+
+    console.log(
+      "Buscando contatos para o usuário:",
+      user.rubotUserId || user.id,
+      "com query params:",
+      req.query,
+    );
 
     // Verifica se o usuário tem autenticação RuBOT
     if (user?.rubotAuth && user.rubotAuth.userGuid && user.rubotAuth.token) {
