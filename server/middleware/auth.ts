@@ -21,7 +21,7 @@ export function hasRubotAuth(req: Request, res: Response, next: NextFunction) {
   }
   
   if (!req.user.rubotAuth) {
-    return res.status(403).json({ error: 'Acesso negado. Autenticação RuBOT necessária.' });
+    return res.status(403).json({ error: 'Acesso negado. Autenticação necessária.' });
   }
   
   return next();

@@ -547,7 +547,7 @@ export class BoltApiController {
 
       const resultado = await service.logoff();
       console.log("Resultado do logoff na API RuBOT:", resultado);
-      res.json({ success: true, message: "Logoff realizado com sucesso na API RuBOT" });
+      res.json({ success: true, message: "Logoff realizado com sucesso" });
     } catch (error) {
       console.error("Erro ao executar logoff na API RuBOT:", error);
       BoltApiController.handleApiError(error, res);

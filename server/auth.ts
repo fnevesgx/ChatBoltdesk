@@ -205,7 +205,7 @@ async function authenticateWithRuBOT(
     // Se for 401, log específico de erro de autenticação
     if (response.status === 401) {
       console.error(`Erro 401 Unauthorized na autenticação RuBOT. Verifique credenciais.`);
-      throw new Error("Credenciais inválidas para acesso ao serviço RuBOT");
+      throw new Error("Credenciais inválidas para acesso ao serviço");
     }
     
     // Se for outro erro (não 2xx), log e lança erro
@@ -245,7 +245,7 @@ async function authenticateWithRuBOT(
     // Se não tiver os dados esperados na resposta, lança erro
     console.error("Resposta da API não contém tokens necessários:", 
       JSON.stringify(response.data).substring(0, 200));
-    throw new Error("Resposta inválida da API RuBOT (sem token de acesso)");
+    throw new Error("Resposta inválida da API (sem token de acesso)");
   } catch (error: any) {
     // Erro específico para API 401
     if (error.response && error.response.status === 401) {
@@ -257,7 +257,7 @@ async function authenticateWithRuBOT(
     // Erros de rede ou conexão
     if (error.code === 'ECONNREFUSED' || error.code === 'ENOTFOUND' || error.code === 'ETIMEDOUT') {
       console.error(`Erro de conexão com o serviço RuBOT (${error.code}):`, error.message);
-      throw new Error("Serviço RuBOT inacessível no momento. Tente novamente mais tarde.");
+      throw new Error("Serviço inacessível no momento. Tente novamente mais tarde.");
     }
     
     // Outros erros
@@ -501,7 +501,7 @@ export function setupAuth(app: Express) {
             error.message.includes('token inválido')
           )) {
             console.error("Token RuBOT inválido ou expirado durante login");
-            throw new Error("Token RuBOT inválido ou expirado. Faça login novamente.");
+            throw new Error("Token inválido ou expirado. Faça login novamente.");
           }
           // Para outros erros, continuamos com o login
         }
@@ -550,7 +550,7 @@ export function setupAuth(app: Express) {
         const updatedUser = await storage.getUser(user.id);
 
         if (!updatedUser) {
-          throw new Error("Erro ao atualizar usuário após autenticação RuBOT");
+          throw new Error("Erro ao atualizar usuário após autenticação");
         }
 
         // Criar objeto do usuário com informações RuBOT para a sessão

@@ -1671,7 +1671,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     // Verificar se o usuário tem rubotAuth definido
     if (!user.rubotAuth) {
-      throw new Error("Autenticação RuBOT não encontrada para o usuário");
+      throw new Error("Autenticação não encontrada para o usuário");
     }
 
     // Configuração do cabeçalho com token de autenticação
