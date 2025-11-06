@@ -485,11 +485,13 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
           </div>
           
           {/* ID do usuário */}
-          {currentUser?.id && (
+          {currentUser?.clientSettings && 
+           typeof currentUser.clientSettings === 'object' && 
+           (currentUser.clientSettings as any).rubotUserData?.UserIdOld && (
             <>
               <div className="border-t border-gray-200"></div>
-              <div className="px-3 py-2 text-sm text-gray-500">
-                Id: {currentUser.fullName}
+              <div className="px-3 py-2 text-xs text-gray-500">
+                Id: {(currentUser.clientSettings as any).rubotUserData.UserIdOld}
               </div>
             </>
           )}

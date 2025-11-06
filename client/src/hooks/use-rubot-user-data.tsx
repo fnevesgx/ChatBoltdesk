@@ -13,6 +13,7 @@ export interface RubotUserData {
   UserAdministrator: string;
   UserDepartment: string;
   UserProfileName: string;
+  UserIdOld: string;
 }
 
 /**
