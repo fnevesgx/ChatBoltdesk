@@ -518,40 +518,33 @@ export function setupAuth(app: Express) {
           
           rubotUserData = await boltApiService.getUserById(rubotUser.userGuid);
           console.log("Dados do usuário obtidos com sucesso:", rubotUserData);
-          
-          // Atualizar dados locais do usuário com informações do RuBOT
-          if (rubotUserData) {
-            await storage.updateUser(user.id, {
-              rubotUserId: rubotUserData.UserIdOut || user.rubotUserId, // Save UserIdOut as primary identifier
-              fullName: rubotUserData.UserName || user.fullName,
-              nickname: rubotUserData.UserNickName || user.nickname,
-              email: rubotUserData.UserEmail || user.email,
-              phone: rubotUserData.UserNumberWhatsapp || user.phone,
-              countryCode: rubotUserData.UserCountryPhone ? `+${rubotUserData.UserCountryPhone}` : user.countryCode,
-              avatar: rubotUserData.URLAvatar || user.avatar,
-            });
-            console.log("Dados locais do usuário atualizados com informações do RuBOT (incluindo rubotUserId)");
-          }
         } catch (error) {
           console.error("Erro ao buscar dados do usuário via ReturnUserbyId:", error);
           // Continua o login mesmo se falhar ao buscar dados do usuário
         }
 
-        // Associa informações do RuBOT com o usuário
-        // Primeiro, atualiza o usuário no armazenamento para garantir que as informações sejam persistidas
+        // Atualiza o usuário com todas as informações do RuBOT em um único update
         await storage.updateUser(user.id, {
+          rubotUserId: rubotUserData?.UserIdOut || user.rubotUserId, // Save UserIdOut as primary identifier
+          fullName: rubotUserData?.UserName || user.fullName,
+          nickname: rubotUserData?.UserNickName || user.nickname,
+          email: rubotUserData?.UserEmail || user.email,
+          phone: rubotUserData?.UserNumberWhatsapp || user.phone,
+          countryCode: rubotUserData?.UserCountryPhone ? `+${rubotUserData.UserCountryPhone}` : user.countryCode,
+          avatar: rubotUserData?.URLAvatar || user.avatar,
           rubotAuth: {
             userGuid: rubotUser.userGuid,
             token: rubotUser.token,
             campanhas: rubotUser.campanhas,
             campanhaAtual: rubotUser.campanhaAtual,
-            clienteCodigo: clienteCodigo, // Adiciona o código do cliente
+            clienteCodigo: clienteCodigo,
           },
           clientSettings: {
             ...(user.clientSettings as object || {}),
-            rubotUserData: rubotUserData, // Armazena os dados completos do usuário RuBOT
+            rubotUserData: rubotUserData,
           },
         });
+        console.log("Dados locais do usuário atualizados com informações do RuBOT (incluindo rubotUserId):", rubotUserData?.UserIdOut);
 
         // Obter o usuário atualizado para garantir que as informações foram salvas
         const updatedUser = await storage.getUser(user.id);
