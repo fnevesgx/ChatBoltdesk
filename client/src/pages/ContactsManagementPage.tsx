@@ -65,7 +65,7 @@ export default function ContactsManagementPage() {
     const params = new URLSearchParams();
     if (contactNumber) params.append("ContactNumber", contactNumber);
     if (contactName) params.append("ContactName", contactName);
-    if (originService) params.append("ContactOriginService", originService);
+    if (originService && originService !== "all") params.append("ContactOriginService", originService);
     if (serviceNumber) params.append("ContacServicetNumber", serviceNumber);
     if (lastUser) params.append("ContactLastUser", lastUser);
     if (tag) params.append("ContactTag", tag);
@@ -161,7 +161,7 @@ export default function ContactsManagementPage() {
                     <SelectValue placeholder={t("select_service")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Todos</SelectItem>
+                    <SelectItem value="all">Todos</SelectItem>
                     <SelectItem value="WhatsApp">WhatsApp</SelectItem>
                     <SelectItem value="Instagram">Instagram</SelectItem>
                     <SelectItem value="Telegram">Telegram</SelectItem>
