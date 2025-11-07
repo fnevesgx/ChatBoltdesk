@@ -56,9 +56,6 @@ export default function ContactsManagementPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(20);
   
-  // Ordenação
-  const [orderBy, setOrderBy] = useState("ContactLastInteraction");
-  
   // Dialog de detalhes do contato
   const [selectedContactId, setSelectedContactId] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -72,7 +69,7 @@ export default function ContactsManagementPage() {
     if (serviceNumber) params.append("ContacServicetNumber", serviceNumber);
     if (lastUser) params.append("ContactLastUser", lastUser);
     if (tag) params.append("ContactTag", tag);
-    if (orderBy) params.append("OrderBy", orderBy);
+    params.append("OrderBy", "1");
     params.append("Skip", ((currentPage - 1) * itemsPerPage).toString());
     params.append("Count", itemsPerPage.toString());
     return params.toString();
@@ -216,22 +213,6 @@ export default function ContactsManagementPage() {
             </div>
           </CardContent>
         </Card>
-
-        {/* Ordenação */}
-        <div className="flex items-center gap-4">
-          <span className="text-sm font-medium">{t("sort_by")}:</span>
-          <Select value={orderBy} onValueChange={setOrderBy}>
-            <SelectTrigger data-testid="select-sort-by" className="w-[200px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ContactLastInteraction">{t("last_interaction")}</SelectItem>
-              <SelectItem value="ContactName">{t("name")}</SelectItem>
-              <SelectItem value="ContactNumber">{t("number")}</SelectItem>
-              <SelectItem value="ContactOriginService">{t("service")}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
 
         {/* Tabela */}
         <Card>
