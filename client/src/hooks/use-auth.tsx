@@ -72,11 +72,6 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
         // Obter dados do usuário da resposta
         const userData = await res.json();
         
-        // Verificar se os dados de autenticação do RuBOT estão presentes
-        if (!userData.rubotAuth || !userData.rubotAuth.token) {
-          throw new Error(t('authErrorDesc'));
-        }
-        
         return userData;
       } catch (error) {
         // Garantir que qualquer WebSocket existente seja desconectado em caso de erro
