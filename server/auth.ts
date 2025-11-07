@@ -376,7 +376,9 @@ export function setupAuth(app: Express) {
       const { username, password } = req.body;
 
       // Verificar se é um usuário local primeiro
-      const user = await storage.getUserByUsername(username);
+      let user = await storage.getUserByUsername(username);
+      let needsRubotReauth = false;
+      
       if (user && (await comparePasswords(password, user.password))) {
         
         // Se o usuário tem dados de autenticação RuBOT, validar se o token ainda é válido
@@ -401,35 +403,40 @@ export function setupAuth(app: Express) {
           } catch (error) {
             console.error("Token RuBOT inválido ou expirado para usuário local:", error);
             
-            // Se o token está expirado, limpar os dados RuBOT e forçar reautenticação
+            // Se o token está expirado, limpar os dados RuBOT e tentar reautenticação
             if (error instanceof Error && (
               error.name === 'AuthenticationError' ||
               error.message.includes('SESSION_EXPIRED') ||
               error.message.includes('401') ||
               error.message.includes('sessão expirada')
             )) {
-              console.log("Limpando dados RuBOT expirados e forçando reautenticação...");
+              console.log("Token expirado detectado. Limpando e tentando nova autenticação RuBOT...");
               await storage.updateUser(user.id, {
                 rubotAuth: undefined
               });
               
-              return res.status(401).json({
-                message: "Sessão expirada. Faça login novamente.",
-              });
+              // Marca que precisa fazer reautenticação RuBOT
+              needsRubotReauth = true;
             }
           }
         }
         
-        req.login(user, (err) => {
-          if (err) {
-            console.error("Erro ao criar sessão local:", err);
-            return res.status(500).json({
-              message: "Erro ao criar sessão de usuário",
-            });
-          }
-          return res.status(200).json(user);
-        });
-        return;
+        // Se o token está válido OU não tem token RuBOT, fazer login local
+        if (!needsRubotReauth) {
+          req.login(user, (err) => {
+            if (err) {
+              console.error("Erro ao criar sessão local:", err);
+              return res.status(500).json({
+                message: "Erro ao criar sessão de usuário",
+              });
+            }
+            return res.status(200).json(user);
+          });
+          return;
+        }
+        
+        // Se needsRubotReauth = true, continua para autenticação RuBOT abaixo
+        console.log("Tentando reautenticação com RuBOT API...");
       }
 
       try {
@@ -623,11 +630,24 @@ export function setupAuth(app: Express) {
     }
   });
 
-  app.post("/api/logout", (req, res, next) => {
-    req.logout((err) => {
-      if (err) return next(err);
-      res.sendStatus(200);
-    });
+  app.post("/api/logout", async (req, res, next) => {
+    try {
+      // Limpar rubotAuth do storage antes de fazer logout
+      if (req.isAuthenticated() && req.user?.id) {
+        console.log("Limpando dados RuBOT do usuário durante logout");
+        await storage.updateUser(req.user.id, {
+          rubotAuth: undefined
+        });
+      }
+
+      req.logout((err) => {
+        if (err) return next(err);
+        res.sendStatus(200);
+      });
+    } catch (error) {
+      console.error("Erro ao limpar dados durante logout:", error);
+      next(error);
+    }
   });
 
   app.get("/api/user", (req, res) => {
