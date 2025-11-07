@@ -22,6 +22,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Search, Filter, ChevronLeft, ChevronRight, Eye, Edit } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import ContactDetailsDialog from "@/components/ContactDetailsDialog";
 
 interface Contact {
   ContactId: string;
@@ -57,6 +58,11 @@ export default function ContactsManagementPage() {
   
   // Ordenação
   const [orderBy, setOrderBy] = useState("ContactLastInteraction");
+  
+  // Dialog de detalhes do contato
+  const [selectedContactId, setSelectedContactId] = useState<string | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogMode, setDialogMode] = useState<"view" | "edit">("view");
 
   // Construir query params
   const buildQueryParams = () => {
@@ -95,6 +101,18 @@ export default function ContactsManagementPage() {
     setLastUser("");
     setTag("");
     setCurrentPage(1);
+  };
+
+  const handleViewContact = (contactId: string) => {
+    setSelectedContactId(contactId);
+    setDialogMode("view");
+    setDialogOpen(true);
+  };
+
+  const handleEditContact = (contactId: string) => {
+    setSelectedContactId(contactId);
+    setDialogMode("edit");
+    setDialogOpen(true);
   };
 
   const formatDate = (dateString: string) => {
@@ -294,6 +312,7 @@ export default function ContactsManagementPage() {
                             variant="ghost"
                             size="sm"
                             className="gap-1"
+                            onClick={() => handleViewContact(contact.ContactId)}
                           >
                             <Eye className="h-4 w-4" />
                             {t("view")}
@@ -303,6 +322,7 @@ export default function ContactsManagementPage() {
                             variant="ghost"
                             size="sm"
                             className="gap-1"
+                            onClick={() => handleEditContact(contact.ContactId)}
                           >
                             <Edit className="h-4 w-4" />
                             {t("edit")}
@@ -355,6 +375,14 @@ export default function ContactsManagementPage() {
           </div>
         )}
       </div>
+
+      {/* Contact Details Dialog */}
+      <ContactDetailsDialog
+        contactId={selectedContactId}
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        mode={dialogMode}
+      />
     </div>
   );
 }
