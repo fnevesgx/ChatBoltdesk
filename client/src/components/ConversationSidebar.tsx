@@ -73,7 +73,7 @@ export function ConversationSidebar({
       ]
     },
     {
-      title: t('special'),
+      title: "Bot's",
       items: [
         { 
           id: 'bot', 
