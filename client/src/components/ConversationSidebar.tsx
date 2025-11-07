@@ -36,7 +36,7 @@ export function ConversationSidebar({
   
   const conversationGroups = [
     {
-      title: t('conversations'),
+      title: 'Atendimentos',
       items: [
         { 
           id: 'all', 
