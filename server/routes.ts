@@ -1461,6 +1461,90 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(media);
   });
 
+  // Contact Management routes
+  app.get("/api/contacts/manage", isAuthenticated, hasRubotAuth, async (req, res) => {
+    try {
+      const user = req.user as User;
+      const boltApiService = BoltApiService.fromUser(req, user);
+
+      if (!boltApiService) {
+        return res.status(401).json({
+          error: "Não foi possível acessar a API. Verifique a autenticação.",
+        });
+      }
+
+      // Obter GUID da campanha
+      const campanhaGuid =
+        (req.query.campanhaGuid as string) ||
+        user.rubotAuth?.campanhaAtual?.EncurtadorURLGUID ||
+        (user.rubotAuth?.campanhas?.length > 0
+          ? user.rubotAuth.campanhas[0].EncurtadorURLGUID
+          : "");
+
+      if (!campanhaGuid) {
+        return res.status(400).json({
+          error: "GUID da campanha não encontrado",
+        });
+      }
+
+      // Construir parâmetros de filtro
+      const params: any = {};
+      
+      if (req.query.ContactNumber) params.ContactNumber = req.query.ContactNumber as string;
+      if (req.query.ContactName) params.ContactName = req.query.ContactName as string;
+      if (req.query.ContactOriginService) params.ContactOriginService = req.query.ContactOriginService as string;
+      if (req.query.ContacServicetNumber) params.ContacServicetNumber = req.query.ContacServicetNumber as string;
+      if (req.query.ContactLastUser) params.ContactLastUser = req.query.ContactLastUser as string;
+      if (req.query.ContactTag) params.ContactTag = req.query.ContactTag as string;
+      if (req.query.OrderBy) params.OrderBy = req.query.OrderBy as string;
+      if (req.query.Skip) params.Skip = parseInt(req.query.Skip as string);
+      if (req.query.Count) params.Count = parseInt(req.query.Count as string);
+
+      // Buscar contatos via API
+      const result = await boltApiService.getContacts(campanhaGuid, params);
+      
+      res.json(result);
+    } catch (error) {
+      return handleApiError(error, req, res);
+    }
+  });
+
+  app.get("/api/contacts/manage/:contactId", isAuthenticated, hasRubotAuth, async (req, res) => {
+    try {
+      const user = req.user as User;
+      const boltApiService = BoltApiService.fromUser(req, user);
+
+      if (!boltApiService) {
+        return res.status(401).json({
+          error: "Não foi possível acessar a API. Verifique a autenticação.",
+        });
+      }
+
+      // Obter GUID da campanha
+      const campanhaGuid =
+        (req.query.campanhaGuid as string) ||
+        user.rubotAuth?.campanhaAtual?.EncurtadorURLGUID ||
+        (user.rubotAuth?.campanhas?.length > 0
+          ? user.rubotAuth.campanhas[0].EncurtadorURLGUID
+          : "");
+
+      if (!campanhaGuid) {
+        return res.status(400).json({
+          error: "GUID da campanha não encontrado",
+        });
+      }
+
+      const contactId = req.params.contactId;
+
+      // Buscar dados do contato via API
+      const result = await boltApiService.getContactById(campanhaGuid, contactId);
+      
+      res.json(result);
+    } catch (error) {
+      return handleApiError(error, req, res);
+    }
+  });
+
   // Tag routes
   app.get("/api/users/:userId/tags", async (req, res) => {
     const user = await getUserByIdOrRubotId(req.params.userId);

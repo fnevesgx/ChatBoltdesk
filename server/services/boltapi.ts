@@ -613,6 +613,72 @@ export class BoltApiService {
       throw error;
     }
   }
+
+  /**
+   * Retorna lista de contatos com filtros
+   * GET /Contacts/{EncurtadorURLGUID}
+   * @param campanhaGuid GUID da campanha
+   * @param params Parâmetros de filtro e ordenação
+   * @returns Lista de contatos e mensagens
+   */
+  async getContacts(campanhaGuid: string, params: {
+    ContactNumber?: string;
+    ContactName?: string;
+    ContactOriginService?: string;
+    ContacServicetNumber?: string;
+    ContactLastUser?: string;
+    ContactTag?: string;
+    OrderBy?: string;
+    Skip?: number;
+    Count?: number;
+  } = {}): Promise<{ Messages: any[]; Contacts: any[] }> {
+    console.log(`BoltApiService.getContacts - campanhaGuid: ${campanhaGuid}, params:`, params);
+
+    try {
+      const queryParams = new URLSearchParams();
+      Object.entries(params).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== '') {
+          queryParams.append(key, String(value));
+        }
+      });
+
+      const queryString = queryParams.toString();
+      const endpoint = `/Boltapi/chat/v1/Contacts/${campanhaGuid}${queryString ? '?' + queryString : ''}`;
+      
+      const result = await this.request<{ Messages: any[]; Contacts: any[] }>(
+        endpoint,
+        "GET",
+      );
+      console.log(`Contatos retornados: ${result.Contacts?.length || 0} contatos`);
+      return result;
+    } catch (error) {
+      console.error("Erro ao buscar contatos:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Retorna dados de um contato específico
+   * GET /Contact/{EncurtadorURLGUID}/{ContactId}
+   * @param campanhaGuid GUID da campanha
+   * @param contactId ID do contato
+   * @returns Dados do contato e mensagens
+   */
+  async getContactById(campanhaGuid: string, contactId: string): Promise<{ Messages: any[]; Contact: any }> {
+    console.log(`BoltApiService.getContactById - campanhaGuid: ${campanhaGuid}, contactId: ${contactId}`);
+
+    try {
+      const result = await this.request<{ Messages: any[]; Contact: any }>(
+        `/Boltapi/chat/v1/Contact/${campanhaGuid}/${contactId}`,
+        "GET",
+      );
+      console.log("Dados do contato retornados:", result.Contact);
+      return result;
+    } catch (error) {
+      console.error("Erro ao buscar dados do contato:", error);
+      throw error;
+    }
+  }
 }
 
 // Exporta a classe para uso em outros módulos
