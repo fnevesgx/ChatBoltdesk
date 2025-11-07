@@ -21,7 +21,7 @@ import multer from "multer";
 import path from "path";
 import { log } from "./vite";
 import { WebSocketServer, WebSocket } from "ws";
-import { setupAuth } from "./auth";
+import { setupAuth, hashPassword } from "./auth";
 import axios from "axios";
 import { getUrlService } from "./auth";
 import session from "express-session";
@@ -483,8 +483,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             });
           }
 
-          // Também atualizar a senha localmente
-          await storage.updateUser(user.id, { password: newPassword });
+          // Também atualizar a senha localmente com hash
+          const hashedPassword = await hashPassword(newPassword);
+          await storage.updateUser(user.id, { password: hashedPassword });
 
           return res.json({ 
             message: result.MessageStatus || "Password changed successfully" 
@@ -509,8 +510,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      // Usuário local - atualizar apenas localmente
-      await storage.updateUser(user.id, { password: newPassword });
+      // Usuário local - atualizar apenas localmente com hash
+      const hashedPassword = await hashPassword(newPassword);
+      await storage.updateUser(user.id, { password: hashedPassword });
       
       res.json({ message: "Password changed successfully" });
     } catch (error) {
