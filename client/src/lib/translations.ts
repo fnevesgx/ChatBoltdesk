@@ -281,7 +281,37 @@ export type TranslationKey =
   | 'of'
   | 'selectCountry'
   | 'searchCountryPlaceholder'
-  | 'noCountryFound';
+  | 'noCountryFound'
+  // Chaves para gestão de contatos
+  | 'contacts_management'
+  | 'contacts_management_description'
+  | 'filters'
+  | 'contact_number'
+  | 'search_by_number'
+  | 'contact_name'
+  | 'search_by_name'
+  | 'origin_service'
+  | 'select_service'
+  | 'service_number'
+  | 'service_number_placeholder'
+  | 'last_user'
+  | 'last_user_placeholder'
+  | 'tag'
+  | 'tag_placeholder'
+  | 'clear_filters'
+  | 'sort_by'
+  | 'last_interaction'
+  | 'name'
+  | 'number'
+  | 'service'
+  | 'error_loading_contacts'
+  | 'no_contacts_found'
+  | 'view'
+  | 'showing'
+  | 'to'
+  | 'previous'
+  | 'page'
+  | 'next';
 
 type Translations = {
   [key in Language]: {
@@ -336,6 +366,35 @@ export const translations: Translations = {
     selectCountry: 'Selecione o país',
     searchCountryPlaceholder: 'Pesquisar país...',
     noCountryFound: 'Nenhum país encontrado.',
+    // Gestão de contatos
+    contacts_management: 'Gestão de Contatos',
+    contacts_management_description: 'Gerencie e filtre todos os contatos do sistema',
+    filters: 'Filtros',
+    contact_number: 'Número do Contato',
+    search_by_number: 'Buscar por número',
+    contact_name: 'Nome do Contato',
+    search_by_name: 'Buscar por nome',
+    origin_service: 'Serviço de Origem',
+    select_service: 'Selecione o serviço',
+    service_number: 'Número do Serviço',
+    service_number_placeholder: 'Número do serviço',
+    last_user: 'Último Usuário',
+    last_user_placeholder: 'Nome do último usuário',
+    tag_placeholder: 'Digite a tag',
+    clear_filters: 'Limpar Filtros',
+    sort_by: 'Ordenar por',
+    last_interaction: 'Última Interação',
+    name: 'Nome',
+    number: 'Número',
+    service: 'Serviço',
+    error_loading_contacts: 'Erro ao carregar contatos',
+    no_contacts_found: 'Nenhum contato encontrado',
+    view: 'Visualizar',
+    showing: 'Mostrando',
+    to: 'até',
+    previous: 'Anterior',
+    page: 'Página',
+    next: 'Próximo',
     company: 'Empresa',
     companyPlaceholder: 'Digite sua empresa',
     location: 'Localização',
@@ -445,6 +504,7 @@ export const translations: Translations = {
     contactInfo: 'Informações do contato',
     close: 'Fechar',
     addTag: 'Adicionar etiqueta',
+    tag: 'Etiqueta',
     selectTag: 'Selecionar etiqueta',
     createNewTag: 'Criar nova etiqueta',
     tagName: 'Nome da etiqueta',
@@ -617,6 +677,35 @@ export const translations: Translations = {
     selectCountry: 'Select country',
     searchCountryPlaceholder: 'Search country...',
     noCountryFound: 'No country found.',
+    // Contact Management
+    contacts_management: 'Contact Management',
+    contacts_management_description: 'Manage and filter all system contacts',
+    filters: 'Filters',
+    contact_number: 'Contact Number',
+    search_by_number: 'Search by number',
+    contact_name: 'Contact Name',
+    search_by_name: 'Search by name',
+    origin_service: 'Origin Service',
+    select_service: 'Select service',
+    service_number: 'Service Number',
+    service_number_placeholder: 'Service number',
+    last_user: 'Last User',
+    last_user_placeholder: 'Last user name',
+    tag_placeholder: 'Enter tag',
+    clear_filters: 'Clear Filters',
+    sort_by: 'Sort by',
+    last_interaction: 'Last Interaction',
+    name: 'Name',
+    number: 'Number',
+    service: 'Service',
+    error_loading_contacts: 'Error loading contacts',
+    no_contacts_found: 'No contacts found',
+    view: 'View',
+    showing: 'Showing',
+    to: 'to',
+    previous: 'Previous',
+    page: 'Page',
+    next: 'Next',
     company: 'Company',
     companyPlaceholder: 'Enter your company',
     location: 'Location',
@@ -726,6 +815,7 @@ export const translations: Translations = {
     contactInfo: 'Contact info',
     close: 'Close',
     addTag: 'Add tag',
+    tag: 'Tag',
     selectTag: 'Select tag',
     createNewTag: 'Create new tag',
     tagName: 'Tag name',
@@ -898,6 +988,35 @@ export const translations: Translations = {
     selectCountry: 'Seleccionar país',
     searchCountryPlaceholder: 'Buscar país...',
     noCountryFound: 'No se encontró ningún país.',
+    // Gestión de contactos
+    contacts_management: 'Gestión de Contactos',
+    contacts_management_description: 'Gestione y filtre todos los contactos del sistema',
+    filters: 'Filtros',
+    contact_number: 'Número de Contacto',
+    search_by_number: 'Buscar por número',
+    contact_name: 'Nombre del Contacto',
+    search_by_name: 'Buscar por nombre',
+    origin_service: 'Servicio de Origen',
+    select_service: 'Seleccionar servicio',
+    service_number: 'Número de Servicio',
+    service_number_placeholder: 'Número de servicio',
+    last_user: 'Último Usuario',
+    last_user_placeholder: 'Nombre del último usuario',
+    tag_placeholder: 'Introducir etiqueta',
+    clear_filters: 'Limpiar Filtros',
+    sort_by: 'Ordenar por',
+    last_interaction: 'Última Interacción',
+    name: 'Nombre',
+    number: 'Número',
+    service: 'Servicio',
+    error_loading_contacts: 'Error al cargar contactos',
+    no_contacts_found: 'No se encontraron contactos',
+    view: 'Ver',
+    showing: 'Mostrando',
+    to: 'hasta',
+    previous: 'Anterior',
+    page: 'Página',
+    next: 'Siguiente',
     company: 'Empresa',
     companyPlaceholder: 'Introduzca su empresa',
     location: 'Ubicación',
@@ -1007,6 +1126,7 @@ export const translations: Translations = {
     contactInfo: 'Información de contacto',
     close: 'Cerrar',
     addTag: 'Añadir etiqueta',
+    tag: 'Etiqueta',
     selectTag: 'Seleccionar etiqueta',
     createNewTag: 'Crear nueva etiqueta',
     tagName: 'Nombre de etiqueta',

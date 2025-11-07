@@ -14,6 +14,7 @@ import NotFoundProtected from "@/pages/not-found-protected";
 import ChatApp from "@/pages/ChatApp";
 import AuthPage from "@/pages/auth-page";
 import DepartamentosPage from "@/pages/DepartamentosPage";
+import ContactsManagementPage from "@/pages/ContactsManagementPage";
 import SettingsPage from "@/pages/SettingsPage";
 import FeedbackFormPage from "@/pages/standalone/feedback-form";
 import SessionExpiredPage from "@/pages/SessionExpiredPage";
@@ -29,6 +30,7 @@ function Router(): React.JSX.Element {
       {/* Rotas protegidas com ServerSidebar */}
       <ProtectedRoute path="/" component={ChatApp} />
       <ProtectedRoute path="/departamentos" component={DepartamentosPage} />
+      <ProtectedRoute path="/contatos" component={ContactsManagementPage} />
       <ProtectedRoute path="/estatisticas" component={NotFoundProtected} />
       <ProtectedRoute path="/configuracoes" component={SettingsPage} />
       
