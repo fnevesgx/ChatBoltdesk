@@ -381,8 +381,13 @@ export function setupAuth(app: Express) {
       
       if (user && (await comparePasswords(password, user.password))) {
         
+        // Se o usuário é de origem RuBOT mas não tem rubotAuth, precisa reautenticar
+        if (user.source === "RuBOT" && (!user.rubotAuth || !user.rubotAuth.token)) {
+          console.log("Usuário RuBOT sem token detectado. Forçando reautenticação...");
+          needsRubotReauth = true;
+        }
         // Se o usuário tem dados de autenticação RuBOT, validar se o token ainda é válido
-        if (user.rubotAuth && user.rubotAuth.token && user.rubotAuth.userGuid) {
+        else if (user.rubotAuth && user.rubotAuth.token && user.rubotAuth.userGuid) {
           try {
             console.log("Validando token RuBOT existente para usuário local...");
             const urlService = getUrlService(req.hostname);
@@ -421,7 +426,7 @@ export function setupAuth(app: Express) {
           }
         }
         
-        // Se o token está válido OU não tem token RuBOT, fazer login local
+        // Se o token está válido OU é usuário puramente local (não RuBOT), fazer login local
         if (!needsRubotReauth) {
           req.login(user, (err) => {
             if (err) {
