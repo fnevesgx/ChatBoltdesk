@@ -19,7 +19,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Search, Filter, ChevronLeft, ChevronRight, Eye, Edit } from "lucide-react";
+import { Search, Filter, ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import ContactDetailsDialog from "@/components/ContactDetailsDialog";
@@ -62,7 +62,6 @@ export default function ContactsManagementPage() {
   // Dialog de detalhes do contato
   const [selectedContactId, setSelectedContactId] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogMode, setDialogMode] = useState<"view" | "edit">("view");
 
   // Construir query params
   const buildQueryParams = () => {
@@ -79,9 +78,12 @@ export default function ContactsManagementPage() {
     return params.toString();
   };
 
+  // Construir URL completa com query params
+  const queryUrl = `/api/contacts/manage?${buildQueryParams()}`;
+
   // Buscar contatos
   const { data, isLoading, error, refetch } = useQuery<ContactsResponse>({
-    queryKey: ["/api/contacts/manage", buildQueryParams()],
+    queryKey: [queryUrl],
   });
 
   const contacts = data?.ReturnContacts || [];
@@ -105,13 +107,6 @@ export default function ContactsManagementPage() {
 
   const handleViewContact = (contactId: string) => {
     setSelectedContactId(contactId);
-    setDialogMode("view");
-    setDialogOpen(true);
-  };
-
-  const handleEditContact = (contactId: string) => {
-    setSelectedContactId(contactId);
-    setDialogMode("edit");
     setDialogOpen(true);
   };
 
@@ -306,28 +301,16 @@ export default function ContactsManagementPage() {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            data-testid={`button-view-${contact.ContactId}`}
-                            variant="ghost"
-                            size="sm"
-                            className="gap-1"
-                            onClick={() => handleViewContact(contact.ContactId)}
-                          >
-                            <Eye className="h-4 w-4" />
-                            {t("view")}
-                          </Button>
-                          <Button
-                            data-testid={`button-edit-${contact.ContactId}`}
-                            variant="ghost"
-                            size="sm"
-                            className="gap-1"
-                            onClick={() => handleEditContact(contact.ContactId)}
-                          >
-                            <Edit className="h-4 w-4" />
-                            {t("edit")}
-                          </Button>
-                        </div>
+                        <Button
+                          data-testid={`button-view-${contact.ContactId}`}
+                          variant="ghost"
+                          size="sm"
+                          className="gap-1"
+                          onClick={() => handleViewContact(contact.ContactId)}
+                        >
+                          <Eye className="h-4 w-4" />
+                          {t("view")}
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -381,7 +364,6 @@ export default function ContactsManagementPage() {
         contactId={selectedContactId}
         open={dialogOpen}
         onOpenChange={setDialogOpen}
-        mode={dialogMode}
       />
     </div>
   );

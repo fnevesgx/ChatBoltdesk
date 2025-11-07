@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useLanguageContext } from "@/lib/LanguageContext";
 import {
   Dialog,
@@ -10,7 +10,6 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -21,11 +20,8 @@ import {
   MessageSquare, 
   Clock, 
   Tag,
-  X,
-  Save
+  X
 } from "lucide-react";
-import { queryClient } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
 
 interface Contact {
   ContactId: string;
@@ -50,45 +46,17 @@ export default function ContactDetailsDialog({
   contactId,
   open,
   onOpenChange,
-  mode: initialMode,
-}: ContactDetailsDialogProps) {
+}: Omit<ContactDetailsDialogProps, "mode">) {
   const { t } = useLanguageContext();
-  const { toast } = useToast();
-  const [mode, setMode] = useState<"view" | "edit">(initialMode);
-  const [formData, setFormData] = useState<Partial<Contact>>({});
 
   // Buscar detalhes do contato
   const { data: contact, isLoading } = useQuery<Contact>({
-    queryKey: ["/api/contacts/manage", contactId],
+    queryKey: [`/api/contacts/manage/${contactId}`],
     enabled: !!contactId && open,
   });
 
-  // Reset form data when contact changes
-  useEffect(() => {
-    if (contact) {
-      setFormData(contact);
-    }
-  }, [contact]);
-
-  // Reset mode when dialog opens
-  useEffect(() => {
-    if (open) {
-      setMode(initialMode);
-    }
-  }, [open, initialMode]);
-
   const handleClose = () => {
-    setFormData({});
     onOpenChange(false);
-  };
-
-  const handleSave = () => {
-    // TODO: Implementar a atualização do contato via API
-    toast({
-      title: t("profileUpdated"),
-      description: t("profileUpdatedDesc"),
-    });
-    handleClose();
   };
 
   const formatDate = (dateString: string) => {
@@ -103,12 +71,10 @@ export default function ContactDetailsDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <User className="h-5 w-5" />
-            {mode === "view" ? t("contactInfo") : t("edit")}
+            {t("contactInfo")}
           </DialogTitle>
           <DialogDescription>
-            {mode === "view" 
-              ? "Visualize as informações do contato" 
-              : "Edite as informações do contato"}
+            Visualize as informações do contato
           </DialogDescription>
         </DialogHeader>
 
@@ -123,48 +89,26 @@ export default function ContactDetailsDialog({
           <div className="space-y-6 py-4">
             {/* Contact Number */}
             <div className="space-y-2">
-              <Label htmlFor="contactNumber" className="flex items-center gap-2">
+              <Label className="flex items-center gap-2">
                 <Phone className="h-4 w-4" />
                 {t("contact_number")}
               </Label>
-              {mode === "view" ? (
-                <p className="text-sm font-mono" data-testid="text-contact-number">
-                  {contact.ContactNumber}
-                </p>
-              ) : (
-                <Input
-                  id="contactNumber"
-                  data-testid="input-edit-contact-number"
-                  value={formData.ContactNumber || ""}
-                  onChange={(e) =>
-                    setFormData({ ...formData, ContactNumber: e.target.value })
-                  }
-                />
-              )}
+              <p className="text-sm font-mono" data-testid="text-contact-number">
+                {contact.ContactNumber}
+              </p>
             </div>
 
             <Separator />
 
             {/* Contact Name */}
             <div className="space-y-2">
-              <Label htmlFor="contactName" className="flex items-center gap-2">
+              <Label className="flex items-center gap-2">
                 <User className="h-4 w-4" />
                 {t("contact_name")}
               </Label>
-              {mode === "view" ? (
-                <p className="text-sm" data-testid="text-contact-name">
-                  {contact.ContactName || "-"}
-                </p>
-              ) : (
-                <Input
-                  id="contactName"
-                  data-testid="input-edit-contact-name"
-                  value={formData.ContactName || ""}
-                  onChange={(e) =>
-                    setFormData({ ...formData, ContactName: e.target.value })
-                  }
-                />
-              )}
+              <p className="text-sm" data-testid="text-contact-name">
+                {contact.ContactName || "-"}
+              </p>
             </div>
 
             <Separator />
@@ -250,41 +194,15 @@ export default function ContactDetailsDialog({
         )}
 
         <DialogFooter>
-          {mode === "view" ? (
-            <>
-              <Button
-                data-testid="button-close-dialog"
-                variant="outline"
-                onClick={handleClose}
-              >
-                <X className="h-4 w-4 mr-2" />
-                {t("close")}
-              </Button>
-              <Button
-                data-testid="button-edit-mode"
-                onClick={() => setMode("edit")}
-              >
-                {t("edit")}
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button
-                data-testid="button-cancel-edit"
-                variant="outline"
-                onClick={() => {
-                  setMode("view");
-                  setFormData(contact || {});
-                }}
-              >
-                {t("cancel")}
-              </Button>
-              <Button data-testid="button-save-contact" onClick={handleSave}>
-                <Save className="h-4 w-4 mr-2" />
-                {t("save")}
-              </Button>
-            </>
-          )}
+          <Button
+            data-testid="button-close-dialog"
+            variant="outline"
+            onClick={handleClose}
+          >
+            <X className="h-4 w-4 mr-2" />
+            {t("close")}
+          </Button>
+          {/* Modo de edição desabilitado até implementar API de atualização */}
         </DialogFooter>
       </DialogContent>
     </Dialog>
