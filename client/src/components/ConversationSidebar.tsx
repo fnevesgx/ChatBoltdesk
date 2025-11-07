@@ -76,14 +76,6 @@ export function ConversationSidebar({
       title: t('special'),
       items: [
         { 
-          id: 'starred', 
-          label: t('starred'), 
-          icon: <Star size={16} />, 
-          count: counts.starred, 
-          onClick: () => {},
-          active: false
-        },
-        { 
           id: 'bot', 
           label: t('conversations') + ' Bot', 
           icon: <Bot size={16} />, 
