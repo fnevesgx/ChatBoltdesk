@@ -1477,7 +1477,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const campanhaGuid =
         (req.query.campanhaGuid as string) ||
         user.rubotAuth?.campanhaAtual?.EncurtadorURLGUID ||
-        (user.rubotAuth?.campanhas?.length > 0
+        (user.rubotAuth?.campanhas && user.rubotAuth.campanhas.length > 0
           ? user.rubotAuth.campanhas[0].EncurtadorURLGUID
           : "");
 
@@ -1527,7 +1527,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const campanhaGuid =
         (req.query.campanhaGuid as string) ||
         user.rubotAuth?.campanhaAtual?.EncurtadorURLGUID ||
-        (user.rubotAuth?.campanhas?.length > 0
+        (user.rubotAuth?.campanhas && user.rubotAuth.campanhas.length > 0
           ? user.rubotAuth.campanhas[0].EncurtadorURLGUID
           : "");
 
