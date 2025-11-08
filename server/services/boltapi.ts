@@ -622,12 +622,12 @@ export class BoltApiService {
    * @returns Lista de contatos e mensagens
    */
   async getContacts(campanhaGuid: string, params: {
-    ContactNumber?: string;
-    ContactName?: string;
-    ContactOriginService?: string;
-    ContacServicetNumber?: string;
-    ContactLastUser?: string;
-    ContactTag?: string;
+    numero_contato?: string;
+    alias_contato?: string;
+    origem_contato?: string;
+    id_atendimento?: string;
+    nome_ultimoatendente?: string;
+    tag_contato?: string;
     OrderBy?: string;
     Skip?: number;
     Count?: number;

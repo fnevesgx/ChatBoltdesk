@@ -61,12 +61,12 @@ export default function ContactsManagementPage() {
   // Construir query params
   const buildQueryParams = () => {
     const params = new URLSearchParams();
-    if (contactNumber) params.append("ContactNumber", contactNumber);
-    if (contactName) params.append("ContactName", contactName);
-    if (originService && originService !== "all") params.append("ContactOriginService", originService);
-    if (serviceNumber) params.append("ContacServicetNumber", serviceNumber);
-    if (lastUser) params.append("ContactLastUser", lastUser);
-    if (tag) params.append("ContactTag", tag);
+    if (contactNumber) params.append("numero_contato", contactNumber);
+    if (contactName) params.append("alias_contato", contactName);
+    if (originService && originService !== "all") params.append("origem_contato", originService);
+    if (serviceNumber) params.append("id_atendimento", serviceNumber);
+    if (lastUser) params.append("nome_ultimoatendente", lastUser);
+    if (tag) params.append("tag_contato", tag);
     params.append("OrderBy", "1");
     params.append("Skip", ((currentPage - 1) * itemsPerPage).toString());
     params.append("Count", itemsPerPage.toString());

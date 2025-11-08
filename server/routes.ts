@@ -1487,15 +1487,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Construir parâmetros de filtro
+      // Construir parâmetros de filtro com os nomes corretos da API
       const params: any = {};
       
-      if (req.query.ContactNumber) params.ContactNumber = req.query.ContactNumber as string;
-      if (req.query.ContactName) params.ContactName = req.query.ContactName as string;
-      if (req.query.ContactOriginService) params.ContactOriginService = req.query.ContactOriginService as string;
-      if (req.query.ContacServicetNumber) params.ContacServicetNumber = req.query.ContacServicetNumber as string;
-      if (req.query.ContactLastUser) params.ContactLastUser = req.query.ContactLastUser as string;
-      if (req.query.ContactTag) params.ContactTag = req.query.ContactTag as string;
+      if (req.query.numero_contato) params.numero_contato = req.query.numero_contato as string;
+      if (req.query.alias_contato) params.alias_contato = req.query.alias_contato as string;
+      if (req.query.origem_contato) params.origem_contato = req.query.origem_contato as string;
+      if (req.query.id_atendimento) params.id_atendimento = req.query.id_atendimento as string;
+      if (req.query.nome_ultimoatendente) params.nome_ultimoatendente = req.query.nome_ultimoatendente as string;
+      if (req.query.tag_contato) params.tag_contato = req.query.tag_contato as string;
       if (req.query.OrderBy) params.OrderBy = req.query.OrderBy as string;
       if (req.query.Skip) params.Skip = parseInt(req.query.Skip as string);
       if (req.query.Count) params.Count = parseInt(req.query.Count as string);
