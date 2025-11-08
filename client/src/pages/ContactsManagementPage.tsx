@@ -59,14 +59,17 @@ export default function ContactsManagementPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
 
   // Construir query params
+  // IMPORTANTE: API RuBOT sempre espera receber os 6 campos de pesquisa (mesmo que vazios)
   const buildQueryParams = () => {
     const params = new URLSearchParams();
-    if (contactNumber) params.append("numero_contato", contactNumber);
-    if (contactName) params.append("alias_contato", contactName);
-    if (originService && originService !== "all") params.append("origem_contato", originService);
-    if (serviceNumber) params.append("id_atendimento", serviceNumber);
-    if (lastUser) params.append("nome_ultimoatendente", lastUser);
-    if (tag) params.append("tag_contato", tag);
+    // Campos de pesquisa obrigatórios (sempre enviados, mesmo vazios)
+    params.append("numero_contato", contactNumber || "");
+    params.append("alias_contato", contactName || "");
+    params.append("origem_contato", (originService && originService !== "all") ? originService : "");
+    params.append("id_atendimento", serviceNumber || "");
+    params.append("nome_ultimoatendente", lastUser || "");
+    params.append("tag_contato", tag || "");
+    // Parâmetros de paginação e ordenação
     params.append("OrderBy", "1");
     params.append("Skip", ((currentPage - 1) * itemsPerPage).toString());
     params.append("Count", itemsPerPage.toString());
