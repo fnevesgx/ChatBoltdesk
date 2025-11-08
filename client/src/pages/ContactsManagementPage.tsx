@@ -25,15 +25,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import ContactDetailsDialog from "@/components/ContactDetailsDialog";
 
 interface Contact {
-  ContactId: string;
-  ContactNumber: string;
-  ContactName: string;
-  ContactOriginService: string;
-  ContactServiceNumber: string;
-  ContactLastUser: string;
-  ContactTag: string;
-  ContactLastInteraction: string;
-  ContactStatus: string;
+  id_contato: string;
+  numero_contato: string;
+  alias_contato: string;
+  origem_contato: string;
+  id_atendimento: string;
+  horario_ultimamensagem_contato: string;
+  tag_contato: string;
 }
 
 interface ContactsResponse {
@@ -251,58 +249,44 @@ export default function ContactsManagementPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t("number")}</TableHead>
-                    <TableHead>{t("name")}</TableHead>
-                    <TableHead>{t("service")}</TableHead>
+                    <TableHead>{t("alias")}</TableHead>
+                    <TableHead>{t("origin")}</TableHead>
                     <TableHead>{t("service_number")}</TableHead>
-                    <TableHead>{t("last_user")}</TableHead>
+                    <TableHead>{t("last_message")}</TableHead>
                     <TableHead>{t("tag")}</TableHead>
-                    <TableHead>{t("last_interaction")}</TableHead>
-                    <TableHead>{t("status")}</TableHead>
                     <TableHead className="text-right">{t("actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {contacts.map((contact) => (
-                    <TableRow key={contact.ContactId} data-testid={`row-contact-${contact.ContactId}`}>
+                    <TableRow key={contact.id_contato} data-testid={`row-contact-${contact.id_contato}`}>
                       <TableCell className="font-mono">
-                        {contact.ContactNumber}
+                        {contact.numero_contato}
                       </TableCell>
-                      <TableCell>{contact.ContactName || "-"}</TableCell>
+                      <TableCell>{contact.alias_contato || "-"}</TableCell>
                       <TableCell>
-                        <Badge variant="outline">{contact.ContactOriginService}</Badge>
+                        <Badge variant="outline">{contact.origem_contato}</Badge>
                       </TableCell>
                       <TableCell className="font-mono">
-                        {contact.ContactServiceNumber || "-"}
+                        {contact.id_atendimento || "-"}
                       </TableCell>
-                      <TableCell>{contact.ContactLastUser || "-"}</TableCell>
                       <TableCell>
-                        {contact.ContactTag ? (
-                          <Badge>{contact.ContactTag}</Badge>
+                        {formatDate(contact.horario_ultimamensagem_contato)}
+                      </TableCell>
+                      <TableCell>
+                        {contact.tag_contato ? (
+                          <Badge>{contact.tag_contato}</Badge>
                         ) : (
                           "-"
                         )}
                       </TableCell>
-                      <TableCell>
-                        {formatDate(contact.ContactLastInteraction)}
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            contact.ContactStatus === "Active"
-                              ? "default"
-                              : "secondary"
-                          }
-                        >
-                          {contact.ContactStatus}
-                        </Badge>
-                      </TableCell>
                       <TableCell className="text-right">
                         <Button
-                          data-testid={`button-view-${contact.ContactId}`}
+                          data-testid={`button-view-${contact.id_contato}`}
                           variant="ghost"
                           size="sm"
                           className="gap-1"
-                          onClick={() => handleViewContact(contact.ContactId)}
+                          onClick={() => handleViewContact(contact.id_contato)}
                         >
                           <Eye className="h-4 w-4" />
                           {t("view")}

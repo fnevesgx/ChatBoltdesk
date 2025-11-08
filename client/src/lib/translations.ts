@@ -304,6 +304,9 @@ export type TranslationKey =
   | 'name'
   | 'number'
   | 'service'
+  | 'alias'
+  | 'origin'
+  | 'last_message'
   | 'error_loading_contacts'
   | 'no_contacts_found'
   | 'view'
@@ -387,6 +390,9 @@ export const translations: Translations = {
     name: 'Nome',
     number: 'Número',
     service: 'Serviço',
+    alias: 'Aliás',
+    origin: 'Origem',
+    last_message: 'Última Mensagem',
     error_loading_contacts: 'Erro ao carregar contatos',
     no_contacts_found: 'Nenhum contato encontrado',
     view: 'Visualizar',
@@ -698,6 +704,9 @@ export const translations: Translations = {
     name: 'Name',
     number: 'Number',
     service: 'Service',
+    alias: 'Alias',
+    origin: 'Origin',
+    last_message: 'Last Message',
     error_loading_contacts: 'Error loading contacts',
     no_contacts_found: 'No contacts found',
     view: 'View',
@@ -1009,6 +1018,9 @@ export const translations: Translations = {
     name: 'Nombre',
     number: 'Número',
     service: 'Servicio',
+    alias: 'Alias',
+    origin: 'Origen',
+    last_message: 'Último Mensaje',
     error_loading_contacts: 'Error al cargar contactos',
     no_contacts_found: 'No se encontraron contactos',
     view: 'Ver',
