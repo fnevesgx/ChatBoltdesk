@@ -37,8 +37,8 @@ interface Contact {
 }
 
 interface ContactsResponse {
-  ReturnContacts: Contact[];
-  ReturnContactsCount: number;
+  Contacts: any;
+  Messages: any[];
 }
 
 export default function ContactsManagementPage() {
@@ -83,8 +83,23 @@ export default function ContactsManagementPage() {
     queryKey: [queryUrl],
   });
 
-  const contacts = data?.ReturnContacts || [];
-  const totalContacts = data?.ReturnContactsCount || 0;
+  // A API pode retornar Contacts como objeto vazio {} ou como array []
+  // Quando não há contatos, retorna um objeto com campos vazios
+  // Quando há contatos, retorna um array
+  const contactsData = data?.Contacts;
+  let contacts: Contact[] = [];
+  
+  if (Array.isArray(contactsData)) {
+    contacts = contactsData;
+  } else if (contactsData && typeof contactsData === 'object') {
+    // Se for um objeto, verifica se tem dados válidos (campos não vazios)
+    const hasValidData = Object.values(contactsData).some(value => value && value !== '');
+    if (hasValidData) {
+      contacts = [contactsData];
+    }
+  }
+  
+  const totalContacts = contacts.length;
   const totalPages = Math.ceil(totalContacts / itemsPerPage);
 
   const handleSearch = () => {
