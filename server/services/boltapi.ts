@@ -635,15 +635,19 @@ export class BoltApiService {
     console.log(`BoltApiService.getContacts - campanhaGuid: ${campanhaGuid}, params:`, params);
 
     try {
+      // IMPORTANTE: API RuBOT espera receber todos os campos, mesmo vazios
+      // Não filtramos strings vazias - elas devem ser enviadas como param=
       const queryParams = new URLSearchParams();
       Object.entries(params).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
+        if (value !== undefined && value !== null) {
           queryParams.append(key, String(value));
         }
       });
 
       const queryString = queryParams.toString();
       const endpoint = `/Boltapi/chat/v1/Contacts/${campanhaGuid}${queryString ? '?' + queryString : ''}`;
+      
+      console.log(`BoltApiService.getContacts - URL completa: ${endpoint}`);
       
       const result = await this.request<{ Messages: any[]; Contacts: any[] }>(
         endpoint,
