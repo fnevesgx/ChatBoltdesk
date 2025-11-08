@@ -622,12 +622,12 @@ export class BoltApiService {
    * @returns Lista de contatos e mensagens
    */
   async getContacts(campanhaGuid: string, params: {
-    numero_contato?: string;
-    alias_contato?: string;
-    origem_contato?: string;
-    id_atendimento?: string;
-    nome_ultimoatendente?: string;
-    tag_contato?: string;
+    ContactNumber?: string;
+    ContactName?: string;
+    ContactOriginService?: string;
+    ContacServicetNumber?: string; // Note: typo intencional da API
+    ContactLastUser?: string;
+    ContactTag?: string;
     OrderBy?: string;
     Skip?: number;
     Count?: number;
@@ -635,16 +635,49 @@ export class BoltApiService {
     console.log(`BoltApiService.getContacts - campanhaGuid: ${campanhaGuid}, params:`, params);
 
     try {
-      // IMPORTANTE: API RuBOT espera receber todos os campos, mesmo vazios
-      // Não filtramos strings vazias - elas devem ser enviadas como param=
-      const queryParams = new URLSearchParams();
-      Object.entries(params).forEach(([key, value]) => {
-        if (value !== undefined && value !== null) {
-          queryParams.append(key, String(value));
-        }
-      });
+      // IMPORTANTE: API RuBOT espera parâmetros nesta ordem específica
+      // Construir query string manualmente para garantir a ordem correta
+      const queryParts: string[] = [];
+      
+      // Ordem obrigatória dos parâmetros:
+      // 1. ContactNumber
+      if (params.ContactNumber !== undefined && params.ContactNumber !== null) {
+        queryParts.push(`ContactNumber=${encodeURIComponent(params.ContactNumber)}`);
+      }
+      // 2. ContactName
+      if (params.ContactName !== undefined && params.ContactName !== null) {
+        queryParts.push(`ContactName=${encodeURIComponent(params.ContactName)}`);
+      }
+      // 3. ContactOriginService
+      if (params.ContactOriginService !== undefined && params.ContactOriginService !== null) {
+        queryParts.push(`ContactOriginService=${encodeURIComponent(params.ContactOriginService)}`);
+      }
+      // 4. ContacServicetNumber (typo intencional da API)
+      if (params.ContacServicetNumber !== undefined && params.ContacServicetNumber !== null) {
+        queryParts.push(`ContacServicetNumber=${encodeURIComponent(params.ContacServicetNumber)}`);
+      }
+      // 5. ContactLastUser
+      if (params.ContactLastUser !== undefined && params.ContactLastUser !== null) {
+        queryParts.push(`ContactLastUser=${encodeURIComponent(params.ContactLastUser)}`);
+      }
+      // 6. ContactTag
+      if (params.ContactTag !== undefined && params.ContactTag !== null) {
+        queryParts.push(`ContactTag=${encodeURIComponent(params.ContactTag)}`);
+      }
+      // 7. OrderBy
+      if (params.OrderBy !== undefined && params.OrderBy !== null) {
+        queryParts.push(`OrderBy=${encodeURIComponent(params.OrderBy)}`);
+      }
+      // 8. Skip
+      if (params.Skip !== undefined && params.Skip !== null) {
+        queryParts.push(`Skip=${params.Skip}`);
+      }
+      // 9. Count
+      if (params.Count !== undefined && params.Count !== null) {
+        queryParts.push(`Count=${params.Count}`);
+      }
 
-      const queryString = queryParams.toString();
+      const queryString = queryParts.join('&');
       const endpoint = `/Boltapi/chat/v1/Contacts/${campanhaGuid}${queryString ? '?' + queryString : ''}`;
       
       console.log(`BoltApiService.getContacts - URL completa: ${endpoint}`);

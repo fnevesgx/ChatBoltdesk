@@ -1487,16 +1487,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Construir parâmetros de filtro com os nomes corretos da API
+      // Construir parâmetros de filtro com os nomes corretos da API (em inglês)
       // IMPORTANTE: API RuBOT sempre espera receber os 6 campos de pesquisa (mesmo que vazios)
       const params: any = {
-        // Campos de pesquisa obrigatórios (sempre enviados)
-        numero_contato: (req.query.numero_contato as string) || "",
-        alias_contato: (req.query.alias_contato as string) || "",
-        origem_contato: (req.query.origem_contato as string) || "",
-        id_atendimento: (req.query.id_atendimento as string) || "",
-        nome_ultimoatendente: (req.query.nome_ultimoatendente as string) || "",
-        tag_contato: (req.query.tag_contato as string) || "",
+        // Campos de pesquisa obrigatórios (sempre enviados, ordem específica)
+        ContactNumber: (req.query.ContactNumber as string) || "",
+        ContactName: (req.query.ContactName as string) || "",
+        ContactOriginService: (req.query.ContactOriginService as string) || "",
+        ContacServicetNumber: (req.query.ContacServicetNumber as string) || "", // Note: typo intencional
+        ContactLastUser: (req.query.ContactLastUser as string) || "",
+        ContactTag: (req.query.ContactTag as string) || "",
         // Parâmetros de paginação e ordenação
         OrderBy: (req.query.OrderBy as string) || "1",
         Skip: req.query.Skip ? parseInt(req.query.Skip as string) : 0,
