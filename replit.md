@@ -60,6 +60,7 @@ Preferred communication style: Simple, everyday language.
 -   **Message Handling**: Support for various message types including text, media (images, audio, video), and files.
 -   **Authentication System**: Secure user authentication with session management and integration with the RuBOT platform for user data synchronization.
 -   **Profile Management**: Bidirectional synchronization of user profiles with the RuBOT API, allowing for centralized user data management.
+-   **Webhook Notifications**: Production server can send notifications to connected users via webhook endpoint with secure authentication.
 
 ### Contact Management API Integration
 **Critical API Requirements:**
@@ -82,6 +83,59 @@ Preferred communication style: Simple, everyday language.
 - URLSearchParams NOT used to avoid alphabetical reordering
 - Frontend, backend, and BoltApiService all enforce these rules
 - Special handling: `ContactOriginService` sends "0" instead of empty string when no value provided
+
+### Webhook Notifications System
+**Production Server Integration:**
+- Endpoint: `POST /api/webhooks/notifications`
+- Authentication: Header `X-Webhook-Secret` must match `WEBHOOK_SECRET` environment variable
+- Payload Schema:
+  ```json
+  {
+    "userIds": ["uuid1", "uuid2", ...],  // Array of UUIDs (rubotUserId format) - REQUIRED
+    "message": "Custom notification message",  // Optional string
+    "data": { "key": "value" }  // Optional object with additional data
+  }
+  ```
+
+**Response Format:**
+```json
+{
+  "success": true,
+  "total": 3,
+  "notified": 2,
+  "offline": 1,
+  "invalid": 0,
+  "details": {
+    "notifiedUsers": ["uuid1", "uuid2"],
+    "offlineUsers": ["uuid3"],
+    "invalidUsers": []
+  }
+}
+```
+
+**Behavior:**
+- Validates webhook secret before processing
+- Validates payload schema (userIds must be valid UUIDs)
+- Checks each user exists in the system
+- Finds active WebSocket connections for each user
+- Sends notification to all active connections
+- Returns detailed report of delivery status
+
+**WebSocket Notification Format:**
+```json
+{
+  "type": "webhook_notification",
+  "message": "Você tem uma nova notificação",
+  "data": {},
+  "timestamp": "2025-11-09T20:37:00.000Z"
+}
+```
+
+**Status Codes:**
+- `200 OK`: Webhook processed successfully (check response for per-user status)
+- `400 Bad Request`: Invalid payload schema
+- `401 Unauthorized`: Missing or invalid webhook secret
+- `500 Internal Server Error`: Server error during processing
 
 ### System Design Choices
 -   **Modularity**: Clear separation between frontend and backend concerns.
