@@ -570,10 +570,48 @@ export default function ContactsManagementPage() {
           )}
         </div>
 
-        {/* Controle de Itens por Página e Paginação */}
+        {/* Paginação e Controles */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          {/* Paginação */}
+          {totalPages > 1 && (
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <p className="text-sm text-muted-foreground text-center sm:text-left">
+                {t("showing")} {(currentPage - 1) * itemsPerPage + 1} {t("to")}{" "}
+                {Math.min(currentPage * itemsPerPage, totalContacts)} {t("of")}{" "}
+                {totalContacts} {t("contacts")}
+              </p>
+              <div className="flex gap-2 justify-center sm:justify-start">
+                <Button
+                  data-testid="button-prev-page"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  disabled={currentPage === 1}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  {t("previous")}
+                </Button>
+                <div className="flex items-center gap-2 px-3">
+                  <span className="text-sm">
+                    {t("page")} {currentPage} {t("of")} {totalPages}
+                  </span>
+                </div>
+                <Button
+                  data-testid="button-next-page"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={currentPage === totalPages}
+                >
+                  {t("next")}
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          )}
+
           {/* Indicador de Filtros Ativos + Itens por Página */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 sm:justify-end">
             {/* Indicador de Filtros Ativos */}
             {hasActiveFilters && (
               <div className="flex flex-wrap items-center gap-2 p-2 bg-muted/50 rounded-lg border" data-testid="active-filters-indicator">
@@ -609,44 +647,6 @@ export default function ContactsManagementPage() {
               </Select>
             </div>
           </div>
-
-          {/* Paginação */}
-          {totalPages > 1 && (
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <p className="text-sm text-muted-foreground text-center sm:text-left">
-                {t("showing")} {(currentPage - 1) * itemsPerPage + 1} {t("to")}{" "}
-                {Math.min(currentPage * itemsPerPage, totalContacts)} {t("of")}{" "}
-                {totalContacts} {t("contacts")}
-              </p>
-              <div className="flex gap-2 justify-center sm:justify-end">
-                <Button
-                  data-testid="button-prev-page"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  disabled={currentPage === 1}
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                  {t("previous")}
-                </Button>
-                <div className="flex items-center gap-2 px-3">
-                  <span className="text-sm">
-                    {t("page")} {currentPage} {t("of")} {totalPages}
-                  </span>
-                </div>
-                <Button
-                  data-testid="button-next-page"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={currentPage === totalPages}
-                >
-                  {t("next")}
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          )}
         </div>
       </div>
 
