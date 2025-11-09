@@ -1,14 +1,20 @@
-import { Request, Response, NextFunction } from 'express';
+import { Request, Response, NextFunction } from "express";
 
 /**
  * Middleware para verificar se o usuário está autenticado
  * Retorna 401 Unauthorized se o usuário não estiver autenticado
  */
-export function isAuthenticated(req: Request, res: Response, next: NextFunction) {
+export function isAuthenticated(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   if (req.isAuthenticated()) {
     return next();
   }
-  return res.status(401).json({ error: 'Não autorizado. Faça login para acessar este recurso.' });
+  return res
+    .status(401)
+    .json({ error: "Não autorizado. Faça login para acessar este recurso." });
 }
 
 /**
@@ -17,42 +23,51 @@ export function isAuthenticated(req: Request, res: Response, next: NextFunction)
  */
 export function hasRubotAuth(req: Request, res: Response, next: NextFunction) {
   if (!req.isAuthenticated()) {
-    return res.status(401).json({ error: 'Não autorizado. Faça login para acessar este recurso.' });
+    return res
+      .status(401)
+      .json({ error: "Não autorizado. Faça login para acessar este recurso." });
   }
-  
+
   if (!req.user.rubotAuth) {
-    return res.status(403).json({ error: 'Acesso negado. Autenticação necessária.' });
+    return res
+      .status(403)
+      .json({ error: "Acesso negado. Autenticação necessária." });
   }
-  
+
   return next();
 }
 
 /**
  * Middleware para verificar a autenticação de webhooks
  * Usa uma chave de API específica para webhooks que deve ser enviada no header ou query params
- * 
- * Esta segurança é mais simples que a autenticação de usuário, mas ainda protege 
+ *
+ * Esta segurança é mais simples que a autenticação de usuário, mas ainda protege
  * contra chamadas não autorizadas aos webhooks.
  */
-export function validateWebhook(req: Request, res: Response, next: NextFunction) {
+export function validateWebhook(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   // A chave de API pode ser enviada no header ou como um parâmetro de query
-  const apiKey = req.headers['x-api-key'] || req.query.apiKey;
-  
+  const apiKey = req.headers["x-api-key"] || req.query.apiKey;
+
   // O token que será verificado deve ser configurado como uma variável de ambiente
-  const webhookToken = process.env.WEBHOOK_TOKEN || 'boltdesk-webhook-secret-key';
-  
+  const webhookToken =
+    process.env.WEBHOOK_TOKEN || "boltdesk-webhook-secret-key";
+
   if (!apiKey || apiKey !== webhookToken) {
-    console.error('Tentativa de acesso não autorizado ao webhook', {
+    console.error("Tentativa de acesso não autorizado ao webhook", {
       ip: req.ip,
-      path: req.path
+      path: req.path,
     });
-    
+
     return res.status(401).json({
       success: false,
-      error: "Acesso não autorizado ao webhook"
+      error: "Acesso não autorizado ao webhook",
     });
   }
-  
+
   return next();
 }
 
@@ -60,30 +75,40 @@ export function validateWebhook(req: Request, res: Response, next: NextFunction)
  * Middleware para validar o secret do webhook de notificações
  * Verifica o header X-Webhook-Secret contra a variável de ambiente WEBHOOK_SECRET
  */
-export function validateWebhookSecret(req: Request, res: Response, next: NextFunction) {
-  const providedSecret = req.headers['x-webhook-secret'];
+export function validateWebhookSecret(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  const providedSecret = req.headers["x-webhook-secret"];
+
   const webhookSecret = process.env.WEBHOOK_SECRET;
-  
+
+  console.error("Secret recebido:", webhookSecret);
+
   if (!webhookSecret) {
-    console.error('WEBHOOK_SECRET não configurado no servidor');
+    console.error("WEBHOOK_SECRET não configurado no servidor");
     return res.status(500).json({
       success: false,
-      error: "Configuração de webhook inválida no servidor"
+      error: "Configuração de webhook inválida no servidor",
     });
   }
-  
+
   if (!providedSecret || providedSecret !== webhookSecret) {
-    console.error('Tentativa de acesso não autorizado ao webhook de notificações', {
-      ip: req.ip,
-      path: req.path,
-      hasSecret: !!providedSecret
-    });
-    
+    console.error(
+      "Tentativa de acesso não autorizado ao webhook de notificações",
+      {
+        ip: req.ip,
+        path: req.path,
+        hasSecret: !!providedSecret,
+      },
+    );
+
     return res.status(401).json({
       success: false,
-      error: "Acesso não autorizado. Secret de webhook inválido."
+      error: "Acesso não autorizado. Secret de webhook inválido.",
     });
   }
-  
+
   return next();
 }
