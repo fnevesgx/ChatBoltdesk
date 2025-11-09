@@ -20,7 +20,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Search, Filter, ChevronLeft, ChevronRight, Eye, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { Search, Filter, ChevronLeft, ChevronRight, Eye, ArrowUpDown, ArrowUp, ArrowDown, ChevronDown, ChevronUp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -72,6 +77,9 @@ export default function ContactsManagementPage() {
   // Dialog de detalhes do contato
   const [selectedContactId, setSelectedContactId] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  
+  // Estado para controlar se os filtros estão expandidos
+  const [filtersExpanded, setFiltersExpanded] = useState(true);
 
   // Construir query params com os filtros APLICADOS
   // IMPORTANTE: API RuBOT sempre espera receber os 6 campos de pesquisa (mesmo que vazios)
@@ -305,14 +313,38 @@ export default function ContactsManagementPage() {
         </div>
 
         {/* Filtros */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Filter className="h-5 w-5" />
-              {t("filters")}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        <Collapsible open={filtersExpanded} onOpenChange={setFiltersExpanded}>
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle className="flex items-center gap-2">
+                  <Filter className="h-5 w-5" />
+                  {t("filters")}
+                </CardTitle>
+                <CollapsibleTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="gap-2"
+                    data-testid="button-toggle-filters"
+                  >
+                    {filtersExpanded ? (
+                      <>
+                        <ChevronUp className="h-4 w-4" />
+                        {t("collapse_filters")}
+                      </>
+                    ) : (
+                      <>
+                        <ChevronDown className="h-4 w-4" />
+                        {t("expand_filters")}
+                      </>
+                    )}
+                  </Button>
+                </CollapsibleTrigger>
+              </div>
+            </CardHeader>
+            <CollapsibleContent>
+              <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <div className="space-y-2">
                 <label className="text-sm font-medium">{t("contact_number")}</label>
@@ -382,17 +414,19 @@ export default function ContactsManagementPage() {
               </div>
             </div>
             
-            <div className="flex gap-2">
-              <Button data-testid="button-search" onClick={handleSearch} className="gap-2">
-                <Search className="h-4 w-4" />
-                {t("search")}
-              </Button>
-              <Button data-testid="button-clear" onClick={handleClearFilters} variant="outline">
-                {t("clear_filters")}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+                <div className="flex gap-2">
+                  <Button data-testid="button-search" onClick={handleSearch} className="gap-2">
+                    <Search className="h-4 w-4" />
+                    {t("search")}
+                  </Button>
+                  <Button data-testid="button-clear" onClick={handleClearFilters} variant="outline">
+                    {t("clear_filters")}
+                  </Button>
+                </div>
+              </CardContent>
+            </CollapsibleContent>
+          </Card>
+        </Collapsible>
 
         {/* Resultados - Tabela para Desktop */}
         <Card className="hidden md:block">
