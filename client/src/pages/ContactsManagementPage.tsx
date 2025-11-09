@@ -131,12 +131,12 @@ export default function ContactsManagementPage() {
   };
 
   return (
-    <div className="h-full flex flex-col bg-background">
-      <div className="p-6 space-y-6">
+    <div className="h-full overflow-auto bg-background">
+      <div className="p-4 md:p-6 space-y-4 md:space-y-6">
         {/* Header */}
         <div>
-          <h1 className="text-3xl font-bold">{t("contacts_management")}</h1>
-          <p className="text-muted-foreground mt-1">
+          <h1 className="text-2xl md:text-3xl font-bold">{t("contacts_management")}</h1>
+          <p className="text-muted-foreground mt-1 text-sm md:text-base">
             {t("contacts_management_description")}
           </p>
         </div>
@@ -231,8 +231,8 @@ export default function ContactsManagementPage() {
           </CardContent>
         </Card>
 
-        {/* Tabela */}
-        <Card>
+        {/* Resultados - Tabela para Desktop */}
+        <Card className="hidden md:block">
           <CardContent className="p-0">
             {isLoading ? (
               <div className="p-6 space-y-4">
@@ -303,6 +303,56 @@ export default function ContactsManagementPage() {
             )}
           </CardContent>
         </Card>
+
+        {/* Resultados - Cards para Mobile */}
+        <div className="md:hidden space-y-3">
+          {isLoading ? (
+            [...Array(5)].map((_, i) => (
+              <Card key={i}>
+                <CardContent className="p-4">
+                  <Skeleton className="h-20 w-full" />
+                </CardContent>
+              </Card>
+            ))
+          ) : error ? (
+            <Card>
+              <CardContent className="p-6 text-center text-destructive">
+                {t("error_loading_contacts")}
+              </CardContent>
+            </Card>
+          ) : contacts.length === 0 ? (
+            <Card>
+              <CardContent className="p-6 text-center text-muted-foreground">
+                {t("no_contacts_found")}
+              </CardContent>
+            </Card>
+          ) : (
+            contacts.map((contact) => (
+              <Card key={contact.id_contato} data-testid={`card-contact-${contact.id_contato}`}>
+                <CardContent className="p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <div className="font-mono text-sm font-medium truncate">
+                        {contact.numero_contato}
+                      </div>
+                      <div className="text-sm text-muted-foreground truncate">
+                        {contact.alias_contato || t("no_name")}
+                      </div>
+                    </div>
+                    <Button
+                      data-testid={`button-view-mobile-${contact.id_contato}`}
+                      size="sm"
+                      onClick={() => handleViewContact(contact.id_contato)}
+                    >
+                      <Eye className="h-4 w-4 mr-1" />
+                      {t("view")}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
+          )}
+        </div>
 
         {/* Paginação */}
         {totalPages > 1 && (

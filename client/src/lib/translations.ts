@@ -309,6 +309,7 @@ export type TranslationKey =
   | 'last_message'
   | 'error_loading_contacts'
   | 'no_contacts_found'
+  | 'no_name'
   | 'view'
   | 'showing'
   | 'to'
@@ -395,6 +396,7 @@ export const translations: Translations = {
     last_message: 'Última Mensagem',
     error_loading_contacts: 'Erro ao carregar contatos',
     no_contacts_found: 'Nenhum contato encontrado',
+    no_name: 'Sem nome',
     view: 'Visualizar',
     showing: 'Mostrando',
     to: 'até',
@@ -709,6 +711,7 @@ export const translations: Translations = {
     last_message: 'Last Message',
     error_loading_contacts: 'Error loading contacts',
     no_contacts_found: 'No contacts found',
+    no_name: 'No name',
     view: 'View',
     showing: 'Showing',
     to: 'to',
@@ -1023,6 +1026,7 @@ export const translations: Translations = {
     last_message: 'Último Mensaje',
     error_loading_contacts: 'Error al cargar contactos',
     no_contacts_found: 'No se encontraron contactos',
+    no_name: 'Sin nombre',
     view: 'Ver',
     showing: 'Mostrando',
     to: 'hasta',
