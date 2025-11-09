@@ -2687,5 +2687,111 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ----- Rota para Logoff -----
   app.get("/api/boltapi/logoff", ensureAuthenticated, BoltApiController.logoff);
 
+  // ===== Webhook de Notificações =====
+  // Endpoint para receber notificações do servidor de produção
+  // e enviar via WebSocket para usuários conectados
+  app.post("/api/webhooks/notifications", validateWebhookSecret, async (req, res) => {
+    try {
+      // Validar o payload usando o schema Zod
+      const validationResult = webhookNotificationSchema.safeParse(req.body);
+      
+      if (!validationResult.success) {
+        log(`Webhook notification - payload inválido: ${validationResult.error.message}`, "express");
+        return res.status(400).json({
+          success: false,
+          error: "Payload inválido",
+          details: validationResult.error.errors,
+        });
+      }
+
+      const { userIds, message, data } = validationResult.data;
+      
+      log(`Webhook notification recebido para ${userIds.length} usuário(s)`, "express");
+
+      // Contadores para o relatório
+      let notifiedCount = 0;
+      let offlineCount = 0;
+      let invalidCount = 0;
+      const notifiedUsers: string[] = [];
+      const offlineUsers: string[] = [];
+      const invalidUsers: string[] = [];
+
+      // Iterar sobre cada userId recebido
+      for (const userId of userIds) {
+        try {
+          // Verificar se o usuário existe no sistema
+          const user = await getUserByIdOrRubotId(userId);
+          
+          if (!user) {
+            log(`Webhook notification - Usuário ${userId} não encontrado no sistema`, "express");
+            invalidCount++;
+            invalidUsers.push(userId);
+            continue;
+          }
+
+          // Buscar conexões WebSocket ativas para este usuário
+          // O userIdentifier pode ser rubotUserId (UUID) ou numeric ID (string)
+          const userConnections = connections.filter(
+            (conn) => conn.userIdentifier === userId || conn.userIdentifier === String(user.id)
+          );
+
+          if (userConnections.length === 0) {
+            log(`Webhook notification - Usuário ${userId} não está conectado`, "express");
+            offlineCount++;
+            offlineUsers.push(userId);
+            continue;
+          }
+
+          // Enviar notificação para todas as conexões ativas do usuário
+          const notificationPayload = {
+            type: "webhook_notification",
+            message: message || "Você tem uma nova notificação",
+            data: data || {},
+            timestamp: new Date().toISOString(),
+          };
+
+          userConnections.forEach((conn) => {
+            if (conn.socket.readyState === WebSocket.OPEN) {
+              conn.socket.send(JSON.stringify(notificationPayload));
+            }
+          });
+
+          log(`Webhook notification - Notificação enviada para usuário ${userId} (${userConnections.length} conexão(ões))`, "express");
+          notifiedCount++;
+          notifiedUsers.push(userId);
+        } catch (error) {
+          log(`Webhook notification - Erro ao processar usuário ${userId}: ${error}`, "express");
+          invalidCount++;
+          invalidUsers.push(userId);
+        }
+      }
+
+      // Retornar relatório detalhado
+      const report = {
+        success: true,
+        total: userIds.length,
+        notified: notifiedCount,
+        offline: offlineCount,
+        invalid: invalidCount,
+        details: {
+          notifiedUsers,
+          offlineUsers,
+          invalidUsers,
+        },
+      };
+
+      log(`Webhook notification - Relatório: ${notifiedCount} notificados, ${offlineCount} offline, ${invalidCount} inválidos`, "express");
+      
+      return res.status(200).json(report);
+    } catch (error) {
+      log(`Webhook notification - Erro no processamento: ${error}`, "express");
+      return res.status(500).json({
+        success: false,
+        error: "Erro ao processar webhook de notificações",
+        message: error instanceof Error ? error.message : "Erro desconhecido",
+      });
+    }
+  });
+
   return httpServer;
 }
