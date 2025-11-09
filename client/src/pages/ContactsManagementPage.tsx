@@ -47,13 +47,21 @@ interface ContactsResponse {
 export default function ContactsManagementPage() {
   const { t } = useLanguageContext();
   
-  // Filtros
+  // Filtros do formulário (valores digitados pelo usuário)
   const [contactNumber, setContactNumber] = useState("");
   const [contactName, setContactName] = useState("");
   const [originService, setOriginService] = useState("");
   const [serviceNumber, setServiceNumber] = useState("");
   const [lastUser, setLastUser] = useState("");
   const [tag, setTag] = useState("");
+  
+  // Filtros aplicados (usados na query - atualizados apenas ao clicar em "Pesquisar")
+  const [appliedContactNumber, setAppliedContactNumber] = useState("");
+  const [appliedContactName, setAppliedContactName] = useState("");
+  const [appliedOriginService, setAppliedOriginService] = useState("");
+  const [appliedServiceNumber, setAppliedServiceNumber] = useState("");
+  const [appliedLastUser, setAppliedLastUser] = useState("");
+  const [appliedTag, setAppliedTag] = useState("");
   
   // Paginação e Ordenação
   const [currentPage, setCurrentPage] = useState(1);
@@ -64,18 +72,18 @@ export default function ContactsManagementPage() {
   const [selectedContactId, setSelectedContactId] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  // Construir query params
+  // Construir query params com os filtros APLICADOS
   // IMPORTANTE: API RuBOT sempre espera receber os 6 campos de pesquisa (mesmo que vazios)
   // e na ordem específica
   const buildQueryParams = () => {
     const params = new URLSearchParams();
     // Campos de pesquisa obrigatórios (sempre enviados, mesmo vazios, na ordem correta)
-    params.append("ContactNumber", contactNumber || "");
-    params.append("ContactName", contactName || "");
-    params.append("ContactOriginService", (originService && originService !== "all") ? originService : "");
-    params.append("ContacServicetNumber", serviceNumber || ""); // Note: typo intencional da API
-    params.append("ContactLastUser", lastUser || "");
-    params.append("ContactTag", tag || "");
+    params.append("ContactNumber", appliedContactNumber || "");
+    params.append("ContactName", appliedContactName || "");
+    params.append("ContactOriginService", (appliedOriginService && appliedOriginService !== "all") ? appliedOriginService : "");
+    params.append("ContacServicetNumber", appliedServiceNumber || ""); // Note: typo intencional da API
+    params.append("ContactLastUser", appliedLastUser || "");
+    params.append("ContactTag", appliedTag || "");
     // Parâmetros de paginação e ordenação
     params.append("OrderBy", orderBy);
     params.append("Skip", ((currentPage - 1) * itemsPerPage).toString());
@@ -111,17 +119,48 @@ export default function ContactsManagementPage() {
   const totalPages = Math.ceil(totalContacts / itemsPerPage);
 
   const handleSearch = () => {
-    setCurrentPage(1);
-    refetch();
+    // Verifica se os filtros mudaram
+    const filtersChanged =
+      contactNumber !== appliedContactNumber ||
+      contactName !== appliedContactName ||
+      originService !== appliedOriginService ||
+      serviceNumber !== appliedServiceNumber ||
+      lastUser !== appliedLastUser ||
+      tag !== appliedTag;
+
+    // Aplicar os filtros do formulário
+    setAppliedContactNumber(contactNumber);
+    setAppliedContactName(contactName);
+    setAppliedOriginService(originService);
+    setAppliedServiceNumber(serviceNumber);
+    setAppliedLastUser(lastUser);
+    setAppliedTag(tag);
+
+    if (filtersChanged) {
+      // Se os filtros mudaram, resetar para página 1
+      // O React Query automaticamente faz a requisição pela mudança na queryKey
+      setCurrentPage(1);
+    } else {
+      // Se os filtros não mudaram, apenas faz refetch na página atual
+      refetch();
+    }
   };
 
   const handleClearFilters = () => {
+    // Limpar os filtros do formulário
     setContactNumber("");
     setContactName("");
     setOriginService("");
     setServiceNumber("");
     setLastUser("");
     setTag("");
+    // Limpar os filtros aplicados
+    setAppliedContactNumber("");
+    setAppliedContactName("");
+    setAppliedOriginService("");
+    setAppliedServiceNumber("");
+    setAppliedLastUser("");
+    setAppliedTag("");
     setCurrentPage(1);
     setOrderBy("1");
   };
