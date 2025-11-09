@@ -610,21 +610,8 @@ export default function ContactsManagementPage() {
             </div>
           )}
 
-          {/* Indicador de Filtros Ativos + Itens por Página */}
+          {/* Itens por Página + Indicador de Filtros Ativos */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 sm:justify-end">
-            {/* Indicador de Filtros Ativos */}
-            {hasActiveFilters && (
-              <div className="flex flex-wrap items-center gap-2 p-2 bg-muted/50 rounded-lg border" data-testid="active-filters-indicator">
-                <span className="text-sm font-medium text-muted-foreground">{t("filtering_by")}</span>
-                {activeFilters.map((filter, index) => (
-                  <Badge key={index} variant="secondary" className="gap-1">
-                    <span className="text-xs font-medium">{filter.label}:</span>
-                    <span className="text-xs">{filter.value}</span>
-                  </Badge>
-                ))}
-              </div>
-            )}
-            
             {/* Itens por Página */}
             <div className="flex items-center gap-2">
               <label className="text-sm font-medium whitespace-nowrap">{t("items_per_page")}:</label>
@@ -646,6 +633,19 @@ export default function ContactsManagementPage() {
                 </SelectContent>
               </Select>
             </div>
+            
+            {/* Indicador de Filtros Ativos */}
+            {hasActiveFilters && (
+              <div className="flex flex-wrap items-center gap-2 p-2 bg-muted/50 rounded-lg border" data-testid="active-filters-indicator">
+                <span className="text-sm font-medium text-muted-foreground">{t("filtering_by")}</span>
+                {activeFilters.map((filter, index) => (
+                  <Badge key={index} variant="secondary" className="gap-1">
+                    <span className="text-xs font-medium">{filter.label}:</span>
+                    <span className="text-xs">{filter.value}</span>
+                  </Badge>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
