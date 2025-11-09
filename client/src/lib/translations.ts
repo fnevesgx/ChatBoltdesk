@@ -379,7 +379,7 @@ export const translations: Translations = {
     search_by_number: 'Buscar por número',
     contact_name: 'Nome do Contato',
     search_by_name: 'Buscar por nome',
-    origin_service: 'Serviço de Origem',
+    origin_service: 'Origem',
     select_service: 'Selecione o serviço',
     service_number: 'Nro. Atendimento',
     service_number_placeholder: 'Número do serviço',
