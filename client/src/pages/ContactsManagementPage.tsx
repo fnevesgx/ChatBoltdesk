@@ -197,11 +197,13 @@ export default function ContactsManagementPage() {
     };
 
     const currentSort = sortMap[column];
+    const isActive = orderBy === currentSort.asc || orderBy === currentSort.desc;
+    const iconColor = isActive ? "text-red-500" : "";
     
     if (orderBy === currentSort.asc) {
-      return <ArrowUp className="h-4 w-4 ml-1" />;
+      return <ArrowUp className={`h-4 w-4 ml-1 ${iconColor}`} />;
     } else if (orderBy === currentSort.desc) {
-      return <ArrowDown className="h-4 w-4 ml-1" />;
+      return <ArrowDown className={`h-4 w-4 ml-1 ${iconColor}`} />;
     }
     return <ArrowUpDown className="h-4 w-4 ml-1 opacity-50" />;
   };
