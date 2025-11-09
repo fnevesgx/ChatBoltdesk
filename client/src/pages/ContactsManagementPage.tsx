@@ -272,13 +272,13 @@ export default function ContactsManagementPage() {
   // Função para obter a chave de tradução da coluna ordenada
   const getOrderColumnKey = (orderByValue: string): TranslationKey => {
     const orderMap: { [key: string]: TranslationKey } = {
-      "1": "contact_number", "2": "contact_number",
+      "1": "number", "2": "number",
       "3": "alias", "4": "alias",
       "5": "origin", "6": "origin",
       "7": "attendance", "8": "attendance",
       "9": "tag", "10": "tag"
     };
-    return orderMap[orderByValue] || "contact_number";
+    return orderMap[orderByValue] || "number";
   };
 
   // Função para verificar se a ordenação é crescente ou decrescente
@@ -637,7 +637,7 @@ export default function ContactsManagementPage() {
             </div>
           )}
 
-          {/* Itens por Página + Indicador de Filtros Ativos */}
+          {/* Itens por Página + Ordenação + Filtros Ativos */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 sm:justify-end">
             {/* Itens por Página */}
             <div className="flex items-center gap-2">
@@ -659,6 +659,15 @@ export default function ContactsManagementPage() {
                   <SelectItem value="100">100</SelectItem>
                 </SelectContent>
               </Select>
+            </div>
+
+            {/* Indicador de Ordenação */}
+            <div className="flex flex-wrap items-center gap-2 p-2 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-800" data-testid="ordering-indicator">
+              <span className="text-sm font-medium text-blue-700 dark:text-blue-300">{t("ordering_by")}</span>
+              <Badge variant="outline" className="gap-1 bg-white dark:bg-gray-900 border-blue-300 dark:border-blue-700">
+                <span className="text-xs font-medium text-blue-700 dark:text-blue-300">{t(currentOrderColumn)}</span>
+                <span className="text-xs text-blue-600 dark:text-blue-400">{orderDirectionIcon}</span>
+              </Badge>
             </div>
             
             {/* Indicador de Filtros Ativos */}
