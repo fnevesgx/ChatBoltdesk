@@ -320,7 +320,8 @@ export type TranslationKey =
   | 'items_per_page'
   | 'click_to_sort'
   | 'ascending'
-  | 'descending';
+  | 'descending'
+  | 'filtering_by';
 
 type Translations = {
   [key in Language]: {
