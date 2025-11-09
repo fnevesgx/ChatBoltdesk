@@ -321,7 +321,8 @@ export type TranslationKey =
   | 'click_to_sort'
   | 'ascending'
   | 'descending'
-  | 'filtering_by';
+  | 'filtering_by'
+  | 'ordering_by';
 
 type Translations = {
   [key in Language]: {
@@ -415,6 +416,7 @@ export const translations: Translations = {
     ascending: 'Crescente',
     descending: 'Decrescente',
     filtering_by: 'Filtrando por:',
+    ordering_by: 'Ordenando por:',
     company: 'Empresa',
     companyPlaceholder: 'Digite sua empresa',
     location: 'Localização',
@@ -736,6 +738,7 @@ export const translations: Translations = {
     ascending: 'Ascending',
     descending: 'Descending',
     filtering_by: 'Filtering by:',
+    ordering_by: 'Ordering by:',
     company: 'Company',
     companyPlaceholder: 'Enter your company',
     location: 'Location',
@@ -1057,6 +1060,7 @@ export const translations: Translations = {
     ascending: 'Ascendente',
     descending: 'Descendente',
     filtering_by: 'Filtrando por:',
+    ordering_by: 'Ordenando por:',
     company: 'Empresa',
     companyPlaceholder: 'Introduzca su empresa',
     location: 'Ubicación',
