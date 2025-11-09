@@ -255,7 +255,7 @@ export default function ContactsManagementPage() {
                     <TableHead>{t("number")}</TableHead>
                     <TableHead>{t("alias")}</TableHead>
                     <TableHead>{t("origin")}</TableHead>
-                    <TableHead>{t("service_number")}</TableHead>
+                    <TableHead>{t("attendance")}</TableHead>
                     <TableHead>{t("last_message")}</TableHead>
                     <TableHead>{t("tag")}</TableHead>
                     <TableHead className="text-right">{t("actions")}</TableHead>

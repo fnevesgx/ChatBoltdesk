@@ -294,6 +294,7 @@ export type TranslationKey =
   | 'select_service'
   | 'service_number'
   | 'service_number_placeholder'
+  | 'attendance'
   | 'last_user'
   | 'last_user_placeholder'
   | 'tag'
@@ -382,6 +383,7 @@ export const translations: Translations = {
     select_service: 'Selecione o serviço',
     service_number: 'Número do Serviço',
     service_number_placeholder: 'Número do serviço',
+    attendance: 'Atendimento',
     last_user: 'Último Usuário',
     last_user_placeholder: 'Nome do último usuário',
     tag_placeholder: 'Digite a tag',
@@ -512,7 +514,7 @@ export const translations: Translations = {
     contactInfo: 'Informações do contato',
     close: 'Fechar',
     addTag: 'Adicionar etiqueta',
-    tag: 'Etiqueta',
+    tag: 'Tag',
     selectTag: 'Selecionar etiqueta',
     createNewTag: 'Criar nova etiqueta',
     tagName: 'Nome da etiqueta',
@@ -697,6 +699,7 @@ export const translations: Translations = {
     select_service: 'Select service',
     service_number: 'Service Number',
     service_number_placeholder: 'Service number',
+    attendance: 'Attendance',
     last_user: 'Last User',
     last_user_placeholder: 'Last user name',
     tag_placeholder: 'Enter tag',
@@ -1012,6 +1015,7 @@ export const translations: Translations = {
     select_service: 'Seleccionar servicio',
     service_number: 'Número de Servicio',
     service_number_placeholder: 'Número de servicio',
+    attendance: 'Atención',
     last_user: 'Último Usuario',
     last_user_placeholder: 'Nombre del último usuario',
     tag_placeholder: 'Introducir etiqueta',
