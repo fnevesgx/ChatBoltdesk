@@ -570,41 +570,44 @@ export default function ContactsManagementPage() {
           )}
         </div>
 
-        {/* Indicador de Filtros Ativos */}
-        {hasActiveFilters && (
-          <div className="flex flex-wrap items-center gap-2 p-3 bg-muted/50 rounded-lg border" data-testid="active-filters-indicator">
-            <span className="text-sm font-medium text-muted-foreground">{t("filtering_by")}</span>
-            {activeFilters.map((filter, index) => (
-              <Badge key={index} variant="secondary" className="gap-1">
-                <span className="text-xs font-medium">{filter.label}:</span>
-                <span className="text-xs">{filter.value}</span>
-              </Badge>
-            ))}
-          </div>
-        )}
-
         {/* Controle de Itens por Página e Paginação */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          {/* Itens por Página */}
-          <div className="flex items-center gap-2">
-            <label className="text-sm font-medium whitespace-nowrap">{t("items_per_page")}:</label>
-            <Select
-              value={itemsPerPage.toString()}
-              onValueChange={(value) => {
-                setItemsPerPage(Number(value));
-                setCurrentPage(1);
-              }}
-            >
-              <SelectTrigger className="w-[100px]" data-testid="select-items-per-page">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="10">10</SelectItem>
-                <SelectItem value="20">20</SelectItem>
-                <SelectItem value="50">50</SelectItem>
-                <SelectItem value="100">100</SelectItem>
-              </SelectContent>
-            </Select>
+          {/* Indicador de Filtros Ativos + Itens por Página */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+            {/* Indicador de Filtros Ativos */}
+            {hasActiveFilters && (
+              <div className="flex flex-wrap items-center gap-2 p-2 bg-muted/50 rounded-lg border" data-testid="active-filters-indicator">
+                <span className="text-sm font-medium text-muted-foreground">{t("filtering_by")}</span>
+                {activeFilters.map((filter, index) => (
+                  <Badge key={index} variant="secondary" className="gap-1">
+                    <span className="text-xs font-medium">{filter.label}:</span>
+                    <span className="text-xs">{filter.value}</span>
+                  </Badge>
+                ))}
+              </div>
+            )}
+            
+            {/* Itens por Página */}
+            <div className="flex items-center gap-2">
+              <label className="text-sm font-medium whitespace-nowrap">{t("items_per_page")}:</label>
+              <Select
+                value={itemsPerPage.toString()}
+                onValueChange={(value) => {
+                  setItemsPerPage(Number(value));
+                  setCurrentPage(1);
+                }}
+              >
+                <SelectTrigger className="w-[100px]" data-testid="select-items-per-page">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="10">10</SelectItem>
+                  <SelectItem value="20">20</SelectItem>
+                  <SelectItem value="50">50</SelectItem>
+                  <SelectItem value="100">100</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           {/* Paginação */}
