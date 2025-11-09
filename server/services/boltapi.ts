@@ -648,9 +648,10 @@ export class BoltApiService {
       if (params.ContactName !== undefined && params.ContactName !== null) {
         queryParts.push(`ContactName=${encodeURIComponent(params.ContactName)}`);
       }
-      // 3. ContactOriginService
+      // 3. ContactOriginService (REGRA ESPECIAL: se vazio, enviar "0")
       if (params.ContactOriginService !== undefined && params.ContactOriginService !== null) {
-        queryParts.push(`ContactOriginService=${encodeURIComponent(params.ContactOriginService)}`);
+        const contactOriginValue = params.ContactOriginService === "" ? "0" : params.ContactOriginService;
+        queryParts.push(`ContactOriginService=${encodeURIComponent(contactOriginValue)}`);
       }
       // 4. ContacServicetNumber (typo intencional da API)
       if (params.ContacServicetNumber !== undefined && params.ContacServicetNumber !== null) {

@@ -61,6 +61,28 @@ Preferred communication style: Simple, everyday language.
 -   **Authentication System**: Secure user authentication with session management and integration with the RuBOT platform for user data synchronization.
 -   **Profile Management**: Bidirectional synchronization of user profiles with the RuBOT API, allowing for centralized user data management.
 
+### Contact Management API Integration
+**Critical API Requirements:**
+- Contact search endpoint requires **6 mandatory parameters** in **specific order**
+- Parameter names must be in **English** (not Portuguese)
+- **All 6 search fields must ALWAYS be sent**, even when empty
+- **Parameter Order** (MUST be preserved):
+  1. `ContactNumber` - Contact phone number
+  2. `ContactName` - Contact name/alias
+  3. `ContactOriginService` - Service origin (**SPECIAL RULE: send "0" when empty**)
+  4. `ContacServicetNumber` - Service number (note: intentional typo in API)
+  5. `ContactLastUser` - Last user/attendant
+  6. `ContactTag` - Contact tag
+  7. `OrderBy` - Sort order (default: "1")
+  8. `Skip` - Pagination offset (default: 0)
+  9. `Count` - Items per page (default: 20)
+
+**Implementation Details:**
+- Query string constructed manually to preserve parameter order
+- URLSearchParams NOT used to avoid alphabetical reordering
+- Frontend, backend, and BoltApiService all enforce these rules
+- Special handling: `ContactOriginService` sends "0" instead of empty string when no value provided
+
 ### System Design Choices
 -   **Modularity**: Clear separation between frontend and backend concerns.
 -   **Scalability**: Designed for potential autoscaling and containerization (Docker support).

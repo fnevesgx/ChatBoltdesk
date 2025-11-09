@@ -1489,11 +1489,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Construir parâmetros de filtro com os nomes corretos da API (em inglês)
       // IMPORTANTE: API RuBOT sempre espera receber os 6 campos de pesquisa (mesmo que vazios)
+      // REGRA ESPECIAL: ContactOriginService deve ser "0" quando vazio (não string vazia)
       const params: any = {
         // Campos de pesquisa obrigatórios (sempre enviados, ordem específica)
         ContactNumber: (req.query.ContactNumber as string) || "",
         ContactName: (req.query.ContactName as string) || "",
-        ContactOriginService: (req.query.ContactOriginService as string) || "",
+        ContactOriginService: (req.query.ContactOriginService as string) || "0",
         ContacServicetNumber: (req.query.ContacServicetNumber as string) || "", // Note: typo intencional
         ContactLastUser: (req.query.ContactLastUser as string) || "",
         ContactTag: (req.query.ContactTag as string) || "",
