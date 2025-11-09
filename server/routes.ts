@@ -47,6 +47,13 @@ interface WebSocketConnection {
   socket: WebSocket;
 }
 
+// Schema de validação para webhook de notificações
+const webhookNotificationSchema = z.object({
+  userIds: z.array(z.string().uuid()).min(1, "Pelo menos um userId deve ser fornecido"),
+  message: z.string().optional(),
+  data: z.record(z.any()).optional(),
+});
+
 export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
 
