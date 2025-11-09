@@ -22,6 +22,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Search, Filter, ChevronLeft, ChevronRight, Eye, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import ContactDetailsDialog from "@/components/ContactDetailsDialog";
 
 interface Contact {
@@ -162,6 +167,26 @@ export default function ContactsManagementPage() {
     return <ArrowUpDown className="h-4 w-4 ml-1 opacity-50" />;
   };
 
+  // Função para obter o texto do tooltip de ordenação
+  const getSortTooltip = (column: 'number' | 'alias' | 'origin' | 'attendance' | 'tag') => {
+    const sortMap = {
+      number: { asc: "1", desc: "2" },
+      alias: { asc: "3", desc: "4" },
+      origin: { asc: "5", desc: "6" },
+      attendance: { asc: "7", desc: "8" },
+      tag: { asc: "9", desc: "10" }
+    };
+
+    const currentSort = sortMap[column];
+    
+    if (orderBy === currentSort.asc) {
+      return t("ascending");
+    } else if (orderBy === currentSort.desc) {
+      return t("descending");
+    }
+    return t("click_to_sort");
+  };
+
   const handleViewContact = (contactId: string) => {
     setSelectedContactId(contactId);
     setDialogOpen(true);
@@ -274,30 +299,6 @@ export default function ContactsManagementPage() {
           </CardContent>
         </Card>
 
-        {/* Controle de Itens por Página */}
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <label className="text-sm font-medium whitespace-nowrap">{t("items_per_page")}:</label>
-            <Select
-              value={itemsPerPage.toString()}
-              onValueChange={(value) => {
-                setItemsPerPage(Number(value));
-                setCurrentPage(1);
-              }}
-            >
-              <SelectTrigger className="w-[100px]" data-testid="select-items-per-page">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="10">10</SelectItem>
-                <SelectItem value="20">20</SelectItem>
-                <SelectItem value="50">50</SelectItem>
-                <SelectItem value="100">100</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-
         {/* Resultados - Tabela para Desktop */}
         <Card className="hidden md:block">
           <CardContent className="p-0">
@@ -320,55 +321,90 @@ export default function ContactsManagementPage() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>
-                      <button
-                        onClick={() => handleSort('number')}
-                        className="flex items-center hover:text-foreground transition-colors"
-                        data-testid="sort-number"
-                      >
-                        {t("number")}
-                        {getSortIcon('number')}
-                      </button>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            onClick={() => handleSort('number')}
+                            className="flex items-center hover:text-foreground transition-colors"
+                            data-testid="sort-number"
+                          >
+                            {t("number")}
+                            {getSortIcon('number')}
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{getSortTooltip('number')}</p>
+                        </TooltipContent>
+                      </Tooltip>
                     </TableHead>
                     <TableHead>
-                      <button
-                        onClick={() => handleSort('alias')}
-                        className="flex items-center hover:text-foreground transition-colors"
-                        data-testid="sort-alias"
-                      >
-                        {t("alias")}
-                        {getSortIcon('alias')}
-                      </button>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            onClick={() => handleSort('alias')}
+                            className="flex items-center hover:text-foreground transition-colors"
+                            data-testid="sort-alias"
+                          >
+                            {t("alias")}
+                            {getSortIcon('alias')}
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{getSortTooltip('alias')}</p>
+                        </TooltipContent>
+                      </Tooltip>
                     </TableHead>
                     <TableHead>
-                      <button
-                        onClick={() => handleSort('origin')}
-                        className="flex items-center hover:text-foreground transition-colors"
-                        data-testid="sort-origin"
-                      >
-                        {t("origin")}
-                        {getSortIcon('origin')}
-                      </button>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            onClick={() => handleSort('origin')}
+                            className="flex items-center hover:text-foreground transition-colors"
+                            data-testid="sort-origin"
+                          >
+                            {t("origin")}
+                            {getSortIcon('origin')}
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{getSortTooltip('origin')}</p>
+                        </TooltipContent>
+                      </Tooltip>
                     </TableHead>
                     <TableHead>
-                      <button
-                        onClick={() => handleSort('attendance')}
-                        className="flex items-center hover:text-foreground transition-colors"
-                        data-testid="sort-attendance"
-                      >
-                        {t("attendance")}
-                        {getSortIcon('attendance')}
-                      </button>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            onClick={() => handleSort('attendance')}
+                            className="flex items-center hover:text-foreground transition-colors"
+                            data-testid="sort-attendance"
+                          >
+                            {t("attendance")}
+                            {getSortIcon('attendance')}
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{getSortTooltip('attendance')}</p>
+                        </TooltipContent>
+                      </Tooltip>
                     </TableHead>
                     <TableHead>{t("last_message")}</TableHead>
                     <TableHead>
-                      <button
-                        onClick={() => handleSort('tag')}
-                        className="flex items-center hover:text-foreground transition-colors"
-                        data-testid="sort-tag"
-                      >
-                        {t("tag")}
-                        {getSortIcon('tag')}
-                      </button>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            onClick={() => handleSort('tag')}
+                            className="flex items-center hover:text-foreground transition-colors"
+                            data-testid="sort-tag"
+                          >
+                            {t("tag")}
+                            {getSortIcon('tag')}
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{getSortTooltip('tag')}</p>
+                        </TooltipContent>
+                      </Tooltip>
                     </TableHead>
                     <TableHead className="text-right">{t("actions")}</TableHead>
                   </TableRow>
@@ -466,43 +502,68 @@ export default function ContactsManagementPage() {
           )}
         </div>
 
-        {/* Paginação */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">
-              {t("showing")} {(currentPage - 1) * itemsPerPage + 1} {t("to")}{" "}
-              {Math.min(currentPage * itemsPerPage, totalContacts)} {t("of")}{" "}
-              {totalContacts} {t("contacts")}
-            </p>
-            <div className="flex gap-2">
-              <Button
-                data-testid="button-prev-page"
-                variant="outline"
-                size="sm"
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={currentPage === 1}
-              >
-                <ChevronLeft className="h-4 w-4" />
-                {t("previous")}
-              </Button>
-              <div className="flex items-center gap-2 px-3">
-                <span className="text-sm">
-                  {t("page")} {currentPage} {t("of")} {totalPages}
-                </span>
-              </div>
-              <Button
-                data-testid="button-next-page"
-                variant="outline"
-                size="sm"
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                disabled={currentPage === totalPages}
-              >
-                {t("next")}
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            </div>
+        {/* Controle de Itens por Página e Paginação */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          {/* Itens por Página */}
+          <div className="flex items-center gap-2">
+            <label className="text-sm font-medium whitespace-nowrap">{t("items_per_page")}:</label>
+            <Select
+              value={itemsPerPage.toString()}
+              onValueChange={(value) => {
+                setItemsPerPage(Number(value));
+                setCurrentPage(1);
+              }}
+            >
+              <SelectTrigger className="w-[100px]" data-testid="select-items-per-page">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+                <SelectItem value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
-        )}
+
+          {/* Paginação */}
+          {totalPages > 1 && (
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <p className="text-sm text-muted-foreground text-center sm:text-left">
+                {t("showing")} {(currentPage - 1) * itemsPerPage + 1} {t("to")}{" "}
+                {Math.min(currentPage * itemsPerPage, totalContacts)} {t("of")}{" "}
+                {totalContacts} {t("contacts")}
+              </p>
+              <div className="flex gap-2 justify-center sm:justify-end">
+                <Button
+                  data-testid="button-prev-page"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  disabled={currentPage === 1}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  {t("previous")}
+                </Button>
+                <div className="flex items-center gap-2 px-3">
+                  <span className="text-sm">
+                    {t("page")} {currentPage} {t("of")} {totalPages}
+                  </span>
+                </div>
+                <Button
+                  data-testid="button-next-page"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={currentPage === totalPages}
+                >
+                  {t("next")}
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Contact Details Dialog */}

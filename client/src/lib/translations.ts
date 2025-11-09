@@ -317,7 +317,10 @@ export type TranslationKey =
   | 'previous'
   | 'page'
   | 'next'
-  | 'items_per_page';
+  | 'items_per_page'
+  | 'click_to_sort'
+  | 'ascending'
+  | 'descending';
 
 type Translations = {
   [key in Language]: {
@@ -407,6 +410,9 @@ export const translations: Translations = {
     page: 'Página',
     next: 'Próximo',
     items_per_page: 'Itens por página',
+    click_to_sort: 'Clique aqui para ordenar',
+    ascending: 'Crescente',
+    descending: 'Decrescente',
     company: 'Empresa',
     companyPlaceholder: 'Digite sua empresa',
     location: 'Localização',
@@ -724,6 +730,9 @@ export const translations: Translations = {
     page: 'Page',
     next: 'Next',
     items_per_page: 'Items per page',
+    click_to_sort: 'Click here to sort',
+    ascending: 'Ascending',
+    descending: 'Descending',
     company: 'Company',
     companyPlaceholder: 'Enter your company',
     location: 'Location',
@@ -1041,6 +1050,9 @@ export const translations: Translations = {
     page: 'Página',
     next: 'Siguiente',
     items_per_page: 'Elementos por página',
+    click_to_sort: 'Haga clic aquí para ordenar',
+    ascending: 'Ascendente',
+    descending: 'Descendente',
     company: 'Empresa',
     companyPlaceholder: 'Introduzca su empresa',
     location: 'Ubicación',
