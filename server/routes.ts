@@ -32,6 +32,7 @@ import {
   isAuthenticated,
   hasRubotAuth,
   validateWebhook,
+  validateWebhookSecret,
 } from "./middleware/auth";
 
 // Declaração para estender a sessão do Express

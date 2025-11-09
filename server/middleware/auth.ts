@@ -55,3 +55,35 @@ export function validateWebhook(req: Request, res: Response, next: NextFunction)
   
   return next();
 }
+
+/**
+ * Middleware para validar o secret do webhook de notificações
+ * Verifica o header X-Webhook-Secret contra a variável de ambiente WEBHOOK_SECRET
+ */
+export function validateWebhookSecret(req: Request, res: Response, next: NextFunction) {
+  const providedSecret = req.headers['x-webhook-secret'];
+  const webhookSecret = process.env.WEBHOOK_SECRET;
+  
+  if (!webhookSecret) {
+    console.error('WEBHOOK_SECRET não configurado no servidor');
+    return res.status(500).json({
+      success: false,
+      error: "Configuração de webhook inválida no servidor"
+    });
+  }
+  
+  if (!providedSecret || providedSecret !== webhookSecret) {
+    console.error('Tentativa de acesso não autorizado ao webhook de notificações', {
+      ip: req.ip,
+      path: req.path,
+      hasSecret: !!providedSecret
+    });
+    
+    return res.status(401).json({
+      success: false,
+      error: "Acesso não autorizado. Secret de webhook inválido."
+    });
+  }
+  
+  return next();
+}
