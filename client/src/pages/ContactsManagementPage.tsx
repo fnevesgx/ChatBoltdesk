@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLanguageContext } from "@/lib/LanguageContext";
+import { TranslationKey } from "@/lib/translations";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -267,6 +268,30 @@ export default function ContactsManagementPage() {
 
   const activeFilters = getActiveFilters();
   const hasActiveFilters = activeFilters.length > 0;
+
+  // Função para obter a chave de tradução da coluna ordenada
+  const getOrderColumnKey = (orderByValue: string): TranslationKey => {
+    const orderMap: { [key: string]: TranslationKey } = {
+      "1": "contact_number", "2": "contact_number",
+      "3": "alias", "4": "alias",
+      "5": "origin", "6": "origin",
+      "7": "attendance", "8": "attendance",
+      "9": "tag", "10": "tag"
+    };
+    return orderMap[orderByValue] || "contact_number";
+  };
+
+  // Função para verificar se a ordenação é crescente ou decrescente
+  const getOrderDirection = (orderByValue: string): 'asc' | 'desc' => {
+    const orderNum = parseInt(orderByValue);
+    return orderNum % 2 === 1 ? 'asc' : 'desc';
+  };
+
+  // Obter informações da ordenação atual
+  const currentOrderColumn = getOrderColumnKey(orderBy);
+  const currentOrderDirection = getOrderDirection(orderBy);
+  const orderDirectionText = currentOrderDirection === 'asc' ? t("ascending") : t("descending");
+  const orderDirectionIcon = currentOrderDirection === 'asc' ? '↑' : '↓';
 
   return (
     <div className="h-full overflow-auto bg-background">
