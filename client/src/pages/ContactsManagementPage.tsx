@@ -237,6 +237,35 @@ export default function ContactsManagementPage() {
     return date.toLocaleString();
   };
 
+  // Função para obter os filtros ativos
+  const getActiveFilters = () => {
+    const filters: { label: string; value: string }[] = [];
+    
+    if (appliedContactNumber) {
+      filters.push({ label: t("contact_number"), value: appliedContactNumber });
+    }
+    if (appliedContactName) {
+      filters.push({ label: t("contact_name"), value: appliedContactName });
+    }
+    if (appliedOriginService && appliedOriginService !== "all") {
+      filters.push({ label: t("origin_service"), value: appliedOriginService });
+    }
+    if (appliedServiceNumber) {
+      filters.push({ label: t("service_number"), value: appliedServiceNumber });
+    }
+    if (appliedLastUser) {
+      filters.push({ label: t("last_user"), value: appliedLastUser });
+    }
+    if (appliedTag) {
+      filters.push({ label: t("tag"), value: appliedTag });
+    }
+    
+    return filters;
+  };
+
+  const activeFilters = getActiveFilters();
+  const hasActiveFilters = activeFilters.length > 0;
+
   return (
     <div className="h-full overflow-auto bg-background">
       <div className="p-4 md:p-6 space-y-4 md:space-y-6">
@@ -540,6 +569,19 @@ export default function ContactsManagementPage() {
             ))
           )}
         </div>
+
+        {/* Indicador de Filtros Ativos */}
+        {hasActiveFilters && (
+          <div className="flex flex-wrap items-center gap-2 p-3 bg-muted/50 rounded-lg border" data-testid="active-filters-indicator">
+            <span className="text-sm font-medium text-muted-foreground">{t("filtering_by")}</span>
+            {activeFilters.map((filter, index) => (
+              <Badge key={index} variant="secondary" className="gap-1">
+                <span className="text-xs font-medium">{filter.label}:</span>
+                <span className="text-xs">{filter.value}</span>
+              </Badge>
+            ))}
+          </div>
+        )}
 
         {/* Controle de Itens por Página e Paginação */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
