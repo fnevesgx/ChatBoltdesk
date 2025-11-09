@@ -316,7 +316,8 @@ export type TranslationKey =
   | 'to'
   | 'previous'
   | 'page'
-  | 'next';
+  | 'next'
+  | 'items_per_page';
 
 type Translations = {
   [key in Language]: {
@@ -405,6 +406,7 @@ export const translations: Translations = {
     previous: 'Anterior',
     page: 'Página',
     next: 'Próximo',
+    items_per_page: 'Itens por página',
     company: 'Empresa',
     companyPlaceholder: 'Digite sua empresa',
     location: 'Localização',
@@ -721,6 +723,7 @@ export const translations: Translations = {
     previous: 'Previous',
     page: 'Page',
     next: 'Next',
+    items_per_page: 'Items per page',
     company: 'Company',
     companyPlaceholder: 'Enter your company',
     location: 'Location',
@@ -1037,6 +1040,7 @@ export const translations: Translations = {
     previous: 'Anterior',
     page: 'Página',
     next: 'Siguiente',
+    items_per_page: 'Elementos por página',
     company: 'Empresa',
     companyPlaceholder: 'Introduzca su empresa',
     location: 'Ubicación',

@@ -19,7 +19,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Search, Filter, ChevronLeft, ChevronRight, Eye } from "lucide-react";
+import { Search, Filter, ChevronLeft, ChevronRight, Eye, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import ContactDetailsDialog from "@/components/ContactDetailsDialog";
@@ -50,9 +50,10 @@ export default function ContactsManagementPage() {
   const [lastUser, setLastUser] = useState("");
   const [tag, setTag] = useState("");
   
-  // Paginação
+  // Paginação e Ordenação
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage] = useState(20);
+  const [itemsPerPage, setItemsPerPage] = useState(20);
+  const [orderBy, setOrderBy] = useState("1"); // 1 = Número Crescente (padrão)
   
   // Dialog de detalhes do contato
   const [selectedContactId, setSelectedContactId] = useState<string | null>(null);
@@ -71,7 +72,7 @@ export default function ContactsManagementPage() {
     params.append("ContactLastUser", lastUser || "");
     params.append("ContactTag", tag || "");
     // Parâmetros de paginação e ordenação
-    params.append("OrderBy", "1");
+    params.append("OrderBy", orderBy);
     params.append("Skip", ((currentPage - 1) * itemsPerPage).toString());
     params.append("Count", itemsPerPage.toString());
     return params.toString();
@@ -117,6 +118,48 @@ export default function ContactsManagementPage() {
     setLastUser("");
     setTag("");
     setCurrentPage(1);
+    setOrderBy("1");
+  };
+
+  // Função para alternar ordenação de uma coluna
+  const handleSort = (column: 'number' | 'alias' | 'origin' | 'attendance' | 'tag') => {
+    const sortMap = {
+      number: { asc: "1", desc: "2" },
+      alias: { asc: "3", desc: "4" },
+      origin: { asc: "5", desc: "6" },
+      attendance: { asc: "7", desc: "8" },
+      tag: { asc: "9", desc: "10" }
+    };
+
+    const currentSort = sortMap[column];
+    // Se já está ordenando por essa coluna em modo crescente, muda para decrescente
+    // Se já está em decrescente ou não está ordenando por essa coluna, volta para crescente
+    if (orderBy === currentSort.asc) {
+      setOrderBy(currentSort.desc);
+    } else {
+      setOrderBy(currentSort.asc);
+    }
+    setCurrentPage(1); // Resetar para primeira página ao ordenar
+  };
+
+  // Função para obter o ícone de ordenação
+  const getSortIcon = (column: 'number' | 'alias' | 'origin' | 'attendance' | 'tag') => {
+    const sortMap = {
+      number: { asc: "1", desc: "2" },
+      alias: { asc: "3", desc: "4" },
+      origin: { asc: "5", desc: "6" },
+      attendance: { asc: "7", desc: "8" },
+      tag: { asc: "9", desc: "10" }
+    };
+
+    const currentSort = sortMap[column];
+    
+    if (orderBy === currentSort.asc) {
+      return <ArrowUp className="h-4 w-4 ml-1" />;
+    } else if (orderBy === currentSort.desc) {
+      return <ArrowDown className="h-4 w-4 ml-1" />;
+    }
+    return <ArrowUpDown className="h-4 w-4 ml-1 opacity-50" />;
   };
 
   const handleViewContact = (contactId: string) => {
@@ -231,6 +274,30 @@ export default function ContactsManagementPage() {
           </CardContent>
         </Card>
 
+        {/* Controle de Itens por Página */}
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <label className="text-sm font-medium whitespace-nowrap">{t("items_per_page")}:</label>
+            <Select
+              value={itemsPerPage.toString()}
+              onValueChange={(value) => {
+                setItemsPerPage(Number(value));
+                setCurrentPage(1);
+              }}
+            >
+              <SelectTrigger className="w-[100px]" data-testid="select-items-per-page">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10</SelectItem>
+                <SelectItem value="20">20</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+                <SelectItem value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
         {/* Resultados - Tabela para Desktop */}
         <Card className="hidden md:block">
           <CardContent className="p-0">
@@ -252,12 +319,57 @@ export default function ContactsManagementPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>{t("number")}</TableHead>
-                    <TableHead>{t("alias")}</TableHead>
-                    <TableHead>{t("origin")}</TableHead>
-                    <TableHead>{t("attendance")}</TableHead>
+                    <TableHead>
+                      <button
+                        onClick={() => handleSort('number')}
+                        className="flex items-center hover:text-foreground transition-colors"
+                        data-testid="sort-number"
+                      >
+                        {t("number")}
+                        {getSortIcon('number')}
+                      </button>
+                    </TableHead>
+                    <TableHead>
+                      <button
+                        onClick={() => handleSort('alias')}
+                        className="flex items-center hover:text-foreground transition-colors"
+                        data-testid="sort-alias"
+                      >
+                        {t("alias")}
+                        {getSortIcon('alias')}
+                      </button>
+                    </TableHead>
+                    <TableHead>
+                      <button
+                        onClick={() => handleSort('origin')}
+                        className="flex items-center hover:text-foreground transition-colors"
+                        data-testid="sort-origin"
+                      >
+                        {t("origin")}
+                        {getSortIcon('origin')}
+                      </button>
+                    </TableHead>
+                    <TableHead>
+                      <button
+                        onClick={() => handleSort('attendance')}
+                        className="flex items-center hover:text-foreground transition-colors"
+                        data-testid="sort-attendance"
+                      >
+                        {t("attendance")}
+                        {getSortIcon('attendance')}
+                      </button>
+                    </TableHead>
                     <TableHead>{t("last_message")}</TableHead>
-                    <TableHead>{t("tag")}</TableHead>
+                    <TableHead>
+                      <button
+                        onClick={() => handleSort('tag')}
+                        className="flex items-center hover:text-foreground transition-colors"
+                        data-testid="sort-tag"
+                      >
+                        {t("tag")}
+                        {getSortIcon('tag')}
+                      </button>
+                    </TableHead>
                     <TableHead className="text-right">{t("actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
