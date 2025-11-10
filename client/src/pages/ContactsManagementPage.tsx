@@ -124,8 +124,10 @@ export default function ContactsManagementPage() {
     }
   }
   
-  const totalContacts = contacts.length;
-  const totalPages = Math.ceil(totalContacts / itemsPerPage);
+  // Lógica de paginação forward-looking:
+  // Se a API retorna exatamente itemsPerPage itens, provavelmente há mais páginas
+  // Se retorna menos, estamos na última página
+  const hasNextPage = contacts.length === itemsPerPage;
 
   const handleSearch = () => {
     // Verifica se os filtros mudaram
@@ -633,46 +635,8 @@ export default function ContactsManagementPage() {
 
         {/* Paginação e Controles */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          {/* Paginação */}
-          {totalPages > 1 && (
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <p className="text-sm text-muted-foreground text-center sm:text-left">
-                {t("showing")} {(currentPage - 1) * itemsPerPage + 1} {t("to")}{" "}
-                {Math.min(currentPage * itemsPerPage, totalContacts)} {t("of")}{" "}
-                {totalContacts} {t("contacts")}
-              </p>
-              <div className="flex gap-2 justify-center sm:justify-start">
-                <Button
-                  data-testid="button-prev-page"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  disabled={currentPage === 1}
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                  {t("previous")}
-                </Button>
-                <div className="flex items-center gap-2 px-3">
-                  <span className="text-sm">
-                    {t("page")} {currentPage} {t("of")} {totalPages}
-                  </span>
-                </div>
-                <Button
-                  data-testid="button-next-page"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={currentPage === totalPages}
-                >
-                  {t("next")}
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* Itens por Página + Ordenação + Filtros Ativos */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 sm:justify-end">
+          {/* Itens por Página + Ordenação + Filtros Ativos (lado esquerdo/cima) */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
             {/* Itens por Página */}
             <div className="flex items-center gap-2">
               <label className="text-sm font-medium whitespace-nowrap">{t("items_per_page")}:</label>
@@ -718,6 +682,37 @@ export default function ContactsManagementPage() {
               </div>
             )}
           </div>
+
+          {/* Paginação (lado direito/baixo) */}
+          {contacts.length > 0 && (
+            <div className="flex gap-2 justify-center sm:justify-end" data-testid="pagination-controls">
+              <Button
+                data-testid="button-prev-page"
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+              >
+                <ChevronLeft className="h-4 w-4" />
+                {t("previous")}
+              </Button>
+              <div className="flex items-center gap-2 px-3 border rounded-md bg-background">
+                <span className="text-sm font-medium" data-testid="current-page-indicator">
+                  {t("page")} {currentPage}
+                </span>
+              </div>
+              <Button
+                data-testid="button-next-page"
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentPage((p) => p + 1)}
+                disabled={!hasNextPage}
+              >
+                {t("next")}
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
         </div>
       </div>
 
