@@ -55,6 +55,7 @@ export type WebSocketEventType =
   | 'new_message' 
   | 'message_sent' 
   | 'transcription_complete'
+  | 'webhook_notification'
   | 'ping'
   | 'pong'
   | 'auth_error'
@@ -266,6 +267,7 @@ export class WebSocketService {
       case 'new_message':
       case 'message_sent':
       case 'transcription_complete':
+      case 'webhook_notification':
         // Adicionar mensagem à fila para processamento em lote
         this.addToPendingMessages(message);
         break;
