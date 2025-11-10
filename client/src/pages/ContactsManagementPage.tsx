@@ -684,7 +684,8 @@ export default function ContactsManagementPage() {
           </div>
 
           {/* Paginação (lado direito/baixo) */}
-          {contacts.length > 0 && (
+          {/* Mostrar controles sempre que há contatos OU quando estamos além da página 1 */}
+          {(contacts.length > 0 || currentPage > 1) && (
             <div className="flex gap-2 justify-center sm:justify-end" data-testid="pagination-controls">
               <Button
                 data-testid="button-prev-page"
