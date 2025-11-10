@@ -84,6 +84,35 @@ Preferred communication style: Simple, everyday language.
 - Frontend, backend, and BoltApiService all enforce these rules
 - Special handling: `ContactOriginService` sends "0" instead of empty string when no value provided
 
+**Contact Details View/Edit Feature:**
+- Implemented separate "Visualizar" and "Editar" buttons in Contacts Management grid
+- Desktop view: Two ghost buttons side-by-side in actions column
+- Mobile view: Two icon-only ghost buttons
+- ContactDetailsDialog supports `initialMode` prop ("view" or "edit")
+- View mode: Read-only display with "Editar" button to switch to edit mode
+- Edit mode: Editable fields (name, service number, last user, tag) with "Salvar"/"Cancelar" buttons
+- Contact number is always read-only (cannot be edited)
+
+**Known Issue: API RuBOT Contact Details 404:**
+- **Symptom**: GET `/Contact/{campanhaGuid}/{contactId}` returns HTTP 200 but with empty contact and error message "Contato não localizado com o ID informado"
+- **Context**: Same `id_contato` (UUID) appears correctly in list endpoint but fails in details endpoint
+- **Current implementation**: 
+  - Endpoint: `GET https://desenvolvimento.rubot.com.br/desenvolvimento/Boltapi/chat/v1/Contact/{campanhaGuid}/{contactId}`
+  - Using `id_contato` field from list response as `contactId` parameter
+- **Error handling**: 
+  - Backend logs debug info (contactId, campanhaGuid, userGuid)
+  - Backend returns 404 status when Contact is empty
+  - Frontend shows user-friendly error message with contact ID for debugging
+- **Possible causes**:
+  1. API expects different identifier (e.g., `id_atendimento`, `numero_contato`, or another GUID field)
+  2. API requires additional context parameters not currently sent
+  3. Mismatch between list and detail endpoints' identifier formats
+- **Next diagnostic steps**:
+  1. Test cURL with each candidate identifier from list response
+  2. Verify API documentation or contact RuBOT support for correct identifier
+  3. Check if detail endpoint requires campaign context in different format
+  4. Confirm if contact must be in specific state/status to be retrieved via details endpoint
+
 ### Webhook Notifications System
 **Production Server Integration:**
 - Endpoint: `POST /api/webhooks/notifications`
