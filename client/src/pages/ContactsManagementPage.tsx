@@ -50,6 +50,15 @@ interface ContactsResponse {
   Messages: any[];
 }
 
+// Mapeamento de serviços para valores numéricos conforme API RuBOT
+const SERVICE_TO_NUMBER_MAP: Record<string, string> = {
+  "WhatsApp": "1",
+  "Facebook": "2",
+  "Telegram": "3",
+  "ChatWeb": "5",
+  "Instagram": "6",
+};
+
 export default function ContactsManagementPage() {
   const { t } = useLanguageContext();
   
@@ -89,7 +98,14 @@ export default function ContactsManagementPage() {
     // Campos de pesquisa obrigatórios (sempre enviados, mesmo vazios, na ordem correta)
     params.append("ContactNumber", appliedContactNumber || "");
     params.append("ContactName", appliedContactName || "");
-    params.append("ContactOriginService", (appliedOriginService && appliedOriginService !== "all") ? appliedOriginService : "");
+    
+    // ContactOriginService: mapear nome do serviço para número, ou "0" quando vazio
+    let serviceValue = "0"; // Valor padrão quando vazio
+    if (appliedOriginService && appliedOriginService !== "all") {
+      serviceValue = SERVICE_TO_NUMBER_MAP[appliedOriginService] || "0";
+    }
+    params.append("ContactOriginService", serviceValue);
+    
     params.append("ContacServicetNumber", appliedServiceNumber || ""); // Note: typo intencional da API
     params.append("ContactLastUser", appliedLastUser || "");
     params.append("ContactTag", appliedTag || "");
@@ -376,11 +392,11 @@ export default function ContactsManagementPage() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Todos</SelectItem>
-                    <SelectItem value="WhatsApp">WhatsApp</SelectItem>
+                    <SelectItem value="ChatWeb">ChatWeb</SelectItem>
+                    <SelectItem value="Facebook">Facebook</SelectItem>
                     <SelectItem value="Instagram">Instagram</SelectItem>
                     <SelectItem value="Telegram">Telegram</SelectItem>
-                    <SelectItem value="Facebook">Facebook</SelectItem>
-                    <SelectItem value="WebChat">WebChat</SelectItem>
+                    <SelectItem value="WhatsApp">WhatsApp</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
