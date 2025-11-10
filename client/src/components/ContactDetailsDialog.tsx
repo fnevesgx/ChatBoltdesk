@@ -45,18 +45,20 @@ interface ContactDetailsDialogProps {
   contactId: string | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  initialMode?: "view" | "edit";
 }
 
 export default function ContactDetailsDialog({
   contactId,
   open,
   onOpenChange,
+  initialMode = "view",
 }: ContactDetailsDialogProps) {
   const { t } = useLanguageContext();
   const { toast } = useToast();
   
   // Estado para modo de visualização/edição
-  const [isEditMode, setIsEditMode] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(initialMode === "edit");
   
   // Estados para campos editáveis
   const [contactName, setContactName] = useState("");
@@ -65,12 +67,20 @@ export default function ContactDetailsDialog({
   const [contactTag, setContactTag] = useState("");
 
   // Buscar detalhes do contato
-  const { data, isLoading, refetch } = useQuery<{ Contact: Contact; Messages: any[] }>({
+  const { data, isLoading, error, refetch } = useQuery<{ Contact: Contact; Messages: any[] }>({
     queryKey: [`/api/contacts/manage/${contactId}`],
     enabled: !!contactId && open,
   });
 
   const contact = data?.Contact;
+  const hasError = error || (data && (!contact || !contact.id_contato));
+
+  // Resetar modo de edição quando abrir o dialog com novo modo inicial
+  useEffect(() => {
+    if (open) {
+      setIsEditMode(initialMode === "edit");
+    }
+  }, [open, initialMode]);
 
   // Atualizar estados quando os dados do contato forem carregados
   useEffect(() => {
@@ -163,6 +173,18 @@ export default function ContactDetailsDialog({
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-10 w-full" />
+          </div>
+        ) : hasError ? (
+          <div className="py-8 text-center">
+            <div className="text-destructive mb-2">
+              ⚠️ Não foi possível carregar os dados do contato
+            </div>
+            <p className="text-sm text-muted-foreground">
+              O contato pode não existir ou você não tem permissão para visualizá-lo.
+            </p>
+            <p className="text-xs text-muted-foreground mt-2">
+              ID do contato: {contactId}
+            </p>
           </div>
         ) : contact ? (
           <div className="space-y-6 py-4">

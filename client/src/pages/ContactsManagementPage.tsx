@@ -25,7 +25,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { Search, Filter, ChevronLeft, ChevronRight, Eye, ArrowUpDown, ArrowUp, ArrowDown, ChevronDown, ChevronUp } from "lucide-react";
+import { Search, Filter, ChevronLeft, ChevronRight, Eye, Edit, ArrowUpDown, ArrowUp, ArrowDown, ChevronDown, ChevronUp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -86,6 +86,7 @@ export default function ContactsManagementPage() {
   // Dialog de detalhes do contato
   const [selectedContactId, setSelectedContactId] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogMode, setDialogMode] = useState<"view" | "edit">("view");
   
   // Estado para controlar se os filtros estão expandidos
   const [filtersExpanded, setFiltersExpanded] = useState(true);
@@ -257,6 +258,13 @@ export default function ContactsManagementPage() {
 
   const handleViewContact = (contactId: string) => {
     setSelectedContactId(contactId);
+    setDialogMode("view");
+    setDialogOpen(true);
+  };
+
+  const handleEditContact = (contactId: string) => {
+    setSelectedContactId(contactId);
+    setDialogMode("edit");
     setDialogOpen(true);
   };
 
@@ -580,16 +588,28 @@ export default function ContactsManagementPage() {
                         )}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button
-                          data-testid={`button-view-${contact.id_contato}`}
-                          variant="ghost"
-                          size="sm"
-                          className="gap-1"
-                          onClick={() => handleViewContact(contact.id_contato)}
-                        >
-                          <Eye className="h-4 w-4" />
-                          {t("view")}
-                        </Button>
+                        <div className="flex gap-1 justify-end">
+                          <Button
+                            data-testid={`button-view-${contact.id_contato}`}
+                            variant="ghost"
+                            size="sm"
+                            className="gap-1"
+                            onClick={() => handleViewContact(contact.id_contato)}
+                          >
+                            <Eye className="h-4 w-4" />
+                            {t("view")}
+                          </Button>
+                          <Button
+                            data-testid={`button-edit-${contact.id_contato}`}
+                            variant="ghost"
+                            size="sm"
+                            className="gap-1"
+                            onClick={() => handleEditContact(contact.id_contato)}
+                          >
+                            <Edit className="h-4 w-4" />
+                            {t("edit")}
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -634,14 +654,24 @@ export default function ContactsManagementPage() {
                         {contact.alias_contato || t("no_name")}
                       </div>
                     </div>
-                    <Button
-                      data-testid={`button-view-mobile-${contact.id_contato}`}
-                      size="sm"
-                      onClick={() => handleViewContact(contact.id_contato)}
-                    >
-                      <Eye className="h-4 w-4 mr-1" />
-                      {t("view")}
-                    </Button>
+                    <div className="flex gap-1">
+                      <Button
+                        data-testid={`button-view-mobile-${contact.id_contato}`}
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleViewContact(contact.id_contato)}
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        data-testid={`button-edit-mobile-${contact.id_contato}`}
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleEditContact(contact.id_contato)}
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -738,6 +768,7 @@ export default function ContactsManagementPage() {
         contactId={selectedContactId}
         open={dialogOpen}
         onOpenChange={setDialogOpen}
+        initialMode={dialogMode}
       />
     </div>
   );

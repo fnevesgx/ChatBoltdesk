@@ -1637,11 +1637,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         const contactId = req.params.contactId;
 
+        console.log(`[DEBUG] Buscando detalhes do contato:`);
+        console.log(`  - contactId recebido: ${contactId}`);
+        console.log(`  - campanhaGuid: ${campanhaGuid}`);
+        console.log(`  - userGuid: ${user.rubotAuth?.userGuid}`);
+
         // Buscar dados do contato via API
         const result = await boltApiService.getContactById(
           campanhaGuid,
           contactId,
         );
+
+        console.log(`[DEBUG] Resposta da API RuBOT:`, {
+          hasContact: !!result.Contact,
+          contactIdRetornado: result.Contact?.id_contato,
+          hasMessages: result.Messages?.length > 0,
+          firstMessage: result.Messages?.[0],
+        });
+
+        // Se o contato retornado está vazio (404 da API RuBOT), retornar erro amigável
+        if (!result.Contact || !result.Contact.id_contato) {
+          console.warn(`[WARN] API RuBOT retornou contato vazio para ID: ${contactId}`);
+          console.warn(`[WARN] Messages da API:`, result.Messages);
+          return res.status(404).json({
+            error: "Contato não encontrado",
+            messages: result.Messages,
+            debug: {
+              contactId,
+              campanhaGuid,
+            }
+          });
+        }
 
         res.json(result);
       } catch (error) {
