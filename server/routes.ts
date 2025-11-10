@@ -50,7 +50,9 @@ interface WebSocketConnection {
 
 // Schema de validação para webhook de notificações
 const webhookNotificationSchema = z.object({
-  userIds: z.array(z.string().uuid()).min(1, "Pelo menos um userId deve ser fornecido"),
+  userIds: z
+    .array(z.string().uuid())
+    .min(1, "Pelo menos um userId deve ser fornecido"),
   message: z.string().optional(),
   data: z.record(z.any()).optional(),
 });
@@ -77,13 +79,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   };
 
   // Helper function to get user by ID (supports both numeric ID and rubotUserId)
-  const getUserByIdOrRubotId = async (identifier: string): Promise<User | undefined> => {
+  const getUserByIdOrRubotId = async (
+    identifier: string,
+  ): Promise<User | undefined> => {
     // Check if it's a purely numeric ID (legacy) using strict regex
     if (/^\d+$/.test(identifier)) {
       const numericId = parseInt(identifier);
       return await storage.getUser(numericId);
     }
-    
+
     // Otherwise, treat as rubotUserId (UUID format)
     return await storage.getUserByRubotUserId(identifier);
   };
@@ -121,7 +125,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       ) {
         return res.status(401).json({
           error: "SESSION_EXPIRED",
-          message: "Sessão inválida ou expirada. Faça login novamente para continuar.",
+          message:
+            "Sessão inválida ou expirada. Faça login novamente para continuar.",
         });
       }
     }
@@ -180,8 +185,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Autenticação inicial do usuário
         if (data.type === "auth") {
           // Validate that userId exists and is not undefined/null
-          if (!data.userId || data.userId === 'undefined' || data.userId === 'null') {
-            log(`Tentativa de autenticação WebSocket com ID inválido ou vazio`, "express");
+          if (
+            !data.userId ||
+            data.userId === "undefined" ||
+            data.userId === "null"
+          ) {
+            log(
+              `Tentativa de autenticação WebSocket com ID inválido ou vazio`,
+              "express",
+            );
             ws.send(
               JSON.stringify({
                 type: "auth_error",
@@ -210,8 +222,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
           // Verificar authToken
           const authToken = data.authToken;
-          if (authToken !== process.env.SESSION_SECRET && authToken !== "boltdesk-secret-key") {
-            log(`Tentativa de autenticação WebSocket inválida para usuário ${userIdentifier}`, "express");
+          if (
+            authToken !== process.env.SESSION_SECRET &&
+            authToken !== "boltdesk-secret-key"
+          ) {
+            log(
+              `Tentativa de autenticação WebSocket inválida para usuário ${userIdentifier}`,
+              "express",
+            );
             ws.send(
               JSON.stringify({
                 type: "auth_error",
@@ -225,9 +243,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // CRITICAL: Verify user exists before allowing connection
           try {
             const user = await getUserByIdOrRubotId(userIdentifier);
-            
+
             if (!user) {
-              log(`Usuário ${userIdentifier} não encontrado no banco de dados - fechando conexão`, "express");
+              log(
+                `Usuário ${userIdentifier} não encontrado no banco de dados - fechando conexão`,
+                "express",
+              );
               ws.send(
                 JSON.stringify({
                   type: "auth_error",
@@ -244,10 +265,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // Criar conexão para o usuário
             connectionInfo = { userIdentifier, socket: ws };
             connections.push(connectionInfo);
-            
+
             // Log usando rubotUserId se for UUID, caso contrário mostra como ID legado
-            const displayId = userIdentifier.match(/^[a-f0-9-]{36}$/i) 
-              ? userIdentifier 
+            const displayId = userIdentifier.match(/^[a-f0-9-]{36}$/i)
+              ? userIdentifier
               : `ID:${userIdentifier}`;
             log(`Usuário ${displayId} autenticado via WebSocket`, "express");
 
@@ -259,7 +280,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
               }),
             );
           } catch (error) {
-            log(`Erro ao verificar usuário ${userIdentifier}: ${error}`, "express");
+            log(
+              `Erro ao verificar usuário ${userIdentifier}: ${error}`,
+              "express",
+            );
             ws.send(
               JSON.stringify({
                 type: "auth_error",
@@ -282,15 +306,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         );
         if (index !== -1) {
           connections.splice(index, 1);
-          
+
           // Log usando rubotUserId se for UUID, caso contrário mostra como ID legado
-          const displayId = connectionInfo.userIdentifier.match(/^[a-f0-9-]{36}$/i) 
-            ? connectionInfo.userIdentifier 
+          const displayId = connectionInfo.userIdentifier.match(
+            /^[a-f0-9-]{36}$/i,
+          )
+            ? connectionInfo.userIdentifier
             : `ID:${connectionInfo.userIdentifier}`;
-          log(
-            `Usuário ${displayId} desconectado do WebSocket`,
-            "express",
-          );
+          log(`Usuário ${displayId} desconectado do WebSocket`, "express");
         }
       }
     });
@@ -321,15 +344,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Configure multer for avatar uploads (disk storage)
   const avatarStorage = multer.diskStorage({
     destination: (req, file, cb) => {
-      const uploadDir = path.join(process.cwd(), 'server/public/uploads/avatars');
+      const uploadDir = path.join(
+        process.cwd(),
+        "server/public/uploads/avatars",
+      );
       cb(null, uploadDir);
     },
     filename: (req, file, cb) => {
-      const userId = (req.user as User)?.id || 'unknown';
+      const userId = (req.user as User)?.id || "unknown";
       const timestamp = Date.now();
       const ext = path.extname(file.originalname);
       cb(null, `user-${userId}-${timestamp}${ext}`);
-    }
+    },
   });
 
   const uploadAvatar = multer({
@@ -338,41 +364,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
       fileSize: 5 * 1024 * 1024, // 5MB limit
     },
     fileFilter: (req, file, cb) => {
-      const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+      const allowedTypes = ["image/jpeg", "image/png", "image/gif"];
       if (allowedTypes.includes(file.mimetype)) {
         cb(null, true);
       } else {
-        cb(new Error('Tipo de arquivo inválido. Apenas JPEG, PNG e GIF são permitidos.'));
+        cb(
+          new Error(
+            "Tipo de arquivo inválido. Apenas JPEG, PNG e GIF são permitidos.",
+          ),
+        );
       }
-    }
+    },
   });
 
   // API routes - require authentication
-  
+
   // Endpoint para upload de avatar
-  app.post("/api/upload/avatar", ensureAuthenticated, uploadAvatar.single('avatar'), async (req, res) => {
-    try {
-      if (!req.file) {
-        return res.status(400).json({ message: "Nenhum arquivo enviado" });
+  app.post(
+    "/api/upload/avatar",
+    ensureAuthenticated,
+    uploadAvatar.single("avatar"),
+    async (req, res) => {
+      try {
+        if (!req.file) {
+          return res.status(400).json({ message: "Nenhum arquivo enviado" });
+        }
+
+        // Construir URL pública do avatar
+        const protocol = req.protocol;
+        const host = req.get("host");
+        const avatarUrl = `${protocol}://${host}/uploads/avatars/${req.file.filename}`;
+
+        log(`Avatar uploaded: ${avatarUrl}`, "express");
+
+        res.json({
+          url: avatarUrl,
+          filename: req.file.filename,
+          size: req.file.size,
+        });
+      } catch (error) {
+        console.error("Erro no upload do avatar:", error);
+        res.status(500).json({ message: "Erro ao fazer upload do avatar" });
       }
-
-      // Construir URL pública do avatar
-      const protocol = req.protocol;
-      const host = req.get('host');
-      const avatarUrl = `${protocol}://${host}/uploads/avatars/${req.file.filename}`;
-
-      log(`Avatar uploaded: ${avatarUrl}`, "express");
-
-      res.json({ 
-        url: avatarUrl,
-        filename: req.file.filename,
-        size: req.file.size
-      });
-    } catch (error) {
-      console.error('Erro no upload do avatar:', error);
-      res.status(500).json({ message: "Erro ao fazer upload do avatar" });
-    }
-  });
+    },
+  );
 
   app.get("/api/users/:id", ensureAuthenticated, async (req, res) => {
     const user = await getUserByIdOrRubotId(req.params.id);
@@ -399,19 +434,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     try {
       const boltApiService = BoltApiService.fromUser(req, user);
-      
+
       if (!boltApiService) {
-        return res.status(500).json({ message: "Falha ao inicializar serviço de API" });
+        return res
+          .status(500)
+          .json({ message: "Falha ao inicializar serviço de API" });
       }
 
       // Buscar dados do usuário na API RuBOT
-      const rubotUserData = await boltApiService.getUserById(user.rubotAuth.userGuid);
+      const rubotUserData = await boltApiService.getUserById(
+        user.rubotAuth.userGuid,
+      );
 
       // Mapear dados do formato RuBOT para o formato Boltdesk
       const mappedData = {
         fullName: rubotUserData.UserName,
         nickname: rubotUserData.UserNickName,
-        countryCode: rubotUserData.UserCountryPhone ? `+${rubotUserData.UserCountryPhone}` : null,
+        countryCode: rubotUserData.UserCountryPhone
+          ? `+${rubotUserData.UserCountryPhone}`
+          : null,
         phone: rubotUserData.UserNumberWhatsapp,
         avatar: rubotUserData.URLAvatar,
         email: rubotUserData.UserEmail,
@@ -424,7 +465,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(mappedData);
     } catch (error) {
       console.error("Error fetching user data from RuBOT:", error);
-      
+
       // Verificar se é um erro de autenticação
       if (
         error instanceof Error &&
@@ -433,101 +474,111 @@ export async function registerRoutes(app: Express): Promise<Server> {
       ) {
         return handleApiError(error, req, res);
       }
-      
+
       // Para outros erros, retornar erro genérico
       res.status(500).json({ message: "Erro ao buscar dados do usuário" });
     }
   });
 
   // Endpoint para alterar senha do usuário
-  app.post("/api/users/:id/change-password", ensureAuthenticated, async (req, res) => {
-    const user = await getUserByIdOrRubotId(req.params.id);
-    if (!user) {
-      return res.status(404).json({ message: "User not found" });
-    }
-
-    try {
-      const { newPassword, confirmPassword } = req.body;
-      
-      if (!newPassword) {
-        return res.status(400).json({ message: "New password is required" });
+  app.post(
+    "/api/users/:id/change-password",
+    ensureAuthenticated,
+    async (req, res) => {
+      const user = await getUserByIdOrRubotId(req.params.id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
       }
 
-      if (!confirmPassword) {
-        return res.status(400).json({ message: "Password confirmation is required" });
-      }
+      try {
+        const { newPassword, confirmPassword } = req.body;
 
-      if (newPassword !== confirmPassword) {
-        return res.status(400).json({ message: "Passwords do not match" });
-      }
-
-      if (newPassword.length < 8) {
-        return res.status(400).json({ message: "Password must be at least 8 characters long" });
-      }
-
-      // Se o usuário está autenticado via RuBOT, usar a API do RuBOT para alterar senha
-      if (user.rubotAuth && user.rubotAuth.userGuid && user.rubotAuth.token) {
-        const boltApiService = BoltApiService.fromUser(req, user);
-        
-        if (!boltApiService) {
-          console.error("Não foi possível criar o serviço BoltApi");
-          return res.status(500).json({
-            message: "Não foi possível processar a solicitação. Verifique sua autenticação.",
-          });
+        if (!newPassword) {
+          return res.status(400).json({ message: "New password is required" });
         }
 
-        try {
-          const result = await boltApiService.changeUserPassword(
-            user.rubotAuth.userGuid,
-            newPassword,
-            confirmPassword,
-          );
+        if (!confirmPassword) {
+          return res
+            .status(400)
+            .json({ message: "Password confirmation is required" });
+        }
 
-          // Verificar se houve erro retornado pela API
-          if (result.Erro) {
-            console.error("Erro retornado pela API RuBOT:", result.Erro);
-            return res.status(400).json({ 
-              message: result.Erro || "Erro ao alterar senha" 
+        if (newPassword !== confirmPassword) {
+          return res.status(400).json({ message: "Passwords do not match" });
+        }
+
+        if (newPassword.length < 8) {
+          return res
+            .status(400)
+            .json({ message: "Password must be at least 8 characters long" });
+        }
+
+        // Se o usuário está autenticado via RuBOT, usar a API do RuBOT para alterar senha
+        if (user.rubotAuth && user.rubotAuth.userGuid && user.rubotAuth.token) {
+          const boltApiService = BoltApiService.fromUser(req, user);
+
+          if (!boltApiService) {
+            console.error("Não foi possível criar o serviço BoltApi");
+            return res.status(500).json({
+              message:
+                "Não foi possível processar a solicitação. Verifique sua autenticação.",
             });
           }
 
-          // Também atualizar a senha localmente com hash
-          const hashedPassword = await hashPassword(newPassword);
-          await storage.updateUser(user.id, { password: hashedPassword });
+          try {
+            const result = await boltApiService.changeUserPassword(
+              user.rubotAuth.userGuid,
+              newPassword,
+              confirmPassword,
+            );
 
-          return res.json({ 
-            message: result.MessageStatus || "Password changed successfully" 
-          });
-        } catch (error: any) {
-          console.error("Erro ao alterar senha via RuBOT API:", error);
-          
-          // Verificar se é um erro de autenticação/sessão expirada
-          if (
-            error instanceof Error &&
-            (error.name === "AuthenticationError" ||
-              error.message.includes("SESSION_EXPIRED") ||
-              error.message.toLowerCase().includes("401"))
-          ) {
-            return handleApiError(error, req, res);
+            // Verificar se houve erro retornado pela API
+            if (result.Erro) {
+              console.error("Erro retornado pela API RuBOT:", result.Erro);
+              return res.status(400).json({
+                message: result.Erro || "Erro ao alterar senha",
+              });
+            }
+
+            // Também atualizar a senha localmente com hash
+            const hashedPassword = await hashPassword(newPassword);
+            await storage.updateUser(user.id, { password: hashedPassword });
+
+            return res.json({
+              message: result.MessageStatus || "Password changed successfully",
+            });
+          } catch (error: any) {
+            console.error("Erro ao alterar senha via RuBOT API:", error);
+
+            // Verificar se é um erro de autenticação/sessão expirada
+            if (
+              error instanceof Error &&
+              (error.name === "AuthenticationError" ||
+                error.message.includes("SESSION_EXPIRED") ||
+                error.message.toLowerCase().includes("401"))
+            ) {
+              return handleApiError(error, req, res);
+            }
+
+            // Para outros erros, retornar erro genérico
+            return res.status(500).json({
+              message:
+                error.message || "Erro ao alterar senha. Tente novamente.",
+            });
           }
-          
-          // Para outros erros, retornar erro genérico
-          return res.status(500).json({ 
-            message: error.message || "Erro ao alterar senha. Tente novamente." 
-          });
         }
-      }
 
-      // Usuário local - atualizar apenas localmente com hash
-      const hashedPassword = await hashPassword(newPassword);
-      await storage.updateUser(user.id, { password: hashedPassword });
-      
-      res.json({ message: "Password changed successfully" });
-    } catch (error) {
-      console.error("Error changing password:", error);
-      res.status(500).json({ message: "Error changing password" });
-    }
-  });
+        // Usuário local - atualizar apenas localmente com hash
+        const hashedPassword = await hashPassword(newPassword);
+        await storage.updateUser(user.id, { password: hashedPassword });
+
+        res.json({ message: "Password changed successfully" });
+      } catch (error) {
+        console.error("Error changing password:", error);
+        res.status(500).json({ message: "Error changing password" });
+      }
+    },
+  );
 
   app.patch("/api/users/:id", ensureAuthenticated, async (req, res) => {
     const user = await getUserByIdOrRubotId(req.params.id);
@@ -537,24 +588,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     try {
       const updateData = req.body;
-      
+
       // Guardar caminho do avatar antigo para deletar DEPOIS do update bem-sucedido
       let oldAvatarPath: string | null = null;
-      if (updateData.avatar && user.avatar && user.avatar !== updateData.avatar) {
+      if (
+        updateData.avatar &&
+        user.avatar &&
+        user.avatar !== updateData.avatar
+      ) {
         // Verificar se o avatar antigo é do nosso servidor (contém /uploads/avatars/)
-        if (user.avatar.includes('/uploads/avatars/')) {
-          const filename = user.avatar.split('/uploads/avatars/').pop();
+        if (user.avatar.includes("/uploads/avatars/")) {
+          const filename = user.avatar.split("/uploads/avatars/").pop();
           if (filename) {
-            oldAvatarPath = path.join(process.cwd(), 'server/public/uploads/avatars', filename);
+            oldAvatarPath = path.join(
+              process.cwd(),
+              "server/public/uploads/avatars",
+              filename,
+            );
           }
         }
       }
-      
+
       // Se o usuário tem integração RuBOT, sincronizar dados com a API
       if (user.rubotAuth && user.rubotAuth.userGuid && user.rubotAuth.token) {
         try {
           const boltApiService = BoltApiService.fromUser(req, user);
-          
+
           if (boltApiService) {
             // Mapear dados do formato do Boltdesk para o formato da API RuBOT
             const rubotUserData: {
@@ -573,7 +632,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
             if (updateData.countryCode !== undefined) {
               // Converter código do país de string "+55" para número 55
-              const countryCodeNum = parseInt(updateData.countryCode.replace('+', ''));
+              const countryCodeNum = parseInt(
+                updateData.countryCode.replace("+", ""),
+              );
               if (!isNaN(countryCodeNum)) {
                 rubotUserData.UserCountryPhone = countryCodeNum;
               }
@@ -588,19 +649,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // Atualizar na API RuBOT
             console.log(
               `Sincronizando dados do usuário ${user.rubotAuth.userGuid} com API RuBOT:`,
-              rubotUserData
+              rubotUserData,
             );
-            
+
             await boltApiService.updateUserById(
               user.rubotAuth.userGuid,
-              rubotUserData
+              rubotUserData,
             );
-            
-            console.log('Dados sincronizados com sucesso na API RuBOT');
+
+            console.log("Dados sincronizados com sucesso na API RuBOT");
           }
         } catch (rubotError) {
           // Log do erro mas continua com a atualização local
-          console.error('Erro ao sincronizar com API RuBOT:', rubotError);
+          console.error("Erro ao sincronizar com API RuBOT:", rubotError);
           // Não bloqueia a atualização local se houver erro na API RuBOT
         }
       }
@@ -617,10 +678,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           if (fs.existsSync(oldAvatarPath)) {
             fs.unlinkSync(oldAvatarPath);
-            log(`Avatar antigo deletado: ${path.basename(oldAvatarPath)}`, "express");
+            log(
+              `Avatar antigo deletado: ${path.basename(oldAvatarPath)}`,
+              "express",
+            );
           }
         } catch (error) {
-          console.error('Erro ao deletar avatar antigo:', error);
+          console.error("Erro ao deletar avatar antigo:", error);
           // Não interromper a resposta se falhar ao deletar
         }
       }
@@ -777,7 +841,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
               case "vcard":
                 messageType = "vcard";
                 lastMessageContent =
-                  "📱 " + (language === "pt-BR" ? "Cartão de contato" : "Contact card");
+                  "📱 " +
+                  (language === "pt-BR" ? "Cartão de contato" : "Contact card");
                 break;
               case "localização":
               case "location":
@@ -796,14 +861,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
               default:
                 messageType = "text";
                 lastMessageContent = contact.ultima_mensagem_contato || "";
-                
+
                 // Verificar se é um menu de opções (JSON com structure de menu)
                 try {
                   const parsedMessage = JSON.parse(lastMessageContent);
-                  if (parsedMessage && typeof parsedMessage === 'object' && 
-                      (parsedMessage.sections || parsedMessage.buttonText || parsedMessage.description === "Menu")) {
+                  if (
+                    parsedMessage &&
+                    typeof parsedMessage === "object" &&
+                    (parsedMessage.sections ||
+                      parsedMessage.buttonText ||
+                      parsedMessage.description === "Menu")
+                  ) {
                     messageType = "menu";
-                    lastMessageContent = "📋 " + (language === "pt-BR" ? "Menu de opções" : "Options menu");
+                    lastMessageContent =
+                      "📋 " +
+                      (language === "pt-BR"
+                        ? "Menu de opções"
+                        : "Options menu");
                   }
                 } catch (e) {
                   // Não é JSON, manter como texto normal
@@ -1283,61 +1357,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/download", async (req, res) => {
     try {
       const { url, filename } = req.query;
-      
-      if (!url || typeof url !== 'string') {
+
+      if (!url || typeof url !== "string") {
         return res.status(400).json({ message: "URL é obrigatória" });
       }
 
       console.log(`Iniciando download via proxy para: ${url}`);
-      
+
       // Fazer requisição para o arquivo
       const response = await axios.get(url, {
-        responseType: 'stream',
+        responseType: "stream",
         headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-          'Accept': '*/*',
+          "User-Agent":
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+          Accept: "*/*",
         },
         timeout: 30000, // 30 segundos
       });
 
       // Definir headers para download
-      const contentType = response.headers['content-type'] || 'application/octet-stream';
-      const contentLength = response.headers['content-length'];
-      
+      const contentType =
+        response.headers["content-type"] || "application/octet-stream";
+      const contentLength = response.headers["content-length"];
+
       // Nome do arquivo baseado na URL ou parâmetro
       let downloadFilename = filename as string;
       if (!downloadFilename) {
         const urlPath = new URL(url).pathname;
-        downloadFilename = urlPath.split('/').pop() || `download-${Date.now()}`;
+        downloadFilename = urlPath.split("/").pop() || `download-${Date.now()}`;
       }
 
-      res.setHeader('Content-Type', contentType);
-      res.setHeader('Content-Disposition', `attachment; filename="${downloadFilename}"`);
-      
+      res.setHeader("Content-Type", contentType);
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="${downloadFilename}"`,
+      );
+
       if (contentLength) {
-        res.setHeader('Content-Length', contentLength);
+        res.setHeader("Content-Length", contentLength);
       }
 
       // Pipe do stream da resposta para o cliente
       response.data.pipe(res);
 
       console.log(`Download iniciado com sucesso: ${downloadFilename}`);
-
     } catch (error) {
-      console.error('Erro no download via proxy:', error);
-      
+      console.error("Erro no download via proxy:", error);
+
       if (axios.isAxiosError(error)) {
         if (error.response) {
-          return res.status(error.response.status).json({ 
-            message: `Erro ao acessar arquivo: ${error.response.status}` 
+          return res.status(error.response.status).json({
+            message: `Erro ao acessar arquivo: ${error.response.status}`,
           });
         } else if (error.request) {
-          return res.status(504).json({ 
-            message: "Timeout ou erro de conexão ao acessar arquivo" 
+          return res.status(504).json({
+            message: "Timeout ou erro de conexão ao acessar arquivo",
           });
         }
       }
-      
+
       res.status(500).json({ message: "Erro interno no download" });
     }
   });
@@ -1470,92 +1548,107 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Contact Management routes
-  app.get("/api/contacts/manage", isAuthenticated, hasRubotAuth, async (req, res) => {
-    try {
-      const user = req.user as User;
-      const boltApiService = BoltApiService.fromUser(req, user);
+  app.get(
+    "/api/contacts/manage",
+    isAuthenticated,
+    hasRubotAuth,
+    async (req, res) => {
+      try {
+        const user = req.user as User;
+        const boltApiService = BoltApiService.fromUser(req, user);
 
-      if (!boltApiService) {
-        return res.status(401).json({
-          error: "Não foi possível acessar a API. Verifique a autenticação.",
-        });
+        if (!boltApiService) {
+          return res.status(401).json({
+            error: "Não foi possível acessar a API. Verifique a autenticação.",
+          });
+        }
+
+        // Obter GUID da campanha
+        const campanhaGuid =
+          (req.query.campanhaGuid as string) ||
+          user.rubotAuth?.campanhaAtual?.EncurtadorURLGUID ||
+          (user.rubotAuth?.campanhas && user.rubotAuth.campanhas.length > 0
+            ? user.rubotAuth.campanhas[0].EncurtadorURLGUID
+            : "");
+
+        if (!campanhaGuid) {
+          return res.status(400).json({
+            error: "GUID da campanha não encontrado",
+          });
+        }
+
+        // Construir parâmetros de filtro com os nomes corretos da API (em inglês)
+        // IMPORTANTE: API RuBOT sempre espera receber os 6 campos de pesquisa (mesmo que vazios)
+        // REGRA ESPECIAL: ContactOriginService deve ser "0" quando vazio (não string vazia)
+        const params: any = {
+          // Campos de pesquisa obrigatórios (sempre enviados, ordem específica)
+          ContactNumber: (req.query.ContactNumber as string) || "",
+          ContactName: (req.query.ContactName as string) || "",
+          ContactOriginService:
+            (req.query.ContactOriginService as string) || "0",
+          ContacServicetNumber:
+            (req.query.ContacServicetNumber as string) || "", // Note: typo intencional
+          ContactLastUser: (req.query.ContactLastUser as string) || "",
+          ContactTag: (req.query.ContactTag as string) || "",
+          // Parâmetros de paginação e ordenação
+          OrderBy: (req.query.OrderBy as string) || "1",
+          Skip: req.query.Skip ? parseInt(req.query.Skip as string) : 0,
+          Count: req.query.Count ? parseInt(req.query.Count as string) : 20,
+        };
+
+        // Buscar contatos via API
+        const result = await boltApiService.getContacts(campanhaGuid, params);
+
+        res.json(result);
+      } catch (error) {
+        return handleApiError(error, req, res);
       }
+    },
+  );
 
-      // Obter GUID da campanha
-      const campanhaGuid =
-        (req.query.campanhaGuid as string) ||
-        user.rubotAuth?.campanhaAtual?.EncurtadorURLGUID ||
-        (user.rubotAuth?.campanhas && user.rubotAuth.campanhas.length > 0
-          ? user.rubotAuth.campanhas[0].EncurtadorURLGUID
-          : "");
+  app.get(
+    "/api/contacts/manage/:contactId",
+    isAuthenticated,
+    hasRubotAuth,
+    async (req, res) => {
+      try {
+        const user = req.user as User;
+        const boltApiService = BoltApiService.fromUser(req, user);
 
-      if (!campanhaGuid) {
-        return res.status(400).json({
-          error: "GUID da campanha não encontrado",
-        });
+        if (!boltApiService) {
+          return res.status(401).json({
+            error: "Não foi possível acessar a API. Verifique a autenticação.",
+          });
+        }
+
+        // Obter GUID da campanha
+        const campanhaGuid =
+          (req.query.campanhaGuid as string) ||
+          user.rubotAuth?.campanhaAtual?.EncurtadorURLGUID ||
+          (user.rubotAuth?.campanhas && user.rubotAuth.campanhas.length > 0
+            ? user.rubotAuth.campanhas[0].EncurtadorURLGUID
+            : "");
+
+        if (!campanhaGuid) {
+          return res.status(400).json({
+            error: "GUID da campanha não encontrado",
+          });
+        }
+
+        const contactId = req.params.contactId;
+
+        // Buscar dados do contato via API
+        const result = await boltApiService.getContactById(
+          campanhaGuid,
+          contactId,
+        );
+
+        res.json(result);
+      } catch (error) {
+        return handleApiError(error, req, res);
       }
-
-      // Construir parâmetros de filtro com os nomes corretos da API (em inglês)
-      // IMPORTANTE: API RuBOT sempre espera receber os 6 campos de pesquisa (mesmo que vazios)
-      // REGRA ESPECIAL: ContactOriginService deve ser "0" quando vazio (não string vazia)
-      const params: any = {
-        // Campos de pesquisa obrigatórios (sempre enviados, ordem específica)
-        ContactNumber: (req.query.ContactNumber as string) || "",
-        ContactName: (req.query.ContactName as string) || "",
-        ContactOriginService: (req.query.ContactOriginService as string) || "0",
-        ContacServicetNumber: (req.query.ContacServicetNumber as string) || "", // Note: typo intencional
-        ContactLastUser: (req.query.ContactLastUser as string) || "",
-        ContactTag: (req.query.ContactTag as string) || "",
-        // Parâmetros de paginação e ordenação
-        OrderBy: (req.query.OrderBy as string) || "1",
-        Skip: req.query.Skip ? parseInt(req.query.Skip as string) : 0,
-        Count: req.query.Count ? parseInt(req.query.Count as string) : 20,
-      };
-
-      // Buscar contatos via API
-      const result = await boltApiService.getContacts(campanhaGuid, params);
-      
-      res.json(result);
-    } catch (error) {
-      return handleApiError(error, req, res);
-    }
-  });
-
-  app.get("/api/contacts/manage/:contactId", isAuthenticated, hasRubotAuth, async (req, res) => {
-    try {
-      const user = req.user as User;
-      const boltApiService = BoltApiService.fromUser(req, user);
-
-      if (!boltApiService) {
-        return res.status(401).json({
-          error: "Não foi possível acessar a API. Verifique a autenticação.",
-        });
-      }
-
-      // Obter GUID da campanha
-      const campanhaGuid =
-        (req.query.campanhaGuid as string) ||
-        user.rubotAuth?.campanhaAtual?.EncurtadorURLGUID ||
-        (user.rubotAuth?.campanhas && user.rubotAuth.campanhas.length > 0
-          ? user.rubotAuth.campanhas[0].EncurtadorURLGUID
-          : "");
-
-      if (!campanhaGuid) {
-        return res.status(400).json({
-          error: "GUID da campanha não encontrado",
-        });
-      }
-
-      const contactId = req.params.contactId;
-
-      // Buscar dados do contato via API
-      const result = await boltApiService.getContactById(campanhaGuid, contactId);
-      
-      res.json(result);
-    } catch (error) {
-      return handleApiError(error, req, res);
-    }
-  });
+    },
+  );
 
   // Tag routes
   app.get("/api/users/:userId/tags", async (req, res) => {
@@ -1904,7 +1997,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         // Extrair o conteúdo da mensagem
         let content = msg.texto_mensagem || "";
-        
+
         // Para arquivos, usar o nome do arquivo como conteúdo se disponível
         if (mediaType === "file" && msg.file_name) {
           content = msg.file_name;
@@ -2353,7 +2446,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       req.query.status = apiStatus;
 
       // Redirecionar para o endpoint principal de contatos
-      res.redirect(307, `/api/users/${req.params.id}/contacts?status=${apiStatus}`);
+      res.redirect(
+        307,
+        `/api/users/${req.params.id}/contacts?status=${apiStatus}`,
+      );
     },
   );
 
@@ -2690,108 +2786,149 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ===== Webhook de Notificações =====
   // Endpoint para receber notificações do servidor de produção
   // e enviar via WebSocket para usuários conectados
-  app.post("/api/webhooks/notifications", validateWebhookSecret, async (req, res) => {
-    try {
-      // Validar o payload usando o schema Zod
-      const validationResult = webhookNotificationSchema.safeParse(req.body);
-      
-      if (!validationResult.success) {
-        log(`Webhook notification - payload inválido: ${validationResult.error.message}`, "express");
-        return res.status(400).json({
-          success: false,
-          error: "Payload inválido",
-          details: validationResult.error.errors,
-        });
-      }
+  app.post(
+    "/api/webhooks/notifications",
+    validateWebhookSecret,
+    async (req, res) => {
+      try {
+        console.error("payload", req.body);
 
-      const { userIds, message, data } = validationResult.data;
-      
-      log(`Webhook notification recebido para ${userIds.length} usuário(s)`, "express");
+        if (req.body) {
+          // Remove spaces from string fields in req.body
+          for (const key in req.body) {
+            if (typeof req.body[key] === "string") {
+              req.body[key] = req.body[key].trim();
+            }
+          }
+        }
 
-      // Contadores para o relatório
-      let notifiedCount = 0;
-      let offlineCount = 0;
-      let invalidCount = 0;
-      const notifiedUsers: string[] = [];
-      const offlineUsers: string[] = [];
-      const invalidUsers: string[] = [];
+        // Validar o payload usando o schema Zod
+        const validationResult = webhookNotificationSchema.safeParse(req.body);
 
-      // Iterar sobre cada userId recebido
-      for (const userId of userIds) {
-        try {
-          // Verificar se o usuário existe no sistema
-          const user = await getUserByIdOrRubotId(userId);
-          
-          if (!user) {
-            log(`Webhook notification - Usuário ${userId} não encontrado no sistema`, "express");
+        if (!validationResult.success) {
+          log(
+            `Webhook notification - payload inválido: ${validationResult.error.message}`,
+            "express",
+          );
+          return res.status(400).json({
+            success: false,
+            error: "Payload inválido",
+            details: validationResult.error.errors,
+          });
+        }
+
+        const { userIds, message, data } = validationResult.data;
+
+        log(
+          `Webhook notification recebido para ${userIds.length} usuário(s)`,
+          "express",
+        );
+
+        // Contadores para o relatório
+        let notifiedCount = 0;
+        let offlineCount = 0;
+        let invalidCount = 0;
+        const notifiedUsers: string[] = [];
+        const offlineUsers: string[] = [];
+        const invalidUsers: string[] = [];
+
+        // Iterar sobre cada userId recebido
+        for (const userId of userIds) {
+          try {
+            // Verificar se o usuário existe no sistema
+            const user = await getUserByIdOrRubotId(userId);
+
+            if (!user) {
+              log(
+                `Webhook notification - Usuário ${userId} não encontrado no sistema`,
+                "express",
+              );
+              invalidCount++;
+              invalidUsers.push(userId);
+              continue;
+            }
+
+            // Buscar conexões WebSocket ativas para este usuário
+            // O userIdentifier pode ser rubotUserId (UUID) ou numeric ID (string)
+            const userConnections = connections.filter(
+              (conn) =>
+                conn.userIdentifier === userId ||
+                conn.userIdentifier === String(user.id),
+            );
+
+            if (userConnections.length === 0) {
+              log(
+                `Webhook notification - Usuário ${userId} não está conectado`,
+                "express",
+              );
+              offlineCount++;
+              offlineUsers.push(userId);
+              continue;
+            }
+
+            // Enviar notificação para todas as conexões ativas do usuário
+            const notificationPayload = {
+              type: "webhook_notification",
+              message: message || "Você tem uma nova notificação",
+              data: data || {},
+              timestamp: new Date().toISOString(),
+            };
+
+            userConnections.forEach((conn) => {
+              if (conn.socket.readyState === WebSocket.OPEN) {
+                conn.socket.send(JSON.stringify(notificationPayload));
+              }
+            });
+
+            log(
+              `Webhook notification - Notificação enviada para usuário ${userId} (${userConnections.length} conexão(ões))`,
+              "express",
+            );
+            notifiedCount++;
+            notifiedUsers.push(userId);
+          } catch (error) {
+            log(
+              `Webhook notification - Erro ao processar usuário ${userId}: ${error}`,
+              "express",
+            );
             invalidCount++;
             invalidUsers.push(userId);
-            continue;
           }
-
-          // Buscar conexões WebSocket ativas para este usuário
-          // O userIdentifier pode ser rubotUserId (UUID) ou numeric ID (string)
-          const userConnections = connections.filter(
-            (conn) => conn.userIdentifier === userId || conn.userIdentifier === String(user.id)
-          );
-
-          if (userConnections.length === 0) {
-            log(`Webhook notification - Usuário ${userId} não está conectado`, "express");
-            offlineCount++;
-            offlineUsers.push(userId);
-            continue;
-          }
-
-          // Enviar notificação para todas as conexões ativas do usuário
-          const notificationPayload = {
-            type: "webhook_notification",
-            message: message || "Você tem uma nova notificação",
-            data: data || {},
-            timestamp: new Date().toISOString(),
-          };
-
-          userConnections.forEach((conn) => {
-            if (conn.socket.readyState === WebSocket.OPEN) {
-              conn.socket.send(JSON.stringify(notificationPayload));
-            }
-          });
-
-          log(`Webhook notification - Notificação enviada para usuário ${userId} (${userConnections.length} conexão(ões))`, "express");
-          notifiedCount++;
-          notifiedUsers.push(userId);
-        } catch (error) {
-          log(`Webhook notification - Erro ao processar usuário ${userId}: ${error}`, "express");
-          invalidCount++;
-          invalidUsers.push(userId);
         }
+
+        // Retornar relatório detalhado
+        const report = {
+          success: true,
+          total: userIds.length,
+          notified: notifiedCount,
+          offline: offlineCount,
+          invalid: invalidCount,
+          details: {
+            notifiedUsers,
+            offlineUsers,
+            invalidUsers,
+          },
+        };
+
+        log(
+          `Webhook notification - Relatório: ${notifiedCount} notificados, ${offlineCount} offline, ${invalidCount} inválidos`,
+          "express",
+        );
+
+        return res.status(200).json(report);
+      } catch (error) {
+        log(
+          `Webhook notification - Erro no processamento: ${error}`,
+          "express",
+        );
+        return res.status(500).json({
+          success: false,
+          error: "Erro ao processar webhook de notificações",
+          message: error instanceof Error ? error.message : "Erro desconhecido",
+        });
       }
-
-      // Retornar relatório detalhado
-      const report = {
-        success: true,
-        total: userIds.length,
-        notified: notifiedCount,
-        offline: offlineCount,
-        invalid: invalidCount,
-        details: {
-          notifiedUsers,
-          offlineUsers,
-          invalidUsers,
-        },
-      };
-
-      log(`Webhook notification - Relatório: ${notifiedCount} notificados, ${offlineCount} offline, ${invalidCount} inválidos`, "express");
-      
-      return res.status(200).json(report);
-    } catch (error) {
-      log(`Webhook notification - Erro no processamento: ${error}`, "express");
-      return res.status(500).json({
-        success: false,
-        error: "Erro ao processar webhook de notificações",
-        message: error instanceof Error ? error.message : "Erro desconhecido",
-      });
-    }
-  });
+    },
+  );
 
   return httpServer;
 }
