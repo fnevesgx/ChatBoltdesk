@@ -95,9 +95,29 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
     [queryClient, currentUserId, contactId],
   );
 
+  const handleWebhookNotification = useCallback(
+    (data: any) => {
+      log("Notificação webhook recebida via WebSocket:", data);
+
+      // Invalidar a lista de contatos para atualizar a sidebar
+      queryClient.invalidateQueries({
+        queryKey: [`/api/users/${currentUserId}/contacts`],
+      });
+
+      // Invalidar TODAS as queries de mensagens para garantir que todos os chats sejam atualizados
+      // não apenas o contato ativo
+      queryClient.invalidateQueries({
+        queryKey: ["messages"],
+      });
+
+      log("Queries invalidadas: lista de contatos e todas as mensagens");
+    },
+    [queryClient, currentUserId],
+  );
+
   // Registrar handlers para eventos WebSocket
   useEffect(() => {
-    if (!currentUserId || !contactId) return;
+    if (!currentUserId) return;
 
     try {
       // Registrar handlers para eventos WebSocket
@@ -107,6 +127,7 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
         "transcription_complete",
         handleTranscriptionComplete,
       );
+      webSocketService.on("webhook_notification", handleWebhookNotification);
     } catch (error: unknown) {
       if (error instanceof MessageError) {
         log("Erro ao processar mensagem WebSocket:", error.message);
@@ -123,8 +144,9 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
         "transcription_complete",
         handleTranscriptionComplete,
       );
+      webSocketService.off("webhook_notification", handleWebhookNotification);
     };
-  }, [currentUserId, contactId, handleNewMessage, handleTranscriptionComplete]);
+  }, [currentUserId, contactId, handleNewMessage, handleTranscriptionComplete, handleWebhookNotification]);
 
   // Armazenar a página atual para o lazy loading
   const [messagesPerPage] = useState<number>(20);

@@ -131,6 +131,14 @@ Preferred communication style: Simple, everyday language.
 }
 ```
 
+**Client-Side Handling:**
+- WebSocket client receives webhook_notification events
+- Automatically invalidates React Query caches:
+  - Contact list query: `/api/users/:userId/contacts`
+  - All message queries: `["messages"]`
+- Chat list and message threads refresh automatically
+- Works for both active and inactive contacts
+
 **Status Codes:**
 - `200 OK`: Webhook processed successfully (check response for per-user status)
 - `400 Bad Request`: Invalid payload schema
