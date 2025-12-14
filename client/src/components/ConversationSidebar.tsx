@@ -28,6 +28,7 @@ interface ConversationSidebarProps {
 
 export function ConversationSidebar({ 
   onStatusChange, 
+
   activeStatus,
   counts,
   apiError = false
