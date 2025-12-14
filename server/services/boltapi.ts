@@ -717,6 +717,28 @@ export class BoltApiService {
       throw error;
     }
   }
+
+  /**
+   * Retorna a contagem de tickets para a campanha
+   * GET /TicketsCount/{EncurtadorURLGUID}
+   * @param campanhaGuid GUID da campanha
+   * @returns Contagem de tickets
+   */
+  async getTicketsCount(campanhaGuid: string): Promise<any> {
+    console.log(`BoltApiService.getTicketsCount - campanhaGuid: ${campanhaGuid}`);
+
+    try {
+      const result = await this.request<any>(
+        `/Boltapi/chat/v1/TicketsCount/${campanhaGuid}`,
+        "GET",
+      );
+      console.log("Contagem de tickets retornada:", result);
+      return result;
+    } catch (error) {
+      console.error("Erro ao buscar contagem de tickets:", error);
+      throw error;
+    }
+  }
 }
 
 // Exporta a classe para uso em outros módulos

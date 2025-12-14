@@ -1722,6 +1722,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     },
   );
 
+  // Rota para contagem de tickets
+  app.get(
+    "/api/tickets/count",
+    isAuthenticated,
+    hasRubotAuth,
+    async (req, res) => {
+      try {
+        const user = req.user as User;
+        const boltApiService = BoltApiService.fromUser(req, user);
+
+        if (!boltApiService) {
+          return res.status(401).json({
+            error: "Não foi possível acessar a API. Verifique a autenticação.",
+          });
+        }
+
+        const campanhaGuid =
+          (req.query.campanhaGuid as string) ||
+          user.rubotAuth?.campanhaAtual?.EncurtadorURLGUID ||
+          (user.rubotAuth?.campanhas && user.rubotAuth.campanhas.length > 0
+            ? user.rubotAuth.campanhas[0].EncurtadorURLGUID
+            : "");
+
+        if (!campanhaGuid) {
+          return res.status(400).json({
+            error: "GUID da campanha não encontrado",
+          });
+        }
+
+        const result = await boltApiService.getTicketsCount(campanhaGuid);
+        res.json(result);
+      } catch (error) {
+        return handleApiError(error, req, res);
+      }
+    },
+  );
+
   // Tag routes
   app.get("/api/users/:userId/tags", async (req, res) => {
     const user = await getUserByIdOrRubotId(req.params.userId);
