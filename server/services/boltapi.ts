@@ -257,12 +257,18 @@ export class BoltApiService {
     // Parâmetros da API:
     // status_atendimento: E = Encerrados, A = Em atendimento
     // fila_status: S = Fila, N = Não fila
+    // bot_status: S = Bot, N = Não bot
     // pesquisa: texto para busca (opcional)
-    const apiParams = {
+    const apiParams: Record<string, string> = {
       status_atendimento: params.status_atendimento || "",
       fila_status: params.fila_status || "",
       pesquisa: params.pesquisa || "",
     };
+    
+    // Adicionar bot_status se especificado
+    if (params.bot_status) {
+      apiParams.bot_status = params.bot_status;
+    }
 
     return this.request<any[]>(
       "/Boltapi/chat/v1/ListaContatos/{&EncurtadorURLGUID}",

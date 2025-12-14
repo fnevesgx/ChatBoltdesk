@@ -79,7 +79,7 @@ const ChatApp: React.FC = () => {
   const { useTicketsCount } = useBoltApi();
 
   // Importar tipo ContactStatus do componente ContactsList
-  type ContactStatus = "inProgress" | "closed" | "queue" | "all";
+  type ContactStatus = "inProgress" | "closed" | "queue" | "all" | "bot";
 
   const [currentUser, setCurrentUser] = useState<User>(defaultUser);
   const [activeContact, setActiveContact] = useState<User | null>(null);
@@ -139,6 +139,8 @@ const ChatApp: React.FC = () => {
         return "E"; // E = Encerrados (status_atendimento=E)
       case "queue":
         return "I"; // I = Fila (fila_status=S)
+      case "bot":
+        return "B"; // B = Bot (bot_status=S)
       case "all":
         return ""; // Vazio busca todos os contatos
       default:

@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import ApiOfflineAlert from './ApiOfflineAlert';
 
-type ContactStatus = 'all' | 'inProgress' | 'closed' | 'queue';
+type ContactStatus = 'all' | 'inProgress' | 'closed' | 'queue' | 'bot';
 
 interface ConversationSidebarProps {
   onStatusChange: (status: ContactStatus) => void;
@@ -81,8 +81,8 @@ export function ConversationSidebar({
           label: t('conversations') + ' Bot', 
           icon: <Bot size={16} />, 
           count: counts.bot,
-          onClick: () => {},
-          active: false
+          onClick: () => onStatusChange('bot'),
+          active: activeStatus === 'bot'
         }
       ]
     }

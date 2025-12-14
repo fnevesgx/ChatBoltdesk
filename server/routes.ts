@@ -778,6 +778,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           case "A": // Em atendimento
             apiParams.status_atendimento = "A";
             break;
+          case "B": // Bot
+            (apiParams as any).bot_status = "S";
+            break;
           // case "": Todos - não envia filtros
         }
 
