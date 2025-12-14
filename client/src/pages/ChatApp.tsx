@@ -149,11 +149,13 @@ const ChatApp: React.FC = () => {
   };
 
   // Fetch contacts for current user based on status
+  const apiStatus = mapStatusToApiStatus(activeContactStatus);
+  const contactsUrl = apiStatus 
+    ? `/api/users/${currentUser.id}/contacts?status=${apiStatus}` 
+    : `/api/users/${currentUser.id}/contacts`;
+  
   const { data: contacts = [], isLoading: contactsLoading, error: contactsError } = useQuery<User[]>({
-    queryKey: [
-      `/api/users/${currentUser.id}/contacts`,
-      { status: mapStatusToApiStatus(activeContactStatus) },
-    ],
+    queryKey: [contactsUrl],
     enabled: !!currentUser.id
   });
   
