@@ -547,6 +547,18 @@ export function useBoltApi() {
     });
   };
 
+  /**
+   * Busca contagem de tickets por status para uma campanha
+   * Retorna os totais de conversas em cada estado (em atendimento, fila, encerrados, bot)
+   */
+  const useTicketsCount = (campanhaGuid?: string) => {
+    return useQuery({
+      queryKey: ['/api/tickets/count', campanhaGuid],
+      enabled: !!user && !!campanhaGuid,
+      refetchInterval: 30000, // Atualizar a cada 30 segundos
+    });
+  };
+
   // Retorna todos os hooks disponíveis para uso na aplicação
   return {
     useCampanhas,
@@ -572,5 +584,6 @@ export function useBoltApi() {
     useMarcarVisualizado,
     useUpdateUserStatus,
     useLogoffApi,
+    useTicketsCount,
   };
 }

@@ -12,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import useMobileView from "@/hooks/useMobileView";
 import useChat from "@/hooks/useChat";
 import { useAuth } from "@/hooks/use-auth";
+import { useBoltApi } from "@/hooks/useBoltApi";
 import { useLanguageContext } from "@/lib/LanguageContext";
 import { useTheme } from "next-themes";
 import { 
@@ -75,6 +76,7 @@ const ChatApp: React.FC = () => {
   const { logoutMutation, user } = useAuth();
   const { handleSessionExpired } = useSessionExpiration();
   const [location, navigate] = useLocation();
+  const { useTicketsCount } = useBoltApi();
 
   // Importar tipo ContactStatus do componente ContactsList
   type ContactStatus = "inProgress" | "closed" | "queue" | "all";
@@ -202,6 +204,13 @@ const ChatApp: React.FC = () => {
       }
     }
   }, [contactTagsError, handleSessionExpired]);
+
+  // Fetch tickets count from API for sidebar indicators
+  const campanhaGuid = currentUser.rubotAuth?.campanhaAtual?.EncurtadorURLGUID || 
+                       (currentUser.rubotAuth?.campanhas?.[0]?.EncurtadorURLGUID);
+  const { data: ticketsCount } = useTicketsCount(campanhaGuid) as { 
+    data?: { EmAtendimento?: number; Fila?: number; Encerrados?: number; Bot?: number } 
+  };
 
   // Add tags to active contact object
   const activeContactWithTags = useMemo(() => {
@@ -739,13 +748,13 @@ const ChatApp: React.FC = () => {
               onStatusChange={handleStatusChange}
               activeStatus={activeContactStatus}
               counts={{
-                all: allContacts?.length || 0,
-                inProgress: allContacts?.filter(c => c.status === 'inProgress')?.length || 0,
-                closed: allContacts?.filter(c => c.status === 'closed')?.length || 0,
-                queue: allContacts?.filter(c => c.status === 'queue')?.length || 0,
+                all: (ticketsCount?.EmAtendimento || 0) + (ticketsCount?.Fila || 0) + (ticketsCount?.Encerrados || 0),
+                inProgress: ticketsCount?.EmAtendimento || 0,
+                closed: ticketsCount?.Encerrados || 0,
+                queue: ticketsCount?.Fila || 0,
                 unassigned: 0,
                 starred: 0,
-                bot: 0,
+                bot: ticketsCount?.Bot || 0,
               }}
               apiError={Boolean(apiError)}
             />
@@ -779,9 +788,6 @@ const ChatApp: React.FC = () => {
                 onSelectContact={handleSelectContact}
                 currentUser={currentUser}
                 isLoading={contactsLoading}
-                onStatusChange={handleStatusChange}
-                activeTab={activeContactStatus}
-                allContacts={allContacts}
               />
             </div>
           </div>
