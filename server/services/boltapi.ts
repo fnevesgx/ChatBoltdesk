@@ -254,12 +254,14 @@ export class BoltApiService {
    * @returns Lista de contatos da campanha
    */
   async listaContatos(campanhaGuid: string, params: any) {
-    // De acordo com a documentação YAML, os parâmetros esperados são:
-    // domStatusAtendimento, AtendimentoFila e Pesquisa (opcional)
+    // Parâmetros da API:
+    // status_atendimento: E = Encerrados, A = Em atendimento
+    // fila_status: S = Fila, N = Não fila
+    // pesquisa: texto para busca (opcional)
     const apiParams = {
-      status_atendimento: params.domStatusAtendimento || "",
-      fila_atendimento: params.AtendimentoFila || "",
-      pesquisa: params.Pesquisa || "",
+      status_atendimento: params.status_atendimento || "",
+      fila_status: params.fila_status || "",
+      pesquisa: params.pesquisa || "",
     };
 
     return this.request<any[]>(

@@ -758,9 +758,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
         }
 
-        const status = (req.query.status as string) || "A"; // A = Ativos (em atendimento), F = Encerrados, I = Fila
-        const fila = status === "I" ? "S" : "N";
-        const aba = status === "I" ? "A" : status;
+        // Mapear status do frontend para parâmetros da API
+        // status_atendimento: A = Em atendimento, E = Encerrados
+        // fila_status: S = Na fila, N = Não na fila
+        const status = (req.query.status as string) || "A";
+        
+        let apiParams: { status_atendimento: string; fila_status: string; pesquisa?: string } = {
+          status_atendimento: "",
+          fila_status: "",
+        };
+        
+        switch (status) {
+          case "I": // Fila
+            apiParams.fila_status = "S";
+            break;
+          case "E": // Encerrados
+            apiParams.status_atendimento = "E";
+            break;
+          case "A": // Em atendimento
+            apiParams.status_atendimento = "A";
+            break;
+          // case "": Todos - não envia filtros
+        }
 
         // Pega parâmetros do header ou query se existirem
         const encurtadorURLGUID =
@@ -770,15 +789,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
             ? user.rubotAuth.campanhas[0].EncurtadorURLGUID
             : "");
 
-        // Parâmetros para a API do RuBOT adaptados para o método ListaContatos
-        const params = {
-          domStatusAtendimento: aba,
-          AtendimentoFila: fila,
-        };
+        // Parâmetros para a API
+        const params = apiParams;
 
         console.log(
           `Solicitando contatos via BoltApi.listaContatos - GUID da campanha: ${encurtadorURLGUID}`,
-          `Status: ${status} (fila: ${fila}, aba: ${aba})`,
+          `Status: ${status}`,
           `Parâmetros:`,
           JSON.stringify(params, null, 2),
         );
@@ -885,15 +901,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 break;
             }
 
-            // Determinar o status do contato baseado no parâmetro de busca (domStatusAtendimento)
-            const statusMapping: Record<string, string> = {
-              A: "inProgress", // Em atendimento
-              F: "closed", // Encerrado
-              I: "queue", // Fila
-            };
-            // Status determinado pelo parâmetro de domStatusAtendimento
-            const contactStatus =
-              statusMapping[params.domStatusAtendimento || "A"] || "inProgress";
+            // Determinar o status do contato baseado nos parâmetros de busca
+            let contactStatus = "inProgress"; // Default
+            if (params.fila_status === "S") {
+              contactStatus = "queue";
+            } else if (params.status_atendimento === "E") {
+              contactStatus = "closed";
+            } else if (params.status_atendimento === "A") {
+              contactStatus = "inProgress";
+            }
 
             // Extrair o ticket number do campo id_atendimento (formatando como AT-XXXXXX)
             let ticketNumber = "";

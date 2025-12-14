@@ -134,11 +134,11 @@ const ChatApp: React.FC = () => {
   const mapStatusToApiStatus = (status: ContactStatus): string => {
     switch (status) {
       case "inProgress":
-        return "A"; // A = Ativos (em atendimento)
+        return "A"; // A = Em atendimento (status_atendimento=A)
       case "closed":
-        return "F"; // F = Encerrados
+        return "E"; // E = Encerrados (status_atendimento=E)
       case "queue":
-        return "I"; // I = Fila
+        return "I"; // I = Fila (fila_status=S)
       case "all":
         return ""; // Vazio busca todos os contatos
       default:
