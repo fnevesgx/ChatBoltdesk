@@ -213,7 +213,13 @@ const ChatApp: React.FC = () => {
   const campanhaGuid = currentUser.rubotAuth?.campanhaAtual?.EncurtadorURLGUID || 
                        (currentUser.rubotAuth?.campanhas?.[0]?.EncurtadorURLGUID);
   const { data: ticketsCount } = useTicketsCount(campanhaGuid) as { 
-    data?: { EmAtendimento?: number; Fila?: number; Encerrados?: number; Bot?: number } 
+    data?: { 
+      allConversationsCount?: string; 
+      inServiceCount?: string; 
+      queueCount?: string; 
+      closedCount?: string; 
+      botConversationsCount?: string;
+    } 
   };
 
   // Add tags to active contact object
@@ -752,13 +758,13 @@ const ChatApp: React.FC = () => {
               onStatusChange={handleStatusChange}
               activeStatus={activeContactStatus}
               counts={{
-                all: (ticketsCount?.EmAtendimento || 0) + (ticketsCount?.Fila || 0) + (ticketsCount?.Encerrados || 0),
-                inProgress: ticketsCount?.EmAtendimento || 0,
-                closed: ticketsCount?.Encerrados || 0,
-                queue: ticketsCount?.Fila || 0,
+                all: Number(ticketsCount?.allConversationsCount || 0),
+                inProgress: Number(ticketsCount?.inServiceCount || 0),
+                closed: Number(ticketsCount?.closedCount || 0),
+                queue: Number(ticketsCount?.queueCount || 0),
                 unassigned: 0,
                 starred: 0,
-                bot: ticketsCount?.Bot || 0,
+                bot: Number(ticketsCount?.botConversationsCount || 0),
               }}
               apiError={Boolean(apiError)}
             />
