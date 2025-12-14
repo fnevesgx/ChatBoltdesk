@@ -1754,7 +1754,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const result = await boltApiService.getTicketsCount(campanhaGuid);
         res.json(result);
       } catch (error) {
-        return handleApiError(error, req, res);
+        // Não invalidar a sessão se o endpoint TicketsCount falhar
+        // Apenas retornar zeros silenciosamente para não bloquear o login
+        console.error("Erro ao buscar contagem de tickets (não fatal):", error);
+        return res.json({ EmAtendimento: 0, Fila: 0, Encerrados: 0, Bot: 0 });
       }
     },
   );
