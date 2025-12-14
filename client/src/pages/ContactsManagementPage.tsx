@@ -769,6 +769,7 @@ export default function ContactsManagementPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         initialMode={dialogMode}
+        readOnly={dialogMode === "view"} // Desabilitar edição quando for visualização
       />
     </div>
   );

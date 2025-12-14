@@ -38,7 +38,6 @@ interface Contact {
   ultimo_usuario: string;
   tag_contato: string;
   horario_ultimamensagem_contato: string;
-  situacao_atendimento: string;
 }
 
 interface ContactDetailsDialogProps {
@@ -46,6 +45,7 @@ interface ContactDetailsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initialMode?: "view" | "edit";
+  readOnly?: boolean; // Se true, desabilita edição completamente
 }
 
 export default function ContactDetailsDialog({
@@ -53,17 +53,17 @@ export default function ContactDetailsDialog({
   open,
   onOpenChange,
   initialMode = "view",
+  readOnly = false, // Por padrão, permite edição
 }: ContactDetailsDialogProps) {
   const { t } = useLanguageContext();
   const { toast } = useToast();
   
   // Estado para modo de visualização/edição
-  const [isEditMode, setIsEditMode] = useState(initialMode === "edit");
+  // Se readOnly for true, sempre fica em modo visualização
+  const [isEditMode, setIsEditMode] = useState(!readOnly && initialMode === "edit");
   
-  // Estados para campos editáveis
+  // Estados para campos editáveis (apenas Alias e Tag)
   const [contactName, setContactName] = useState("");
-  const [serviceNumber, setServiceNumber] = useState("");
-  const [lastUser, setLastUser] = useState("");
   const [contactTag, setContactTag] = useState("");
 
   // Buscar detalhes do contato
@@ -78,16 +78,15 @@ export default function ContactDetailsDialog({
   // Resetar modo de edição quando abrir o dialog com novo modo inicial
   useEffect(() => {
     if (open) {
-      setIsEditMode(initialMode === "edit");
+      // Se readOnly for true, sempre fica em modo visualização
+      setIsEditMode(!readOnly && initialMode === "edit");
     }
-  }, [open, initialMode]);
+  }, [open, initialMode, readOnly]);
 
   // Atualizar estados quando os dados do contato forem carregados
   useEffect(() => {
     if (contact) {
       setContactName(contact.alias_contato || "");
-      setServiceNumber(contact.numero_atendimento || "");
-      setLastUser(contact.ultimo_usuario || "");
       setContactTag(contact.tag_contato || "");
     }
   }, [contact]);
@@ -125,15 +124,16 @@ export default function ContactDetailsDialog({
   };
 
   const handleEdit = () => {
-    setIsEditMode(true);
+    // Não permitir edição se readOnly for true
+    if (!readOnly) {
+      setIsEditMode(true);
+    }
   };
 
   const handleCancelEdit = () => {
-    // Restaurar valores originais
+    // Restaurar valores originais dos campos editáveis
     if (contact) {
       setContactName(contact.alias_contato || "");
-      setServiceNumber(contact.numero_atendimento || "");
-      setLastUser(contact.ultimo_usuario || "");
       setContactTag(contact.tag_contato || "");
     }
     setIsEditMode(false);
@@ -142,8 +142,6 @@ export default function ContactDetailsDialog({
   const handleSave = () => {
     updateMutation.mutate({
       alias_contato: contactName,
-      numero_atendimento: serviceNumber,
-      ultimo_usuario: lastUser,
       tag_contato: contactTag,
     });
   };
@@ -236,40 +234,22 @@ export default function ContactDetailsDialog({
 
             <Separator />
 
-            {/* Service Number - EDITÁVEL */}
+            {/* Service Number - READ-ONLY */}
             <div className="space-y-2">
               <Label>{t("service_number")}</Label>
-              {isEditMode ? (
-                <Input
-                  data-testid="input-service-number"
-                  value={serviceNumber}
-                  onChange={(e) => setServiceNumber(e.target.value)}
-                  placeholder={t("service_number")}
-                />
-              ) : (
-                <p className="text-sm font-mono" data-testid="text-service-number">
-                  {contact.numero_atendimento || "-"}
-                </p>
-              )}
+              <p className="text-sm font-mono" data-testid="text-service-number">
+                {contact.numero_atendimento || "-"}
+              </p>
             </div>
 
             <Separator />
 
-            {/* Last User - EDITÁVEL */}
+            {/* Last User - READ-ONLY */}
             <div className="space-y-2">
               <Label>{t("last_user")}</Label>
-              {isEditMode ? (
-                <Input
-                  data-testid="input-last-user"
-                  value={lastUser}
-                  onChange={(e) => setLastUser(e.target.value)}
-                  placeholder={t("last_user")}
-                />
-              ) : (
-                <p className="text-sm" data-testid="text-last-user">
-                  {contact.ultimo_usuario || "-"}
-                </p>
-              )}
+              <p className="text-sm" data-testid="text-last-user">
+                {contact.ultimo_usuario || "-"}
+              </p>
             </div>
 
             <Separator />
@@ -307,20 +287,6 @@ export default function ContactDetailsDialog({
               </p>
             </div>
 
-            <Separator />
-
-            {/* Status - READ-ONLY */}
-            <div className="space-y-2">
-              <Label>{t("status")}</Label>
-              <Badge
-                data-testid="badge-contact-status"
-                variant={
-                  contact.situacao_atendimento === "aberto" ? "default" : "secondary"
-                }
-              >
-                {contact.situacao_atendimento}
-              </Badge>
-            </div>
           </div>
         ) : (
           <div className="py-8 text-center text-muted-foreground">
@@ -351,14 +317,17 @@ export default function ContactDetailsDialog({
             </>
           ) : (
             <>
-              <Button
-                data-testid="button-edit-contact"
-                variant="default"
-                onClick={handleEdit}
-              >
-                <Edit className="h-4 w-4 mr-2" />
-                Editar
-              </Button>
+              {/* Só mostrar botão Editar se não for readOnly */}
+              {!readOnly && (
+                <Button
+                  data-testid="button-edit-contact"
+                  variant="default"
+                  onClick={handleEdit}
+                >
+                  <Edit className="h-4 w-4 mr-2" />
+                  Editar
+                </Button>
+              )}
               <Button
                 data-testid="button-close-dialog"
                 variant="outline"
