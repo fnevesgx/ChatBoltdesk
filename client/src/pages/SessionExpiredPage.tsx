@@ -54,8 +54,8 @@ export default function SessionExpiredPage() {
     // Resetar o estado de sessão expirada antes de redirecionar
     resetSessionExpired();
     
-    // Usar redirecionamento direto do navegador para garantir que a URL mude imediatamente
-    window.location.href = "/auth";
+    // Usar navegação SPA para manter a experiência fluida
+    setLocation("/auth");
   };
 
   return (
