@@ -136,7 +136,7 @@ const ChatApp: React.FC = () => {
       case "inProgress":
         return "A"; // A = Em atendimento (status_atendimento=A)
       case "closed":
-        return "E"; // E = Encerrados (status_atendimento=E)
+        return "F"; // F = Finalizados/Encerrados (status_atendimento=F, fila_atendimento="")
       case "queue":
         return "I"; // I = Fila (fila_status=S)
       case "bot":

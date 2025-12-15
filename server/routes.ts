@@ -759,7 +759,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
 
         // Mapear status do frontend para parâmetros da API
-        // status_atendimento: A = Em atendimento, E = Encerrados
+        // status_atendimento: A = Em atendimento, F = Encerrados (Finalizados)
         // fila_atendimento: S = Na fila, N = Não na fila
         const status = (req.query.status as string) || "A";
         
@@ -772,8 +772,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           case "I": // Fila
             apiParams.fila_atendimento = "S";
             break;
-          case "E": // Encerrados
-            apiParams.status_atendimento = "E";
+          case "F": // Encerrados (Finalizados)
+            apiParams.status_atendimento = "F";
+            apiParams.fila_atendimento = "";
             break;
           case "A": // Em atendimento
             apiParams.status_atendimento = "A";
@@ -906,9 +907,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
             // Determinar o status do contato baseado nos parâmetros de busca
             let contactStatus = "inProgress"; // Default
-            if (params.fila_status === "S") {
+            if (params.fila_atendimento === "S") {
               contactStatus = "queue";
-            } else if (params.status_atendimento === "E") {
+            } else if (params.status_atendimento === "F") {
               contactStatus = "closed";
             } else if (params.status_atendimento === "A") {
               contactStatus = "inProgress";
