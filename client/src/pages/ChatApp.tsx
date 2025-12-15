@@ -79,7 +79,7 @@ const ChatApp: React.FC = () => {
   const { useTicketsCount } = useBoltApi();
 
   // Importar tipo ContactStatus do componente ContactsList
-  type ContactStatus = "inProgress" | "closed" | "queue" | "all" | "bot";
+  type ContactStatus = "inProgress" | "closed" | "queue" | "all" | "bot" | "group";
 
   const [currentUser, setCurrentUser] = useState<User>(defaultUser);
   const [activeContact, setActiveContact] = useState<User | null>(null);
@@ -232,6 +232,7 @@ const ChatApp: React.FC = () => {
       queueCount?: string; 
       closedCount?: string; 
       botConversationsCount?: string;
+      groupConversationsCount?: string;
     } 
   };
 
@@ -778,6 +779,7 @@ const ChatApp: React.FC = () => {
                 unassigned: 0,
                 starred: 0,
                 bot: Number(ticketsCount?.botConversationsCount || 0),
+                group: Number(ticketsCount?.groupConversationsCount || 0),
               }}
               apiError={Boolean(apiError)}
             />

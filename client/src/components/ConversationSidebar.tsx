@@ -5,11 +5,12 @@ import {
   Star, 
   Bot, 
   Users, 
-  MessagesSquare
+  MessagesSquare,
+  UsersRound
 } from 'lucide-react';
 import ApiOfflineAlert from './ApiOfflineAlert';
 
-type ContactStatus = 'all' | 'inProgress' | 'closed' | 'queue' | 'bot';
+type ContactStatus = 'all' | 'inProgress' | 'closed' | 'queue' | 'bot' | 'group';
 
 interface ConversationSidebarProps {
   onStatusChange: (status: ContactStatus) => void;
@@ -22,6 +23,7 @@ interface ConversationSidebarProps {
     unassigned: number;
     starred: number;
     bot: number;
+    group: number;
   };
   apiError?: boolean;
 }
@@ -82,6 +84,19 @@ export function ConversationSidebar({
           count: counts.bot,
           onClick: () => onStatusChange('bot'),
           active: activeStatus === 'bot'
+        }
+      ]
+    },
+    {
+      title: 'Grupo',
+      items: [
+        { 
+          id: 'group', 
+          label: 'Conversas em Grupo', 
+          icon: <UsersRound size={16} />, 
+          count: counts.group,
+          onClick: () => onStatusChange('group'),
+          active: activeStatus === 'group'
         }
       ]
     }
