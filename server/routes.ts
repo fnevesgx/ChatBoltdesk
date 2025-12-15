@@ -760,17 +760,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         // Mapear status do frontend para parâmetros da API
         // status_atendimento: A = Em atendimento, E = Encerrados
-        // fila_status: S = Na fila, N = Não na fila
+        // fila_atendimento: S = Na fila, N = Não na fila
         const status = (req.query.status as string) || "A";
         
-        let apiParams: { status_atendimento: string; fila_status: string; pesquisa?: string } = {
+        let apiParams: { status_atendimento: string; fila_atendimento: string; pesquisa?: string } = {
           status_atendimento: "",
-          fila_status: "",
+          fila_atendimento: "",
         };
         
         switch (status) {
           case "I": // Fila
-            apiParams.fila_status = "S";
+            apiParams.fila_atendimento = "S";
             break;
           case "E": // Encerrados
             apiParams.status_atendimento = "E";

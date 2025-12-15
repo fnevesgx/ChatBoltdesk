@@ -256,12 +256,12 @@ export class BoltApiService {
   async listaContatos(campanhaGuid: string, params: any) {
     // Parâmetros da API:
     // status_atendimento: E = Encerrados, A = Em atendimento
-    // fila_status: S = Fila, N = Não fila
+    // fila_atendimento: S = Fila, N = Não fila
     // bot_status: S = Bot, N = Não bot
     // pesquisa: texto para busca (opcional)
     const apiParams: Record<string, string> = {
       status_atendimento: params.status_atendimento || "",
-      fila_status: params.fila_status || "",
+      fila_atendimento: params.fila_atendimento || "",
       pesquisa: params.pesquisa || "",
     };
     
