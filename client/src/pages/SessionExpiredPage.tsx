@@ -45,8 +45,8 @@ export default function SessionExpiredPage() {
   }, []);
 
   const handleReturnToLogin = () => {
-    // Resetar o estado de sessão expirada
-    //resetSessionExpired();
+    // Resetar o estado de sessão expirada antes de redirecionar
+    resetSessionExpired();
     // Redirecionar para a página de login
     setLocation("/auth");
   };
