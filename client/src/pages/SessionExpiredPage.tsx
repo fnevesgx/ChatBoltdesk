@@ -49,12 +49,13 @@ export default function SessionExpiredPage() {
     // Limpar o cache do usuário para evitar redirecionamento indevido
     queryClient.setQueryData(["/api/user"], null);
     queryClient.removeQueries({ queryKey: ["/api/user"] });
+    queryClient.clear();
     
     // Resetar o estado de sessão expirada antes de redirecionar
     resetSessionExpired();
     
-    // Redirecionar para a página de login
-    setLocation("/auth");
+    // Usar redirecionamento direto do navegador para garantir que a URL mude imediatamente
+    window.location.href = "/auth";
   };
 
   return (
