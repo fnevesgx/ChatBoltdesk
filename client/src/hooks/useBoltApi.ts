@@ -549,13 +549,14 @@ export function useBoltApi() {
 
   /**
    * Busca contagem de tickets por status para uma campanha
-   * Retorna os totais de conversas em cada estado (em atendimento, fila, encerrados, bot)
+   * Retorna os totais de conversas em cada estado (em atendimento, fila, encerrados, bot, grupo)
+   * A atualização ocorre quando: campanha muda, status muda, ou via WebSocket
    */
   const useTicketsCount = (campanhaGuid?: string) => {
     return useQuery({
       queryKey: ['/api/tickets/count', campanhaGuid],
       enabled: !!user && !!campanhaGuid,
-      refetchInterval: 30000, // Atualizar a cada 30 segundos
+      staleTime: 60000, // Considera dados frescos por 1 minuto
     });
   };
 
