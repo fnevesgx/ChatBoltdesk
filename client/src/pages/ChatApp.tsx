@@ -590,6 +590,11 @@ const ChatApp: React.FC = () => {
         queryKey: [`/api/users/${currentUser.id}/contacts`],
       });
 
+      // Invalidar e recarregar a contagem de tickets para a nova campanha
+      await queryClient.invalidateQueries({
+        queryKey: ['/api/tickets/count'],
+      });
+
       return true;
     } catch (error) {
       console.error("Erro ao mudar de campanha:", error);
