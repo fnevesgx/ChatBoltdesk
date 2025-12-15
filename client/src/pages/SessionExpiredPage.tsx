@@ -6,6 +6,7 @@ import { useSessionExpiration } from "@/lib/SessionExpirationContext";
 import { useTheme } from "next-themes";
 import { useLanguageContext } from "@/lib/LanguageContext";
 import { Language } from "@/components/AppSettings";
+import { queryClient } from "@/lib/queryClient";
 
 export default function SessionExpiredPage() {
   const [, setLocation] = useLocation();
@@ -45,8 +46,13 @@ export default function SessionExpiredPage() {
   }, []);
 
   const handleReturnToLogin = () => {
+    // Limpar o cache do usuário para evitar redirecionamento indevido
+    queryClient.setQueryData(["/api/user"], null);
+    queryClient.removeQueries({ queryKey: ["/api/user"] });
+    
     // Resetar o estado de sessão expirada antes de redirecionar
     resetSessionExpired();
+    
     // Redirecionar para a página de login
     setLocation("/auth");
   };
