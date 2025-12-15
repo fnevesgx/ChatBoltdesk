@@ -154,9 +154,22 @@ const ChatApp: React.FC = () => {
     ? `/api/users/${currentUser.id}/contacts?status=${apiStatus}` 
     : `/api/users/${currentUser.id}/contacts`;
   
-  const { data: contacts = [], isLoading: contactsLoading, error: contactsError } = useQuery<User[]>({
-    queryKey: [contactsUrl],
-    enabled: !!currentUser.id
+  // Log para debug
+  console.log(`[ChatApp] Status: ${activeContactStatus} -> apiStatus: ${apiStatus} -> URL: ${contactsUrl}`);
+  
+  const { data: contacts = [], isLoading: contactsLoading, error: contactsError, isFetching: contactsFetching } = useQuery<User[]>({
+    queryKey: ['/api/users', currentUser.id, 'contacts', apiStatus],
+    queryFn: async () => {
+      console.log(`[ChatApp] Fazendo fetch para: ${contactsUrl}`);
+      const response = await fetch(contactsUrl, { credentials: 'include' });
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      return response.json();
+    },
+    enabled: !!currentUser.id,
+    staleTime: 0,
+    refetchOnMount: true,
   });
   
   // Verificar se houve erro 401 na requisição de contatos
