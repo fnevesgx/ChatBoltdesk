@@ -92,7 +92,7 @@ export function ConversationSidebar({
       items: [
         { 
           id: 'group', 
-          label: 'Conversas em Grupo', 
+          label: t('groupConversations'), 
           icon: <UsersRound size={16} />, 
           count: counts.group,
           onClick: () => onStatusChange('group'),
