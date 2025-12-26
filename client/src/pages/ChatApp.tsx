@@ -141,8 +141,10 @@ const ChatApp: React.FC = () => {
         return "I"; // I = Fila (queue_ticket=S)
       case "bot":
         return "B"; // B = Bot (bot_status=S)
+      case "group":
+        return "S"; // S = Grupo (group_ticket=S)
       case "all":
-        return ""; // Vazio busca todos os contatos
+        return "T"; // T = Todos os contatos
       default:
         return "A";
     }
@@ -150,9 +152,7 @@ const ChatApp: React.FC = () => {
 
   // Fetch contacts for current user based on status
   const apiStatus = mapStatusToApiStatus(activeContactStatus);
-  const contactsUrl = apiStatus 
-    ? `/api/users/${currentUser.id}/contacts?status=${apiStatus}` 
-    : `/api/users/${currentUser.id}/contacts`;
+  const contactsUrl = `/api/users/${currentUser.id}/contacts?status=${apiStatus}`;
   
   // Log para debug
   console.log(`[ChatApp] Status: ${activeContactStatus} -> apiStatus: ${apiStatus} -> URL: ${contactsUrl}`);
