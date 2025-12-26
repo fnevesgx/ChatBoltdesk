@@ -791,10 +791,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           case "B": // Bot
             apiParams.bot_status = "S";
             break;
-          case "G": // Grupo
+          case "S": // Grupo (S = group Status)
             apiParams.group_status = "S";
             break;
-          // case "": Todos - não envia filtros (todos vazios)
+          case "T": // Todos - não envia filtros (todos vazios)
+            // Mantém todos os parâmetros vazios para buscar todos
+            break;
+          // default: Todos - não envia filtros (todos vazios)
         }
 
         // Adicionar parâmetro de busca se fornecido
