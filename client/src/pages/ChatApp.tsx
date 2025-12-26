@@ -134,11 +134,11 @@ const ChatApp: React.FC = () => {
   const mapStatusToApiStatus = (status: ContactStatus): string => {
     switch (status) {
       case "inProgress":
-        return "A"; // A = Em atendimento (status_atendimento=A)
+        return "A"; // A = Em atendimento (status_ticket=A)
       case "closed":
-        return "F"; // F = Finalizados/Encerrados (status_atendimento=F, fila_atendimento="")
+        return "F"; // F = Finalizados/Encerrados (status_ticket=F)
       case "queue":
-        return "I"; // I = Fila (fila_status=S)
+        return "I"; // I = Fila (queue_ticket=S)
       case "bot":
         return "B"; // B = Bot (bot_status=S)
       case "all":

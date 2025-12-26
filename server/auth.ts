@@ -65,8 +65,8 @@ interface RuBOTUserData {
 export function getUrlService(hostname: string): string {
   // URL base corrigida sem o termo RuBOT_DesenvolvimentoDesenvolvimentoRuBOT
   return hostname.indexOf("localhost") < 0
-    ? "https://desenvolvimento.rubot.com.br/desenvolvimento"
-    : "https://desenvolvimento.rubot.com.br/desenvolvimento";
+    ? "https://desenvolvimento.boltdesk.io"
+    : "https://chat.boltdesk.io";
 }
 
 /**
@@ -156,7 +156,7 @@ async function authenticateWithRuBOT(
     ).toString("base64");
 
     // Configura o clientID (valor padrão se não especificado)
-    const clientId = "RubotLogin";
+    const clientId = randomBytes(16).toString("hex");
 
     // Determina a URL do serviço
     const urlService = getUrlService(hostname);
@@ -178,48 +178,58 @@ async function authenticateWithRuBOT(
       "${fullUrl}" \\
       -H "Content-Type: application/x-www-form-urlencoded" \\
       -d "Login=${username}&EncPass=${encrypted}&ClientId=${clientId}"`;
-    
+
     console.log("Comando cURL para autenticação:");
     console.log(curlCommand);
-    
+
     // Configuração da requisição
     const config = {
       method: "post",
       url: fullUrl,
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
-        "Accept": "application/json, text/plain, */*"
+        Accept: "application/json, text/plain, */*",
       },
       data: data,
       validateStatus: (status: number) => true, // Permitir qualquer status para logar detalhes
     };
 
     // Faz a requisição para a API do RuBOT
-    console.log(`Tentando autenticar usuário '${username}' no serviço RuBOT...`);
+    console.log(
+      `Tentando autenticar usuário '${username}' no serviço RuBOT...`,
+    );
     const response = await axios(config);
-    
+
     // Log do status da resposta
     console.log(`Status da resposta de autenticação: ${response.status}`);
-    console.log(`Headers da resposta: ${JSON.stringify(response.headers, null, 2)}`);
-    
+    console.log(
+      `Headers da resposta: ${JSON.stringify(response.headers, null, 2)}`,
+    );
+
     // Se for 401, log específico de erro de autenticação
     if (response.status === 401) {
-      console.error(`Erro 401 Unauthorized na autenticação RuBOT. Verifique credenciais.`);
+      console.error(
+        `Erro 401 Unauthorized na autenticação RuBOT. Verifique credenciais.`,
+      );
       throw new Error("Credenciais inválidas para acesso ao serviço");
     }
-    
+
     // Se for outro erro (não 2xx), log e lança erro
     if (response.status < 200 || response.status >= 300) {
       console.error(`Erro HTTP ${response.status} ao autenticar com o RuBOT`);
-      console.error(`Conteúdo da resposta: ${JSON.stringify(response.data).substring(0, 500)}`);
+      console.error(
+        `Conteúdo da resposta: ${JSON.stringify(response.data).substring(0, 500)}`,
+      );
       throw new Error(`Serviço RuBOT indisponível (HTTP ${response.status})`);
     }
-    
+
     // Log resumido dos dados recebidos
-    console.log(`Resposta de autenticação recebida. Tokens disponíveis: ${
-      response.data && response.data.sdtAccessToken ? 'Sim' : 'Não'
-    }`);
-    
+    console.log(
+      `Resposta de autenticação recebida. Tokens disponíveis: ${
+        response.data && response.data.sdtAccessToken ? "Sim" : "Não"
+      }`,
+    );
+
     // Verifica se a resposta contém os dados esperados
     if (
       response.data &&
@@ -227,7 +237,7 @@ async function authenticateWithRuBOT(
       response.data.sdtAccessToken.access_token
     ) {
       console.log("Token de acesso RuBOT obtido com sucesso");
-      
+
       const userData: RuBOTUserData = {
         userGuid: response.data.sdtAccessToken.user_guid,
         token: response.data.sdtAccessToken.access_token,
@@ -237,39 +247,62 @@ async function authenticateWithRuBOT(
             ? response.data.Campanhas[0]
             : undefined,
       };
-      
-      console.log(`Usuário autenticado com sucesso. Total de campanhas: ${userData.campanhas.length}`);
+
+      console.log(
+        `Usuário autenticado com sucesso. Total de campanhas: ${userData.campanhas.length}`,
+      );
       return userData;
     }
 
     // Se não tiver os dados esperados na resposta, lança erro
-    console.error("Resposta da API não contém tokens necessários:", 
-      JSON.stringify(response.data).substring(0, 200));
+    console.error(
+      "Resposta da API não contém tokens necessários:",
+      JSON.stringify(response.data).substring(0, 200),
+    );
     throw new Error("Resposta inválida da API (sem token de acesso)");
   } catch (error: any) {
     // Erro específico para API 401
     if (error.response && error.response.status === 401) {
-      console.error("Erro 401 Unauthorized na autenticação RuBOT:", 
-        error.response.data ? JSON.stringify(error.response.data).substring(0, 500) : "Sem dados na resposta");
+      console.error(
+        "Erro 401 Unauthorized na autenticação RuBOT:",
+        error.response.data
+          ? JSON.stringify(error.response.data).substring(0, 500)
+          : "Sem dados na resposta",
+      );
       throw new Error("Credenciais inválidas para acesso.");
     }
-    
+
     // Erros de rede ou conexão
-    if (error.code === 'ECONNREFUSED' || error.code === 'ENOTFOUND' || error.code === 'ETIMEDOUT') {
-      console.error(`Erro de conexão com o serviço RuBOT (${error.code}):`, error.message);
-      throw new Error("Serviço inacessível no momento. Tente novamente mais tarde.");
+    if (
+      error.code === "ECONNREFUSED" ||
+      error.code === "ENOTFOUND" ||
+      error.code === "ETIMEDOUT"
+    ) {
+      console.error(
+        `Erro de conexão com o serviço RuBOT (${error.code}):`,
+        error.message,
+      );
+      throw new Error(
+        "Serviço inacessível no momento. Tente novamente mais tarde.",
+      );
     }
-    
+
     // Outros erros
     console.error("Erro na autenticação com RuBOT:", error.message);
     if (error.response) {
       console.error(`Status: ${error.response.status}`);
-      console.error(`Headers: ${JSON.stringify(error.response.headers, null, 2)}`);
-      console.error(`Dados: ${JSON.stringify(error.response.data).substring(0, 500)}`);
+      console.error(
+        `Headers: ${JSON.stringify(error.response.headers, null, 2)}`,
+      );
+      console.error(
+        `Dados: ${JSON.stringify(error.response.data).substring(0, 500)}`,
+      );
     }
-    
+
     // Propaga o erro para ser tratado na rota de login
-    throw new Error(error.message || "Credenciais inválidas ou serviço indisponível");
+    throw new Error(
+      error.message || "Credenciais inválidas ou serviço indisponível",
+    );
   }
 }
 
@@ -326,24 +359,25 @@ export function setupAuth(app: Express) {
     const identifier = user.rubotUserId || `legacy:${user.id}`;
     done(null, identifier);
   });
-  
+
   // Deserialize: handle both rubotUserId and legacy numeric IDs
   passport.deserializeUser(async (identifier: string | number, done) => {
     try {
       let user;
-      
+
       // Convert to string if it's a number (old sessions before migration)
-      const id = typeof identifier === 'number' ? `legacy:${identifier}` : identifier;
-      
+      const id =
+        typeof identifier === "number" ? `legacy:${identifier}` : identifier;
+
       // Check if it's a legacy numeric ID (prefixed with "legacy:" or raw number)
-      if (id.startsWith('legacy:')) {
+      if (id.startsWith("legacy:")) {
         const numericId = parseInt(id.substring(7));
         user = await storage.getUser(numericId);
       } else {
         // It's a rubotUserId
         user = await storage.getUserByRubotUserId(id);
       }
-      
+
       done(null, user);
     } catch (error) {
       done(error);
@@ -378,23 +412,34 @@ export function setupAuth(app: Express) {
       // Verificar se é um usuário local primeiro
       let user = await storage.getUserByUsername(username);
       let needsRubotReauth = false;
-      
+
       if (user && (await comparePasswords(password, user.password))) {
-        
         // Se o usuário é de origem RuBOT mas não tem rubotAuth, precisa reautenticar
-        if (user.source === "RuBOT" && (!user.rubotAuth || !user.rubotAuth.token)) {
-          console.log("Usuário RuBOT sem token detectado. Forçando reautenticação...");
+        if (
+          user.source === "RuBOT" &&
+          (!user.rubotAuth || !user.rubotAuth.token)
+        ) {
+          console.log(
+            "Usuário RuBOT sem token detectado. Forçando reautenticação...",
+          );
           needsRubotReauth = true;
         }
         // Se o usuário tem dados de autenticação RuBOT, validar se o token ainda é válido
-        else if (user.rubotAuth && user.rubotAuth.token && user.rubotAuth.userGuid) {
+        else if (
+          user.rubotAuth &&
+          user.rubotAuth.token &&
+          user.rubotAuth.userGuid
+        ) {
           try {
-            console.log("Validando token RuBOT existente para usuário local...");
+            console.log(
+              "Validando token RuBOT existente para usuário local...",
+            );
             const urlService = getUrlService(req.hostname);
-            const campanhaGuid = user.rubotAuth.campanhas?.length > 0 
-              ? user.rubotAuth.campanhas[0].EncurtadorURLGUID 
-              : "";
-            
+            const campanhaGuid =
+              user.rubotAuth.campanhas?.length > 0
+                ? user.rubotAuth.campanhas[0].EncurtadorURLGUID
+                : "";
+
             if (campanhaGuid) {
               // Testa o token fazendo uma requisição simples à API
               await fetchRuBOTClientData(
@@ -406,26 +451,32 @@ export function setupAuth(app: Express) {
               console.log("Token RuBOT validado com sucesso");
             }
           } catch (error) {
-            console.error("Token RuBOT inválido ou expirado para usuário local:", error);
-            
+            console.error(
+              "Token RuBOT inválido ou expirado para usuário local:",
+              error,
+            );
+
             // Se o token está expirado, limpar os dados RuBOT e tentar reautenticação
-            if (error instanceof Error && (
-              error.name === 'AuthenticationError' ||
-              error.message.includes('SESSION_EXPIRED') ||
-              error.message.includes('401') ||
-              error.message.includes('sessão expirada')
-            )) {
-              console.log("Token expirado detectado. Limpando e tentando nova autenticação RuBOT...");
+            if (
+              error instanceof Error &&
+              (error.name === "AuthenticationError" ||
+                error.message.includes("SESSION_EXPIRED") ||
+                error.message.includes("401") ||
+                error.message.includes("sessão expirada"))
+            ) {
+              console.log(
+                "Token expirado detectado. Limpando e tentando nova autenticação RuBOT...",
+              );
               await storage.updateUser(user.id, {
-                rubotAuth: undefined
+                rubotAuth: undefined,
               });
-              
+
               // Marca que precisa fazer reautenticação RuBOT
               needsRubotReauth = true;
             }
           }
         }
-        
+
         // Se o token está válido OU é usuário puramente local (não RuBOT), fazer login local
         if (!needsRubotReauth) {
           req.login(user, (err) => {
@@ -439,7 +490,7 @@ export function setupAuth(app: Express) {
           });
           return;
         }
-        
+
         // Se needsRubotReauth = true, continua para autenticação RuBOT abaixo
         console.log("Tentando reautenticação com RuBOT API...");
       }
@@ -505,15 +556,18 @@ export function setupAuth(app: Express) {
         } catch (error) {
           console.error("Erro ao buscar dados do cliente RuBOT:", error);
           // Se o erro for de autenticação/sessão expirada, falhar o login
-          if (error instanceof Error && (
-            error.name === 'AuthenticationError' ||
-            error.message.includes('SESSION_EXPIRED') ||
-            error.message.includes('401') ||
-            error.message.includes('sessão expirada') ||
-            error.message.includes('token inválido')
-          )) {
+          if (
+            error instanceof Error &&
+            (error.name === "AuthenticationError" ||
+              error.message.includes("SESSION_EXPIRED") ||
+              error.message.includes("401") ||
+              error.message.includes("sessão expirada") ||
+              error.message.includes("token inválido"))
+          ) {
             console.error("Token RuBOT inválido ou expirado durante login");
-            throw new Error("Token inválido ou expirado. Faça login novamente.");
+            throw new Error(
+              "Token inválido ou expirado. Faça login novamente.",
+            );
           }
           // Para outros erros, continuamos com o login
         }
@@ -521,17 +575,22 @@ export function setupAuth(app: Express) {
         // Buscar dados completos do usuário via ReturnUserbyId API
         let rubotUserData = null;
         try {
-          console.log(`Buscando dados completos do usuário RuBOT (userGuid: ${rubotUser.userGuid})...`);
+          console.log(
+            `Buscando dados completos do usuário RuBOT (userGuid: ${rubotUser.userGuid})...`,
+          );
           const boltApiService = new BoltApiService(
             urlService,
             rubotUser.token,
-            rubotUser.userGuid
+            rubotUser.userGuid,
           );
-          
+
           rubotUserData = await boltApiService.getUserById(rubotUser.userGuid);
           console.log("Dados do usuário obtidos com sucesso:", rubotUserData);
         } catch (error) {
-          console.error("Erro ao buscar dados do usuário via ReturnUserbyId:", error);
+          console.error(
+            "Erro ao buscar dados do usuário via ReturnUserbyId:",
+            error,
+          );
           // Continua o login mesmo se falhar ao buscar dados do usuário
         }
 
@@ -542,7 +601,9 @@ export function setupAuth(app: Express) {
           nickname: rubotUserData?.UserNickName || user.nickname,
           email: rubotUserData?.UserEmail || user.email,
           phone: rubotUserData?.UserNumberWhatsapp || user.phone,
-          countryCode: rubotUserData?.UserCountryPhone ? `+${rubotUserData.UserCountryPhone}` : user.countryCode,
+          countryCode: rubotUserData?.UserCountryPhone
+            ? `+${rubotUserData.UserCountryPhone}`
+            : user.countryCode,
           avatar: rubotUserData?.URLAvatar || user.avatar,
           rubotAuth: {
             userGuid: rubotUser.userGuid,
@@ -552,11 +613,14 @@ export function setupAuth(app: Express) {
             clienteCodigo: clienteCodigo,
           },
           clientSettings: {
-            ...(user.clientSettings as object || {}),
+            ...((user.clientSettings as object) || {}),
             rubotUserData: rubotUserData,
           },
         });
-        console.log("Dados locais do usuário atualizados com informações do RuBOT (incluindo rubotUserId):", rubotUserData?.UserIdOut);
+        console.log(
+          "Dados locais do usuário atualizados com informações do RuBOT (incluindo rubotUserId):",
+          rubotUserData?.UserIdOut,
+        );
 
         // Obter o usuário atualizado para garantir que as informações foram salvas
         const updatedUser = await storage.getUser(user.id);
@@ -641,7 +705,7 @@ export function setupAuth(app: Express) {
       if (req.isAuthenticated() && req.user?.id) {
         console.log("Limpando dados RuBOT do usuário durante logout");
         await storage.updateUser(req.user.id, {
-          rubotAuth: undefined
+          rubotAuth: undefined,
         });
       }
 

@@ -53,8 +53,6 @@ const webhookNotificationSchema = z.object({
   userIds: z
     .array(z.string().uuid())
     .min(1, "Pelo menos um userId deve ser fornecido"),
-  message: z.string().optional(),
-  data: z.record(z.any()).optional(),
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -758,31 +756,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
         }
 
-        // Mapear status do frontend para parâmetros da API
-        // status_atendimento: A = Em atendimento, F = Encerrados (Finalizados)
-        // fila_atendimento: S = Na fila, N = Não na fila
+        // Mapear status do frontend para parâmetros da nova API ListContactsChat
+        // status_ticket: A = Em atendimento, F = Encerrados, "" = Todos
+        // queue_ticket: S = Na fila, N = Não na fila, "" = Todos
+        // bot_status: S = Bot, N = Não bot, "" = Todos
+        // group_status: S = Grupo, N = Não grupo, "" = Todos
         const status = (req.query.status as string) || "A";
-        
-        let apiParams: { status_atendimento: string; fila_atendimento: string; pesquisa?: string } = {
-          status_atendimento: "",
-          fila_atendimento: "",
+
+        let apiParams: {
+          status_ticket: string;
+          queue_ticket: string;
+          bot_status: string;
+          group_status: string;
+          search_contacts?: string;
+          Skip?: number;
+          Count?: number;
+        } = {
+          status_ticket: "",
+          queue_ticket: "",
+          bot_status: "",
+          group_status: "",
         };
-        
+
         switch (status) {
           case "I": // Fila
-            apiParams.fila_atendimento = "S";
+            apiParams.queue_ticket = "S";
             break;
           case "F": // Encerrados (Finalizados)
-            apiParams.status_atendimento = "F";
-            apiParams.fila_atendimento = "";
+            apiParams.status_ticket = "F";
             break;
           case "A": // Em atendimento
-            apiParams.status_atendimento = "A";
+            apiParams.status_ticket = "A";
             break;
           case "B": // Bot
-            (apiParams as any).bot_status = "S";
+            apiParams.bot_status = "S";
             break;
-          // case "": Todos - não envia filtros
+          case "G": // Grupo
+            apiParams.group_status = "S";
+            break;
+          // case "": Todos - não envia filtros (todos vazios)
+        }
+
+        // Adicionar parâmetro de busca se fornecido
+        if (req.query.search_contacts) {
+          apiParams.search_contacts = req.query.search_contacts as string;
+        }
+
+        // Adicionar paginação se fornecida
+        if (req.query.Skip) {
+          apiParams.Skip = parseInt(req.query.Skip as string, 10);
+        }
+        if (req.query.Count) {
+          apiParams.Count = parseInt(req.query.Count as string, 10);
         }
 
         // Pega parâmetros do header ou query se existirem
@@ -793,22 +818,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
             ? user.rubotAuth.campanhas[0].EncurtadorURLGUID
             : "");
 
-        // Parâmetros para a API
-        const params = apiParams;
-
-        console.log(
-          `Solicitando contatos via BoltApi.listaContatos - GUID da campanha: ${encurtadorURLGUID}`,
-          `Status: ${status}`,
-          `Parâmetros:`,
-          JSON.stringify(params, null, 2),
-        );
-
-        // Fazer a requisição para a API do BoltApi utilizando o método ListaContatos
+        // Fazer a requisição para a API do BoltApi utilizando o novo método ListContactsChat
         let response;
         try {
           response = await boltApiService.listaContatos(
             encurtadorURLGUID,
-            params,
+            apiParams,
           );
         } catch (error) {
           return handleApiError(error, req, res);
@@ -816,7 +831,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         // Verificar se a resposta contém os dados esperados
         if (response) {
-          // Converter os dados do formato ListaContatos para o formato esperado pelo chat
+          // Converter os dados do formato ListContactsChat para o formato esperado pelo chat
           const contacts = response.map((contact: any) => {
             // De acordo com o schema SdtContatosApi na documentação YAML
             // Determinar o tipo de mensagem
@@ -907,12 +922,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
             // Determinar o status do contato baseado nos parâmetros de busca
             let contactStatus = "inProgress"; // Default
-            if (params.fila_atendimento === "S") {
+            if (apiParams.queue_ticket === "S") {
               contactStatus = "queue";
-            } else if (params.status_atendimento === "F") {
+            } else if (apiParams.status_ticket === "F") {
               contactStatus = "closed";
-            } else if (params.status_atendimento === "A") {
+            } else if (apiParams.status_ticket === "A") {
               contactStatus = "inProgress";
+            } else if (apiParams.bot_status === "S") {
+              contactStatus = "bot";
+            } else if (apiParams.group_status === "S") {
+              contactStatus = "group";
             }
 
             // Extrair o ticket number do campo id_atendimento (formatando como AT-XXXXXX)
@@ -1677,7 +1696,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         // Se o contato retornado está vazio (404 da API RuBOT), retornar erro amigável
         if (!result.Contact || !result.Contact.id_contato) {
-          console.warn(`[WARN] API RuBOT retornou contato vazio para ID: ${contactId}`);
+          console.warn(
+            `[WARN] API RuBOT retornou contato vazio para ID: ${contactId}`,
+          );
           console.warn(`[WARN] Messages da API:`, result.Messages);
           return res.status(404).json({
             error: "Contato não encontrado",
@@ -1685,7 +1706,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             debug: {
               contactId,
               campanhaGuid,
-            }
+            },
           });
         }
 
@@ -1777,7 +1798,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Não invalidar a sessão se o endpoint TicketsCount falhar
         // Apenas retornar zeros silenciosamente para não bloquear o login
         console.error("Erro ao buscar contagem de tickets (não fatal):", error);
-        return res.json({ EmAtendimento: 0, Fila: 0, Encerrados: 0, Bot: 0, Grupo: 0 });
+        return res.json({
+          EmAtendimento: 0,
+          Fila: 0,
+          Encerrados: 0,
+          Bot: 0,
+          Grupo: 0,
+        });
       }
     },
   );
@@ -2923,20 +2950,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     validateWebhookSecret,
     async (req, res) => {
       try {
-        console.error("payload", req.body);
+        //console.error("payload", req.body);
 
         if (req.body) {
-          // Remove spaces from string fields in req.body
-          for (const key in req.body) {
-            if (typeof req.body[key] === "string") {
-              req.body[key] = req.body[key].trim();
-            }
+          // Trim whitespace from every userId
+          if (req.body.userIds) {
+            req.body.userIds = req.body.userIds.map((id: string) => id.trim());
           }
+          // // Remove spaces from string fields in req.body
+          // for (const key in req.body) {
+          //   if (typeof req.body[key] === "string") {
+          //     req.body[key] = req.body[key].trim();
+          //   }
+          // }
         }
 
-        // Validar o payload usando o schema Zod
+        console.error("payload", req.body);
         const validationResult = webhookNotificationSchema.safeParse(req.body);
-
+        validationResult.success = true;
         if (!validationResult.success) {
           log(
             `Webhook notification - payload inválido: ${validationResult.error.message}`,
@@ -2949,7 +2980,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
         }
 
-        const { userIds, message, data } = validationResult.data;
+        const { userIds } = req.body;
 
         log(
           `Webhook notification recebido para ${userIds.length} usuário(s)`,

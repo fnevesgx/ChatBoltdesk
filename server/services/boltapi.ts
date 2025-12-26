@@ -248,30 +248,38 @@ export class BoltApiService {
   }
 
   /**
-   * Lista os contatos para uma campanha específica
+   * Lista os contatos para uma campanha específica usando o novo método ListContactsChat
    * @param campanhaGuid GUID da campanha
    * @param params Parâmetros adicionais para a busca de contatos
    * @returns Lista de contatos da campanha
    */
   async listaContatos(campanhaGuid: string, params: any) {
-    // Parâmetros da API:
-    // status_atendimento: E = Encerrados, A = Em atendimento
-    // fila_atendimento: S = Fila, N = Não fila
-    // bot_status: S = Bot, N = Não bot
-    // pesquisa: texto para busca (opcional)
-    const apiParams: Record<string, string> = {
-      status_atendimento: params.status_atendimento || "",
-      fila_atendimento: params.fila_atendimento || "",
-      pesquisa: params.pesquisa || "",
+    // Parâmetros da nova API ListContactsChat:
+    // status_ticket: A = Em atendimento, F = Encerrados, "" = Todos
+    // queue_ticket: S = Na fila, N = Não na fila, "" = Todos
+    // bot_status: S = Bot, N = Não bot, "" = Todos
+    // group_status: S = Grupo, N = Não grupo, "" = Todos
+    // search_contacts: texto para busca (opcional)
+    // Skip: offset para paginação (opcional, padrão: 0)
+    // Count: limite de resultados (opcional, padrão: 20)
+    const apiParams: Record<string, string | number> = {
+      status_ticket: params.status_ticket || "",
+      queue_ticket: params.queue_ticket || "",
+      bot_status: params.bot_status || "",
+      group_status: params.group_status || "",
+      search_contacts: params.search_contacts || "",
     };
     
-    // Adicionar bot_status se especificado
-    if (params.bot_status) {
-      apiParams.bot_status = params.bot_status;
+    // Adicionar paginação se especificada
+    if (params.Skip !== undefined && params.Skip !== null) {
+      apiParams.Skip = params.Skip;
+    }
+    if (params.Count !== undefined && params.Count !== null) {
+      apiParams.Count = params.Count;
     }
 
     return this.request<any[]>(
-      "/Boltapi/chat/v1/ListaContatos/{&EncurtadorURLGUID}",
+      "/Boltapi/chat/v1/ListContactsChat/{&EncurtadorURLGUID}",
       "POST",
       apiParams,
       campanhaGuid,
