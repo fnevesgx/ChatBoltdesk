@@ -36,12 +36,15 @@ import {
 import { useLanguageContext } from '../lib/LanguageContext';
 import ContactAvatar from './ContactAvatar';
 
+type ContactStatus = "inProgress" | "closed" | "queue" | "all" | "bot" | "group";
+
 interface ContactsListProps {
   contacts: User[];
   activeContact: User | null;
   onSelectContact: (contact: User) => void;
   currentUser: User;
   isLoading: boolean;
+  activeStatus?: ContactStatus;
 }
 
 const ContactsList: React.FC<ContactsListProps> = ({
@@ -49,7 +52,8 @@ const ContactsList: React.FC<ContactsListProps> = ({
   activeContact,
   onSelectContact,
   currentUser,
-  isLoading
+  isLoading,
+  activeStatus = 'inProgress'
 }) => {
   const { language, t } = useLanguageContext();
   const [searchQuery, setSearchQuery] = useState('');
@@ -315,11 +319,13 @@ const ContactsList: React.FC<ContactsListProps> = ({
               </svg>
             </div>
             <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-1">
-              {t('errorLoadingContacts')}
+              {activeStatus === 'inProgress' && t('noContactsInProgress')}
+              {activeStatus === 'closed' && t('noContactsClosed')}
+              {activeStatus === 'queue' && t('noContactsQueue')}
+              {activeStatus === 'bot' && t('noContactsBot')}
+              {activeStatus === 'group' && t('noContactsGroup')}
+              {activeStatus === 'all' && t('noContactsAll')}
             </h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              {t('tryAgain')}
-            </p>
           </div>
         )}
       </div>

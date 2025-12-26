@@ -230,6 +230,12 @@ export type TranslationKey =
   | 'failedToSendMessage'
   | 'errorSendingMessage'
   | 'errorLoadingContacts'
+  | 'noContactsInProgress'
+  | 'noContactsClosed'
+  | 'noContactsQueue'
+  | 'noContactsBot'
+  | 'noContactsGroup'
+  | 'noContactsAll'
   | 'errorLoadingMessages'
   | 'connectionError'
   | 'reconnecting'
@@ -608,6 +614,12 @@ export const translations: Translations = {
     failedToSendMessage: 'Falha ao enviar mensagem',
     errorSendingMessage: 'Erro ao enviar mensagem',
     errorLoadingContacts: 'Erro ao carregar contatos',
+    noContactsInProgress: 'Nenhum atendimento em andamento',
+    noContactsClosed: 'Nenhum atendimento encerrado',
+    noContactsQueue: 'Nenhum atendimento na fila',
+    noContactsBot: 'Nenhum atendimento com bot',
+    noContactsGroup: 'Nenhuma conversa em grupo',
+    noContactsAll: 'Nenhum contato encontrado',
     errorLoadingMessages: 'Erro ao carregar mensagens',
     connectionError: 'Erro de conexão',
     reconnecting: 'Reconectando...',
@@ -933,6 +945,12 @@ export const translations: Translations = {
     failedToSendMessage: 'Failed to send message',
     errorSendingMessage: 'Error sending message',
     errorLoadingContacts: 'Error loading contacts',
+    noContactsInProgress: 'No conversations in progress',
+    noContactsClosed: 'No closed conversations',
+    noContactsQueue: 'No conversations in queue',
+    noContactsBot: 'No bot conversations',
+    noContactsGroup: 'No group conversations',
+    noContactsAll: 'No contacts found',
     errorLoadingMessages: 'Error loading messages',
     connectionError: 'Connection error',
     reconnecting: 'Reconnecting...',
@@ -1258,6 +1276,12 @@ export const translations: Translations = {
     failedToSendMessage: 'Error al enviar mensaje',
     errorSendingMessage: 'Error al enviar mensaje',
     errorLoadingContacts: 'Error al cargar contactos',
+    noContactsInProgress: 'No hay atendimientos en progreso',
+    noContactsClosed: 'No hay atendimientos cerrados',
+    noContactsQueue: 'No hay atendimientos en cola',
+    noContactsBot: 'No hay atendimientos con bot',
+    noContactsGroup: 'No hay conversaciones en grupo',
+    noContactsAll: 'No se encontraron contactos',
     errorLoadingMessages: 'Error al cargar mensajes',
     connectionError: 'Error de conexión',
     reconnecting: 'Reconectando...',

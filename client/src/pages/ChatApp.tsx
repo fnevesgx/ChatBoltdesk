@@ -818,6 +818,7 @@ const ChatApp: React.FC = () => {
                 onSelectContact={handleSelectContact}
                 currentUser={currentUser}
                 isLoading={contactsLoading}
+                activeStatus={activeContactStatus}
               />
             </div>
           </div>
