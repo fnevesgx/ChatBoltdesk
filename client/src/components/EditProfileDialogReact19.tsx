@@ -295,11 +295,21 @@ interface EditProfileDialogProps {
   user: User;
 }
 
+// Função para adicionar parâmetro anti-cache à URL da imagem
+const addCacheBuster = (url: string | null | undefined): string | null => {
+  if (!url) return null;
+  // Não adicionar cache buster em data URLs (base64)
+  if (url.startsWith('data:')) return url;
+  // Adicionar timestamp como parâmetro para evitar cache
+  const separator = url.includes('?') ? '&' : '?';
+  return `${url}${separator}_t=${Date.now()}`;
+};
+
 export default function EditProfileDialogReact19({ open, onOpenChange, user }: EditProfileDialogProps) {
   const { t } = useLanguageContext();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(user.avatar || null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(addCacheBuster(user.avatar));
   const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
   const [countryCodeOpen, setCountryCodeOpen] = useState(false);
   const [isLoadingData, setIsLoadingData] = useState(false);
@@ -367,7 +377,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
               phone: maskedPhone,
               avatar: data.avatar || user.avatar || '',
             });
-            setAvatarPreview(data.avatar || user.avatar || null);
+            setAvatarPreview(addCacheBuster(data.avatar || user.avatar));
           } else if (response.status === 401) {
             // Acesso negado - token sem permissão na API RuBOT
             const errorData = await response.json().catch(() => ({}));
@@ -392,7 +402,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
               phone: maskedPhone,
               avatar: user.avatar || '',
             });
-            setAvatarPreview(user.avatar || null);
+            setAvatarPreview(addCacheBuster(user.avatar));
           } else {
             // Se não houver integração RuBOT ou houver erro, usar dados locais
             console.log('Usando dados locais (RuBOT não disponível) - Status:', response.status);
@@ -408,7 +418,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
               phone: maskedPhone,
               avatar: user.avatar || '',
             });
-            setAvatarPreview(user.avatar || null);
+            setAvatarPreview(addCacheBuster(user.avatar));
           }
         } catch (error) {
           // Em caso de erro, usar dados locais
@@ -425,7 +435,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
             phone: maskedPhone,
             avatar: user.avatar || '',
           });
-          setAvatarPreview(user.avatar || null);
+          setAvatarPreview(addCacheBuster(user.avatar));
         } finally {
           setIsLoadingData(false);
         }
@@ -442,7 +452,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
       if (avatarPreview && avatarPreview.startsWith('blob:')) {
         URL.revokeObjectURL(avatarPreview);
       }
-      setAvatarPreview(user.avatar || null);
+      setAvatarPreview(addCacheBuster(user.avatar));
     }
   }, [open, user.id, user.fullName, user.nickname, user.email, user.countryCode, user.phone, user.avatar, form, defaultCountry, toast, t]);
 
