@@ -8,7 +8,7 @@ import { useSessionExpiration } from '@/lib/SessionExpirationContext';
 /**
  * Estados de filtragem para contatos
  */
-export type ContactFilter = 'inProgress' | 'closed' | 'queue' | 'all';
+export type ContactFilter = 'inProgress' | 'closed' | 'queue' | 'bot' | 'group' | 'all';
 
 /**
  * Tipo para contatos formatados
@@ -96,11 +96,13 @@ export function useContactsBoltApi(campanhaGuid: string) {
     
     try {
       // Mapear o filtro para os parâmetros da API
-      const statusMap = {
+      const statusMap: Record<ContactFilter, string> = {
         inProgress: 'A', // Em atendimento
         closed: 'F',     // Encerrados  
         queue: 'I',      // Fila
-        all: 'A'         // Todos (default = em atendimento)
+        bot: 'B',        // Bot
+        group: 'S',      // Grupo
+        all: 'T'         // Todos
       };
       
       const statusParam = statusMap[currentFilter];
