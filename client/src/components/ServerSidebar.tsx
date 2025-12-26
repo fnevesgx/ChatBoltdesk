@@ -53,6 +53,14 @@ import EditProfileDialogReact19 from '@/components/EditProfileDialogReact19';
 import FeedbackDialogReact19 from '@/components/FeedbackDialogReact19';
 import LogoutConfirmationDialog from '@/components/LogoutConfirmationDialog';
 
+// Função para adicionar parâmetro anti-cache à URL da imagem
+const addCacheBuster = (url: string | null | undefined, timestamp: number): string | null => {
+  if (!url) return null;
+  if (url.startsWith('data:')) return url;
+  const separator = url.includes('?') ? '&' : '?';
+  return `${url}${separator}_t=${timestamp}`;
+};
+
 interface ServerSidebarProps {
   currentUser: User;
 }
@@ -118,6 +126,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
   const [showLogoutConfirmation, setShowLogoutConfirmation] = useState(false);
   const [userStatus, setUserStatus] = useState<number>(1); // 1 = Online, 2 = Ocupado
   const [menuVisible, setMenuVisible] = useState(false); // Estado para controlar a visibilidade do menu
+  const [avatarTimestamp, setAvatarTimestamp] = useState<number>(Date.now()); // Timestamp para evitar cache do avatar
   
   // API Boltapi para atualizar status
   const { useUpdateUserStatus } = useBoltApi();
@@ -259,7 +268,13 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
       {/* Diálogos */}
       <EditProfileDialogReact19 
         open={showEditProfileDialog}
-        onOpenChange={setShowEditProfileDialog}
+        onOpenChange={(open) => {
+          setShowEditProfileDialog(open);
+          // Atualizar timestamp do avatar quando o dialog fechar para forçar refresh
+          if (!open) {
+            setAvatarTimestamp(Date.now());
+          }
+        }}
         user={currentUser}
       />
       <ChangePasswordDialogReact19
@@ -393,7 +408,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
         >
           {currentUser.avatar ? (
             <img 
-              src={currentUser.avatar} 
+              src={addCacheBuster(currentUser.avatar, avatarTimestamp) || ''} 
               alt=''
               className="w-full h-full object-cover"
             />
@@ -416,7 +431,7 @@ export function ServerSidebar({ currentUser }: ServerSidebarProps) {
             <div className="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
               {currentUser.avatar ? (
                 <img 
-                  src={currentUser.avatar} 
+                  src={addCacheBuster(currentUser.avatar, avatarTimestamp) || ''} 
                   alt={currentUser.fullName || currentUser.username} 
                   className="w-full h-full object-cover"
                 />
