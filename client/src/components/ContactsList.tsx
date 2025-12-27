@@ -48,6 +48,8 @@ interface ContactsListProps {
   isFetchingMore?: boolean;
   hasNextPage?: boolean;
   onLoadMore?: () => void;
+  searchTerm?: string;
+  onSearchChange?: (term: string) => void;
 }
 
 const ContactsList: React.FC<ContactsListProps> = ({
@@ -59,10 +61,12 @@ const ContactsList: React.FC<ContactsListProps> = ({
   activeStatus = 'inProgress',
   isFetchingMore = false,
   hasNextPage = false,
-  onLoadMore
+  onLoadMore,
+  searchTerm = '',
+  onSearchChange
 }) => {
   const { language, t } = useLanguageContext();
-  const [searchQuery, setSearchQuery] = useState('');
+  const [localSearchQuery, setLocalSearchQuery] = useState(searchTerm);
   const [contactTags, setContactTags] = useState<Record<number, Tag[]>>({});
   const { logoutMutation } = useAuth();
   const { toast } = useToast();
@@ -167,13 +171,21 @@ const ContactsList: React.FC<ContactsListProps> = ({
     }
   };
   
-  // Filter contacts based on search query
-  const filteredContacts = contacts.filter(contact => {
-    const matchesSearch = contact.fullName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      contact.username.toLowerCase().includes(searchQuery.toLowerCase());
-    
-    return matchesSearch;
-  });
+  // Handler para mudança no campo de busca
+  const handleSearchChange = (value: string) => {
+    setLocalSearchQuery(value);
+    if (onSearchChange) {
+      onSearchChange(value);
+    }
+  };
+
+  // Sincronizar termo de busca externo com estado local
+  useEffect(() => {
+    setLocalSearchQuery(searchTerm);
+  }, [searchTerm]);
+
+  // Usar contatos diretamente (a busca já é feita via API)
+  const filteredContacts = contacts;
 
   if (isLoading) {
     return (
@@ -207,8 +219,8 @@ const ContactsList: React.FC<ContactsListProps> = ({
           <input
             type="text"
             placeholder={t('searchContacts')}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            value={localSearchQuery}
+            onChange={(e) => handleSearchChange(e.target.value)}
             className="w-full pl-8 pr-3 py-1.5 sm:py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg 
                      focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary
                      bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"

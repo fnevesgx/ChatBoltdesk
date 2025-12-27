@@ -91,6 +91,16 @@ const ChatApp: React.FC = () => {
   const queryClient = useQueryClient();
   const [activeContactStatus, setActiveContactStatus] =
     useState<ContactStatus>("inProgress"); // Status default: em atendimento
+  const [contactSearchTerm, setContactSearchTerm] = useState<string>("");
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState<string>("");
+  
+  // Debounce para termo de busca - aguarda 500ms após parar de digitar
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(contactSearchTerm);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [contactSearchTerm]);
   
   // Removido o estado showChatFilterMenu pois usaremos o menu da barra lateral
     
@@ -166,9 +176,12 @@ const ChatApp: React.FC = () => {
     hasNextPage: contactsHasNextPage,
     fetchNextPage: fetchNextContactsPage
   } = useInfiniteQuery({
-    queryKey: ['/api/users', currentUser.id, 'contacts', apiStatus],
+    queryKey: ['/api/users', currentUser.id, 'contacts', apiStatus, debouncedSearchTerm],
     queryFn: async ({ pageParam = 0 }) => {
-      const contactsUrl = `/api/users/${currentUser.id}/contacts?status=${apiStatus}&Skip=${pageParam}&Count=${CONTACTS_PER_PAGE}`;
+      let contactsUrl = `/api/users/${currentUser.id}/contacts?status=${apiStatus}&Skip=${pageParam}&Count=${CONTACTS_PER_PAGE}`;
+      if (debouncedSearchTerm) {
+        contactsUrl += `&search_contacts=${encodeURIComponent(debouncedSearchTerm)}`;
+      }
       console.log(`[ChatApp] Fazendo fetch para: ${contactsUrl}`);
       const response = await fetch(contactsUrl, { credentials: 'include' });
       if (!response.ok) {
@@ -843,6 +856,8 @@ const ChatApp: React.FC = () => {
                 isFetchingMore={contactsFetchingMore}
                 hasNextPage={contactsHasNextPage}
                 onLoadMore={fetchNextContactsPage}
+                searchTerm={contactSearchTerm}
+                onSearchChange={setContactSearchTerm}
               />
             </div>
           </div>
