@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import ContactsList from "@/components/ContactsList";
 import ChatPanel from "@/components/ChatPanel";
@@ -150,27 +150,48 @@ const ChatApp: React.FC = () => {
     }
   };
 
-  // Fetch contacts for current user based on status
+  // Fetch contacts for current user based on status with infinite scroll (30 per page)
+  const CONTACTS_PER_PAGE = 30;
   const apiStatus = mapStatusToApiStatus(activeContactStatus);
-  const contactsUrl = `/api/users/${currentUser.id}/contacts?status=${apiStatus}`;
   
   // Log para debug
-  console.log(`[ChatApp] Status: ${activeContactStatus} -> apiStatus: ${apiStatus} -> URL: ${contactsUrl}`);
+  console.log(`[ChatApp] Status: ${activeContactStatus} -> apiStatus: ${apiStatus}`);
   
-  const { data: contacts = [], isLoading: contactsLoading, error: contactsError, isFetching: contactsFetching } = useQuery<User[]>({
+  const { 
+    data: contactsData, 
+    isLoading: contactsLoading, 
+    error: contactsError, 
+    isFetching: contactsFetching,
+    isFetchingNextPage: contactsFetchingMore,
+    hasNextPage: contactsHasNextPage,
+    fetchNextPage: fetchNextContactsPage
+  } = useInfiniteQuery({
     queryKey: ['/api/users', currentUser.id, 'contacts', apiStatus],
-    queryFn: async () => {
+    queryFn: async ({ pageParam = 0 }) => {
+      const contactsUrl = `/api/users/${currentUser.id}/contacts?status=${apiStatus}&Skip=${pageParam}&Count=${CONTACTS_PER_PAGE}`;
       console.log(`[ChatApp] Fazendo fetch para: ${contactsUrl}`);
       const response = await fetch(contactsUrl, { credentials: 'include' });
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      return response.json();
+      const data = await response.json();
+      return {
+        contacts: data as User[],
+        nextSkip: data.length === CONTACTS_PER_PAGE ? pageParam + CONTACTS_PER_PAGE : undefined
+      };
     },
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => lastPage.nextSkip,
     enabled: !!currentUser.id,
     staleTime: 0,
     refetchOnMount: true,
   });
+
+  // Flatten all pages of contacts into a single array
+  const contacts = useMemo(() => {
+    if (!contactsData?.pages) return [];
+    return contactsData.pages.flatMap(page => page.contacts);
+  }, [contactsData]);
   
   // Verificar se houve erro 401 na requisição de contatos
   useEffect(() => {
@@ -819,6 +840,9 @@ const ChatApp: React.FC = () => {
                 currentUser={currentUser}
                 isLoading={contactsLoading}
                 activeStatus={activeContactStatus}
+                isFetchingMore={contactsFetchingMore}
+                hasNextPage={contactsHasNextPage}
+                onLoadMore={fetchNextContactsPage}
               />
             </div>
           </div>

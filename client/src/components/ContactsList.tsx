@@ -45,6 +45,9 @@ interface ContactsListProps {
   currentUser: User;
   isLoading: boolean;
   activeStatus?: ContactStatus;
+  isFetchingMore?: boolean;
+  hasNextPage?: boolean;
+  onLoadMore?: () => void;
 }
 
 const ContactsList: React.FC<ContactsListProps> = ({
@@ -53,7 +56,10 @@ const ContactsList: React.FC<ContactsListProps> = ({
   onSelectContact,
   currentUser,
   isLoading,
-  activeStatus = 'inProgress'
+  activeStatus = 'inProgress',
+  isFetchingMore = false,
+  hasNextPage = false,
+  onLoadMore
 }) => {
   const { language, t } = useLanguageContext();
   const [searchQuery, setSearchQuery] = useState('');
@@ -225,92 +231,109 @@ const ContactsList: React.FC<ContactsListProps> = ({
       </div>
 
       {/* Contacts list */}
-      <div className="flex-1 overflow-y-auto custom-scrollbar">
+      <div 
+        className="flex-1 overflow-y-auto custom-scrollbar"
+        onScroll={(e) => {
+          const target = e.currentTarget;
+          const scrollBottom = target.scrollHeight - target.scrollTop - target.clientHeight;
+          if (scrollBottom < 100 && hasNextPage && !isFetchingMore && onLoadMore) {
+            onLoadMore();
+          }
+        }}
+      >
         {isLoading ? (
           <div className="flex items-center justify-center h-full">
             <div className="animate-spin w-6 h-6 border-2 border-primary border-t-transparent rounded-full"></div>
           </div>
         ) : filteredContacts.length > 0 ? (
-          filteredContacts.map((contact) => (
-            <div
-              key={contact.id}
-              onClick={() => onSelectContact(contact)}
-              className={`p-2 sm:p-3 border-b border-gray-200 dark:border-gray-700 cursor-pointer transition-colors
-                        hover:bg-gray-50 dark:hover:bg-gray-700/50 ${
-                          activeContact?.id === contact.id
-                            ? 'bg-gray-100 dark:bg-gray-700'
-                            : ''
-                        }`}
-            >
-              <div className="flex items-center space-x-2 sm:space-x-3">
-                <div className="relative">
-                  <ContactAvatar
-                    avatar={contact.avatar}
-                    name={contact.fullName || contact.username}
-                    size="medium"
-                  />
-                  <div className="absolute -bottom-1 -right-1 bg-white dark:bg-gray-800 rounded-full p-1">
-                    <div dangerouslySetInnerHTML={{ __html: getSourceIconSvg(contact.source || '') }} />
-                  </div>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <h3 className="text-sm font-medium truncate">
-                        {contact.fullName || contact.username}
-                      </h3>
+          <>
+            {filteredContacts.map((contact) => (
+              <div
+                key={contact.id}
+                onClick={() => onSelectContact(contact)}
+                className={`p-2 sm:p-3 border-b border-gray-200 dark:border-gray-700 cursor-pointer transition-colors
+                          hover:bg-gray-50 dark:hover:bg-gray-700/50 ${
+                            activeContact?.id === contact.id
+                              ? 'bg-gray-100 dark:bg-gray-700'
+                              : ''
+                          }`}
+              >
+                <div className="flex items-center space-x-2 sm:space-x-3">
+                  <div className="relative">
+                    <ContactAvatar
+                      avatar={contact.avatar}
+                      name={contact.fullName || contact.username}
+                      size="medium"
+                    />
+                    <div className="absolute -bottom-1 -right-1 bg-white dark:bg-gray-800 rounded-full p-1">
+                      <div dangerouslySetInnerHTML={{ __html: getSourceIconSvg(contact.source || '') }} />
                     </div>
-                    {contact.unreadCount && contact.unreadCount > 0 && (
-                      <span className="ml-2 px-1.5 py-0.5 text-xs font-medium bg-primary text-white rounded-full">
-                        {contact.unreadCount}
-                      </span>
-                    )}
                   </div>
-                  <div className="flex flex-col space-y-1 mt-1">
-                    {/* Número do atendimento */}
-                    {contact.metadata && (
-                      <p className="text-xs text-gray-500 dark:text-gray-400">
-                        {JSON.parse(contact.metadata).ticketNumber || ''}
-                      </p>
-                    )}
-                    
-                    {/* Tags */}
-                    {contactTags[contact.id] && contactTags[contact.id].length > 0 && (
-                      <div className="flex flex-wrap gap-1">
-                        {contactTags[contact.id].map((tag) => (
-                          <span
-                            key={tag.id}
-                            className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium"
-                            style={{
-                              backgroundColor: `${tag.color}20`,
-                              color: tag.color,
-                              border: `1px solid ${tag.color}40`
-                            }}
-                          >
-                            {tag.name}
-                          </span>
-                        ))}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        <h3 className="text-sm font-medium truncate">
+                          {contact.fullName || contact.username}
+                        </h3>
                       </div>
-                    )}
-                    
-                    {/* Última mensagem */}
-                    {contact.lastMessage && (
-                      <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                        {contact.lastMessage}
-                      </p>
-                    )}
-                    
-                    {/* Horário da última mensagem */}
-                    {contact.lastMessageTime && (
-                      <p className="text-xs text-gray-400 dark:text-gray-500">
-                        {formatDistanceToNow(new Date(contact.lastMessageTime), { addSuffix: true })}
-                      </p>
-                    )}
+                      {contact.unreadCount && contact.unreadCount > 0 && (
+                        <span className="ml-2 px-1.5 py-0.5 text-xs font-medium bg-primary text-white rounded-full">
+                          {contact.unreadCount}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-col space-y-1 mt-1">
+                      {/* Número do atendimento */}
+                      {contact.metadata && (
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                          {JSON.parse(contact.metadata).ticketNumber || ''}
+                        </p>
+                      )}
+                      
+                      {/* Tags */}
+                      {contactTags[contact.id] && contactTags[contact.id].length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {contactTags[contact.id].map((tag) => (
+                            <span
+                              key={tag.id}
+                              className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium"
+                              style={{
+                                backgroundColor: `${tag.color}20`,
+                                color: tag.color,
+                                border: `1px solid ${tag.color}40`
+                              }}
+                            >
+                              {tag.name}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      
+                      {/* Última mensagem */}
+                      {contact.lastMessage && (
+                        <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                          {contact.lastMessage}
+                        </p>
+                      )}
+                      
+                      {/* Horário da última mensagem */}
+                      {contact.lastMessageTime && (
+                        <p className="text-xs text-gray-400 dark:text-gray-500">
+                          {formatDistanceToNow(new Date(contact.lastMessageTime), { addSuffix: true })}
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))
+            ))}
+            {/* Loading indicator for infinite scroll */}
+            {isFetchingMore && (
+              <div className="flex items-center justify-center py-4">
+                <div className="animate-spin w-5 h-5 border-2 border-primary border-t-transparent rounded-full"></div>
+              </div>
+            )}
+          </>
         ) : (
           <div className="flex flex-col items-center justify-center h-full p-4 text-center">
             <div className="w-16 h-16 mb-4 text-gray-400">
