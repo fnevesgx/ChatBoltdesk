@@ -232,6 +232,7 @@ export type TranslationKey =
   | 'errorLoadingContacts'
   | 'noContactsInProgress'
   | 'noContactsClosed'
+  | 'closedLast90Days'
   | 'noContactsQueue'
   | 'noContactsBot'
   | 'noContactsGroup'
@@ -616,6 +617,7 @@ export const translations: Translations = {
     errorLoadingContacts: 'Erro ao carregar contatos',
     noContactsInProgress: 'Nenhum atendimento em andamento',
     noContactsClosed: 'Nenhum atendimento encerrado',
+    closedLast90Days: 'Últimos 90 dias',
     noContactsQueue: 'Nenhum atendimento na fila',
     noContactsBot: 'Nenhum atendimento com bot',
     noContactsGroup: 'Nenhuma conversa em grupo',
@@ -947,6 +949,7 @@ export const translations: Translations = {
     errorLoadingContacts: 'Error loading contacts',
     noContactsInProgress: 'No conversations in progress',
     noContactsClosed: 'No closed conversations',
+    closedLast90Days: 'Last 90 days',
     noContactsQueue: 'No conversations in queue',
     noContactsBot: 'No bot conversations',
     noContactsGroup: 'No group conversations',
@@ -1278,6 +1281,7 @@ export const translations: Translations = {
     errorLoadingContacts: 'Error al cargar contactos',
     noContactsInProgress: 'No hay atendimientos en progreso',
     noContactsClosed: 'No hay atendimientos cerrados',
+    closedLast90Days: 'Últimos 90 días',
     noContactsQueue: 'No hay atendimientos en cola',
     noContactsBot: 'No hay atendimientos con bot',
     noContactsGroup: 'No hay conversaciones en grupo',

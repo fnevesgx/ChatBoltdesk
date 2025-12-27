@@ -120,33 +120,39 @@ export function ConversationSidebar({
             </div>
             <div className="space-y-1">
               {group.items.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={item.onClick}
-                  className={`flex items-center justify-between w-full px-4 py-2 text-sm 
-                    ${
-                      item.active 
-                        ? 'bg-primary/10 text-primary font-medium' 
-                        : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
-                    }
-                  `}
-                >
-                  <div className="flex items-center gap-3">
-                    <span className={item.active ? 'text-primary' : 'text-gray-500 dark:text-gray-400'}>
-                      {item.icon}
-                    </span>
-                    <span className="truncate">{item.label}</span>
-                  </div>
-                  <span 
-                    className={`rounded-full text-xs px-2 py-0.5 ${
-                      item.active 
-                        ? 'bg-primary/20 text-primary' 
-                        : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400'
-                    }`}
+                <div key={item.id}>
+                  <button
+                    onClick={item.onClick}
+                    className={`flex items-center justify-between w-full px-4 py-2 text-sm 
+                      ${
+                        item.active 
+                          ? 'bg-primary/10 text-primary font-medium' 
+                          : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+                      }
+                    `}
                   >
-                    {item.count}
-                  </span>
-                </button>
+                    <div className="flex items-center gap-3">
+                      <span className={item.active ? 'text-primary' : 'text-gray-500 dark:text-gray-400'}>
+                        {item.icon}
+                      </span>
+                      <span className="truncate">{item.label}</span>
+                    </div>
+                    <span 
+                      className={`rounded-full text-xs px-2 py-0.5 ${
+                        item.active 
+                          ? 'bg-primary/20 text-primary' 
+                          : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400'
+                      }`}
+                    >
+                      {item.count}
+                    </span>
+                  </button>
+                  {item.id === 'closed' && (
+                    <p className="px-4 pl-11 text-[10px] text-gray-400 dark:text-gray-500 mt-0.5">
+                      {t('closedLast90Days')}
+                    </p>
+                  )}
+                </div>
               ))}
             </div>
           </div>
