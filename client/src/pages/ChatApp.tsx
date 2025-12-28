@@ -220,24 +220,6 @@ const ChatApp: React.FC = () => {
   }, [contactsError, handleSessionExpired]);
   console.log("Contacts fetched:", contacts);
 
-  // Fetch all contacts for counting
-  const { data: allContacts = [], error: allContactsError } = useQuery<User[]>({
-    queryKey: [`/api/users/${currentUser.id}/contacts`],
-    enabled: !!currentUser.id
-  });
-
-  // Verificar se houve erro 401 na requisição de todos os contatos
-  useEffect(() => {
-    if (allContactsError) {
-      console.error("Erro ao carregar todos os contatos:", allContactsError);
-      if (allContactsError.message?.includes('UNAUTHORIZED') || 
-          allContactsError.message?.includes('401')) {
-        console.log("Erro 401 detectado, redirecionando para tela de sessão expirada");
-        handleSessionExpired();
-      }
-    }
-  }, [allContactsError, handleSessionExpired]);
-
   // Fetch tags for active contact
   const { data: contactTags = [], error: contactTagsError } = useQuery<Tag[]>({
     queryKey: [`/api/contacts/${activeContact?.id}/tags`],
