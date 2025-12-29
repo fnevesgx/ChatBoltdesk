@@ -334,10 +334,11 @@ const ContactsList: React.FC<ContactsListProps> = ({
                         </p>
                       )}
                       
-                      {/* Número do atendimento */}
-                      {(contact as any).ticketNumber && (
-                        <p className="text-xs text-gray-400 dark:text-gray-500 font-mono">
-                          {(contact as any).ticketNumber}
+                      {/* Atendimento e Atendente */}
+                      {(contact as any).idAtendimento && (
+                        <p className="text-[10px] text-gray-400 dark:text-gray-500">
+                          Atendimento: {(contact as any).idAtendimento}
+                          {(contact as any).nomeAtendente && ` - Atendente: ${(contact as any).nomeAtendente}`}
                         </p>
                       )}
                     </div>

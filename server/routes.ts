@@ -1003,6 +1003,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
               ticketNumber,
               maskedPhone: contact.numero_mask_contato || null, // Número do contato mascarado para exibição
               contactTag: contact.tag_contato || null, // Tag do contato vinda da API
+              idAtendimento: contact.id_atendimento || null, // ID do atendimento
+              nomeAtendente: contact.nome_ultimoatendente?.trim() || null, // Nome do último atendente
               metadata: JSON.stringify({
                 celular: phone,
                 id_contato: contact.id_contato,
