@@ -302,24 +302,6 @@ const ContactsList: React.FC<ContactsListProps> = ({
                         </p>
                       )}
                       
-                      {/* Tags do contato vindas da API (podem vir separadas por ;) */}
-                      {(contact as any).contactTag && (
-                        <div className="flex flex-wrap gap-1">
-                          {(contact as any).contactTag.split(';').map((tag: string, index: number) => {
-                            const trimmedTag = tag.trim();
-                            if (!trimmedTag) return null;
-                            return (
-                              <span
-                                key={index}
-                                className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
-                              >
-                                {trimmedTag}
-                              </span>
-                            );
-                          })}
-                        </div>
-                      )}
-                      
                       {/* Última mensagem */}
                       {contact.lastMessage && (
                         <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
@@ -344,6 +326,24 @@ const ContactsList: React.FC<ContactsListProps> = ({
                     </div>
                   </div>
                 </div>
+                
+                {/* Tags do contato - ocupam linha toda após avatar/informações */}
+                {(contact as any).contactTag && (
+                  <div className="flex flex-wrap gap-1 mt-2 w-full">
+                    {(contact as any).contactTag.split(';').map((tag: string, index: number) => {
+                      const trimmedTag = tag.trim();
+                      if (!trimmedTag) return null;
+                      return (
+                        <span
+                          key={index}
+                          className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
+                        >
+                          {trimmedTag}
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             ))}
             {/* Loading indicator for infinite scroll */}
