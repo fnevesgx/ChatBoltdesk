@@ -288,12 +288,21 @@ const ContactsList: React.FC<ContactsListProps> = ({
                           {contact.fullName || contact.username}
                         </h3>
                       </div>
-                      {contact.unreadCount && contact.unreadCount > 0 && (
-                        <span className="ml-2 px-1.5 py-0.5 text-xs font-medium bg-primary text-white rounded-full">
-                          {contact.unreadCount}
+                      {/* Horário HH:MM da última mensagem */}
+                      {contact.lastMessageTime && (
+                        <span className="text-xs text-gray-400 dark:text-gray-500">
+                          {new Date(contact.lastMessageTime).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                         </span>
                       )}
                     </div>
+                    {/* Contador de mensagens não lidas - círculo verde */}
+                    {contact.unreadCount && contact.unreadCount > 0 && (
+                      <div className="flex justify-end mt-1">
+                        <span className="flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-medium bg-green-500 text-white rounded-full">
+                          {contact.unreadCount}
+                        </span>
+                      </div>
+                    )}
                     <div className="flex flex-col space-y-1 mt-1">
                       {/* Número do contato mascarado */}
                       {(contact as any).maskedPhone && (
@@ -306,13 +315,6 @@ const ContactsList: React.FC<ContactsListProps> = ({
                       {contact.lastMessage && (
                         <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
                           {contact.lastMessage}
-                        </p>
-                      )}
-                      
-                      {/* Horário da última mensagem */}
-                      {contact.lastMessageTime && (
-                        <p className="text-xs text-gray-400 dark:text-gray-500">
-                          {formatDistanceToNow(new Date(contact.lastMessageTime), { addSuffix: true })}
                         </p>
                       )}
                       
