@@ -241,7 +241,6 @@ const ContactsList: React.FC<ContactsListProps> = ({
           </svg>
         </div>
       </div>
-
       {/* Contacts list */}
       <div 
         className="flex-1 overflow-y-auto custom-scrollbar"
@@ -297,7 +296,7 @@ const ContactsList: React.FC<ContactsListProps> = ({
                     </div>
                     <div className="flex flex-col space-y-1 mt-1">
                       {/* Número do contato mascarado + contador de não lidas */}
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between text-[14px] font-bold">
                         {(contact as any).maskedPhone && (
                           <p className="text-xs text-gray-500 dark:text-gray-400">
                             {(contact as any).maskedPhone}
