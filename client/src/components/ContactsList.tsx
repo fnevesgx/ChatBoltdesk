@@ -326,6 +326,13 @@ const ContactsList: React.FC<ContactsListProps> = ({
                           {formatDistanceToNow(new Date(contact.lastMessageTime), { addSuffix: true })}
                         </p>
                       )}
+                      
+                      {/* Número do atendimento */}
+                      {(contact as any).ticketNumber && (
+                        <p className="text-xs text-gray-400 dark:text-gray-500 font-mono">
+                          {(contact as any).ticketNumber}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
