@@ -295,21 +295,20 @@ const ContactsList: React.FC<ContactsListProps> = ({
                         </span>
                       )}
                     </div>
-                    {/* Contador de mensagens não lidas - círculo verde */}
-                    {contact.unreadCount && contact.unreadCount > 0 && (
-                      <div className="flex justify-end mt-1">
-                        <span className="flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-medium bg-green-500 text-white rounded-full">
-                          {contact.unreadCount}
-                        </span>
-                      </div>
-                    )}
                     <div className="flex flex-col space-y-1 mt-1">
-                      {/* Número do contato mascarado */}
-                      {(contact as any).maskedPhone && (
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                          {(contact as any).maskedPhone}
-                        </p>
-                      )}
+                      {/* Número do contato mascarado + contador de não lidas */}
+                      <div className="flex items-center justify-between">
+                        {(contact as any).maskedPhone && (
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                            {(contact as any).maskedPhone}
+                          </p>
+                        )}
+                        {contact.unreadCount && contact.unreadCount > 0 && (
+                          <span className="flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold rounded-full" style={{ backgroundColor: '#22c55e', color: '#ffffff' }}>
+                            {contact.unreadCount}
+                          </span>
+                        )}
+                      </div>
                       
                       {/* Última mensagem */}
                       {contact.lastMessage && (
