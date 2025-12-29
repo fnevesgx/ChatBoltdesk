@@ -258,7 +258,7 @@ const ContactsList: React.FC<ContactsListProps> = ({
             <div className="animate-spin w-6 h-6 border-2 border-primary border-t-transparent rounded-full"></div>
           </div>
         ) : filteredContacts.length > 0 ? (
-          <>
+          <div className="pb-4">
             {filteredContacts.map((contact) => (
               <div
                 key={contact.id}
@@ -345,7 +345,7 @@ const ContactsList: React.FC<ContactsListProps> = ({
                 <div className="animate-spin w-5 h-5 border-2 border-primary border-t-transparent rounded-full"></div>
               </div>
             )}
-          </>
+          </div>
         ) : (
           <div className="flex flex-col items-center justify-center h-full p-4 text-center">
             <div className="w-16 h-16 mb-4 text-gray-400">
