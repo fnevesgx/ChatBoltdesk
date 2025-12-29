@@ -46,13 +46,16 @@ const ContactAvatar: React.FC<ContactAvatarProps> = ({
   // Verificar se o avatar termina com imgUser.png ou imguser.png (case insensitive)
   const isDefaultAvatar = avatar?.toLowerCase().endsWith('imguser.png');
   
+  // Verificar se é uma URL válida (http ou https)
+  const isValidUrl = avatar && (avatar.startsWith('http://') || avatar.startsWith('https://'));
+  
   // Definir caminhos para as imagens do BoltDesk de acordo com o tema
   const defaultAvatarSrc = theme === 'dark'
     ? '/images/BoltContactDark.png'
     : '/images/BoltContactLight.png';
   
-  // Se tiver avatar e não for o padrão, mostrar o avatar
-  if (avatar && !isDefaultAvatar) {
+  // Se tiver avatar, for URL válida e não for o padrão, mostrar o avatar
+  if (avatar && isValidUrl && !isDefaultAvatar) {
     return (
       <img 
         src={avatar} 

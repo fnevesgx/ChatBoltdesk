@@ -295,29 +295,21 @@ const ContactsList: React.FC<ContactsListProps> = ({
                       )}
                     </div>
                     <div className="flex flex-col space-y-1 mt-1">
-                      {/* Número do atendimento */}
-                      {contact.metadata && (
+                      {/* Número do contato mascarado */}
+                      {(contact as any).maskedPhone && (
                         <p className="text-xs text-gray-500 dark:text-gray-400">
-                          {JSON.parse(contact.metadata).ticketNumber || ''}
+                          {(contact as any).maskedPhone}
                         </p>
                       )}
                       
-                      {/* Tags */}
-                      {contactTags[contact.id] && contactTags[contact.id].length > 0 && (
+                      {/* Tag do contato vinda da API */}
+                      {(contact as any).contactTag && (
                         <div className="flex flex-wrap gap-1">
-                          {contactTags[contact.id].map((tag) => (
-                            <span
-                              key={tag.id}
-                              className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium"
-                              style={{
-                                backgroundColor: `${tag.color}20`,
-                                color: tag.color,
-                                border: `1px solid ${tag.color}40`
-                              }}
-                            >
-                              {tag.name}
-                            </span>
-                          ))}
+                          <span
+                            className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
+                          >
+                            {(contact as any).contactTag}
+                          </span>
                         </div>
                       )}
                       

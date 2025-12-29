@@ -984,7 +984,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               password: "", // Campo necessário pela interface User, não utilizado para contatos
               fullName: contact.alias_contato || phone || "Unknown",
               nickname: null,
-              avatar: contact.avatar || null, // Usar o campo avatar da API
+              avatar: contact.foto_contato || null, // Usar campo foto_contato da API (URL da foto)
               status: situacaoStatus, // Usar status da situação do atendimento se disponível
               phone,
               countryCode: null,
@@ -1001,6 +1001,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 ? new Date(contact.horario_ultimamensagem_contato)
                 : new Date(),
               ticketNumber,
+              maskedPhone: contact.numero_mask_contato || null, // Número do contato mascarado para exibição
+              contactTag: contact.tag_contato || null, // Tag do contato vinda da API
               metadata: JSON.stringify({
                 celular: phone,
                 id_contato: contact.id_contato,
