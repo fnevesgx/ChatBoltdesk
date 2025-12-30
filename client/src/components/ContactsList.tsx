@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
-import { User as BaseUser, Tag } from '@shared/schema';
+import { useState, useEffect, useRef } from "react";
+import { User as BaseUser, Tag } from "@shared/schema";
 
 // Estendendo a interface User para incluir propriedades adicionais usadas na UI
 interface User extends BaseUser {
@@ -8,35 +8,46 @@ interface User extends BaseUser {
   lastMessage?: string;
   unreadCount?: number;
 }
-import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { formatDistanceToNow } from 'date-fns';
-import { formatMessageDate, getSourceIconSvg, getSourceName, cn } from '@/lib/utils';
-import { 
-  FaWhatsapp, 
-  FaInstagram, 
-  FaTelegram, 
-  FaFacebook, 
-  FaGlobe, 
-  FaTag
-} from 'react-icons/fa';
-import { useQuery } from '@tanstack/react-query';
-import { useLocation } from 'wouter';
-import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/hooks/use-auth';
-import { 
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { formatDistanceToNow } from "date-fns";
+import {
+  formatMessageDate,
+  getSourceIconSvg,
+  getSourceName,
+  cn,
+} from "@/lib/utils";
+import {
+  FaWhatsapp,
+  FaInstagram,
+  FaTelegram,
+  FaFacebook,
+  FaGlobe,
+  FaTag,
+} from "react-icons/fa";
+import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
+import {
   webSocketService,
   WebSocketError,
   ConnectionError,
   AuthenticationError,
-  MessageError
-} from '@/lib/websocket';
-import { useLanguageContext } from '../lib/LanguageContext';
-import ContactAvatar from './ContactAvatar';
+  MessageError,
+} from "@/lib/websocket";
+import { useLanguageContext } from "../lib/LanguageContext";
+import ContactAvatar from "./ContactAvatar";
 
-type ContactStatus = "inProgress" | "closed" | "queue" | "all" | "bot" | "group";
+type ContactStatus =
+  | "inProgress"
+  | "closed"
+  | "queue"
+  | "all"
+  | "bot"
+  | "group";
 
 interface ContactsListProps {
   contacts: User[];
@@ -58,12 +69,12 @@ const ContactsList: React.FC<ContactsListProps> = ({
   onSelectContact,
   currentUser,
   isLoading,
-  activeStatus = 'inProgress',
+  activeStatus = "inProgress",
   isFetchingMore = false,
   hasNextPage = false,
   onLoadMore,
-  searchTerm = '',
-  onSearchChange
+  searchTerm = "",
+  onSearchChange,
 }) => {
   const { language, t } = useLanguageContext();
   const [localSearchQuery, setLocalSearchQuery] = useState(searchTerm);
@@ -71,7 +82,7 @@ const ContactsList: React.FC<ContactsListProps> = ({
   const { logoutMutation } = useAuth();
   const { toast } = useToast();
   const [_, navigate] = useLocation();
-  
+
   const handleLogout = async () => {
     try {
       // Limpar dados locais e WebSocket
@@ -84,93 +95,96 @@ const ContactsList: React.FC<ContactsListProps> = ({
           console.error("Erro desconhecido ao desconectar WebSocket:", error);
         }
       }
-      
+
       // Chamar a API de logout
       await logoutMutation.mutateAsync();
-      
+
       // Limpar qualquer cache ou dados locais
-      localStorage.removeItem('theme');
-      localStorage.removeItem('language');
+      localStorage.removeItem("theme");
+      localStorage.removeItem("language");
       sessionStorage.clear();
-      
+
       // Redirecionar para a página de login
       toast({
         title: "Logout efetuado com sucesso",
-        description: "Você foi desconectado do sistema"
+        description: "Você foi desconectado do sistema",
       });
-      
-      navigate('/auth');
+
+      navigate("/auth");
     } catch (error) {
       console.error("Erro ao fazer logout:", error);
       toast({
         title: "Erro ao fazer logout",
         description: "Tente novamente em alguns instantes",
-        variant: "destructive"
+        variant: "destructive",
       });
     }
   };
-  
+
   // Buscar as tags para cada contato
   useEffect(() => {
     const fetchContactTags = async () => {
       const tagsData: Record<number, Tag[]> = {};
-      
+
       // Para cada contato, vamos buscar suas tags
       await Promise.all(
-          contacts.map(async (contact) => {
-            try {
-              // Criar uma relação entre o contato atual e o usuário logado
-              const relation = currentUser.id !== contact.id ? {
-                contact,
-                contactId: contact.id
-              } : null;
-              
-              try {
-                if (!relation) return;
-                
-                const { contact, contactId } = relation;
-                const response = await fetch(`/api/contacts/${contactId}/tags`);
-                
-                if (response.ok) {
-                  const tags = await response.json();
-                  if (tags.length > 0) {
-                    tagsData[contact.id] = tags;
+        contacts.map(async (contact) => {
+          try {
+            // Criar uma relação entre o contato atual e o usuário logado
+            const relation =
+              currentUser.id !== contact.id
+                ? {
+                    contact,
+                    contactId: contact.id,
                   }
+                : null;
+
+            try {
+              if (!relation) return;
+
+              const { contact, contactId } = relation;
+              const response = await fetch(`/api/contacts/${contactId}/tags`);
+
+              if (response.ok) {
+                const tags = await response.json();
+                if (tags.length > 0) {
+                  tagsData[contact.id] = tags;
                 }
-              } catch (error) {
-                // Just ignore failures silently
               }
             } catch (error) {
               // Just ignore failures silently
             }
-          })
+          } catch (error) {
+            // Just ignore failures silently
+          }
+        }),
       );
-      
+
       setContactTags(tagsData);
     };
-    
+
     if (contacts.length > 0 && currentUser) {
       fetchContactTags();
     }
   }, [contacts, currentUser]);
-  
+
   // Function to render source icon based on user's source property
   const getSourceIcon = (source?: string | null) => {
     switch (source?.toLowerCase()) {
-      case 'whatsapp':
+      case "whatsapp":
         return <FaWhatsapp className="text-green-500" title="WhatsApp" />;
-      case 'instagram':
+      case "instagram":
         return <FaInstagram className="text-pink-500" title="Instagram" />;
-      case 'telegram':
+      case "telegram":
         return <FaTelegram className="text-blue-500" title="Telegram" />;
-      case 'facebook':
+      case "facebook":
         return <FaFacebook className="text-blue-600" title="Facebook" />;
-      case 'web':
+      case "web":
       default:
         return <FaGlobe className="text-gray-500" title="Web Chat" />;
     }
   };
-  
+
   // Handler para mudança no campo de busca
   const handleSearchChange = (value: string) => {
     setLocalSearchQuery(value);
@@ -195,9 +209,9 @@ const ContactsList: React.FC<ContactsListProps> = ({
             <Skeleton className="h-10 w-full rounded-lg" />
           </div>
         </div>
-        
+
         <div className="flex-1 overflow-y-auto">
-          {[1, 2, 3, 4, 5].map(i => (
+          {[1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="px-3 py-2 flex items-center">
               <Skeleton className="w-12 h-12 rounded-full" />
               <div className="ml-3 flex-1">
@@ -218,7 +232,7 @@ const ContactsList: React.FC<ContactsListProps> = ({
         <div className="relative">
           <input
             type="text"
-            placeholder={t('searchContacts')}
+            placeholder={t("searchContacts")}
             value={localSearchQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
             className="w-full pl-8 pr-3 py-1.5 sm:py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg 
@@ -242,12 +256,18 @@ const ContactsList: React.FC<ContactsListProps> = ({
         </div>
       </div>
       {/* Contacts list */}
-      <div 
+      <div
         className="flex-1 overflow-y-auto custom-scrollbar"
         onScroll={(e) => {
           const target = e.currentTarget;
-          const scrollBottom = target.scrollHeight - target.scrollTop - target.clientHeight;
-          if (scrollBottom < 100 && hasNextPage && !isFetchingMore && onLoadMore) {
+          const scrollBottom =
+            target.scrollHeight - target.scrollTop - target.clientHeight;
+          if (
+            scrollBottom < 100 &&
+            hasNextPage &&
+            !isFetchingMore &&
+            onLoadMore
+          ) {
             onLoadMore();
           }
         }}
@@ -265,8 +285,8 @@ const ContactsList: React.FC<ContactsListProps> = ({
                 className={`p-2 sm:p-3 border-b border-gray-200 dark:border-gray-700 cursor-pointer transition-colors
                           hover:bg-gray-50 dark:hover:bg-gray-700/50 ${
                             activeContact?.id === contact.id
-                              ? 'bg-gray-100 dark:bg-gray-700'
-                              : ''
+                              ? "bg-gray-100 dark:bg-gray-700"
+                              : ""
                           }`}
               >
                 <div className="flex items-center space-x-2 sm:space-x-3">
@@ -277,7 +297,11 @@ const ContactsList: React.FC<ContactsListProps> = ({
                       size="medium"
                     />
                     <div className="absolute -bottom-1 -right-1 bg-white dark:bg-gray-800 rounded-full p-1">
-                      <div dangerouslySetInnerHTML={{ __html: getSourceIconSvg(contact.source || '') }} />
+                      <div
+                        dangerouslySetInnerHTML={{
+                          __html: getSourceIconSvg(contact.source || ""),
+                        }}
+                      />
                     </div>
                   </div>
                   <div className="flex-1 min-w-0">
@@ -290,7 +314,10 @@ const ContactsList: React.FC<ContactsListProps> = ({
                       {/* Horário HH:MM da última mensagem */}
                       {contact.lastMessageTime && (
                         <span className="text-xs text-gray-400 dark:text-gray-500">
-                          {new Date(contact.lastMessageTime).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                          {new Date(contact.lastMessageTime).toLocaleTimeString(
+                            "pt-BR",
+                            { hour: "2-digit", minute: "2-digit" },
+                          )}
                         </span>
                       )}
                     </div>
@@ -302,46 +329,58 @@ const ContactsList: React.FC<ContactsListProps> = ({
                             {(contact as any).maskedPhone}
                           </p>
                         )}
-                        {contact.unreadCount && contact.unreadCount > 0 && (
-                          <span className="flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold rounded-full" style={{ backgroundColor: '#22c55e', color: '#ffffff' }}>
-                            {contact.unreadCount}
-                          </span>
-                        )}
+                        <span
+                          className="flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold rounded-full border-2"
+                          style={
+                            contact.unreadCount === 0
+                              ? { display: "none" }
+                              : {
+                                  backgroundColor: "#22c55e",
+                                  borderColor: "#22c55e",
+                                  color: "#ffffff",
+                                }
+                          }
+                        >
+                          {contact.unreadCount}
+                        </span>
                       </div>
-                      
+
                       {/* Última mensagem */}
                       {contact.lastMessage && (
                         <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
                           {contact.lastMessage}
                         </p>
                       )}
-                      
+
                       {/* Atendimento e Atendente */}
                       {(contact as any).idAtendimento && (
                         <p className="text-[10px] text-gray-400 dark:text-gray-500">
                           Atendimento: {(contact as any).idAtendimento}
-                          {(contact as any).nomeAtendente && ` - Atendente: ${(contact as any).nomeAtendente}`}
+                          {(contact as any).nomeAtendente &&
+                            ` - Atendente: ${(contact as any).nomeAtendente}`}
                         </p>
                       )}
                     </div>
                   </div>
                 </div>
-                
+
                 {/* Tags do contato - ocupam linha toda após avatar/informações */}
                 {(contact as any).contactTag && (
                   <div className="flex flex-wrap gap-1 mt-2 w-full">
-                    {(contact as any).contactTag.split(';').map((tag: string, index: number) => {
-                      const trimmedTag = tag.trim();
-                      if (!trimmedTag) return null;
-                      return (
-                        <span
-                          key={index}
-                          className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
-                        >
-                          {trimmedTag}
-                        </span>
-                      );
-                    })}
+                    {(contact as any).contactTag
+                      .split(";")
+                      .map((tag: string, index: number) => {
+                        const trimmedTag = tag.trim();
+                        if (!trimmedTag) return null;
+                        return (
+                          <span
+                            key={index}
+                            className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
+                          >
+                            {trimmedTag}
+                          </span>
+                        );
+                      })}
                   </div>
                 )}
               </div>
@@ -356,17 +395,27 @@ const ContactsList: React.FC<ContactsListProps> = ({
         ) : (
           <div className="flex flex-col items-center justify-center h-full p-4 text-center">
             <div className="w-16 h-16 mb-4 text-gray-400">
-              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+              <svg
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                />
               </svg>
             </div>
             <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-1">
-              {activeStatus === 'inProgress' && t('noContactsInProgress')}
-              {activeStatus === 'closed' && t('noContactsClosed')}
-              {activeStatus === 'queue' && t('noContactsQueue')}
-              {activeStatus === 'bot' && t('noContactsBot')}
-              {activeStatus === 'group' && t('noContactsGroup')}
-              {activeStatus === 'all' && t('noContactsAll')}
+              {activeStatus === "inProgress" && t("noContactsInProgress")}
+              {activeStatus === "closed" && t("noContactsClosed")}
+              {activeStatus === "queue" && t("noContactsQueue")}
+              {activeStatus === "bot" && t("noContactsBot")}
+              {activeStatus === "group" && t("noContactsGroup")}
+              {activeStatus === "all" && t("noContactsAll")}
             </h3>
           </div>
         )}

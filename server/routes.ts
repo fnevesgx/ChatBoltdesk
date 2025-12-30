@@ -994,7 +994,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
               source: contact.origem_contato || "whatsapp", // nome do canal: whatsapp, facebook, telegram, etc.
               enableAudioTranscription: true,
               clientSettings: {}, // Campo necessário pela interface User
-              unreadCount: parseInt(contact.qtd_mensagens_atendimento) || 0, // Usar campo qtd_mensagens_atendimento
+              // Mapear qtd_mensagens_atendimento para unreadCount (contador de mensagens não lidas)
+              unreadCount: contact.qtd_mensagens_atendimento 
+                ? (typeof contact.qtd_mensagens_atendimento === 'number' 
+                    ? contact.qtd_mensagens_atendimento 
+                    : parseInt(String(contact.qtd_mensagens_atendimento), 10) || 0)
+                : 0,
               lastMessage: lastMessageContent,
               lastMessageType: messageType,
               lastMessageTime: contact.horario_ultimamensagem_contato
@@ -1005,6 +1010,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
               contactTag: contact.tag_contato || null, // Tag do contato vinda da API
               idAtendimento: contact.id_atendimento || null, // ID do atendimento
               nomeAtendente: contact.nome_ultimoatendente?.trim() || null, // Nome do último atendente
+              // Mapear data_hora_atendimento (data e hora do atendimento)
+              dataHoraAtendimento: contact.data_hora_atendimento 
+                ? new Date(contact.data_hora_atendimento)
+                : null,
               metadata: JSON.stringify({
                 celular: phone,
                 id_contato: contact.id_contato,
