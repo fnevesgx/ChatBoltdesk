@@ -653,6 +653,20 @@ const ChatApp: React.FC = () => {
       return true;
     } catch (error) {
       console.error("Erro ao mudar de campanha:", error);
+      // Ignorar erros de rede/conexão silenciosamente (reconexões automáticas)
+      const errorMessage = (error as Error)?.message || "";
+      // Ignorar erros sem mensagem ou erros de rede
+      if (
+        !errorMessage ||
+        errorMessage.includes("Network") ||
+        errorMessage.includes("Failed to fetch") ||
+        errorMessage.includes("connection") ||
+        errorMessage.includes("ECONNREFUSED") ||
+        errorMessage.includes("timeout")
+      ) {
+        console.warn("Erro de conexão ignorado (reconexão automática):", errorMessage || "sem mensagem");
+        return false;
+      }
       toast({
         title: t("connectionError"),
         description: t("errorLoadingContacts"),
