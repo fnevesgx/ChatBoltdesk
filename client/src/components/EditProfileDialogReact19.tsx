@@ -18,6 +18,7 @@ import { React19Dialog } from './ui/react19-dialog';
 import { Check, ChevronsUpDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+//comentario do luchini
 // Lista completa de países com WhatsApp
 const countryCodesRaw = [
   { code: '+93', name: 'Afeganistão', flag: '🇦🇫', mask: '99 999 9999' },
