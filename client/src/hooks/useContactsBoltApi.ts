@@ -61,7 +61,7 @@ export function useContactsBoltApi(campanhaGuid: string) {
    * Handler genérico para erros da API
    * Verifica se o erro é de sessão expirada e redireciona para a página apropriada
    */
-  const handleApiError = (error: Error, customTitle?: string) => {
+  const handleApiError = (error: Error, customTitle?: string, silent?: boolean) => {
     const errorMessage = error?.message || "Erro desconhecido";
     
     // Verificar se é erro de sessão expirada
@@ -77,7 +77,20 @@ export function useContactsBoltApi(campanhaGuid: string) {
       return;
     }
     
-    // Se não for erro de sessão, exibir toast com mensagem personalizada
+    // Ignorar erros de rede/conexão silenciosamente (reconexões automáticas)
+    if (
+      silent ||
+      errorMessage.includes("Network") ||
+      errorMessage.includes("Failed to fetch") ||
+      errorMessage.includes("connection") ||
+      errorMessage.includes("ECONNREFUSED") ||
+      errorMessage.includes("timeout")
+    ) {
+      console.warn("Erro de conexão ignorado (reconexão automática):", errorMessage);
+      return;
+    }
+    
+    // Se não for erro de sessão nem conexão, exibir toast com mensagem personalizada
     toast({
       title: customTitle || "Erro",
       description: errorMessage,
