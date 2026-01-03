@@ -33,6 +33,8 @@ import {
   hasRubotAuth,
   validateWebhook,
   validateWebhookSecret,
+  ensureUserOwnership,
+  ensureUserOwnershipParam,
 } from "./middleware/auth";
 
 // Declaração para estender a sessão do Express
@@ -76,18 +78,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   };
 
-  // Helper function to get user by ID (supports both numeric ID and rubotUserId)
-  const getUserByIdOrRubotId = async (
-    identifier: string,
-  ): Promise<User | undefined> => {
-    // Check if it's a purely numeric ID (legacy) using strict regex
-    if (/^\d+$/.test(identifier)) {
-      const numericId = parseInt(identifier);
-      return await storage.getUser(numericId);
+  // Helper function to get user by UUID (only accepts valid UUIDs)
+  const getUserByUuid = async (uuid: string): Promise<User | undefined> => {
+    // Validar formato UUID
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(uuid)) {
+      return undefined;
     }
 
-    // Otherwise, treat as rubotUserId (UUID format)
-    return await storage.getUserByRubotUserId(identifier);
+    return await storage.getUserByRubotUserId(uuid);
   };
 
   // Middleware para capturar e tratar erros de API
@@ -202,7 +201,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
             return;
           }
 
-          const userIdentifier = String(data.userId); // Accept both numeric ID and rubotUserId
+          const userIdentifier = String(data.userId);
+          
+          // Validar formato UUID
+          const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+          if (!uuidRegex.test(userIdentifier)) {
+            log(
+              `Tentativa de autenticação WebSocket com ID não-UUID: ${userIdentifier}`,
+              "express",
+            );
+            ws.send(
+              JSON.stringify({
+                type: "auth_error",
+                message: "ID deve ser um UUID válido",
+              }),
+            );
+            ws.close();
+            return;
+          }
+          
           const sessionId = data.sessionId;
 
           // Verificar se a sessão é válida
@@ -238,9 +255,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             return;
           }
 
-          // CRITICAL: Verify user exists before allowing connection
+          // CRITICAL: Verify user exists before allowing connection (apenas UUIDs)
           try {
-            const user = await getUserByIdOrRubotId(userIdentifier);
+            const user = await getUserByUuid(userIdentifier);
 
             if (!user) {
               log(
@@ -264,11 +281,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             connectionInfo = { userIdentifier, socket: ws };
             connections.push(connectionInfo);
 
-            // Log usando rubotUserId se for UUID, caso contrário mostra como ID legado
-            const displayId = userIdentifier.match(/^[a-f0-9-]{36}$/i)
-              ? userIdentifier
-              : `ID:${userIdentifier}`;
-            log(`Usuário ${displayId} autenticado via WebSocket`, "express");
+            // Log usando UUID
+            log(`Usuário ${userIdentifier} autenticado via WebSocket`, "express");
 
             // Responder com confirmação
             ws.send(
@@ -407,8 +421,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     },
   );
 
-  app.get("/api/users/:id", ensureAuthenticated, async (req, res) => {
-    const user = await getUserByIdOrRubotId(req.params.id);
+  app.get("/api/users/:id", ensureAuthenticated, ensureUserOwnership, async (req, res) => {
+    const user = await getUserByUuid(req.params.id);
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
@@ -419,8 +433,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Endpoint para buscar dados do usuário da API RuBOT
-  app.get("/api/users/:id/rubot", ensureAuthenticated, async (req, res) => {
-    const user = await getUserByIdOrRubotId(req.params.id);
+  app.get("/api/users/:id/rubot", ensureAuthenticated, ensureUserOwnership, async (req, res) => {
+    const user = await getUserByUuid(req.params.id);
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
@@ -482,8 +496,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post(
     "/api/users/:id/change-password",
     ensureAuthenticated,
+    ensureUserOwnership,
     async (req, res) => {
-      const user = await getUserByIdOrRubotId(req.params.id);
+      const user = await getUserByUuid(req.params.id);
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
@@ -578,8 +593,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     },
   );
 
-  app.patch("/api/users/:id", ensureAuthenticated, async (req, res) => {
-    const user = await getUserByIdOrRubotId(req.params.id);
+  app.patch("/api/users/:id", ensureAuthenticated, ensureUserOwnership, async (req, res) => {
+    const user = await getUserByUuid(req.params.id);
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
@@ -729,8 +744,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/users/:id/contacts", ensureAuthenticated, async (req, res) => {
-    const user = await getUserByIdOrRubotId(req.params.id);
+  app.get("/api/users/:id/contacts", ensureAuthenticated, ensureUserOwnership, async (req, res) => {
+    const user = await getUserByUuid(req.params.id);
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
@@ -1590,8 +1605,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     },
   );
 
-  app.get("/api/users/:userId/contacts/:contactId/media", async (req, res) => {
-    const user = await getUserByIdOrRubotId(req.params.userId);
+  app.get("/api/users/:userId/contacts/:contactId/media", ensureAuthenticated, ensureUserOwnershipParam("userId"), async (req, res) => {
+    const user = await getUserByUuid(req.params.userId);
     const contactId = parseInt(req.params.contactId);
 
     if (!user || isNaN(contactId)) {
@@ -1826,8 +1841,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   );
 
   // Tag routes
-  app.get("/api/users/:userId/tags", async (req, res) => {
-    const user = await getUserByIdOrRubotId(req.params.userId);
+  app.get("/api/users/:userId/tags", ensureAuthenticated, ensureUserOwnershipParam("userId"), async (req, res) => {
+    const user = await getUserByUuid(req.params.userId);
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
@@ -1836,9 +1851,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(tags);
   });
 
-  app.post("/api/users/:userId/tags", isAuthenticated, async (req, res) => {
+  app.post("/api/users/:userId/tags", isAuthenticated, ensureUserOwnershipParam("userId"), async (req, res) => {
     try {
-      const user = await getUserByIdOrRubotId(req.params.userId);
+      const user = await getUserByUuid(req.params.userId);
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
@@ -2486,9 +2501,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch(
     "/api/users/:userId/theme",
     ensureAuthenticated,
+    ensureUserOwnershipParam("userId"),
     async (req, res) => {
       try {
-        const user = await getUserByIdOrRubotId(req.params.userId);
+        const user = await getUserByUuid(req.params.userId);
         if (!user) {
           return res.status(404).json({ message: "User not found" });
         }
@@ -2530,9 +2546,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch(
     "/api/users/:userId/transcription-settings",
     ensureAuthenticated,
+    ensureUserOwnershipParam("userId"),
     async (req, res) => {
       try {
-        const user = await getUserByIdOrRubotId(req.params.userId);
+        const user = await getUserByUuid(req.params.userId);
         if (!user) {
           return res.status(404).json({ message: "User not found" });
         }
@@ -2600,8 +2617,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get(
     "/api/users/:id/contacts/status/:status",
     ensureAuthenticated,
+    ensureUserOwnership,
     async (req, res) => {
-      const user = await getUserByIdOrRubotId(req.params.id);
+      const user = await getUserByUuid(req.params.id);
       const status = req.params.status; // 'inProgress', 'closed', 'queue'
 
       if (!user) {
@@ -3015,7 +3033,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         for (const userId of userIds) {
           try {
             // Verificar se o usuário existe no sistema
-            const user = await getUserByIdOrRubotId(userId);
+            const user = await getUserByUuid(userId);
 
             if (!user) {
               log(
@@ -3027,12 +3045,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
               continue;
             }
 
-            // Buscar conexões WebSocket ativas para este usuário
-            // O userIdentifier pode ser rubotUserId (UUID) ou numeric ID (string)
+            // Buscar conexões WebSocket ativas para este usuário (apenas UUID)
             const userConnections = connections.filter(
-              (conn) =>
-                conn.userIdentifier === userId ||
-                conn.userIdentifier === String(user.id),
+              (conn) => conn.userIdentifier === userId,
             );
 
             if (userConnections.length === 0) {

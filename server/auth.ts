@@ -354,28 +354,26 @@ export function setupAuth(app: Express) {
     }),
   );
 
-  // Serialize: prefer rubotUserId, fallback to numeric ID for legacy users
+  // Serialize: usar apenas rubotUserId (UUID obrigatório)
   passport.serializeUser((user, done) => {
-    const identifier = user.rubotUserId || `legacy:${user.id}`;
-    done(null, identifier);
+    if (!user.rubotUserId) {
+      return done(new Error("Usuário sem UUID. Login inválido."));
+    }
+    done(null, user.rubotUserId);
   });
 
-  // Deserialize: handle both rubotUserId and legacy numeric IDs
-  passport.deserializeUser(async (identifier: string | number, done) => {
+  // Deserialize: usar apenas rubotUserId (UUID)
+  passport.deserializeUser(async (rubotUserId: string, done) => {
     try {
-      let user;
+      // Validar formato UUID
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (!uuidRegex.test(rubotUserId)) {
+        return done(new Error("ID de sessão inválido. Faça login novamente."));
+      }
 
-      // Convert to string if it's a number (old sessions before migration)
-      const id =
-        typeof identifier === "number" ? `legacy:${identifier}` : identifier;
-
-      // Check if it's a legacy numeric ID (prefixed with "legacy:" or raw number)
-      if (id.startsWith("legacy:")) {
-        const numericId = parseInt(id.substring(7));
-        user = await storage.getUser(numericId);
-      } else {
-        // It's a rubotUserId
-        user = await storage.getUserByRubotUserId(id);
+      const user = await storage.getUserByRubotUserId(rubotUserId);
+      if (!user) {
+        return done(new Error("Usuário não encontrado. Faça login novamente."));
       }
 
       done(null, user);
@@ -591,12 +589,22 @@ export function setupAuth(app: Express) {
             "Erro ao buscar dados do usuário via ReturnUserbyId:",
             error,
           );
-          // Continua o login mesmo se falhar ao buscar dados do usuário
+          // Rejeitar login se não conseguir obter dados do usuário (incluindo UserIdOut)
+          throw new Error(
+            "UUID do usuário não disponível. Não é possível fazer login sem UUID válido.",
+          );
+        }
+
+        // Validar que UserIdOut está disponível (obrigatório)
+        if (!rubotUserData?.UserIdOut) {
+          throw new Error(
+            "UUID do usuário não disponível. Não é possível fazer login sem UUID válido.",
+          );
         }
 
         // Atualiza o usuário com todas as informações do RuBOT em um único update
         await storage.updateUser(user.id, {
-          rubotUserId: rubotUserData?.UserIdOut || user.rubotUserId, // Save UserIdOut as primary identifier
+          rubotUserId: rubotUserData.UserIdOut, // Obrigatório - sempre usar UserIdOut
           fullName: rubotUserData?.UserName || user.fullName,
           nickname: rubotUserData?.UserNickName || user.nickname,
           email: rubotUserData?.UserEmail || user.email,

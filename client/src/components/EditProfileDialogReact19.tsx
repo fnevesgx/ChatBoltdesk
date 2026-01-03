@@ -342,12 +342,12 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
 
   // Resetar o formulário quando o dialog for aberto ou quando os dados do usuário mudarem
   useEffect(() => {
-    if (open && user.id) {
+    if (open && user.rubotUserId) {
       // Tentar buscar dados atualizados da API RuBOT
       const fetchRubotData = async () => {
         setIsLoadingData(true);
         try {
-          const response = await fetch(`/api/users/${user.id}/rubot`);
+          const response = await fetch(`/api/users/${user.rubotUserId}/rubot`);
           console.log('Resposta do RuBOT - Status:', response.status, 'OK:', response.ok);
           
           if (response.ok) {
@@ -454,10 +454,10 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
       }
       setAvatarPreview(addCacheBuster(user.avatar));
     }
-  }, [open, user.id, user.fullName, user.nickname, user.email, user.countryCode, user.phone, user.avatar, form, defaultCountry, toast, t]);
+  }, [open, user.rubotUserId, user.fullName, user.nickname, user.email, user.countryCode, user.phone, user.avatar, form, defaultCountry, toast, t]);
 
   const onSubmit = async (data: EditProfileFormValues) => {
-    if (!user.id) return;
+    if (!user.rubotUserId) return;
     
     setIsSubmitting(true);
     try {
@@ -496,7 +496,7 @@ export default function EditProfileDialogReact19({ open, onOpenChange, user }: E
         avatar: avatarUrl,
       };
       
-      await apiRequest('PATCH', `/api/users/${user.id}`, submitData);
+      await apiRequest('PATCH', `/api/users/${user.rubotUserId}`, submitData);
       
       // Limpar o arquivo pendente SOMENTE após sucesso completo
       setPendingAvatarFile(null);

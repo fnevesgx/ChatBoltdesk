@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useQuery, useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import ContactsList from "@/components/ContactsList";
@@ -89,10 +89,23 @@ const ChatApp: React.FC = () => {
     null,
   );
   const queryClient = useQueryClient();
+
+  // Helper para obter UUID do usuário (obrigatório)
+  const getUserUuid = (user: User): string => {
+    if (!user.rubotUserId) {
+      throw new Error("Usuário sem UUID válido. Faça login novamente.");
+    }
+    return user.rubotUserId;
+  };
   const [activeContactStatus, setActiveContactStatus] =
     useState<ContactStatus>("inProgress"); // Status default: em atendimento
   const [contactSearchTerm, setContactSearchTerm] = useState<string>("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState<string>("");
+  
+  // Ref para rastrear se a mudança de status veio de handleStatusChange (evita loops)
+  const statusChangeFromHandler = useRef(false);
+  // Ref para rastrear se já foi inicializado (evita atualizar URL na primeira carga)
+  const isInitialized = useRef(false);
   
   // Debounce para termo de busca - aguarda 500ms após parar de digitar
   useEffect(() => {
@@ -106,25 +119,47 @@ const ChatApp: React.FC = () => {
     
   // Extrair parâmetro de status da URL quando a location mudar
   useEffect(() => {
+    // Se a mudança veio de handleStatusChange, ignorar (já foi atualizado)
+    if (statusChangeFromHandler.current) {
+      statusChangeFromHandler.current = false;
+      return;
+    }
+    
     const urlParams = new URLSearchParams(location.split('?')[1] || '');
     const statusParam = urlParams.get('status');
     
-    if (statusParam && ["all", "inProgress", "closed", "queue"].includes(statusParam)) {
+    // Lista completa de status válidos
+    const validStatuses: ContactStatus[] = ["all", "inProgress", "closed", "queue", "bot", "group"];
+    
+    if (statusParam && validStatuses.includes(statusParam as ContactStatus)) {
       setActiveContactStatus(statusParam as ContactStatus);
       console.log(`Status alterado para: ${statusParam} (via URL)`);
+    } else if (!statusParam && !isInitialized.current) {
+      // Na primeira carga, se não houver parâmetro na URL, atualizar para refletir o status padrão
+      isInitialized.current = true;
+      statusChangeFromHandler.current = true; // Marcar para evitar loop
+      navigate(`/?status=inProgress`, { replace: true });
+    } else {
+      isInitialized.current = true;
     }
-  }, [location]);
+  }, [location, navigate]); // Adiciona navigate nas dependências
   
   // Função para lidar com mudança de status que pode ser passada para componentes filhos
   function handleStatusChange(status: ContactStatus) {
-    setActiveContactStatus(status);
-    
-    // Atualizar a URL para refletir o novo status
-    navigate(`/?status=${status}`, {
-      replace: true // Substitui a entrada atual no histórico de navegação
-    });
-    
-    console.log(`Status alterado para: ${status} (via função)`);
+    // Só atualizar se o status for diferente do atual (evita loops)
+    if (status !== activeContactStatus) {
+      // Marcar que a mudança veio desta função
+      statusChangeFromHandler.current = true;
+      
+      setActiveContactStatus(status);
+      
+      // Atualizar a URL para refletir o novo status
+      navigate(`/?status=${status}`, {
+        replace: true // Substitui a entrada atual no histórico de navegação
+      });
+      
+      console.log(`Status alterado para: ${status} (via função)`);
+    }
   }
 
   const {
@@ -138,7 +173,7 @@ const ChatApp: React.FC = () => {
     hasNextPage,
     fetchNextPage,
     apiError,
-  } = useChat(currentUser.id, activeContact?.id);
+  } = useChat(currentUser.rubotUserId ? getUserUuid(currentUser) : null, activeContact?.id);
 
   // Mapeia nossos status internos para os status da API
   const mapStatusToApiStatus = (status: ContactStatus): string => {
@@ -176,9 +211,10 @@ const ChatApp: React.FC = () => {
     hasNextPage: contactsHasNextPage,
     fetchNextPage: fetchNextContactsPage
   } = useInfiniteQuery({
-    queryKey: ['/api/users', currentUser.id, 'contacts', apiStatus, debouncedSearchTerm],
+    queryKey: ['/api/users', currentUser.rubotUserId, 'contacts', apiStatus, debouncedSearchTerm],
     queryFn: async ({ pageParam = 0 }) => {
-      let contactsUrl = `/api/users/${currentUser.id}/contacts?status=${apiStatus}&Skip=${pageParam}&Count=${CONTACTS_PER_PAGE}`;
+      const userUuid = getUserUuid(currentUser);
+      let contactsUrl = `/api/users/${userUuid}/contacts?status=${apiStatus}&Skip=${pageParam}&Count=${CONTACTS_PER_PAGE}`;
       if (debouncedSearchTerm) {
         contactsUrl += `&search_contacts=${encodeURIComponent(debouncedSearchTerm)}`;
       }
@@ -195,7 +231,7 @@ const ChatApp: React.FC = () => {
     },
     initialPageParam: 0,
     getNextPageParam: (lastPage) => lastPage.nextSkip,
-    enabled: !!currentUser.id,
+    enabled: !!currentUser.rubotUserId,
     staleTime: 0,
     refetchOnMount: true,
   });
@@ -284,12 +320,12 @@ const ChatApp: React.FC = () => {
       }
 
       // Inicializar o WebSocket apenas se o usuário estiver autenticado
-      // Prefer rubotUserId when available, fallback to numeric ID for legacy users
-      const userIdentifier = user.rubotUserId || String(user.id);
-      if (userIdentifier) {
+      // Usar apenas rubotUserId (UUID obrigatório)
+      if (user.rubotUserId) {
         try {
-          console.log("Inicializando WebSocket para o usuário", userIdentifier);
-          webSocketService.init(userIdentifier, userIdentifier);
+          const userUuid = getUserUuid(user);
+          console.log("Inicializando WebSocket para o usuário", userUuid);
+          webSocketService.init(userUuid, userUuid);
         } catch (error: unknown) {
           if (error instanceof AuthenticationError) {
             console.error("Erro de autenticação WebSocket:", error.message);
@@ -564,9 +600,12 @@ const ChatApp: React.FC = () => {
       // Limpar o contato ativo para forçar a recarga
       setActiveContact(null);
 
+      // Obter UUID do usuário uma única vez
+      const userUuid = getUserUuid(currentUser);
+      
       // Invalidar todas as queries para forçar a recarga dos dados
       await queryClient.invalidateQueries({
-        queryKey: [`/api/users/${currentUser.id}/contacts`],
+        queryKey: [`/api/users/${userUuid}/contacts`],
       });
 
       // Especificar o GUID da campanha como parâmetro para a API
@@ -603,7 +642,7 @@ const ChatApp: React.FC = () => {
 
       // Força a recarga dos contatos
       queryClient.refetchQueries({
-        queryKey: [`/api/users/${currentUser.id}/contacts`],
+        queryKey: [`/api/users/${userUuid}/contacts`],
       });
 
       // Invalidar e recarregar a contagem de tickets para a nova campanha

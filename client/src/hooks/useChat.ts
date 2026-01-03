@@ -35,7 +35,7 @@ interface TranscriptionData {
   transcription: string;
 }
 
-const useChat = (currentUserId: number, contactId?: number | null) => {
+const useChat = (currentUserId: string | null, contactId?: number | null) => {
   const queryClient = useQueryClient();
   const { handleSessionExpired } = useSessionExpiration();
 
@@ -44,7 +44,7 @@ const useChat = (currentUserId: number, contactId?: number | null) => {
     if (!currentUserId) return;
 
     try {
-      // Iniciar WebSocket e autenticar o usuário
+      // Iniciar WebSocket e autenticar o usuário (UUID)
       webSocketService.init(currentUserId);
     } catch (error: unknown) {
       if (error instanceof AuthenticationError) {

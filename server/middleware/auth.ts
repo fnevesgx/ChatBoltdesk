@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from "express";
+import { User } from "@shared/schema";
 
 /**
  * Middleware para verificar se o usuário está autenticado
@@ -111,4 +112,85 @@ export function validateWebhookSecret(
   }
 
   return next();
+}
+
+/**
+ * Middleware para garantir que o usuário autenticado só pode acessar seus próprios recursos
+ * Valida que o ID na rota é um UUID válido e corresponde ao rubotUserId do usuário autenticado
+ * Retorna 403 Forbidden se não for o próprio usuário ou se o ID não for um UUID válido
+ */
+export function ensureUserOwnership(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  const requestedId = req.params.id;
+  const authenticatedUser = req.user as User;
+
+  // Validar formato UUID
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuidRegex.test(requestedId)) {
+    return res.status(400).json({
+      error: "INVALID_ID",
+      message: "ID deve ser um UUID válido",
+    });
+  }
+
+  // Verificar se usuário tem rubotUserId
+  if (!authenticatedUser.rubotUserId) {
+    return res.status(403).json({
+      error: "FORBIDDEN",
+      message: "Usuário não possui UUID válido. Faça login novamente.",
+    });
+  }
+
+  // Verificar se é o próprio usuário
+  if (requestedId !== authenticatedUser.rubotUserId) {
+    return res.status(403).json({
+      error: "FORBIDDEN",
+      message: "Você não tem permissão para acessar este recurso",
+    });
+  }
+
+  next();
+}
+
+/**
+ * Middleware para garantir que o usuário autenticado só pode acessar seus próprios recursos
+ * Versão que aceita um parâmetro customizado (útil para rotas que usam :userId em vez de :id)
+ */
+export function ensureUserOwnershipParam(
+  paramName: string = "id",
+) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const requestedId = req.params[paramName];
+    const authenticatedUser = req.user as User;
+
+    // Validar formato UUID
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(requestedId)) {
+      return res.status(400).json({
+        error: "INVALID_ID",
+        message: "ID deve ser um UUID válido",
+      });
+    }
+
+    // Verificar se usuário tem rubotUserId
+    if (!authenticatedUser.rubotUserId) {
+      return res.status(403).json({
+        error: "FORBIDDEN",
+        message: "Usuário não possui UUID válido. Faça login novamente.",
+      });
+    }
+
+    // Verificar se é o próprio usuário
+    if (requestedId !== authenticatedUser.rubotUserId) {
+      return res.status(403).json({
+        error: "FORBIDDEN",
+        message: "Você não tem permissão para acessar este recurso",
+      });
+    }
+
+    next();
+  };
 }
