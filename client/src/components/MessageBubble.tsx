@@ -431,7 +431,8 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleDownload(message.mediaUrl || message.content || '', 'imagem');
+                          const url = message.mediaUrl || message.content || '';
+                          handleDownload(url, getDownloadFileName(url, 'image'));
                         }}
                         className="p-1 bg-black bg-opacity-50 text-white rounded-full hover:bg-opacity-70"
                         title="Baixar imagem"
@@ -483,7 +484,10 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                         </svg>
                       </button>
                       <button
-                        onClick={() => handleDownload(message.mediaUrl || message.content || '', 'audio')}
+                        onClick={() => {
+                          const url = message.mediaUrl || message.content || '';
+                          handleDownload(url, getDownloadFileName(url, 'audio'));
+                        }}
                         className="p-1 text-gray-500 hover:text-gray-700"
                         title="Baixar áudio"
                       >
@@ -518,7 +522,8 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleDownload(message.mediaUrl || message.content || '', 'video');
+                          const url = message.mediaUrl || message.content || '';
+                          handleDownload(url, getDownloadFileName(url, 'video'));
                         }}
                         className="p-1 bg-black bg-opacity-50 text-white rounded-full hover:bg-opacity-70"
                         title="Baixar vídeo"
@@ -552,7 +557,8 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleDownload(message.mediaUrl || message.content || '', getFileName());
+                          const url = message.mediaUrl || message.content || '';
+                          handleDownload(url, getDownloadFileName(url, 'document'));
                         }}
                         className="p-1 text-gray-500 hover:text-gray-700"
                         title="Baixar arquivo"
