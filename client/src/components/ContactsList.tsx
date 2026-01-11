@@ -81,6 +81,14 @@ function formatLastMessage(message: string): string {
     
     return message;
   } catch {
+    const descMatch = trimmed.match(/"description"\s*:\s*"([^"]+)"/);
+    const buttonMatch = trimmed.match(/"buttonText"\s*:\s*"([^"]+)"/);
+    
+    if (descMatch || buttonMatch) {
+      const label = descMatch?.[1] || buttonMatch?.[1] || "Menu";
+      return `📋 ${label}`;
+    }
+    
     return message;
   }
 }
