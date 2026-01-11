@@ -242,6 +242,39 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
     }
     return message.content;
   };
+
+  const getDownloadFileName = (url: string, mediaType: 'image' | 'audio' | 'video' | 'document'): string => {
+    const extensionMap: Record<string, string> = {
+      image: '.jpg',
+      audio: '.mp3',
+      video: '.mp4',
+      document: ''
+    };
+    
+    if (message.metadata) {
+      try {
+        const metadata = JSON.parse(message.metadata);
+        if (metadata.file_name) {
+          return metadata.file_name;
+        }
+      } catch {}
+    }
+    
+    try {
+      const urlPath = new URL(url).pathname;
+      const urlFileName = urlPath.split('/').pop();
+      if (urlFileName && urlFileName.includes('.')) {
+        return urlFileName;
+      }
+    } catch {}
+    
+    const timestamp = Date.now();
+    const prefix = mediaType === 'image' ? 'imagem' : 
+                   mediaType === 'audio' ? 'audio' : 
+                   mediaType === 'video' ? 'video' : 'arquivo';
+    
+    return `${prefix}_${timestamp}${extensionMap[mediaType]}`;
+  };
   
   // Função para verificar se uma mensagem contém JSON com botões interativos
   const isInteractiveMessage = (content: string | null): boolean => {
