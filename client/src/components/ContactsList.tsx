@@ -41,6 +41,50 @@ import {
 import { useLanguageContext } from "../lib/LanguageContext";
 import ContactAvatar from "./ContactAvatar";
 
+interface MenuMessage {
+  phone?: string;
+  isGroup?: boolean;
+  description?: string;
+  buttonText?: string;
+  sections?: Array<{
+    title?: string;
+    rows?: Array<{
+      rowId?: string;
+      title?: string;
+    }>;
+  }>;
+}
+
+function formatLastMessage(message: string): string {
+  if (!message) return "";
+  
+  const trimmed = message.trim();
+  if (!trimmed.startsWith("{") && !trimmed.startsWith("[")) {
+    return message;
+  }
+  
+  try {
+    const parsed = JSON.parse(trimmed) as MenuMessage;
+    
+    if (parsed.sections && Array.isArray(parsed.sections)) {
+      const optionCount = parsed.sections.reduce((acc, section) => {
+        return acc + (section.rows?.length || 0);
+      }, 0);
+      
+      const description = parsed.description || parsed.buttonText || "Menu";
+      return `📋 ${description}${optionCount > 0 ? ` (${optionCount} opções)` : ""}`;
+    }
+    
+    if (parsed.buttonText) {
+      return `📋 ${parsed.buttonText}`;
+    }
+    
+    return message;
+  } catch {
+    return message;
+  }
+}
+
 type ContactStatus =
   | "inProgress"
   | "closed"
@@ -348,7 +392,7 @@ const ContactsList: React.FC<ContactsListProps> = ({
                       {/* Última mensagem */}
                       {contact.lastMessage && (
                         <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                          {contact.lastMessage}
+                          {formatLastMessage(contact.lastMessage)}
                         </p>
                       )}
 
