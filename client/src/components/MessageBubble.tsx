@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { Message } from '@shared/schema';
-import { formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow, format, differenceInHours } from 'date-fns';
 import { ptBR, es, enUS } from 'date-fns/locale';
 import { convertMarkdownToHtml } from '../utils/markdownConverter';
 import ContactAvatar from './ContactAvatar';
@@ -145,6 +145,20 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
       case 'en-US':
       default:
         return enUS;
+    }
+  };
+
+  const formatMessageTime = (timestamp: Date | string | null) => {
+    if (!timestamp) return '';
+    
+    const messageDate = new Date(timestamp);
+    const now = new Date();
+    const hoursDiff = differenceInHours(now, messageDate);
+    
+    if (hoursDiff < 2) {
+      return format(messageDate, 'HH:mm', { locale: getDateLocale() });
+    } else {
+      return formatDistanceToNow(messageDate, { addSuffix: true, locale: getDateLocale() });
     }
   };
 
@@ -624,7 +638,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
 
           {/* Timestamp */}
           <div className={`text-xs text-gray-500 mt-1 ${isSent ? 'text-right' : 'text-left'}`}>
-            {formatDistanceToNow(new Date(message.timestamp || new Date()), { addSuffix: true, locale: getDateLocale() })}
+            {formatMessageTime(message.timestamp)}
           </div>
           {/* Botão de resposta - aparece no hover */}
           <button
