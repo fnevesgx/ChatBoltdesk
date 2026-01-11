@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { Message } from '@shared/schema';
-import { formatDistanceToNow, format, differenceInHours } from 'date-fns';
+import { formatDistanceToNow, format, differenceInHours, isToday } from 'date-fns';
 import { ptBR, es, enUS } from 'date-fns/locale';
 import { convertMarkdownToHtml } from '../utils/markdownConverter';
 import ContactAvatar from './ContactAvatar';
@@ -154,11 +154,18 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
     const messageDate = new Date(timestamp);
     const now = new Date();
     const hoursDiff = differenceInHours(now, messageDate);
+    const locale = getDateLocale();
     
-    if (hoursDiff < 2) {
-      return format(messageDate, 'HH:mm', { locale: getDateLocale() });
+    if (isToday(messageDate)) {
+      if (hoursDiff < 2) {
+        return format(messageDate, 'HH:mm', { locale });
+      } else {
+        return formatDistanceToNow(messageDate, { addSuffix: true, locale });
+      }
     } else {
-      return formatDistanceToNow(messageDate, { addSuffix: true, locale: getDateLocale() });
+      const dateTimeStr = format(messageDate, 'dd/MM/yyyy HH:mm', { locale });
+      const relativeStr = formatDistanceToNow(messageDate, { addSuffix: true, locale });
+      return `${dateTimeStr} (${relativeStr})`;
     }
   };
 
