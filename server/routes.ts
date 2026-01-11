@@ -2202,7 +2202,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           content: content,
           mediaUrl: mediaUrl,
           mediaType: mediaType,
-          timestamp: new Date(msg.horario_mensagem),
+          timestamp: new Date(msg.horario_Mensagem || msg.horario_mensagem),
           isRead: true,
           replyToId: null,
           transcription: null,
