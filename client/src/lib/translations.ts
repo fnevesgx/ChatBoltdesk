@@ -1,6 +1,11 @@
 import { Language } from '../components/AppSettings';
 
 export type TranslationKey = 
+  | 'loading'
+  | 'loadingCampaigns'
+  | 'loadingCampaignsDescription'
+  | 'loadingCampaignsError'
+  | 'loadingCampaignsErrorDescription'
   | 'special'
   | 'unassigned'
   | 'starred'
@@ -343,6 +348,11 @@ type Translations = {
 export const translations: Translations = {
   'pt-BR': {
     // Mensagem de API offline
+    'loading': 'Carregando...',
+    'loadingCampaigns': 'Carregando campanhas...',
+    'loadingCampaignsDescription': 'Carregando campanhas...',
+    'loadingCampaignsError': 'Erro ao carregar campanhas',
+    'loadingCampaignsErrorDescription': 'Erro ao carregar campanhas',
     'apiOffline.title': 'Serviço Indisponível',
     'apiOffline.description': 'Não foi possível conectar ao serviço BoltDesk. Verifique sua conexão de internet ou tente novamente mais tarde.',
     'apiOffline.retry': 'Tentar Novamente',
@@ -674,6 +684,11 @@ export const translations: Translations = {
     of: 'de'
   },
   'en-US': {
+    'loading': 'Loading...',
+    'loadingCampaigns': 'Loading campaigns...',
+    'loadingCampaignsDescription': 'Loading campaigns...',
+    'loadingCampaignsError': 'Error loading campaigns',
+    'loadingCampaignsErrorDescription': 'Error loading campaigns',
     // Sidebar categories
     special: 'Special',
     unassigned: 'Unassigned',
@@ -1006,6 +1021,11 @@ export const translations: Translations = {
     of: 'of'
   },
   'es-ES': {
+    'loading': 'Cargando...',
+    'loadingCampaigns': 'Cargando campanhas...',
+    'loadingCampaignsDescription': 'Cargando campanhas...',
+    'loadingCampaignsError': 'Error al cargar campanhas',
+    'loadingCampaignsErrorDescription': 'Error al cargar campanhas',
     // Sidebar categories
     special: 'Especial',
     unassigned: 'Sin asignar',

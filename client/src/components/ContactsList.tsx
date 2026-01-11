@@ -121,52 +121,52 @@ const ContactsList: React.FC<ContactsListProps> = ({
     }
   };
 
-  // Buscar as tags para cada contato
-  useEffect(() => {
-    const fetchContactTags = async () => {
-      const tagsData: Record<number, Tag[]> = {};
+  // // Buscar as tags para cada contato
+  // useEffect(() => {
+  //   const fetchContactTags = async () => {
+  //     const tagsData: Record<number, Tag[]> = {};
 
-      // Para cada contato, vamos buscar suas tags
-      await Promise.all(
-        contacts.map(async (contact) => {
-          try {
-            // Criar uma relação entre o contato atual e o usuário logado
-            const relation =
-              currentUser.id !== contact.id
-                ? {
-                    contact,
-                    contactId: contact.id,
-                  }
-                : null;
+  //     // Para cada contato, vamos buscar suas tags
+  //     await Promise.all(
+  //       contacts.map(async (contact) => {
+  //         try {
+  //           // Criar uma relação entre o contato atual e o usuário logado
+  //           const relation =
+  //             currentUser.id !== contact.id
+  //               ? {
+  //                   contact,
+  //                   contactId: contact.id,
+  //                 }
+  //               : null;
 
-            try {
-              if (!relation) return;
+  //           try {
+  //             if (!relation) return;
 
-              const { contact, contactId } = relation;
-              const response = await fetch(`/api/contacts/${contactId}/tags`);
+  //             const { contact, contactId } = relation;
+  //             const response = await fetch(`/api/contacts/${contactId}/tags`);
 
-              if (response.ok) {
-                const tags = await response.json();
-                if (tags.length > 0) {
-                  tagsData[contact.id] = tags;
-                }
-              }
-            } catch (error) {
-              // Just ignore failures silently
-            }
-          } catch (error) {
-            // Just ignore failures silently
-          }
-        }),
-      );
+  //             if (response.ok) {
+  //               const tags = await response.json();
+  //               if (tags.length > 0) {
+  //                 tagsData[contact.id] = tags;
+  //               }
+  //             }
+  //           } catch (error) {
+  //             // Just ignore failures silently
+  //           }
+  //         } catch (error) {
+  //           // Just ignore failures silently
+  //         }
+  //       }),
+  //     );
 
-      setContactTags(tagsData);
-    };
+  //     setContactTags(tagsData);
+  //   };
 
-    if (contacts.length > 0 && currentUser) {
-      fetchContactTags();
-    }
-  }, [contacts, currentUser]);
+  //   if (contacts.length > 0 && currentUser) {
+  //     fetchContactTags();
+  //   }
+  // }, [contacts, currentUser]);
 
   // Function to render source icon based on user's source property
   const getSourceIcon = (source?: string | null) => {

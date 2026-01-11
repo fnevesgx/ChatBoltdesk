@@ -1,5 +1,9 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { useQuery, useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
+import {
+  useQuery,
+  useQueryClient,
+  useInfiniteQuery,
+} from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import ContactsList from "@/components/ContactsList";
 import ChatPanel from "@/components/ChatPanel";
@@ -15,15 +19,15 @@ import { useAuth } from "@/hooks/use-auth";
 import { useBoltApi } from "@/hooks/useBoltApi";
 import { useLanguageContext } from "@/lib/LanguageContext";
 import { useTheme } from "next-themes";
-import { 
-  Sun, 
-  Moon, 
+import {
+  Sun,
+  Moon,
   ChevronLeft,
   ChevronRight,
   MessageSquare,
   MessagesSquare,
   CheckSquare,
-  Clock as ClockIcon
+  Clock as ClockIcon,
 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useSessionExpiration } from "@/lib/SessionExpirationContext";
@@ -34,12 +38,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { 
+import {
   webSocketService,
   WebSocketError,
   ConnectionError,
   AuthenticationError,
-  MessageError
+  MessageError,
 } from "@/lib/websocket";
 import { VERSION } from "@/lib/version";
 import { Button } from "@/components/ui/button";
@@ -79,7 +83,13 @@ const ChatApp: React.FC = () => {
   const { useTicketsCount } = useBoltApi();
 
   // Importar tipo ContactStatus do componente ContactsList
-  type ContactStatus = "inProgress" | "closed" | "queue" | "all" | "bot" | "group";
+  type ContactStatus =
+    | "inProgress"
+    | "closed"
+    | "queue"
+    | "all"
+    | "bot"
+    | "group";
 
   const [currentUser, setCurrentUser] = useState<User>(defaultUser);
   const [activeContact, setActiveContact] = useState<User | null>(null);
@@ -101,12 +111,12 @@ const ChatApp: React.FC = () => {
     useState<ContactStatus>("inProgress"); // Status default: em atendimento
   const [contactSearchTerm, setContactSearchTerm] = useState<string>("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState<string>("");
-  
+
   // Ref para rastrear se a mudança de status veio de handleStatusChange (evita loops)
   const statusChangeFromHandler = useRef(false);
   // Ref para rastrear se já foi inicializado (evita atualizar URL na primeira carga)
   const isInitialized = useRef(false);
-  
+
   // Debounce para termo de busca - aguarda 500ms após parar de digitar
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -114,9 +124,9 @@ const ChatApp: React.FC = () => {
     }, 500);
     return () => clearTimeout(timer);
   }, [contactSearchTerm]);
-  
+
   // Removido o estado showChatFilterMenu pois usaremos o menu da barra lateral
-    
+
   // Extrair parâmetro de status da URL quando a location mudar
   useEffect(() => {
     // Se a mudança veio de handleStatusChange, ignorar (já foi atualizado)
@@ -124,13 +134,20 @@ const ChatApp: React.FC = () => {
       statusChangeFromHandler.current = false;
       return;
     }
-    
-    const urlParams = new URLSearchParams(location.split('?')[1] || '');
-    const statusParam = urlParams.get('status');
-    
+
+    const urlParams = new URLSearchParams(location.split("?")[1] || "");
+    const statusParam = urlParams.get("status");
+
     // Lista completa de status válidos
-    const validStatuses: ContactStatus[] = ["all", "inProgress", "closed", "queue", "bot", "group"];
-    
+    const validStatuses: ContactStatus[] = [
+      "all",
+      "inProgress",
+      "closed",
+      "queue",
+      "bot",
+      "group",
+    ];
+
     if (statusParam && validStatuses.includes(statusParam as ContactStatus)) {
       setActiveContactStatus(statusParam as ContactStatus);
       console.log(`Status alterado para: ${statusParam} (via URL)`);
@@ -143,21 +160,21 @@ const ChatApp: React.FC = () => {
       isInitialized.current = true;
     }
   }, [location, navigate]); // Adiciona navigate nas dependências
-  
+
   // Função para lidar com mudança de status que pode ser passada para componentes filhos
   function handleStatusChange(status: ContactStatus) {
     // Só atualizar se o status for diferente do atual (evita loops)
     if (status !== activeContactStatus) {
       // Marcar que a mudança veio desta função
       statusChangeFromHandler.current = true;
-      
+
       setActiveContactStatus(status);
-      
+
       // Atualizar a URL para refletir o novo status
       navigate(`/?status=${status}`, {
-        replace: true // Substitui a entrada atual no histórico de navegação
+        replace: true, // Substitui a entrada atual no histórico de navegação
       });
-      
+
       console.log(`Status alterado para: ${status} (via função)`);
     }
   }
@@ -173,7 +190,10 @@ const ChatApp: React.FC = () => {
     hasNextPage,
     fetchNextPage,
     apiError,
-  } = useChat(currentUser.rubotUserId ? getUserUuid(currentUser) : null, activeContact?.id);
+  } = useChat(
+    currentUser.rubotUserId ? getUserUuid(currentUser) : null,
+    activeContact?.id,
+  );
 
   // Mapeia nossos status internos para os status da API
   const mapStatusToApiStatus = (status: ContactStatus): string => {
@@ -198,20 +218,28 @@ const ChatApp: React.FC = () => {
   // Fetch contacts for current user based on status with infinite scroll (30 per page)
   const CONTACTS_PER_PAGE = 30;
   const apiStatus = mapStatusToApiStatus(activeContactStatus);
-  
+
   // Log para debug
-  console.log(`[ChatApp] Status: ${activeContactStatus} -> apiStatus: ${apiStatus}`);
-  
-  const { 
-    data: contactsData, 
-    isLoading: contactsLoading, 
-    error: contactsError, 
+  console.log(
+    `[ChatApp] Status: ${activeContactStatus} -> apiStatus: ${apiStatus}`,
+  );
+
+  const {
+    data: contactsData,
+    isLoading: contactsLoading,
+    error: contactsError,
     isFetching: contactsFetching,
     isFetchingNextPage: contactsFetchingMore,
     hasNextPage: contactsHasNextPage,
-    fetchNextPage: fetchNextContactsPage
+    fetchNextPage: fetchNextContactsPage,
   } = useInfiniteQuery({
-    queryKey: ['/api/users', currentUser.rubotUserId, 'contacts', apiStatus, debouncedSearchTerm],
+    queryKey: [
+      "/api/users",
+      currentUser.rubotUserId,
+      "contacts",
+      apiStatus,
+      debouncedSearchTerm,
+    ],
     queryFn: async ({ pageParam = 0 }) => {
       const userUuid = getUserUuid(currentUser);
       let contactsUrl = `/api/users/${userUuid}/contacts?status=${apiStatus}&Skip=${pageParam}&Count=${CONTACTS_PER_PAGE}`;
@@ -219,14 +247,17 @@ const ChatApp: React.FC = () => {
         contactsUrl += `&search_contacts=${encodeURIComponent(debouncedSearchTerm)}`;
       }
       console.log(`[ChatApp] Fazendo fetch para: ${contactsUrl}`);
-      const response = await fetch(contactsUrl, { credentials: 'include' });
+      const response = await fetch(contactsUrl, { credentials: "include" });
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
       const data = await response.json();
       return {
         contacts: data as User[],
-        nextSkip: data.length === CONTACTS_PER_PAGE ? pageParam + CONTACTS_PER_PAGE : undefined
+        nextSkip:
+          data.length === CONTACTS_PER_PAGE
+            ? pageParam + CONTACTS_PER_PAGE
+            : undefined,
       };
     },
     initialPageParam: 0,
@@ -239,17 +270,21 @@ const ChatApp: React.FC = () => {
   // Flatten all pages of contacts into a single array
   const contacts = useMemo(() => {
     if (!contactsData?.pages) return [];
-    return contactsData.pages.flatMap(page => page.contacts);
+    return contactsData.pages.flatMap((page) => page.contacts);
   }, [contactsData]);
-  
+
   // Verificar se houve erro 401 na requisição de contatos
   useEffect(() => {
     if (contactsError) {
       console.error("Erro ao carregar contatos:", contactsError);
       // Verificar se é um erro de autenticação
-      if (contactsError.message?.includes('UNAUTHORIZED') || 
-          contactsError.message?.includes('401')) {
-        console.log("Erro 401 detectado, redirecionando para tela de sessão expirada");
+      if (
+        contactsError.message?.includes("UNAUTHORIZED") ||
+        contactsError.message?.includes("401")
+      ) {
+        console.log(
+          "Erro 401 detectado, redirecionando para tela de sessão expirada",
+        );
         handleSessionExpired();
       }
     }
@@ -257,42 +292,43 @@ const ChatApp: React.FC = () => {
   console.log("Contacts fetched:", contacts);
 
   // Fetch tags for active contact
-  const { data: contactTags = [], error: contactTagsError } = useQuery<Tag[]>({
-    queryKey: [`/api/contacts/${activeContact?.id}/tags`],
-    enabled: !!activeContact?.id
-  });
-  
-  // Verificar se houve erro 401 na requisição de tags
-  useEffect(() => {
-    if (contactTagsError) {
-      console.error("Erro ao carregar tags:", contactTagsError);
-      if (contactTagsError.message?.includes('UNAUTHORIZED') || 
-          contactTagsError.message?.includes('401')) {
-        console.log("Erro 401 detectado, redirecionando para tela de sessão expirada");
-        handleSessionExpired();
-      }
-    }
-  }, [contactTagsError, handleSessionExpired]);
+  // const { data: contactTags = [], error: contactTagsError } = useQuery<Tag[]>({
+  //   queryKey: [`/api/contacts/${activeContact?.id}/tags`],
+  //   enabled: !!activeContact?.id
+  // });
+
+  // // Verificar se houve erro 401 na requisição de tags
+  // useEffect(() => {
+  //   if (contactTagsError) {
+  //     console.error("Erro ao carregar tags:", contactTagsError);
+  //     if (contactTagsError.message?.includes('UNAUTHORIZED') ||
+  //         contactTagsError.message?.includes('401')) {
+  //       console.log("Erro 401 detectado, redirecionando para tela de sessão expirada");
+  //       handleSessionExpired();
+  //     }
+  //   }
+  // }, [contactTagsError, handleSessionExpired]);
 
   // Fetch tickets count from API for sidebar indicators
-  const campanhaGuid = currentUser.rubotAuth?.campanhaAtual?.EncurtadorURLGUID || 
-                       (currentUser.rubotAuth?.campanhas?.[0]?.EncurtadorURLGUID);
-  const { data: ticketsCount } = useTicketsCount(campanhaGuid) as { 
-    data?: { 
-      allConversationsCount?: string; 
-      inServiceCount?: string; 
-      queueCount?: string; 
-      closedCount?: string; 
+  const campanhaGuid =
+    currentUser.rubotAuth?.campanhaAtual?.EncurtadorURLGUID ||
+    currentUser.rubotAuth?.campanhas?.[0]?.EncurtadorURLGUID;
+  const { data: ticketsCount } = useTicketsCount(campanhaGuid) as {
+    data?: {
+      allConversationsCount?: string;
+      inServiceCount?: string;
+      queueCount?: string;
+      closedCount?: string;
       botConversationsCount?: string;
       groupConversationsCount?: string;
-    } 
+    };
   };
 
-  // Add tags to active contact object
+  //Add tags to active contact object
   const activeContactWithTags = useMemo(() => {
     if (!activeContact) return null;
-    return { ...activeContact, tags: contactTags };
-  }, [activeContact, contactTags]);
+    return { ...activeContact, tags: {} };
+  }, [activeContact]);
 
   // Atualizar o usuário atual com as informações do usuário autenticado
   // E inicializar WebSocket somente se o usuário estiver autenticado
@@ -334,7 +370,8 @@ const ChatApp: React.FC = () => {
             console.error("Erro de conexão WebSocket:", error.message);
             toast({
               title: "Erro de conexão",
-              description: "Não foi possível conectar ao servidor. Tentando reconectar...",
+              description:
+                "Não foi possível conectar ao servidor. Tentando reconectar...",
               variant: "destructive",
             });
           } else if (error instanceof MessageError) {
@@ -348,7 +385,8 @@ const ChatApp: React.FC = () => {
             console.error("Erro desconhecido ao inicializar WebSocket:", error);
             toast({
               title: "Erro inesperado",
-              description: "Ocorreu um erro inesperado. Por favor, tente novamente.",
+              description:
+                "Ocorreu um erro inesperado. Por favor, tente novamente.",
               variant: "destructive",
             });
           }
@@ -574,7 +612,7 @@ const ChatApp: React.FC = () => {
       setActiveMobilePanel("contacts");
     }
   };
-  
+
   const handleBackFromProfile = () => {
     if (isMobile) {
       setActiveMobilePanel("chat");
@@ -602,7 +640,7 @@ const ChatApp: React.FC = () => {
 
       // Obter UUID do usuário uma única vez
       const userUuid = getUserUuid(currentUser);
-      
+
       // Invalidar todas as queries para forçar a recarga dos dados
       await queryClient.invalidateQueries({
         queryKey: [`/api/users/${userUuid}/contacts`],
@@ -647,7 +685,7 @@ const ChatApp: React.FC = () => {
 
       // Invalidar e recarregar a contagem de tickets para a nova campanha
       await queryClient.invalidateQueries({
-        queryKey: ['/api/tickets/count'],
+        queryKey: ["/api/tickets/count"],
       });
 
       return true;
@@ -664,7 +702,10 @@ const ChatApp: React.FC = () => {
         errorMessage.includes("ECONNREFUSED") ||
         errorMessage.includes("timeout")
       ) {
-        console.warn("Erro de conexão ignorado (reconexão automática):", errorMessage || "sem mensagem");
+        console.warn(
+          "Erro de conexão ignorado (reconexão automática):",
+          errorMessage || "sem mensagem",
+        );
         return false;
       }
       toast({
@@ -837,12 +878,10 @@ const ChatApp: React.FC = () => {
           {/* Left Column - Barra Lateral de Navegação de Conversas */}
           <div
             className={`${
-              isMobile 
-                ? `hidden` 
-                : "w-56 relative"
+              isMobile ? `hidden` : "w-56 relative"
             } bg-gray-50 dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col h-full`}
           >
-            <ConversationSidebar 
+            <ConversationSidebar
               onStatusChange={handleStatusChange}
               activeStatus={activeContactStatus}
               counts={{
@@ -874,10 +913,10 @@ const ChatApp: React.FC = () => {
             <div className="flex flex-col h-full">
               <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
                 <h2 className="text-lg font-semibold flex-1">
-                  {activeContactStatus === 'all' && t('allConversations')}
-                  {activeContactStatus === 'inProgress' && t('inProgress')}
-                  {activeContactStatus === 'closed' && t('closed')}
-                  {activeContactStatus === 'queue' && t('queue')}
+                  {activeContactStatus === "all" && t("allConversations")}
+                  {activeContactStatus === "inProgress" && t("inProgress")}
+                  {activeContactStatus === "closed" && t("closed")}
+                  {activeContactStatus === "queue" && t("queue")}
                 </h2>
               </div>
 
@@ -904,9 +943,9 @@ const ChatApp: React.FC = () => {
                 {/* Barra superior do chat */}
                 <div className="border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-2 sm:p-3 flex justify-between items-center">
                   <div className="flex items-center gap-2 sm:gap-3">
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       className="md:hidden"
                       onClick={handleBackToContacts}
                     >
@@ -917,13 +956,14 @@ const ChatApp: React.FC = () => {
                     </h2>
                     {activeContact.metadata && (
                       <span className="text-xs text-gray-500 dark:text-gray-400 hidden sm:inline">
-                        {JSON.parse(activeContact.metadata || '{}').ticketNumber || ''}
+                        {JSON.parse(activeContact.metadata || "{}")
+                          .ticketNumber || ""}
                       </span>
                     )}
                   </div>
                   <div className="flex items-center gap-2">
-                    <Button 
-                      variant="ghost" 
+                    <Button
+                      variant="ghost"
                       size="icon"
                       onClick={() => setShowDetailsPanel(!showDetailsPanel)}
                       className="hidden md:flex"
@@ -974,10 +1014,10 @@ const ChatApp: React.FC = () => {
             ) : (
               <>
                 {apiError ? (
-                  <ApiOfflineAlert 
+                  <ApiOfflineAlert
                     onRetry={() => {
                       handleStatusChange(activeContactStatus);
-                    }} 
+                    }}
                   />
                 ) : (
                   <div className="flex flex-col items-center justify-center h-full px-4">

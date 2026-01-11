@@ -101,7 +101,7 @@ export function CampanhaSelectorBoltApi() {
         });
       }, 1000);
     } catch (error) {
-      console.error("Erro ao mudar campanha:", error);
+      console.error("Erro ao mudar campanha:", error, 'CampanhaSelectorBoltApi.tsx:104');
       setIsLoading(false);
       
       toast({

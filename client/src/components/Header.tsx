@@ -83,6 +83,7 @@ export function Header({ isMobile = false, onMobileMenuToggle, onMobileProfileTo
         console.warn("Erro de conexão ignorado:", errorMessage || "sem mensagem");
         return false;
       }
+      console.error("Erro ao mudar campanha:", error, 'Header.tsx:86');
       toast({
         title: t('connectionError'),
         description: t('errorLoadingContacts'),

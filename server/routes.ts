@@ -1255,10 +1255,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const receiverId = parseInt(req.query.receiverId as string);
     const page = parseInt(req.query.page as string) || 1;
     const limit = parseInt(req.query.limit as string) || 20;
+    console.log("/api/messages", req.query);
 
-    if (isNaN(senderId) || isNaN(receiverId)) {
-      return res.status(400).json({ message: "Invalid sender or receiver ID" });
-    }
+    // if (isNaN(senderId) || isNaN(receiverId)) {
+    //   return res.status(400).json({ message: "Invalid sender or receiver ID" });
+    // }
 
     // Tenta obter o contato da sessão primeiro
     let contact: User | undefined;
@@ -3063,8 +3064,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // Enviar notificação para todas as conexões ativas do usuário
             const notificationPayload = {
               type: "webhook_notification",
-              message: message || "Você tem uma nova notificação",
-              data: data || {},
+              message:  "Você tem uma nova notificação",
+              data:  {},
               timestamp: new Date().toISOString(),
             };
 

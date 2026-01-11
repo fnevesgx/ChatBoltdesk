@@ -93,7 +93,7 @@ export function CampanhaSelector({
         });
       }, 1000);
     } catch (error) {
-      console.error("Erro ao mudar campanha:", error);
+      console.error("Erro ao mudar campanha:", error, 'CampanhaSelector.tsx:96');
       setIsLoading(false);
       
       toast({
