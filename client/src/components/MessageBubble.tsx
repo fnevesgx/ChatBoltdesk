@@ -1,9 +1,11 @@
 import { useState, useRef } from 'react';
 import { Message } from '@shared/schema';
 import { formatDistanceToNow } from 'date-fns';
+import { ptBR, es, enUS } from 'date-fns/locale';
 import { convertMarkdownToHtml } from '../utils/markdownConverter';
 import ContactAvatar from './ContactAvatar';
 import MediaModal from './MediaModal';
+import { useLanguageContext } from '../lib/LanguageContext';
 
 // Interface para mensagens interativas com botões
 interface InteractiveMessage {
@@ -132,6 +134,19 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   const [duration, setDuration] = useState('0:30');
   const [showMediaModal, setShowMediaModal] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const { language } = useLanguageContext();
+
+  const getDateLocale = () => {
+    switch (language) {
+      case 'pt-BR':
+        return ptBR;
+      case 'es-ES':
+        return es;
+      case 'en-US':
+      default:
+        return enUS;
+    }
+  };
 
   const handlePlayAudio = () => {
     if (!audioRef.current) return;
@@ -609,7 +624,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
 
           {/* Timestamp */}
           <div className={`text-xs text-gray-500 mt-1 ${isSent ? 'text-right' : 'text-left'}`}>
-            {formatDistanceToNow(new Date(message.timestamp || new Date()), { addSuffix: true })}
+            {formatDistanceToNow(new Date(message.timestamp || new Date()), { addSuffix: true, locale: getDateLocale() })}
           </div>
           {/* Botão de resposta - aparece no hover */}
           <button
