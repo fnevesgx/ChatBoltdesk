@@ -327,7 +327,7 @@ const ChatApp: React.FC = () => {
   //Add tags to active contact object
   const activeContactWithTags = useMemo(() => {
     if (!activeContact) return null;
-    return { ...activeContact, tags: {} };
+    return { ...activeContact, tags: [] as { id: number; name: string; color: string; createdAt: Date | null; userId: number; }[] };
   }, [activeContact]);
 
   // Atualizar o usuário atual com as informações do usuário autenticado
@@ -592,6 +592,14 @@ const ChatApp: React.FC = () => {
 
   const handleSelectContact = (contact: User) => {
     setActiveContact(contact);
+    
+    // Invalidar mensagens do contato para forçar refetch com dados atualizados
+    if (currentUser?.rubotUserId) {
+      queryClient.invalidateQueries({
+        queryKey: ["messages", getUserUuid(currentUser), contact.id],
+      });
+    }
+    
     if (isMobile) {
       setActiveMobilePanel("chat");
     }
