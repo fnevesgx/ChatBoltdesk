@@ -72,6 +72,8 @@ interface ChatPanelProps {
   showDetailsPanel?: boolean;
   apiError?: boolean;
   hideHeader?: boolean;
+  onAssumir?: () => void;
+  isAssuming?: boolean;
 }
 
 const ChatPanel: React.FC<ChatPanelProps> = ({
@@ -92,7 +94,9 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
   onLoadMore,
   showDetailsPanel = false,
   apiError = false,
-  hideHeader = false
+  hideHeader = false,
+  onAssumir,
+  isAssuming = false
 }) => {
   const [messageText, setMessageText] = useState('');
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -106,6 +110,24 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
   const { toast } = useToast();
   const audioChunksRef = useRef<BlobPart[]>([]);
   const recordingTimerRef = useRef<number | null>(null);
+
+  // Verificar se o usuário atual é o atendente responsável pela conversa
+  const getContactMetadata = () => {
+    if (!activeContact?.metadata) return null;
+    try {
+      return JSON.parse(activeContact.metadata);
+    } catch {
+      return null;
+    }
+  };
+
+  const contactMetadata = getContactMetadata();
+  const idAtendente = contactMetadata?.idAtendente || '';
+  const nomeAtendente = contactMetadata?.nomeAtendente || '';
+  
+  // Comparar rubotUserId do usuário atual com idAtendente do contato
+  const isOwner = !idAtendente || (currentUser.rubotUserId && currentUser.rubotUserId === idAtendente);
+  const canSendMessages = isOwner && !isAssuming;
 
   // Referência ao contêiner de mensagens para monitorar o scroll
   const messagesContainerRef = useRef<HTMLDivElement>(null);
@@ -430,6 +452,32 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
           </div>
         </div>
         <div className="flex items-center space-x-2">
+          {/* Botão Assumir - aparece quando o usuário não é o responsável */}
+          {!isOwner && onAssumir && (
+            <Button
+              onClick={onAssumir}
+              disabled={isAssuming}
+              size="sm"
+              className="bg-primary hover:bg-primary/90 text-white"
+            >
+              {isAssuming ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Assumindo...
+                </>
+              ) : (
+                'Assumir'
+              )}
+            </Button>
+          )}
+          
+          {/* Indicador de atendente responsável */}
+          {!isOwner && nomeAtendente && (
+            <span className="text-xs text-gray-500 hidden sm:inline">
+              Atend.: {nomeAtendente}
+            </span>
+          )}
+          
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button 
@@ -562,93 +610,108 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
       
       {/* Chat input area */}
       <div className="bg-white border-t border-gray-200 p-2 sm:p-3">
-        <div className="flex items-end space-x-2">
-          {/* Media & emoji buttons */}
-          <div className="flex space-x-1">
-            <button 
-              className="p-1.5 sm:p-2 rounded-full hover:bg-gray-100 focus:outline-none text-gray-500" 
-              onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-              title="Emoji"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </button>
-            <button 
-              className="p-1.5 sm:p-2 rounded-full hover:bg-gray-100 focus:outline-none text-gray-500" 
-              onClick={() => fileInputRef.current?.click()}
-              title="Attach file"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-              </svg>
-              <input 
-                type="file"
-                ref={fileInputRef}
-                onChange={handleFileUpload}
-                className="hidden"
-                accept="image/*"
-              />
-            </button>
-            <button 
-              className="p-1.5 sm:p-2 rounded-full hover:bg-gray-100 focus:outline-none text-gray-500" 
-              onClick={() => fileInputRef.current?.click()}
-              title="Image"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-            </button>
+        {!canSendMessages ? (
+          /* Mensagem quando o usuário não pode enviar mensagens */
+          <div className="flex items-center justify-center py-2 px-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+            <svg className="w-5 h-5 text-yellow-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <span className="text-sm text-yellow-700">
+              {isAssuming 
+                ? 'Assumindo atendimento...' 
+                : `Este atendimento pertence a ${nomeAtendente || 'outro atendente'}. Clique em "Assumir" para enviar mensagens.`
+              }
+            </span>
           </div>
-          
-          {/* Text input */}
-          <div className="flex-1 relative">
-            <Textarea
-              ref={textareaRef}
-              placeholder="Type a message..."
-              className="w-full border border-gray-300 rounded-lg py-1.5 sm:py-2 pl-3 pr-10 focus:outline-none focus:border-primary resize-none"
-              rows={1}
-              style={{
-                maxHeight: '120px',
-                minHeight: '36px'
-              }}
-              value={messageText}
-              onChange={(e) => setMessageText(e.target.value)}
-              onKeyDown={handleKeyDown}
-              disabled={isRecording}
-            />
+        ) : (
+          <div className="flex items-end space-x-2">
+            {/* Media & emoji buttons */}
+            <div className="flex space-x-1">
+              <button 
+                className="p-1.5 sm:p-2 rounded-full hover:bg-gray-100 focus:outline-none text-gray-500" 
+                onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+                title="Emoji"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </button>
+              <button 
+                className="p-1.5 sm:p-2 rounded-full hover:bg-gray-100 focus:outline-none text-gray-500" 
+                onClick={() => fileInputRef.current?.click()}
+                title="Attach file"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                </svg>
+                <input 
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileUpload}
+                  className="hidden"
+                  accept="image/*"
+                />
+              </button>
+              <button 
+                className="p-1.5 sm:p-2 rounded-full hover:bg-gray-100 focus:outline-none text-gray-500" 
+                onClick={() => fileInputRef.current?.click()}
+                title="Image"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </button>
+            </div>
             
-            {/* Emoji picker */}
-            {showEmojiPicker && (
-              <EmojiPicker onEmojiSelect={handleEmojiSelect} onClose={() => setShowEmojiPicker(false)} />
-            )}
+            {/* Text input */}
+            <div className="flex-1 relative">
+              <Textarea
+                ref={textareaRef}
+                placeholder="Type a message..."
+                className="w-full border border-gray-300 rounded-lg py-1.5 sm:py-2 pl-3 pr-10 focus:outline-none focus:border-primary resize-none"
+                rows={1}
+                style={{
+                  maxHeight: '120px',
+                  minHeight: '36px'
+                }}
+                value={messageText}
+                onChange={(e) => setMessageText(e.target.value)}
+                onKeyDown={handleKeyDown}
+                disabled={isRecording}
+              />
+              
+              {/* Emoji picker */}
+              {showEmojiPicker && (
+                <EmojiPicker onEmojiSelect={handleEmojiSelect} onClose={() => setShowEmojiPicker(false)} />
+              )}
+            </div>
+            
+            {/* Send or voice message button */}
+            <button
+              className={`p-1.5 sm:p-2 rounded-full focus:outline-none ${
+                isRecording 
+                  ? 'bg-red-500 text-white hover:bg-red-600' 
+                  : 'text-primary hover:bg-gray-100'
+              }`}
+              onClick={handleSendOrRecord}
+              disabled={!messageText.trim() && !isRecording}
+            >
+              {isRecording ? (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              ) : messageText.trim() ? (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+              ) : (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                </svg>
+              )}
+            </button>
           </div>
-          
-          {/* Send or voice message button */}
-          <button
-            className={`p-1.5 sm:p-2 rounded-full focus:outline-none ${
-              isRecording 
-                ? 'bg-red-500 text-white hover:bg-red-600' 
-                : 'text-primary hover:bg-gray-100'
-            }`}
-            onClick={handleSendOrRecord}
-            disabled={!messageText.trim() && !isRecording}
-          >
-            {isRecording ? (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            ) : messageText.trim() ? (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-              </svg>
-            ) : (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
-              </svg>
-            )}
-          </button>
-        </div>
+        )}
       </div>
       
       {/* Transfer Attendant Modal */}

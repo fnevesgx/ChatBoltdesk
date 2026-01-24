@@ -98,6 +98,7 @@ const ChatApp: React.FC = () => {
   const [selectedCampanha, _setSelectedCampanha] = useState<Campanha | null>(
     null,
   );
+  const [isAssuming, setIsAssuming] = useState<boolean>(false); // Estado para assumir atendimento
   const queryClient = useQueryClient();
 
   // Helper para obter UUID do usuário (obrigatório)
@@ -725,6 +726,86 @@ const ChatApp: React.FC = () => {
     }
   };
 
+  // Função para assumir atendimento
+  const handleAssumir = async () => {
+    if (!activeContact || !selectedCampanha || !currentUser.rubotUserId) {
+      toast({
+        title: "Erro",
+        description: "Dados insuficientes para assumir o atendimento.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsAssuming(true);
+    try {
+      // Extrair dados do contato
+      let contactMetadata: any = {};
+      if (activeContact.metadata) {
+        try {
+          contactMetadata = JSON.parse(activeContact.metadata);
+        } catch (e) {
+          console.error("Erro ao parsear metadata do contato:", e);
+        }
+      }
+
+      const requestBody = {
+        CampanhaGuid: selectedCampanha.EncurtadorURLGUID,
+        ContatoNumero: activeContact.phone || contactMetadata.numero || "",
+        UsuarioGuid: currentUser.rubotUserId,
+      };
+
+      console.log("[handleAssumir] Enviando requisição:", requestBody);
+
+      const response = await fetch("/api/boltapi/atendimentos/assumir", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(requestBody),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || `HTTP ${response.status}`);
+      }
+
+      const result = await response.json();
+      console.log("[handleAssumir] Resposta:", result);
+
+      toast({
+        title: "Atendimento assumido",
+        description: "Você agora é o responsável por este atendimento.",
+      });
+
+      // Atualizar o contato ativo com o novo atendente
+      if (activeContact.metadata) {
+        const updatedMetadata = {
+          ...contactMetadata,
+          idAtendente: currentUser.rubotUserId,
+          nomeAtendente: currentUser.fullName || currentUser.username,
+        };
+        setActiveContact({
+          ...activeContact,
+          metadata: JSON.stringify(updatedMetadata),
+        });
+      }
+
+      // Invalidar queries para recarregar dados
+      queryClient.invalidateQueries({ queryKey: ["/api/users", currentUser.rubotUserId, "contacts"] });
+    } catch (error) {
+      console.error("Erro ao assumir atendimento:", error);
+      toast({
+        title: "Erro ao assumir",
+        description: (error as Error).message || "Não foi possível assumir o atendimento.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsAssuming(false);
+    }
+  };
+
   const handleLogout = async () => {
     try {
       // Limpar dados locais e WebSocket
@@ -1004,6 +1085,8 @@ const ChatApp: React.FC = () => {
                       showDetailsPanel={showDetailsPanel}
                       apiError={apiError}
                       hideHeader={true}
+                      onAssumir={handleAssumir}
+                      isAssuming={isAssuming}
                     />
                   </div>
 
