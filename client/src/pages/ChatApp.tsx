@@ -725,10 +725,30 @@ const ChatApp: React.FC = () => {
 
   // Função para assumir atendimento
   const handleAssumir = async () => {
-    if (!activeContact || !selectedCampanha || !currentUser.rubotUserId) {
+    if (!activeContact) {
       toast({
         title: "Erro",
-        description: "Dados insuficientes para assumir o atendimento.",
+        description: "Nenhum contato selecionado.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Extrair id_contato do metadata
+    let contactMetadata: any = {};
+    if (activeContact.metadata) {
+      try {
+        contactMetadata = JSON.parse(activeContact.metadata);
+      } catch (e) {
+        console.error("Erro ao parsear metadata do contato:", e);
+      }
+    }
+
+    const idContato = contactMetadata.id_contato;
+    if (!idContato) {
+      toast({
+        title: "Erro",
+        description: "ID do contato não encontrado.",
         variant: "destructive",
       });
       return;
@@ -736,20 +756,8 @@ const ChatApp: React.FC = () => {
 
     setIsAssuming(true);
     try {
-      // Extrair dados do contato
-      let contactMetadata: any = {};
-      if (activeContact.metadata) {
-        try {
-          contactMetadata = JSON.parse(activeContact.metadata);
-        } catch (e) {
-          console.error("Erro ao parsear metadata do contato:", e);
-        }
-      }
-
       const requestBody = {
-        CampanhaGuid: selectedCampanha.EncurtadorURLGUID,
-        ContatoNumero: activeContact.phone || contactMetadata.numero || "",
-        UsuarioGuid: currentUser.rubotUserId,
+        IdContato: idContato,
       };
 
       console.log("[handleAssumir] Enviando requisição:", requestBody);
