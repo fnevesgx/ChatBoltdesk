@@ -10,13 +10,12 @@ import {
 } from 'lucide-react';
 import ApiOfflineAlert from './ApiOfflineAlert';
 
-type ContactStatus = 'all' | 'inProgress' | 'closed' | 'queue' | 'bot' | 'group';
+type ContactStatus = 'inProgress' | 'closed' | 'queue' | 'bot' | 'group';
 
 interface ConversationSidebarProps {
   onStatusChange: (status: ContactStatus) => void;
   activeStatus: ContactStatus;
   counts: {
-    all: number;
     inProgress: number;
     closed: number;
     queue: number;
@@ -40,14 +39,6 @@ export function ConversationSidebar({
     {
       title: 'Atendimentos',
       items: [
-        { 
-          id: 'all', 
-          label: t('allConversations'), 
-          icon: <MessageSquare size={16} />, 
-          count: counts.all,
-          onClick: () => onStatusChange('all'),
-          active: activeStatus === 'all'
-        },
         { 
           id: 'inProgress', 
           label: t('inProgress'), 

@@ -88,7 +88,6 @@ const ChatApp: React.FC = () => {
     | "inProgress"
     | "closed"
     | "queue"
-    | "all"
     | "bot"
     | "group";
 
@@ -142,7 +141,6 @@ const ChatApp: React.FC = () => {
 
     // Lista completa de status válidos
     const validStatuses: ContactStatus[] = [
-      "all",
       "inProgress",
       "closed",
       "queue",
@@ -210,8 +208,6 @@ const ChatApp: React.FC = () => {
         return "B"; // B = Bot (bot_status=S)
       case "group":
         return "S"; // S = Grupo (group_ticket=S)
-      case "all":
-        return "T"; // T = Todos os contatos
       default:
         return "A";
     }
@@ -975,7 +971,6 @@ const ChatApp: React.FC = () => {
               onStatusChange={handleStatusChange}
               activeStatus={activeContactStatus}
               counts={{
-                all: Number(ticketsCount?.allConversationsCount || 0),
                 inProgress: Number(ticketsCount?.inServiceCount || 0),
                 closed: Number(ticketsCount?.closedCount || 0),
                 queue: Number(ticketsCount?.queueCount || 0),
@@ -1003,10 +998,11 @@ const ChatApp: React.FC = () => {
             <div className="flex flex-col h-full">
               <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
                 <h2 className="text-lg font-semibold flex-1">
-                  {activeContactStatus === "all" && t("allConversations")}
                   {activeContactStatus === "inProgress" && t("inProgress")}
                   {activeContactStatus === "closed" && t("closed")}
                   {activeContactStatus === "queue" && t("queue")}
+                  {activeContactStatus === "bot" && (t("conversations") + " Bot")}
+                  {activeContactStatus === "group" && t("groupConversations")}
                 </h2>
               </div>
 
