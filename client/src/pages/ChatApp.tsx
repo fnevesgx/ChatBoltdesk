@@ -28,6 +28,7 @@ import {
   MessagesSquare,
   CheckSquare,
   Clock as ClockIcon,
+  RefreshCw,
 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useSessionExpiration } from "@/lib/SessionExpirationContext";
@@ -1051,6 +1052,40 @@ const ChatApp: React.FC = () => {
                     )}
                   </div>
                   <div className="flex items-center gap-2">
+                    {/* Botão Assumir - aparece quando o usuário não é o responsável */}
+                    {(() => {
+                      const metadata = activeContact.metadata ? JSON.parse(activeContact.metadata) : {};
+                      const idAtendente = metadata.idAtendente || '';
+                      const nomeAtendente = metadata.nomeAtendente || '';
+                      const isOwner = !idAtendente || (currentUser.rubotUserId && currentUser.rubotUserId === idAtendente);
+                      
+                      if (!isOwner) {
+                        return (
+                          <>
+                            <span className="text-xs text-gray-500 dark:text-gray-400 hidden sm:inline">
+                              Atend.: {nomeAtendente}
+                            </span>
+                            <Button
+                              onClick={handleAssumir}
+                              disabled={isAssuming}
+                              size="sm"
+                              className="bg-primary hover:bg-primary/90 text-white"
+                            >
+                              {isAssuming ? (
+                                <>
+                                  <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                                  Assumindo...
+                                </>
+                              ) : (
+                                'Assumir'
+                              )}
+                            </Button>
+                          </>
+                        );
+                      }
+                      return null;
+                    })()}
+                    
                     <Button
                       variant="ghost"
                       size="icon"
