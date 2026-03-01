@@ -96,11 +96,11 @@ export function CampanhaSelector({
       console.error("Erro ao mudar campanha:", error, 'CampanhaSelector.tsx:96');
       setIsLoading(false);
       
-      toast({
-        title: t('connectionError'),
-        description: t('errorLoadingContacts'),
-        variant: "destructive",
-      });
+      // toast({
+      //   title: t('connectionError'),
+      //   description: t('errorLoadingContacts'),
+      //   variant: "destructive",
+      // });
     }
   };
 

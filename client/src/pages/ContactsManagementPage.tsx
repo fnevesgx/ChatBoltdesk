@@ -465,7 +465,7 @@ export default function ContactsManagementPage() {
               </div>
             ) : error ? (
               <div className="p-6 text-center text-destructive">
-                {t("error_loading_contacts")}
+                {/* {t("error_loading_contacts")} */}
               </div>
             ) : contacts.length === 0 ? (
               <div className="p-6 text-center text-muted-foreground">
@@ -632,7 +632,7 @@ export default function ContactsManagementPage() {
           ) : error ? (
             <Card>
               <CardContent className="p-6 text-center text-destructive">
-                {t("error_loading_contacts")}
+                {/* {t("error_loading_contacts")} */}
               </CardContent>
             </Card>
           ) : contacts.length === 0 ? (

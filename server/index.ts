@@ -1,8 +1,9 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
-import 'dotenv/config';
+import "dotenv/config";
 import path from "path";
+import fs from "fs";
 
 const app = express();
 app.use(express.json());
@@ -53,11 +54,30 @@ app.use((req, res, next) => {
     throw err;
   });
 
+  // Rota de saúde para confirmar que o servidor está no ar (útil em ambiente remoto)
+  app.get("/api/health", (_req, res) => {
+    res.json({ ok: true, env: app.get("env") });
+  });
+
   // importantly only setup vite in development and after
   // setting up all the other routes so the catch-all route
   // doesn't interfere with the other routes
   if (app.get("env") === "development") {
-    await setupVite(app, server);
+    try {
+      await setupVite(app, server);
+      log("Vite (frontend) configurado com sucesso");
+    } catch (e) {
+      console.error("Erro ao iniciar Vite, frontend pode não carregar:", e);
+      // fallback: servir index.html estático para não deixar em branco
+      const clientIndex = path.join(process.cwd(), "client", "index.html");
+      app.use("*", (_req: Request, res: Response) => {
+        if (fs.existsSync(clientIndex)) {
+          res.sendFile(clientIndex);
+        } else {
+          res.status(500).send("Frontend não disponível. Verifique o terminal para erros do Vite.");
+        }
+      });
+    }
   } else {
     serveStatic(app);
   }
@@ -66,7 +86,8 @@ app.use((req, res, next) => {
   // this serves both the API and the client.
   // It is the only port that is not firewalled.
   const port = 5000;
-  server.listen(port, () => {
+  const host = "0.0.0.0"; // aceita conexões de qualquer interface (necessário em ambiente remoto/Docker)
+  server.listen(port, host, () => {
     log(`serving on port ${port}`);
   });
 })();

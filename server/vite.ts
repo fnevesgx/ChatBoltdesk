@@ -33,17 +33,15 @@ export async function setupVite(app: Express, server: Server) {
       ...viteLogger,
       error: (msg, options) => {
         viteLogger.error(msg, options);
-        process.exit(1);
+        // não encerrar o processo para não derrubar o servidor ao primeiro erro do Vite
       },
     },
     server: serverOptions,
     appType: "custom",
   });
 
-  app.use(vite.middlewares);
-  app.use("*", async (req, res, next) => {
-    const url = req.originalUrl;
-
+  const serveIndex = async (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const url = req.originalUrl || "/";
     try {
       const clientTemplate = path.resolve(
         import.meta.dirname,
@@ -51,8 +49,6 @@ export async function setupVite(app: Express, server: Server) {
         "client",
         "index.html",
       );
-
-      // always reload the index.html file from disk incase it changes
       let template = await fs.promises.readFile(clientTemplate, "utf-8");
       template = template.replace(
         `src="/src/main.tsx"`,
@@ -64,7 +60,13 @@ export async function setupVite(app: Express, server: Server) {
       vite.ssrFixStacktrace(e as Error);
       next(e);
     }
-  });
+  };
+
+  app.use(vite.middlewares);
+  // Rota explícita para a raiz: evita 403 de proxy e garante que a página inicial sempre responda
+  app.get("/", serveIndex);
+  app.get("/index.html", serveIndex);
+  app.use("*", serveIndex);
 }
 
 export function serveStatic(app: Express) {

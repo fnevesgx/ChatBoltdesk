@@ -714,11 +714,11 @@ const ChatApp: React.FC = () => {
         );
         return false;
       }
-      toast({
-        title: t("connectionError"),
-        description: t("errorLoadingContacts"),
-        variant: "destructive",
-      });
+      // toast({
+      //   title: t("connectionError"),
+      //   description: t("errorLoadingContacts"),
+      //   variant: "destructive",
+      // });
       return false;
     }
   };

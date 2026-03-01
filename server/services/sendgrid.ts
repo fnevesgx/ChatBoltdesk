@@ -12,12 +12,14 @@ import { MailService } from '@sendgrid/mail';
  *    - FEEDBACK_SENDER_EMAIL: Email que aparecerá como remetente (deve ser verificado)
  */
 
-if (!process.env.SENDGRID_API_KEY) {
-  throw new Error("SENDGRID_API_KEY environment variable must be set");
-}
-
-const mailService = new MailService();
-mailService.setApiKey(process.env.SENDGRID_API_KEY);
+// Em desenvolvimento, o app pode rodar sem SENDGRID_API_KEY (envio de email ficará desabilitado)
+const mailService = process.env.SENDGRID_API_KEY
+  ? (() => {
+      const svc = new MailService();
+      svc.setApiKey(process.env.SENDGRID_API_KEY!);
+      return svc;
+    })()
+  : null;
 
 interface EmailParams {
   to: string;
@@ -34,6 +36,13 @@ interface EmailParams {
 }
 
 export async function sendEmail(params: EmailParams): Promise<boolean> {
+  if (!mailService) {
+    console.warn(
+      'SendGrid não configurado (SENDGRID_API_KEY ausente). Email não enviado para:',
+      params.to
+    );
+    return false;
+  }
   try {
     const mailConfig: any = {
       to: params.to,

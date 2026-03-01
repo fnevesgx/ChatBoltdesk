@@ -156,7 +156,7 @@ export function useContactsBoltApi(campanhaGuid: string) {
       }
     } catch (error) {
       console.error("Erro ao buscar contatos:", error);
-      handleApiError(error as Error, "Erro ao carregar contatos");
+      //handleApiError(error as Error, "Erro ao carregar contatos");
     } finally {
       setIsLoading(false);
     }

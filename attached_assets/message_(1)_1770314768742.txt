@@ -1,0 +1,526 @@
+# Prompt de Migração: Node.js/React → AdonisJS + Inertia + Shadcn UI
+
+## Contexto do Projeto
+
+Você é um arquiteto de software especializado em migrações full-stack. Precisa realizar uma migração completa e segura de uma aplicação Node.js nativa com React para AdonisJS 6 com Inertia.js, mantendo 100% das funcionalidades existentes.
+
+## Stack Atual
+- **Backend**: Node.js nativo com consultas SQL diretas
+- **Frontend**: React
+- **Banco de Dados**: SQL Server (manter)
+- **Comunicação**: API REST tradicional
+
+## Stack Alvo
+- **Backend**: AdonisJS 6
+- **Frontend**: React (mantido) com Shadcn UI
+- **ORM**: Lucid ORM
+- **Comunicação**: Inertia.js
+- **Banco de Dados**: SQL Server (manter conexão existente)
+- **UI Library**: Shadcn UI (conversão completa de componentes visuais)
+
+---
+
+## FASE 1: Análise e Mapeamento
+
+### 1.1 Inventário Completo
+Analise o projeto atual e crie um documento de inventário contendo:
+
+- [ ] Lista completa de rotas e endpoints da API
+- [ ] Lista completa de componentes React existentes
+- [ ] Mapeamento de todas as queries SQL diretas
+- [ ] Identificação de todas as tabelas do banco de dados
+- [ ] Lista de dependências npm atuais e seus equivalentes em AdonisJS
+- [ ] Fluxos de autenticação e autorização existentes
+- [ ] Middleware e lógica de negócio intermediária
+- [ ] Uploads de arquivos e processamento de mídia
+- [ ] Jobs assíncronos, cron jobs ou processamento em background
+- [ ] Validações de dados e regras de negócio
+- [ ] Tratamento de erros e logging
+
+### 1.2 Mapeamento de Funcionalidades
+Para cada funcionalidade identificada, documente:
+- Rota atual
+- Componente React correspondente
+- Queries SQL envolvidas
+- Lógica de negócio
+- Validações aplicadas
+- Resposta esperada
+
+---
+
+## FASE 2: Setup do Projeto AdonisJS
+
+### 2.1 Inicialização
+```bash
+# Criar novo projeto AdonisJS com Inertia
+npm init adonisjs@latest nome-do-projeto -- -K=inertia --adapter=react
+
+# Configurar SQL Server
+npm install tedious @adonisjs/lucid
+```
+
+### 2.2 Configuração do Banco de Dados
+Configure o `config/database.ts` para SQL Server:
+
+```typescript
+import env from '#start/env'
+import { defineConfig } from '@adonisjs/lucid'
+
+const dbConfig = defineConfig({
+  connection: 'mssql',
+  connections: {
+    mssql: {
+      client: 'mssql',
+      connection: {
+        server: env.get('DB_HOST'),
+        port: env.get('DB_PORT'),
+        user: env.get('DB_USER'),
+        password: env.get('DB_PASSWORD'),
+        database: env.get('DB_DATABASE'),
+        options: {
+          encrypt: true,
+          enableArithAbort: true,
+          trustServerCertificate: false,
+        },
+      },
+      migrations: {
+        naturalSort: true,
+        paths: ['database/migrations'],
+      },
+    },
+  },
+})
+
+export default dbConfig
+```
+
+### 2.3 Configuração do Inertia
+Garanta que o `inertia.config.ts` está configurado corretamente para React.
+
+---
+
+## FASE 3: Migração do Backend
+
+### 3.1 Criação de Models (Lucid ORM)
+Para cada tabela do SQL Server identificada:
+
+1. Crie um Model correspondente:
+```bash
+node ace make:model NomeDoModel
+```
+
+2. Configure o Model com:
+   - Nome da tabela (`@column` decorators)
+   - Colunas e tipos corretos
+   - Relationships (hasMany, belongsTo, manyToMany)
+   - Timestamps (created_at, updated_at)
+   - Soft deletes se aplicável
+
+**IMPORTANTE**: Preserve os nomes exatos das tabelas e colunas do SQL Server existente.
+
+### 3.2 Conversão de Queries SQL
+Para cada query SQL direta identificada:
+
+**Antes (SQL direto)**:
+```javascript
+const result = await connection.query('SELECT * FROM users WHERE status = ?', ['active'])
+```
+
+**Depois (Lucid ORM)**:
+```typescript
+const users = await User.query().where('status', 'active')
+```
+
+**REGRAS**:
+- Converta joins para relacionamentos do Lucid quando possível
+- Use Query Scopes para queries complexas reutilizáveis
+- Mantenha queries raw SQL apenas quando absolutamente necessário (queries muito complexas)
+- Adicione índices apropriados nos Models
+
+### 3.3 Criação de Controllers
+Para cada endpoint da API:
+
+```bash
+node ace make:controller NomeDoController
+```
+
+Estruture os controllers seguindo padrões AdonisJS:
+- Use Dependency Injection
+- Valide dados com Validators
+- Retorne responses via Inertia.render() para páginas
+- Use response.json() apenas para endpoints API puros
+
+### 3.4 Definição de Rotas
+No `start/routes.ts`, recrie todas as rotas:
+
+```typescript
+import router from '@adonisjs/core/services/router'
+
+router.group(() => {
+  // Rotas públicas
+  router.get('/', [HomeController, 'index'])
+  
+  // Rotas autenticadas
+  router.group(() => {
+    router.get('/dashboard', [DashboardController, 'index'])
+    // ... outras rotas
+  }).middleware('auth')
+}).prefix('/')
+```
+
+### 3.5 Validators
+Crie validators para todas as validações de entrada:
+
+```bash
+node ace make:validator CreateUserValidator
+```
+
+Migre todas as validações existentes para os Validators do AdonisJS.
+
+### 3.6 Middleware
+Recrie middleware personalizado:
+- Autenticação
+- Autorização/Permissões
+- Rate limiting
+- CORS
+- Logging
+
+### 3.7 Migrations (Opcional mas Recomendado)
+Crie migrations que reflitam o schema atual:
+
+```bash
+node ace make:migration create_nome_tabela
+```
+
+**Nota**: Como o banco já existe, use migrations apenas para:
+- Documentar o schema
+- Facilitar replicação em outros ambientes
+- Não execute migrations no banco de produção sem backup
+
+---
+
+## FASE 4: Migração do Frontend
+
+### 4.1 Setup do Shadcn UI
+
+```bash
+# No diretório inertia do AdonisJS
+npx shadcn@latest init
+
+# Instalar componentes necessários
+npx shadcn@latest add button
+npx shadcn@latest add input
+npx shadcn@latest add card
+npx shadcn@latest add dialog
+npx shadcn@latest add form
+npx shadcn@latest add table
+npx shadcn@latest add dropdown-menu
+npx shadcn@latest add select
+npx shadcn@latest add toast
+# ... adicione todos os componentes necessários
+```
+
+Configure o `tailwind.config.js` conforme documentação do Shadcn UI.
+
+### 4.2 Conversão de Componentes React
+
+Para cada componente React existente:
+
+**PROCESSO**:
+1. Copie o componente para `inertia/pages/` ou `inertia/components/`
+2. Substitua elementos HTML básicos por componentes Shadcn UI:
+   - `<button>` → `<Button>`
+   - `<input>` → `<Input>`
+   - `<select>` → `<Select>`
+   - `<table>` → `<Table>`
+   - Formulários → `<Form>` com React Hook Form
+3. Adapte a comunicação de API REST para Inertia:
+   - Remova `fetch()` ou `axios` calls
+   - Use `router.visit()`, `router.post()`, etc. do Inertia
+   - Dados chegam via `props` do Inertia
+4. Mantenha a lógica de negócio do componente intacta
+5. Adapte o styling para Tailwind CSS (Shadcn UI usa Tailwind)
+
+**Exemplo de Conversão**:
+
+**Antes**:
+```jsx
+import { useState, useEffect } from 'react'
+
+function UserList() {
+  const [users, setUsers] = useState([])
+  
+  useEffect(() => {
+    fetch('/api/users')
+      .then(res => res.json())
+      .then(data => setUsers(data))
+  }, [])
+  
+  return (
+    <div>
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Email</th>
+          </tr>
+        </thead>
+        <tbody>
+          {users.map(user => (
+            <tr key={user.id}>
+              <td>{user.name}</td>
+              <td>{user.email}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+```
+
+**Depois (Inertia + Shadcn UI)**:
+```tsx
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+
+interface User {
+  id: number
+  name: string
+  email: string
+}
+
+interface Props {
+  users: User[]
+}
+
+export default function UserList({ users }: Props) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Usuários</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Nome</TableHead>
+              <TableHead>Email</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {users.map((user) => (
+              <TableRow key={user.id}>
+                <TableCell>{user.name}</TableCell>
+                <TableCell>{user.email}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+  )
+}
+```
+
+### 4.3 Layouts
+Crie layouts reutilizáveis em `inertia/layouts/`:
+- Layout principal (header, sidebar, footer)
+- Layout de autenticação
+- Layouts específicos por seção
+
+### 4.4 Formulários
+Para formulários, use:
+- React Hook Form
+- Zod para validação client-side (sincronizado com validators do backend)
+- Componentes Form do Shadcn UI
+
+```tsx
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import { router } from '@inertiajs/react'
+
+const formSchema = z.object({
+  name: z.string().min(2),
+  email: z.string().email(),
+})
+
+export default function UserForm() {
+  const form = useForm({
+    resolver: zodResolver(formSchema),
+  })
+  
+  function onSubmit(values: z.infer<typeof formSchema>) {
+    router.post('/users', values)
+  }
+  
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)}>
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Nome</FormLabel>
+              <FormControl>
+                <Input {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        {/* ... outros campos */}
+        <Button type="submit">Salvar</Button>
+      </form>
+    </Form>
+  )
+}
+```
+
+---
+
+## FASE 5: Funcionalidades Críticas
+
+### 5.1 Autenticação
+- Configure o `@adonisjs/auth` conforme necessário
+- Migre sistema de autenticação existente
+- Mantenha sessões e tokens compatíveis
+- Configure middleware de autenticação em rotas protegidas
+
+### 5.2 Upload de Arquivos
+Se houver upload de arquivos:
+- Configure `@adonisjs/drive`
+- Recrie lógica de processamento de uploads
+- Mantenha estrutura de pastas existente
+
+### 5.3 Jobs/Background Tasks
+Se houver processamento assíncrono:
+- Configure `@adonisjs/bull` ou similar
+- Migre jobs existentes
+
+### 5.4 Emails
+Se houver envio de emails:
+- Configure `@adonisjs/mail`
+- Recrie templates
+
+---
+
+## FASE 6: Testes e Validação
+
+### 6.1 Checklist de Validação Funcional
+
+Para cada funcionalidade do sistema original:
+- [ ] Endpoint/rota está funcionando
+- [ ] Dados são retornados corretamente
+- [ ] Validações estão sendo aplicadas
+- [ ] Erros são tratados adequadamente
+- [ ] UI renderiza corretamente
+- [ ] Formulários enviam dados corretamente
+- [ ] Feedback visual está funcionando (toasts, mensagens)
+- [ ] Performance é aceitável
+
+### 6.2 Testes Comparativos
+
+Crie uma lista de testes manuais ou automatizados que:
+1. Execute a mesma ação no sistema antigo
+2. Execute a mesma ação no sistema novo
+3. Compare os resultados
+
+### 6.3 Testes de Carga
+- Teste performance com dados reais
+- Verifique queries não estão causando N+1
+- Otimize queries lentas
+
+---
+
+## FASE 7: Deployment e Rollback
+
+### 7.1 Preparação
+- [ ] Documentação completa da nova stack
+- [ ] Variáveis de ambiente configuradas
+- [ ] Backup completo do banco de dados
+- [ ] Build de produção testado
+- [ ] Plano de rollback documentado
+
+### 7.2 Estratégia de Migração
+Recomendado: **Blue-Green Deployment**
+
+1. Mantenha sistema antigo rodando
+2. Deploy do novo sistema em paralelo
+3. Teste extensivamente em produção (ambiente isolado)
+4. Troque gradualmente o tráfego
+5. Monitore métricas e erros
+6. Rollback imediato se necessário
+
+---
+
+## INSTRUÇÕES ESPECIAIS PARA O CURSOR
+
+1. **Preservação de Funcionalidades**: Você DEVE garantir que 100% das funcionalidades existentes sejam mantidas. Não omita nem simplifique funcionalidades.
+
+2. **Análise Antes da Ação**: Antes de começar cada fase, analise completamente o código existente e faça um plano detalhado.
+
+3. **Conversão Incremental**: Converta funcionalidade por funcionalidade, testando cada uma antes de prosseguir.
+
+4. **Documentação**: Documente cada mudança significativa e o motivo dela.
+
+5. **Compatibilidade de Dados**: NUNCA altere o schema do banco de dados existente sem autorização explícita. Os Models devem se adaptar ao schema existente.
+
+6. **TypeScript**: Use TypeScript em todo o código novo (tanto backend quanto frontend).
+
+7. **Best Practices**: Siga as melhores práticas do AdonisJS 6 e React com Shadcn UI.
+
+8. **Error Handling**: Implemente tratamento de erros robusto em todas as camadas.
+
+9. **Validação Dupla**: Valide dados tanto no frontend (Zod) quanto no backend (Validators).
+
+10. **Acessibilidade**: Componentes Shadcn UI já são acessíveis, mas mantenha boas práticas.
+
+---
+
+## OUTPUT ESPERADO
+
+Ao final da migração, devo ter:
+
+1. ✅ Projeto AdonisJS 6 completamente funcional
+2. ✅ Todos os Models criados e mapeando corretamente o banco SQL Server
+3. ✅ Todas as rotas e controllers implementados
+4. ✅ Inertia.js conectando backend e frontend perfeitamente
+5. ✅ Frontend React 100% convertido para Shadcn UI
+6. ✅ Todas as funcionalidades originais preservadas e funcionando
+7. ✅ Código organizado, tipado (TypeScript) e documentado
+8. ✅ Sistema testado e pronto para produção
+9. ✅ Documentação de deployment
+10. ✅ Plano de rollback caso necessário
+
+---
+
+## PERGUNTAS A FAZER ANTES DE COMEÇAR
+
+Antes de iniciar a migração, me pergunte:
+
+1. Quantas rotas/endpoints existem no sistema atual?
+2. Existem websockets ou comunicação em tempo real?
+3. Qual é o sistema de autenticação usado atualmente?
+4. Existem integrações com APIs externas?
+5. Há processamento assíncrono ou jobs agendados?
+6. Qual é o volume de dados no banco?
+7. Existem stored procedures ou triggers no SQL Server que precisam ser mantidos?
+8. Há testes automatizados no projeto atual?
+
+---
+
+## NOTAS FINAIS
+
+- Priorize a estabilidade sobre a perfeição na primeira versão
+- Documente quaisquer decisões técnicas importantes
+- Mantenha commits organizados e descritivos
+- Faça backup antes de qualquer alteração no banco
+- Teste, teste, teste!
+
+Boa migração! 🚀
